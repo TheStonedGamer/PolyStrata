@@ -4,6 +4,6 @@ Ported from PR #1432 for 0.1.41. Raw dumps over 100 KB and binary files were lef
 
 1 files, 0.3 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file           |   bytes | why                  |
+| -------------- | ------: | -------------------- |
 | `results.json` | 282,662 | raw dump over 100 KB |

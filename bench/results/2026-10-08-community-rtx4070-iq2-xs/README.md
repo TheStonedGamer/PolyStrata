@@ -34,15 +34,15 @@ require publication of a private user's prompt.
 
 ## Hardware
 
-| Item | Recorded value |
-| --- | --- |
-| GPU | NVIDIA GeForce RTX 4070, **12 GB installed VRAM**, single GPU |
-| CPU | Intel Core i5-12600KF |
-| RAM | 32 GB DDR4-3200 |
-| OS | Windows 11 build 26200 |
-| NVIDIA driver / CUDA compatibility reported by `nvidia-smi` | 591.86 / CUDA 13.1 |
-| Storage, PCIe, power limits | Not yet verified |
-| VRAM telemetry | Runtime reported 5.34 GiB expert cache + 820 MiB MTP allocation + 57.0 MiB verify buffers; the run-boundary `nvidia-smi` snapshots were 662 MiB used / 11,349 MiB free / 12,282 MiB total before and after. No in-run peak `nvidia-smi` sample was saved. |
+| Item                                                        | Recorded value                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GPU                                                         | NVIDIA GeForce RTX 4070, **12 GB installed VRAM**, single GPU                                                                                                                                                                                             |
+| CPU                                                         | Intel Core i5-12600KF                                                                                                                                                                                                                                     |
+| RAM                                                         | 32 GB DDR4-3200                                                                                                                                                                                                                                           |
+| OS                                                          | Windows 11 build 26200                                                                                                                                                                                                                                    |
+| NVIDIA driver / CUDA compatibility reported by `nvidia-smi` | 591.86 / CUDA 13.1                                                                                                                                                                                                                                        |
+| Storage, PCIe, power limits                                 | Not yet verified                                                                                                                                                                                                                                          |
+| VRAM telemetry                                              | Runtime reported 5.34 GiB expert cache + 820 MiB MTP allocation + 57.0 MiB verify buffers; the run-boundary `nvidia-smi` snapshots were 662 MiB used / 11,349 MiB free / 12,282 MiB total before and after. No in-run peak `nvidia-smi` sample was saved. |
 
 **Memory terminology:** The runs report 20.00 **GiB of resident host RAM** for expert tiers, with page-locking refused and 20,479 MiB held through working-set minimum plus `VirtualLock`. This is **system memory**, **not VRAM**. The runtime also reports 0.64 GiB of pinned host RAM for KV streaming.
 
@@ -62,12 +62,12 @@ The operator's workflow ran separate sequential `strata.exe` processes and the a
 
 The primary E4/S24 rows below are **validated against archived raw telemetry**; comparison rows remain historical session records unless explicitly marked otherwise. See [transcribed-runs.csv](transcribed-runs.csv) for the per-row origin label.
 
-| Test phase / configuration | Accepted decode tok/s, each run | n | Median | Mean | Interpretation |
-| --- | --- | ---: | ---: | ---: | --- |
-| Later E/S sweep: E4/S24 | 48.23, 47.98, 49.44, 48.83, 46.92 | 5 | **48.23** | 48.28 | Best observed candidate in this sweep, **not promoted** |
-| Later E/S sweep: E5/S32 | 47.32, 48.23, 49.37, 46.57, 46.84 | 5 | 47.32 | 47.67 | Comparison candidate |
-| Earlier adaptive sweep: E4/S32 | 46.71, 46.39, 48.97 | 3 | 46.71 | 47.36 | Different optimization phase; do not combine with later sweep |
-| Earlier adaptive sweep: E8/S96 | 46.24, 44.97, 46.92 | 3 | 46.24 | 46.04 | Earlier phase only |
+| Test phase / configuration     | Accepted decode tok/s, each run   |   n |    Median |  Mean | Interpretation                                                |
+| ------------------------------ | --------------------------------- | --: | --------: | ----: | ------------------------------------------------------------- |
+| Later E/S sweep: E4/S24        | 48.23, 47.98, 49.44, 48.83, 46.92 |   5 | **48.23** | 48.28 | Best observed candidate in this sweep, **not promoted**       |
+| Later E/S sweep: E5/S32        | 47.32, 48.23, 49.37, 46.57, 46.84 |   5 |     47.32 | 47.67 | Comparison candidate                                          |
+| Earlier adaptive sweep: E4/S32 | 46.71, 46.39, 48.97               |   3 |     46.71 | 47.36 | Different optimization phase; do not combine with later sweep |
+| Earlier adaptive sweep: E8/S96 | 46.24, 44.97, 46.92               |   3 |     46.24 | 46.04 | Earlier phase only                                            |
 
 A separately maintained `CURRENT_BEST` reference is now verified as **45.94, 47.22, 50.04, 47.76, 49.37 tok/s** with median **47.76 tok/s (n=5)** from its archived final-audit records. Its five-point vector is kept in [provenance.json](provenance.json), not added as extra CSV rows. E4/S24's median advantage is **+0.98%** relative to that reference, below the campaign's **+1% promotion rule**. The control configuration remained E4/S32; it is incorrect to announce E4/S24 as a promoted production winner.
 

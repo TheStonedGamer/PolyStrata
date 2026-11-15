@@ -71,16 +71,16 @@ generated in ... ms (N tok/s)`), not total request time.
 
 Decode, IQ3_S, node-0 binding, calibrated settings (`--pcie-frac 0.20 --spec-min-p 0.70`):
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| cold start, first request | 31 | 0 | 512 | 1 | 54.2 | 67.1 | 0.57 |
-| warm, requests 2-3 (before calibration) | 31 | 24 | 512 | 2 | 70.5-83.9 | 89.0 (87.0-91.1) | 0.08-0.10 |
-| warm, A: `--cpunodebind=0 --membind=0` | 31 | 24 | 512 | 5 | not measured | 94.9 (93.7-95.9) | not measured |
-| warm, B: `--interleave=all` (35 workers) | 31 | 24 | 512 | 5 | not measured | 98.8 (95.9-100.6) | not measured |
-| warm, C: no numactl | 31 | 24 | 512 | 5 | not measured | 90.1 (88.2-93.4) | not measured |
-| long prompt, A | ~5,000 | 0 | 32 | 5 | 1,304 (1,296-1,308) | not measured | ~3.8 |
-| long prompt, B | ~5,000 | 0 | 32 | 5 | 1,239 (1,233-1,243) | not measured | ~4.0 |
-| long prompt, C | ~5,000 | 0 | 32 | 5 | 1,268 (1,262-1,272) | not measured | ~3.9 |
+| Configuration                            | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ---------------------------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| cold start, first request                |                   31 |             0 |              512 |    1 | 54.2                          | 67.1                          | 0.57                          |
+| warm, requests 2-3 (before calibration)  |                   31 |            24 |              512 |    2 | 70.5-83.9                     | 89.0 (87.0-91.1)              | 0.08-0.10                     |
+| warm, A: `--cpunodebind=0 --membind=0`   |                   31 |            24 |              512 |    5 | not measured                  | 94.9 (93.7-95.9)              | not measured                  |
+| warm, B: `--interleave=all` (35 workers) |                   31 |            24 |              512 |    5 | not measured                  | 98.8 (95.9-100.6)             | not measured                  |
+| warm, C: no numactl                      |                   31 |            24 |              512 |    5 | not measured                  | 90.1 (88.2-93.4)              | not measured                  |
+| long prompt, A                           |               ~5,000 |             0 |               32 |    5 | 1,304 (1,296-1,308)           | not measured                  | ~3.8                          |
+| long prompt, B                           |               ~5,000 |             0 |               32 |    5 | 1,239 (1,233-1,243)           | not measured                  | ~4.0                          |
+| long prompt, C                           |               ~5,000 |             0 |               32 |    5 | 1,268 (1,262-1,272)           | not measured                  | ~3.9                          |
 
 Decode expert-cache hit rate: 82.4% on the cold first request, 90.6-92.3% warm (all three NUMA
 placements within 0.1 pt of each other). Draft acceptance 77-85%.
@@ -93,11 +93,11 @@ binding), 36 s (default), 42 s (interleave).
 
 `--calibrate` sweep (its own cold-cache numbers, vision off, node-0 binding):
 
-| Setting | Values tried (tok/s) | Kept |
-| --- | --- | --- |
-| `--pcie-frac` | 0.00: 63.1, **0.20: 65.6**, 0.34 (auto from probe): 64.8, 0.35: 65.5, 0.55 (default): 58.3, 0.75: 51.8 | 0.20 |
-| `--spec-min-p` | 0.30: 63.9, 0.50 (default): 64.9, **0.70: 70.9** | 0.70 |
-| `--pool-workers` | **17: 66.8**, 11: 62.1, 8: 57.0 | 17 (default = node-0 physical cores minus 1) |
+| Setting          | Values tried (tok/s)                                                                                   | Kept                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `--pcie-frac`    | 0.00: 63.1, **0.20: 65.6**, 0.34 (auto from probe): 64.8, 0.35: 65.5, 0.55 (default): 58.3, 0.75: 51.8 | 0.20                                         |
+| `--spec-min-p`   | 0.30: 63.9, 0.50 (default): 64.9, **0.70: 70.9**                                                       | 0.70                                         |
+| `--pool-workers` | **17: 66.8**, 11: 62.1, 8: 57.0                                                                        | 17 (default = node-0 physical cores minus 1) |
 
 Takeaways: on PCIe 3.0 the default 0.55 PCIe share costs 11%; `--spec-min-p 0.70` was the largest
 single gain (+9%); more CPU workers kept helping up to all 17 cores of the socket, but the second

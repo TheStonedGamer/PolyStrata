@@ -36,15 +36,10 @@
   "tokenizer": "/m/packs/iq3_s/tokenizer",
   "model_name": "strata-split",
   "log": "/bench/split-prs-kc-dec/engine.log",
-  "lib_dirs": [
-    "/opt/rocm/lib"
-  ],
+  "lib_dirs": ["/opt/rocm/lib"],
   "port": 8080,
   "backend": "hip",
-  "gpu": [
-    1,
-    0
-  ],
+  "gpu": [1, 0],
   "gpus_asked": true,
   "layer_split": "auto",
   "env": {

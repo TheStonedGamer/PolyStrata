@@ -9,6 +9,7 @@ The real vocabulary comes from $STRATA_TOKENIZER (a pack's tokenizer/ directory)
 tests that need it are skipped without one.  The chat template's USER_DEFINED tokens (`<think>`, `<tool_call>`,
 ...) are added to the llama.cpp vocabulary, which does not have them, as the pack's has.
 """
+
 from __future__ import annotations
 
 import json
@@ -23,12 +24,25 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 import strata_tokenizer as ST  # noqa: E402
 
-ADDED = ["<think>", "</think>", "<tool_call>", "</tool_call>", "<tool_response>", "</tool_response>",
-         "<|vision_start|>", "<|image_pad|>", "<|vision_end|>"]
+ADDED = [
+    "<think>",
+    "</think>",
+    "<tool_call>",
+    "</tool_call>",
+    "<tool_response>",
+    "</tool_response>",
+    "<|vision_start|>",
+    "<|image_pad|>",
+    "<|vision_end|>",
+]
 
 
 def vocab_gguf() -> Path | None:
-    cands = [os.environ.get("STRATA_GGUF_PY"), ROOT / "third_party" / "llama.cpp" / "gguf-py", "/opt/llama.cpp/gguf-py"]
+    cands = [
+        os.environ.get("STRATA_GGUF_PY"),
+        ROOT / "third_party" / "llama.cpp" / "gguf-py",
+        "/opt/llama.cpp/gguf-py",
+    ]
     for c in cands:
         if c and (Path(c).parent / "models" / "ggml-vocab-qwen35.gguf").is_file():
             return Path(c).parent / "models" / "ggml-vocab-qwen35.gguf"
@@ -43,8 +57,11 @@ def load_tokenizer():
         tokens = [None] * len(vocab)
         for s, i in vocab.items():
             tokens[i] = s
-        return ST.Tokenizer(tokens, (t / "merges.txt").read_text(encoding="utf-8").split("\n"),
-                            json.loads((t / "token_type.json").read_text()))
+        return ST.Tokenizer(
+            tokens,
+            (t / "merges.txt").read_text(encoding="utf-8").split("\n"),
+            json.loads((t / "token_type.json").read_text()),
+        )
     path = vocab_gguf()
     return None if path is None else gguf_tokenizer(path)
 
@@ -52,8 +69,12 @@ def load_tokenizer():
 def gguf_tokenizer(path):
     """llama.cpp's qwen35 vocabulary with the template's added tokens: the one its test vectors were made with."""
     from gguf_reader import GGUFFile
+
     md = GGUFFile(path).metadata
-    tokens, types = list(md["tokenizer.ggml.tokens"]), list(md["tokenizer.ggml.token_type"])
+    tokens, types = (
+        list(md["tokenizer.ggml.tokens"]),
+        list(md["tokenizer.ggml.token_type"]),
+    )
     for s in ADDED:
         if s not in tokens:
             tokens.append(s)
@@ -67,15 +88,52 @@ def byte_tokenizer(specials: list[str]) -> ST.Tokenizer:
     return ST.Tokenizer(tokens, [], [1] * 256 + [3] * len(specials))
 
 
-WORDS = ["the", "tokenizer", " ", "  ", "\n", "\n\n", "\t", "def", "f(x):", "return", "x", "==", "->", "café",
-         "你好", "\U0001f600", "é", "1234", "don't", "I'm", "<|im_", "<think", "</", "tool", "_call>",
-         " ", "\r\n", "Hello,", "world!", "<", ">", "|", "      ", "x" * 70]
+WORDS = [
+    "the",
+    "tokenizer",
+    " ",
+    "  ",
+    "\n",
+    "\n\n",
+    "\t",
+    "def",
+    "f(x):",
+    "return",
+    "x",
+    "==",
+    "->",
+    "café",
+    "你好",
+    "\U0001f600",
+    "é",
+    "1234",
+    "don't",
+    "I'm",
+    "<|im_",
+    "<think",
+    "</",
+    "tool",
+    "_call>",
+    " ",
+    "\r\n",
+    "Hello,",
+    "world!",
+    "<",
+    ">",
+    "|",
+    "      ",
+    "x" * 70,
+]
 
 
 def random_text(rnd: random.Random, n: int, specials=()) -> str:
     parts = []
     for _ in range(n):
-        parts.append(rnd.choice(WORDS) if not specials or rnd.random() > 0.05 else rnd.choice(specials))
+        parts.append(
+            rnd.choice(WORDS)
+            if not specials or rnd.random() > 0.05
+            else rnd.choice(specials)
+        )
         if rnd.random() < 0.5:
             parts.append(" ")
     return "".join(parts)
@@ -86,18 +144,46 @@ def conversation_prompts(template, rnd: random.Random) -> list[tuple[str, str]]:
     use tools, send images, change the start of the prompt, edit an earlier turn, send a shorter conversation, and
     interleave with each other: (what happens, prompt)."""
     out: list[tuple[str, str]] = []
-    specials = ["<|im_start|>", "<|im_end|>", "<think>", "</think>", "<tool_call>", "</tool_response>"]
-    weather = [{"type": "function", "function": {"name": "get_weather", "description": "Get the weather",
-                                                  "parameters": {"type": "object", "properties": {
-                                                      "city": {"type": "string"}}, "required": ["city"]}}}]
+    specials = [
+        "<|im_start|>",
+        "<|im_end|>",
+        "<think>",
+        "</think>",
+        "<tool_call>",
+        "</tool_response>",
+    ]
+    weather = [
+        {
+            "type": "function",
+            "function": {
+                "name": "get_weather",
+                "description": "Get the weather",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"city": {"type": "string"}},
+                    "required": ["city"],
+                },
+            },
+        }
+    ]
 
     def add(what, msgs, tools=None, **kw):
         out.append((what, template.render(msgs, tools=tools, **kw)))
 
     # several turns, with unicode, a literal special token inside the text, and reasoning kept or not
-    msgs = [{"role": "system", "content": "Be brief. Réponds en français si on te parle en français."}]
+    msgs = [
+        {
+            "role": "system",
+            "content": "Be brief. Réponds en français si on te parle en français.",
+        }
+    ]
     for turn in range(6):
-        msgs.append({"role": "user", "content": random_text(rnd, 60, specials) + " é你\U0001f600 " * turn})
+        msgs.append(
+            {
+                "role": "user",
+                "content": random_text(rnd, 60, specials) + " é你\U0001f600 " * turn,
+            }
+        )
         add(f"turn {turn}", msgs)
         answer = {"role": "assistant", "content": random_text(rnd, 30)}
         if turn % 2:
@@ -108,24 +194,47 @@ def conversation_prompts(template, rnd: random.Random) -> list[tuple[str, str]]:
     # tools: definitions, a call, its response, then a following turn
     tmsgs = [{"role": "user", "content": "Weather in Oslo?"}]
     add("tools 1", tmsgs, weather)
-    tmsgs += [{"role": "assistant", "content": "", "tool_calls": [{"type": "function", "function": {
-        "name": "get_weather", "arguments": {"city": "Oslo"}}}]},
-        {"role": "tool", "content": "{\"temp\": 3}", "name": "get_weather"}]
+    tmsgs += [
+        {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {
+                    "type": "function",
+                    "function": {"name": "get_weather", "arguments": {"city": "Oslo"}},
+                }
+            ],
+        },
+        {"role": "tool", "content": '{"temp": 3}', "name": "get_weather"},
+    ]
     add("tools 2", tmsgs, weather)
-    tmsgs += [{"role": "assistant", "content": "3 degrees."}, {"role": "user", "content": "And in Bergen? " * 20}]
+    tmsgs += [
+        {"role": "assistant", "content": "3 degrees."},
+        {"role": "user", "content": "And in Bergen? " * 20},
+    ]
     add("tools 3", tmsgs, weather)
 
     # images: one per user turn, the placeholder tokens are specials
     imsgs = []
     for turn in range(3):
-        imsgs.append({"role": "user", "content": [{"type": "image", "source": f"img{turn}"},
-                                                   {"type": "text", "text": f"What is on picture {turn}?"}]})
+        imsgs.append(
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image", "source": f"img{turn}"},
+                    {"type": "text", "text": f"What is on picture {turn}?"},
+                ],
+            }
+        )
         add(f"images {turn}", imsgs)
         imsgs.append({"role": "assistant", "content": "A cat."})
 
     # the start of the prompt changes (a thinking level, a system message), then the old conversation grows again
     add("effort changed", grown, reasoning_effort="low")
-    add("system changed", [dict(grown[0], content=grown[0]["content"] + " Be kind.")] + grown[1:])
+    add(
+        "system changed",
+        [dict(grown[0], content=grown[0]["content"] + " Be kind.")] + grown[1:],
+    )
     grown.append({"role": "user", "content": "one more question"})
     add("grown again", grown)
 
@@ -145,15 +254,25 @@ class Oracle(unittest.TestCase):
     def test_llama_cpp_vectors(self):
         path = vocab_gguf()
         if path is None or not path.with_suffix(".gguf.inp").is_file():
-            self.skipTest("llama.cpp's ggml-vocab-qwen35.gguf test vectors are not here")
-        tk = gguf_tokenizer(path)                  # not $STRATA_TOKENIZER: the vectors belong to this vocabulary
-        inp = path.with_suffix(".gguf.inp").read_text(encoding="utf-8").split("\n__ggml_vocab_test__\n")
+            self.skipTest(
+                "llama.cpp's ggml-vocab-qwen35.gguf test vectors are not here"
+            )
+        tk = gguf_tokenizer(
+            path
+        )  # not $STRATA_TOKENIZER: the vectors belong to this vocabulary
+        inp = (
+            path.with_suffix(".gguf.inp")
+            .read_text(encoding="utf-8")
+            .split("\n__ggml_vocab_test__\n")
+        )
         out = path.with_suffix(".gguf.out").read_text(encoding="utf-8").split("\n")
         n = 0
         for text, want in zip(inp, out):
             if text.endswith("\n__ggml_vocab_test__"):
-                text = text[:-len("\n__ggml_vocab_test__")]
-            self.assertEqual(tk.encode(text), [int(x) for x in want.split()], repr(text[:40]))
+                text = text[: -len("\n__ggml_vocab_test__")]
+            self.assertEqual(
+                tk.encode(text), [int(x) for x in want.split()], repr(text[:40])
+            )
             n += 1
         self.assertGreater(n, 40)
 
@@ -163,15 +282,23 @@ class Marks(unittest.TestCase):
     def setUpClass(cls):
         cls.tk = load_tokenizer()
         if cls.tk is None:
-            raise unittest.SkipTest("no tokenizer (set STRATA_TOKENIZER or STRATA_GGUF_PY)")
+            raise unittest.SkipTest(
+                "no tokenizer (set STRATA_TOKENIZER or STRATA_GGUF_PY)"
+            )
 
     def test_marks(self):
         text = "a<|im_start|>user\nhi<|im_end|>\n<think>\n"
         ids, marks = self.tk.encode_marked(text, parse_special=True)
         self.assertEqual(ids, self.tk.encode(text, parse_special=True))
-        self.assertEqual([m[0] for m in marks], [text.index("user"), text.index("<|im_end|>") + len("<|im_end|>"),
-                                                  len(text) - 1])
-        for end, n in marks:                            # each mark: the ids of the text up to it
+        self.assertEqual(
+            [m[0] for m in marks],
+            [
+                text.index("user"),
+                text.index("<|im_end|>") + len("<|im_end|>"),
+                len(text) - 1,
+            ],
+        )
+        for end, n in marks:  # each mark: the ids of the text up to it
             self.assertEqual(ids[:n], self.tk.encode(text[:end], parse_special=True))
 
 
@@ -182,17 +309,22 @@ class Prompts(unittest.TestCase):
     def setUpClass(cls):
         cls.tk = load_tokenizer()
         if cls.tk is None:
-            raise unittest.SkipTest("no tokenizer (set STRATA_TOKENIZER or STRATA_GGUF_PY)")
+            raise unittest.SkipTest(
+                "no tokenizer (set STRATA_TOKENIZER or STRATA_GGUF_PY)"
+            )
         from serve.frontend import ChatTemplate
+
         cls.template = ChatTemplate(ROOT / "serve" / "chat_template.jinja")
 
     def check(self, enc, text):
         self.assertEqual(enc.encode(text), self.tk.encode(text, parse_special=True))
 
     def test_chat_golden(self):
-        cases = json.loads((ROOT / "serve" / "chat_golden.json").read_text(encoding="utf-8"))
+        cases = json.loads(
+            (ROOT / "serve" / "chat_golden.json").read_text(encoding="utf-8")
+        )
         enc = ST.PromptEncoder(self.tk)
-        for c in cases + cases:                         # the second round finds its own earlier prompts
+        for c in cases + cases:  # the second round finds its own earlier prompts
             if c.get("rendered"):
                 with self.subTest(case=c["name"]):
                     self.check(enc, c["rendered"])
@@ -200,7 +332,9 @@ class Prompts(unittest.TestCase):
     def test_conversations(self):
         for seed in range(3):
             prompts = conversation_prompts(self.template, random.Random(seed))
-            wants = [self.tk.encode(prompt, parse_special=True) for _, prompt in prompts]
+            wants = [
+                self.tk.encode(prompt, parse_special=True) for _, prompt in prompts
+            ]
             for keep in (1, 2, 4):
                 enc = ST.PromptEncoder(self.tk, keep=keep)
                 for (what, prompt), want in zip(prompts, wants):
@@ -217,14 +351,27 @@ class Prompts(unittest.TestCase):
             if turn:
                 self.assertGreater(enc.last_reused, len(prev) - 100)
             prev = prompt
-            msgs += [{"role": "assistant", "content": f"answer {turn}"}, {"role": "user", "content": f"question {turn}"}]
+            msgs += [
+                {"role": "assistant", "content": f"answer {turn}"},
+                {"role": "user", "content": f"question {turn}"},
+            ]
 
     def test_prefix_of_an_earlier_prompt_and_unrelated_prompts(self):
         enc = ST.PromptEncoder(self.tk, keep=2)
         a = self.template.render([{"role": "user", "content": "first question " * 50}])
         b = self.template.render([{"role": "user", "content": "another conversation"}])
         c = self.template.render([{"role": "user", "content": "a third one"}])
-        for text in (a, a[:len(a) // 2], b, c, a, a + "tail", "", "<|im_end|>", "<|im_end|><|im_end|>x"):
+        for text in (
+            a,
+            a[: len(a) // 2],
+            b,
+            c,
+            a,
+            a + "tail",
+            "",
+            "<|im_end|>",
+            "<|im_end|><|im_end|>x",
+        ):
             with self.subTest(text=text[:30]):
                 self.check(enc, text)
 
@@ -233,20 +380,35 @@ class Prompts(unittest.TestCase):
         a = self.template.render([{"role": "user", "content": "first question " * 50}])
         enc.encode(a)
         kept = list(enc.entries)
-        for text in (a + "<|im_start|>user\nand a follow-up<|im_end|>\n", a[:len(a) // 2], "<|im_end|>x",
-                     self.template.render([{"role": "user", "content": "another conversation"}])):
+        for text in (
+            a + "<|im_start|>user\nand a follow-up<|im_end|>\n",
+            a[: len(a) // 2],
+            "<|im_end|>x",
+            self.template.render([{"role": "user", "content": "another conversation"}]),
+        ):
             with self.subTest(text=text[:30]):
-                self.assertEqual(enc.encode(text, store=False), self.tk.encode(text, parse_special=True))
-                self.assertTrue(enc.entries == kept, "a read-only encode wrote an entry")
-        self.assertEqual(enc.encode(a + "tail", store=False), self.tk.encode(a + "tail", parse_special=True))
+                self.assertEqual(
+                    enc.encode(text, store=False),
+                    self.tk.encode(text, parse_special=True),
+                )
+                self.assertTrue(
+                    enc.entries == kept, "a read-only encode wrote an entry"
+                )
+        self.assertEqual(
+            enc.encode(a + "tail", store=False),
+            self.tk.encode(a + "tail", parse_special=True),
+        )
         self.assertGreater(enc.last_reused, len(a) // 2)
 
     def test_the_returned_ids_are_the_callers(self):
         enc = ST.PromptEncoder(self.tk)
-        text = "<|im_start|>user\nhi<|im_end|>\n" + "and a tail longer than the look-ahead margin. " * 3
+        text = (
+            "<|im_start|>user\nhi<|im_end|>\n"
+            + "and a tail longer than the look-ahead margin. " * 3
+        )
         want = self.tk.encode(text, parse_special=True)
         got = enc.encode(text)
-        got[0] = -1                                     # inside the part the next call takes from this one
+        got[0] = -1  # inside the part the next call takes from this one
         got.append(-1)
         self.assertEqual(enc.encode(text), want)
         self.assertGreater(enc.last_reused, 0)
@@ -261,16 +423,25 @@ class Margin(unittest.TestCase):
         enc = ST.PromptEncoder(tk)
         first = "x<|a|>y" + "<|a|>" * 3 + "q"
         self.assertEqual(enc.encode(first), tk.encode(first, parse_special=True))
-        second = "x<|a|>y" + "<|a|>" * 3 + "zz"             # shares everything up to the last <|a|>
+        second = (
+            "x<|a|>y" + "<|a|>" * 3 + "zz"
+        )  # shares everything up to the last <|a|>
         got = enc.encode(second)
         self.assertEqual(got, tk.encode(second, parse_special=True))
         self.assertEqual(got[-1], tk.special_tokens["<|a|>zz"])
-        self.assertGreater(enc.last_reused, 0)              # the earlier boundaries were still reused
+        self.assertGreater(
+            enc.last_reused, 0
+        )  # the earlier boundaries were still reused
 
     def test_literal_ending_inside_another(self):
         tk = byte_tokenizer(["<|a|>", "b<|a|>c"])
         enc = ST.PromptEncoder(tk)
-        for text in ("zzb<|a|>d", "zzb<|a|>c", "zzb<|a|>cz<|a|>", "zzb<|a|>cz<|a|>b<|a|>c"):
+        for text in (
+            "zzb<|a|>d",
+            "zzb<|a|>c",
+            "zzb<|a|>cz<|a|>",
+            "zzb<|a|>cz<|a|>b<|a|>c",
+        ):
             with self.subTest(text=text):
                 self.assertEqual(enc.encode(text), tk.encode(text, parse_special=True))
 
@@ -280,17 +451,26 @@ class Margin(unittest.TestCase):
 
         def word(lo, hi):
             return "".join(rnd.choice("<|ab>") for _ in range(rnd.randint(lo, hi)))
+
         for trial in range(60):
             a, b = word(2, 4), word(2, 4)
             lits = sorted({a, a + word(1, 3), b, word(1, 2) + b + word(0, 2)})
             tk = byte_tokenizer(lits)
             enc = ST.PromptEncoder(tk, keep=3)
-            pieces = lits + [x[:rnd.randint(1, len(x))] for x in lits] + ["x", "y", "a", "|"]
+            pieces = (
+                lits
+                + [x[: rnd.randint(1, len(x))] for x in lits]
+                + ["x", "y", "a", "|"]
+            )
             base = "".join(rnd.choice(pieces) for _ in range(60))
             for _ in range(30):
                 cut = rnd.randint(0, len(base))
-                text = base[:cut] + "".join(rnd.choice(pieces) for _ in range(rnd.randint(0, 6)))
-                self.assertEqual(enc.encode(text), tk.encode(text, parse_special=True), (lits, text))
+                text = base[:cut] + "".join(
+                    rnd.choice(pieces) for _ in range(rnd.randint(0, 6))
+                )
+                self.assertEqual(
+                    enc.encode(text), tk.encode(text, parse_special=True), (lits, text)
+                )
                 if rnd.random() < 0.3:
                     base = text + base[cut:]
 
@@ -301,13 +481,12 @@ class CommonPrefix(unittest.TestCase):
         for _ in range(500):
             a = "".join(rnd.choice("ab") for _ in range(rnd.randint(0, 9000)))
             k = rnd.randint(0, len(a))
-            b = a[:k] + rnd.choice(["", "c", "cd"]) + a[k:k + rnd.randint(0, 50)]
+            b = a[:k] + rnd.choice(["", "c", "cd"]) + a[k : k + rnd.randint(0, 50)]
             want = 0
             while want < min(len(a), len(b)) and a[want] == b[want]:
                 want += 1
             self.assertEqual(ST.common_prefix_len(a, b), want)
             self.assertEqual(ST.common_prefix_len(b, a), want)
-
 
 
 def toy() -> ST.Tokenizer:
@@ -324,8 +503,23 @@ def toy() -> ST.Tokenizer:
 class PieceCache(unittest.TestCase):
     def test_same_ids_cold_warm_and_off(self):
         rng = random.Random(7)
-        words = ["the", "and", "in", "on", "there", "other", "x" * 70, "你好", "def", "return", "\n\n", "  "]
-        text = "".join(rng.choice(words) + rng.choice([" ", "", "\n", "\t"]) for _ in range(3000))
+        words = [
+            "the",
+            "and",
+            "in",
+            "on",
+            "there",
+            "other",
+            "x" * 70,
+            "你好",
+            "def",
+            "return",
+            "\n\n",
+            "  ",
+        ]
+        text = "".join(
+            rng.choice(words) + rng.choice([" ", "", "\n", "\t"]) for _ in range(3000)
+        )
         a = toy()
         a.PIECE_CACHE_MAX = 0
         want = a.encode(text)
@@ -368,7 +562,9 @@ class ByteCache(unittest.TestCase):
         a, b = ST.Tokenizer(tokens, []), ST.Tokenizer(tokens[::-1], [])
         text = "the café 日本語 🙂\n"
         for t in (a, b, a, b):
-            expected = [t.ids[ST.BYTE_TO_UNICODE[byte]] for byte in text.encode("utf-8")]
+            expected = [
+                t.ids[ST.BYTE_TO_UNICODE[byte]] for byte in text.encode("utf-8")
+            ]
             self.assertEqual(t.encode(text), expected)
             self.assertEqual(t.decode(expected, errors="strict"), text)
         self.assertEqual(a.token_bytes(0), b"\x00")
@@ -377,9 +573,11 @@ class ByteCache(unittest.TestCase):
     def test_shared_tokenizer_concurrent_first_decode(self):
         import threading
         from concurrent.futures import ThreadPoolExecutor
+
         t = toy()
         texts = ["café", "日本語", "🙂\r\n", "\x00plain"]
         barrier = threading.Barrier(len(texts))
+
         def decode(text):
             ids = list(text.encode("utf-8"))
             barrier.wait(timeout=5)
@@ -387,6 +585,7 @@ class ByteCache(unittest.TestCase):
                 if t.decode(ids, errors="strict") != text:
                     raise AssertionError("concurrent decode changed the text")
             return text
+
         with ThreadPoolExecutor(len(texts)) as pool:
             self.assertEqual(list(pool.map(decode, texts)), texts)
 

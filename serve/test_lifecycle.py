@@ -1,4 +1,5 @@
 """Model discovery, on-demand loading and safe unloading over the actual HTTP API."""
+
 import json
 import io
 import os
@@ -11,7 +12,15 @@ from pathlib import Path
 from unittest import mock
 
 from serve.frontend import ChatTemplate
-from serve.server import ByteTokenizer, EngineDied, EngineStuck, MockEngine, Service, StrataEngine, serve
+from serve.server import (
+    ByteTokenizer,
+    EngineDied,
+    EngineStuck,
+    MockEngine,
+    Service,
+    StrataEngine,
+    serve,
+)
 
 
 class ResidentEngine(StrataEngine):
@@ -53,14 +62,20 @@ class Lifecycle(unittest.TestCase):
                 read_fd, write_fd = os.pipe()
                 stdin = os.fdopen(write_fd, "w")
                 self.addCleanup(stdin.close)
-                os.close(read_fd)                       # the engine's end of the pipe is already gone
-                stdin.write("pending")                  # buffered: flush() and close() will hit the broken pipe
+                os.close(read_fd)  # the engine's end of the pipe is already gone
+                stdin.write(
+                    "pending"
+                )  # buffered: flush() and close() will hit the broken pipe
                 proc = mock.Mock(stdin=stdin, stdout=io.StringIO())
                 self.addCleanup(proc.stdout.close)
                 proc.poll.side_effect = [None if running else 0, 0]
                 engine.proc, engine.pump, engine.log = proc, mock.Mock(), io.StringIO()
                 self.addCleanup(engine.log.close)
-                engine.ended, engine.progress, engine.last = False, (1, 2), {"generated": 1}
+                engine.ended, engine.progress, engine.last = (
+                    False,
+                    (1, 2),
+                    {"generated": 1},
+                )
 
                 engine.close()
 
@@ -79,7 +94,7 @@ class Lifecycle(unittest.TestCase):
                     proc.terminate.assert_not_called()
                     proc.wait.assert_not_called()
                 proc.kill.assert_not_called()
-                engine.close()                          # repeated cleanup is harmless
+                engine.close()  # repeated cleanup is harmless
 
     def test_close_sends_eof_before_waiting_for_windows_reader(self):
         engine = StrataEngine("missing-executable", [], lazy=True)
@@ -119,7 +134,9 @@ class Lifecycle(unittest.TestCase):
         self.assertIsNone(engine.proc)
 
     def test_native_lazy_constructor_does_not_start_a_process(self):
-        engine = StrataEngine("missing-executable", ["--max-context", "16384"], lazy=True)
+        engine = StrataEngine(
+            "missing-executable", ["--max-context", "16384"], lazy=True
+        )
         self.assertFalse(engine.alive())
         self.assertEqual(engine.max_context, 16384)
         self.assertIsNone(engine.exit_code())
@@ -128,7 +145,11 @@ class Lifecycle(unittest.TestCase):
     def setUp(self):
         tok = ByteTokenizer()
         self.engine = ResidentEngine(tok)
-        self.svc = Service(self.engine, tok, ChatTemplate(Path(__file__).parent / "chat_template.jinja"))
+        self.svc = Service(
+            self.engine,
+            tok,
+            ChatTemplate(Path(__file__).parent / "chat_template.jinja"),
+        )
         self.httpd = serve(self.svc, port=0)
         self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
 
@@ -137,23 +158,34 @@ class Lifecycle(unittest.TestCase):
         self.httpd.server_close()
 
     def request(self, path, body=None, headers=None):
-        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode() if body is not None else None,
-                                     headers={"Content-Type": "application/json", **(headers or {})})
+        req = urllib.request.Request(
+            self.base + path,
+            data=json.dumps(body).encode() if body is not None else None,
+            headers={"Content-Type": "application/json", **(headers or {})},
+        )
         try:
             response = urllib.request.urlopen(req, timeout=10)
         except urllib.error.HTTPError as error:
             response = error
         with response:
             data = response.read().decode()
-            return response.status, data if "event-stream" in response.headers.get("Content-Type", "") else json.loads(data)
+            return response.status, data if "event-stream" in response.headers.get(
+                "Content-Type", ""
+            ) else json.loads(data)
 
     def test_discover_chat_unload_and_stream_reload(self):
         self.assertEqual(self.request("/api/health")[1]["service"], "strata")
         self.assertFalse(self.request("/v1/status")[1]["loaded"])
-        self.assertEqual(self.request("/v1/models")[1]["data"][0]["status"]["value"], "unloaded")
+        self.assertEqual(
+            self.request("/v1/models")[1]["data"][0]["status"]["value"], "unloaded"
+        )
         self.assertTrue(self.request("/props")[1]["models_autoload"])
         self.assertEqual(self.engine.starts, 0)
-        chat = {"messages": [{"role": "user", "content": "Hello"}], "max_tokens": 32, "reasoning_effort": "none"}
+        chat = {
+            "messages": [{"role": "user", "content": "Hello"}],
+            "max_tokens": 32,
+            "reasoning_effort": "none",
+        }
         for _ in range(2):
             code, answer = self.request("/v1/chat/completions", chat)
             self.assertEqual(code, 200)
@@ -171,18 +203,33 @@ class Lifecycle(unittest.TestCase):
             self.assertEqual(self.request("/v1/unload", {})[0], 409)
         self.svc.api_key = "local-secret"
         self.assertEqual(self.request("/v1/unload", {})[0], 401)
-        self.assertEqual(self.request("/v1/unload", {}, {"Authorization": "Bearer local-secret",
-                                                        "Origin": "https://other.example"})[0], 403)
+        self.assertEqual(
+            self.request(
+                "/v1/unload",
+                {},
+                {
+                    "Authorization": "Bearer local-secret",
+                    "Origin": "https://other.example",
+                },
+            )[0],
+            403,
+        )
         self.assertEqual(self.engine.closes, 0)
         self.assertTrue(self.engine.loaded)
-        self.assertEqual(self.request("/v1/unload", {}, {"Authorization": "Bearer local-secret"})[0], 200)
+        self.assertEqual(
+            self.request("/v1/unload", {}, {"Authorization": "Bearer local-secret"})[0],
+            200,
+        )
 
     def test_an_engine_that_died_on_load_is_reported_as_such(self):
         # EngineDied is a RuntimeError: it keeps its own answer ("the next request restarts it")
         def died():
             raise EngineDied("the engine ended while it started")
+
         self.engine.restart = died
-        code, body = self.request("/v1/chat/completions", {"messages": [{"role": "user", "content": "Hello"}]})
+        code, body = self.request(
+            "/v1/chat/completions", {"messages": [{"role": "user", "content": "Hello"}]}
+        )
         self.assertEqual(code, 503)
         self.assertIn("the next request restarts it", body["error"]["message"])
 
@@ -199,7 +246,9 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(self.request("/v1/load", {})[0], 409)
         self.assertEqual(self.request("/v1/unload", {})[0], 409)
         self.assertEqual(self.engine.closes, 0)
-        self.assertEqual(self.request("/v1/load", {}, {"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(
+            self.request("/v1/load", {}, {"Content-Type": "text/plain"})[0], 415
+        )
 
 
 if __name__ == "__main__":

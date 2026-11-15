@@ -1,5 +1,6 @@
 """Tests for tools/strata_bench.py with a fake engine behind a real HTTP server: the suite runner, the redaction, the report
 writing and the comparison.  Light: no GPU, no PolyStrata server, a few seconds."""
+
 from __future__ import annotations
 
 import contextlib
@@ -25,12 +26,15 @@ def text_of(messages) -> str:
 class FakeStrata(ThreadingHTTPServer):
     """Speaks the parts of the PolyStrata API the benchmark reads.  The conversation cache is the longest common prefix with the
     previous prompt (4 characters = 1 token)."""
+
     daemon_threads = True
 
     def __init__(self, ctx=32768, fail_after=None):
         super().__init__(("127.0.0.1", 0), Handler)
         self.ctx, self.prev, self.requests, self.fail_after = ctx, "", 0, fail_after
-        self.tool_call_first = False    # an agent session's first turn answers with a tool call and no text
+        self.tool_call_first = (
+            False  # an agent session's first turn answers with a tool call and no text
+        )
         self.lock = threading.Lock()
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
@@ -60,15 +64,44 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/health":
             self.send_json({"status": "ok", "service": "strata", "loaded": True})
         elif self.path == "/v1/models":
-            self.send_json({"object": "list", "data": [{"id": "fake", "meta": {"n_ctx": s.ctx}}]})
+            self.send_json(
+                {"object": "list", "data": [{"id": "fake", "meta": {"n_ctx": s.ctx}}]}
+            )
         elif self.path == "/props":
-            self.send_json({"total_slots": 4, "model_alias": "fake-model", "build_info": "PolyStrata 9.9.9"})
+            self.send_json(
+                {
+                    "total_slots": 4,
+                    "model_alias": "fake-model",
+                    "build_info": "PolyStrata 9.9.9",
+                }
+            )
         elif self.path == "/v1/status":
-            self.send_json({"machine": {"gpu": {"name": "NVIDIA GeForce RTX 9999", "total_mib": 12288}, "ram": {"total_gib": 64.0}},
-                            "engine": "9.9.9", "vram": {"free_mib": 1000}})
+            self.send_json(
+                {
+                    "machine": {
+                        "gpu": {"name": "NVIDIA GeForce RTX 9999", "total_mib": 12288},
+                        "ram": {"total_gib": 64.0},
+                    },
+                    "engine": "9.9.9",
+                    "vram": {"free_mib": 1000},
+                }
+            )
         elif self.path == "/metrics":
-            self.send_json({"engine": {"version": "9.9.9", "max_context": s.ctx, "model_path": r"C:\Users\Someone\models\x.gguf"},
-                            "hardware_static": {"gpu_name": "NVIDIA GeForce RTX 9999", "cpu_name": "Fake CPU 9", "cores": 8, "threads": 16}})
+            self.send_json(
+                {
+                    "engine": {
+                        "version": "9.9.9",
+                        "max_context": s.ctx,
+                        "model_path": r"C:\Users\Someone\models\x.gguf",
+                    },
+                    "hardware_static": {
+                        "gpu_name": "NVIDIA GeForce RTX 9999",
+                        "cpu_name": "Fake CPU 9",
+                        "cores": 8,
+                        "threads": 16,
+                    },
+                }
+            )
         else:
             self.send_json({}, 404)
 
@@ -96,22 +129,58 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
         def chunk(delta, finish=None, **extra):
-            d = {"id": "x", "choices": [{"index": 0, "delta": delta, "finish_reason": finish}], **extra}
+            d = {
+                "id": "x",
+                "choices": [{"index": 0, "delta": delta, "finish_reason": finish}],
+                **extra,
+            }
             self.wfile.write(b"data: " + json.dumps(d).encode() + b"\n\n")
             self.wfile.flush()
+
         chunk({"role": "assistant"})
         call = s.tool_call_first and req.get("tools") and len(req["messages"]) == 2
         if call:
-            chunk({"tool_calls": [{"index": 0, "id": "call_1", "type": "function",
-                                   "function": {"name": "grep", "arguments": ""}}]})
-            chunk({"tool_calls": [{"index": 0, "function": {"arguments": "{\"pattern\": \".*\"}"}}]})
+            chunk(
+                {
+                    "tool_calls": [
+                        {
+                            "index": 0,
+                            "id": "call_1",
+                            "type": "function",
+                            "function": {"name": "grep", "arguments": ""},
+                        }
+                    ]
+                }
+            )
+            chunk(
+                {
+                    "tool_calls": [
+                        {"index": 0, "function": {"arguments": '{"pattern": ".*"}'}}
+                    ]
+                }
+            )
         else:
             for _ in range(gen):
                 chunk({"content": "word "})
-        chunk({}, "tool_calls" if call else "stop", usage={"prompt_tokens": prompt, "completion_tokens": gen, "total_tokens": prompt + gen,
-                                 "prompt_tokens_details": {"cached_tokens": cached}},
-              timings={"cache_n": cached, "prompt_n": prompt - cached, "prompt_ms": 100.0,
-                       "prompt_per_second": 1000.0 + n, "predicted_n": gen, "predicted_ms": 200.0, "predicted_per_second": 60.0})
+        chunk(
+            {},
+            "tool_calls" if call else "stop",
+            usage={
+                "prompt_tokens": prompt,
+                "completion_tokens": gen,
+                "total_tokens": prompt + gen,
+                "prompt_tokens_details": {"cached_tokens": cached},
+            },
+            timings={
+                "cache_n": cached,
+                "prompt_n": prompt - cached,
+                "prompt_ms": 100.0,
+                "prompt_per_second": 1000.0 + n,
+                "predicted_n": gen,
+                "predicted_ms": 200.0,
+                "predicted_per_second": 60.0,
+            },
+        )
         self.wfile.write(b"data: [DONE]\n\n")
 
 
@@ -121,19 +190,31 @@ class SuiteTests(unittest.TestCase):
         self.addCleanup(self.srv.stop)
 
     def suite(self, **kw):
-        return B.Suite(self.srv.base, "", kw.pop("ctx", 32768), kw.pop("runs", 3), False, log=lambda *a: None, **kw)
+        return B.Suite(
+            self.srv.base,
+            "",
+            kw.pop("ctx", 32768),
+            kw.pop("runs", 3),
+            False,
+            log=lambda *a: None,
+            **kw,
+        )
 
     def test_full_suite_shapes_and_medians(self):
         out = self.suite(want_clients=3).run()
         self.assertEqual(out["failures"], [])
         self.assertEqual(out["chat"]["decode_tps"]["median"], 60.0)
-        self.assertEqual(out["chat"]["decode_tps"]["n"], 9)                 # 3 questions x 3 runs
+        self.assertEqual(out["chat"]["decode_tps"]["n"], 9)  # 3 questions x 3 runs
         self.assertEqual(set(out["prompts"]), {"4K", "16K"})
         for v in out["prompts"].values():
             self.assertEqual(v["prompt_tps"]["n"], 3)
-            self.assertLess(v["reused_tokens"]["median"], v["prompt_tokens"]["median"] / 100)   # a fresh tag at the start: next to nothing reused
+            self.assertLess(
+                v["reused_tokens"]["median"], v["prompt_tokens"]["median"] / 100
+            )  # a fresh tag at the start: next to nothing reused
         p4, p16 = (out["prompts"][k]["prompt_tokens"]["median"] for k in ("4K", "16K"))
-        self.assertAlmostEqual(p16 / p4, 4, delta=0.6)                      # the sizes are calibrated, not guessed
+        self.assertAlmostEqual(
+            p16 / p4, 4, delta=0.6
+        )  # the sizes are calibrated, not guessed
         self.assertEqual(out["clients"]["clients"], 3)
         self.assertEqual(out["clients"]["errors"], 0)
         self.assertEqual(out["clients"]["rounds"][0]["tokens"], 3 * 12)
@@ -149,8 +230,12 @@ class SuiteTests(unittest.TestCase):
             self.assertGreater(t["reused_tokens"], 0)
             self.assertLess(t["read_tokens"], t["prompt_tokens"])
         self.assertGreater(ag["hit_pct"]["median"], 50)
-        self.assertLess(ag["reread_tokens"]["median"], ag["new_tokens"]["median"])      # new file text dominates, not re-reading
-        self.assertGreater(turns[-1]["prompt_tokens"], turns[1]["prompt_tokens"])    # the conversation grows
+        self.assertLess(
+            ag["reread_tokens"]["median"], ag["new_tokens"]["median"]
+        )  # new file text dominates, not re-reading
+        self.assertGreater(
+            turns[-1]["prompt_tokens"], turns[1]["prompt_tokens"]
+        )  # the conversation grows
 
     def test_a_turn_that_is_only_a_tool_call_is_an_answer(self):
         self.srv.tool_call_first = True
@@ -167,7 +252,7 @@ class SuiteTests(unittest.TestCase):
         self.assertIn("4K", out["prompts"])
         self.assertEqual(set(out["skipped"]), {"16K", "32K", "agent"})
         self.assertIn("below ~10K", out["skipped"]["agent"])
-        self.assertEqual(out["agent"], {})                                  # no request was sent for the agent session
+        self.assertEqual(out["agent"], {})  # no request was sent for the agent session
 
     def test_agent_runs_when_the_context_fits_it(self):
         out = self.suite(ctx=16384, runs=1).run()
@@ -175,7 +260,9 @@ class SuiteTests(unittest.TestCase):
         self.assertTrue(out["agent"]["sessions"])
 
     def test_failures_are_reported_not_hidden(self):
-        self.srv.fail_after = 3                  # warm-up and calibration succeed, then every request fails
+        self.srv.fail_after = (
+            3  # warm-up and calibration succeed, then every request fails
+        )
         out = self.suite(runs=1).run()
         self.assertTrue(out["failures"])
         self.assertTrue(all("HTTP 500" in f["error"] for f in out["failures"]))
@@ -186,16 +273,34 @@ class RedactionTests(unittest.TestCase):
     def test_paths_names_ips_and_keys(self):
         red = B.redactor(extra=["Jane Roe Laptop"], key="sk-secret-123456")
         user = os.environ.get("USERNAME") or os.environ.get("USER") or "tester"
-        cases = [r"C:\Users\someone_else\models\a.gguf", "/home/bob/strata/x.json", "/Users/alice/Library",
-                 "peer 192.168.1.20 and 10.0.0.7 and 100.101.102.103", "Authorization: Bearer abcdefghijkl12345",
-                 "key sk-secret-123456 here", "name Jane Roe Laptop"]
+        cases = [
+            r"C:\Users\someone_else\models\a.gguf",
+            "/home/bob/strata/x.json",
+            "/Users/alice/Library",
+            "peer 192.168.1.20 and 10.0.0.7 and 100.101.102.103",
+            "Authorization: Bearer abcdefghijkl12345",
+            "key sk-secret-123456 here",
+            "name Jane Roe Laptop",
+        ]
         text = red("\n".join(cases))
-        for s in ("someone_else", "bob", "alice", "192.168.1.20", "10.0.0.7", "100.101.102.103", "abcdefghijkl12345",
-                  "sk-secret-123456", "Jane Roe Laptop"):
+        for s in (
+            "someone_else",
+            "bob",
+            "alice",
+            "192.168.1.20",
+            "10.0.0.7",
+            "100.101.102.103",
+            "abcdefghijkl12345",
+            "sk-secret-123456",
+            "Jane Roe Laptop",
+        ):
             self.assertNotIn(s, text)
         self.assertIn("<user>", text)
         self.assertIn("<ip>", text)
-        self.assertEqual(red("127.0.0.1:8080 and version 0.1.40.3 and driver 32.0.15.7"), "127.0.0.1:8080 and version 0.1.40.3 and driver 32.0.15.7")
+        self.assertEqual(
+            red("127.0.0.1:8080 and version 0.1.40.3 and driver 32.0.15.7"),
+            "127.0.0.1:8080 and version 0.1.40.3 and driver 32.0.15.7",
+        )
         self.assertNotIn(str(B.ROOT), red(f"loading {B.ROOT / 'strata-x.json'}"))
         self.assertIn("<strata>", red(f"loading {B.ROOT / 'strata-x.json'}"))
         self.assertNotIn(str(Path.home()), red(f"in {Path.home() / 'data'}"))
@@ -209,9 +314,19 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(out["n"], 3)
 
     def test_config_view_drops_secrets_and_cuts_paths(self):
-        cfg = {"exe": r"C:\Users\me\PolyStrata\engine\strata.exe", "args": ["--native", "/home/me/models/m-IQ3_XXS.gguf", "--ctx", "65536"],
-               "api_key": "hunter2", "model_name": "Fake Model", "log": "/tmp/x.log", "port": 8080,
-               "env": {"STRATA_FOO": "/home/me/z", "PATH": "/usr/bin", "STRATA_TOKEN": "t"}}
+        cfg = {
+            "exe": r"C:\Users\me\PolyStrata\engine\strata.exe",
+            "args": ["--native", "/home/me/models/m-IQ3_XXS.gguf", "--ctx", "65536"],
+            "api_key": "hunter2",
+            "model_name": "Fake Model",
+            "log": "/tmp/x.log",
+            "port": 8080,
+            "env": {
+                "STRATA_FOO": "/home/me/z",
+                "PATH": "/usr/bin",
+                "STRATA_TOKEN": "t",
+            },
+        }
         v = B.config_view(cfg)
         self.assertEqual(v["exe"], "strata.exe")
         self.assertEqual(v["args"], ["--native", "m-IQ3_XXS.gguf", "--ctx", "65536"])
@@ -241,16 +356,26 @@ class MachineTests(unittest.TestCase):
             def read(self):
                 return {"mem_total": 12 << 30}
 
-        with mock.patch.object(B, "run_cmd", return_value=""), mock.patch.object(B.os, "name", "posix"), \
-                mock.patch.object(T, "_Amd", Card):
+        with (
+            mock.patch.object(B, "run_cmd", return_value=""),
+            mock.patch.object(B.os, "name", "posix"),
+            mock.patch.object(T, "_Amd", Card),
+        ):
             info = B.gpu_info_local()
-        self.assertEqual(info["gpus"], [{"name": "AMD Radeon RX 6700 XT", "vram_mib": 12288, "driver": None}])
-        self.assertEqual(B.gpu_slug({"gpu": [g["name"] for g in info["gpus"]]}), "rx-6700-xt")
+        self.assertEqual(
+            info["gpus"],
+            [{"name": "AMD Radeon RX 6700 XT", "vram_mib": 12288, "driver": None}],
+        )
+        self.assertEqual(
+            B.gpu_slug({"gpu": [g["name"] for g in info["gpus"]]}), "rx-6700-xt"
+        )
 
 
 class ReportTests(unittest.TestCase):
     def setUp(self):
-        p = mock.patch.object(B, "gpu_info_local", return_value={"gpus": []})     # the server's own GPU name, not this PC's
+        p = mock.patch.object(
+            B, "gpu_info_local", return_value={"gpus": []}
+        )  # the server's own GPU name, not this PC's
         p.start()
         self.addCleanup(p.stop)
 
@@ -268,16 +393,26 @@ class ReportTests(unittest.TestCase):
             name = dirs[0].name
             self.assertRegex(name, r"^\d{4}-\d\d-\d\d-community-rtx-9999")
             readme = (dirs[0] / "README.md").read_text(encoding="utf-8")
-            for part in ("# Community benchmark on NVIDIA GeForce RTX 9999", "## Hardware and software", "## Model and configuration",
-                         "## Method", "## Results", "## Correctness and limitations", "### Agent session", "### Concurrency: 2 clients",
-                         "| Configuration | Actual prompt tokens | Reused tokens |"):
+            for part in (
+                "# Community benchmark on NVIDIA GeForce RTX 9999",
+                "## Hardware and software",
+                "## Model and configuration",
+                "## Method",
+                "## Results",
+                "## Correctness and limitations",
+                "### Agent session",
+                "### Concurrency: 2 clients",
+                "| Configuration | Actual prompt tokens | Reused tokens |",
+            ):
                 self.assertIn(part, readme)
             raw = json.loads((dirs[0] / "results.json").read_text(encoding="utf-8"))
             self.assertEqual(raw["schema"], B.SCHEMA)
             self.assertEqual(raw["machine"]["engine_version"], "9.9.9")
             self.assertEqual(raw["results"]["chat"]["decode_tps"]["median"], 60.0)
             blob = readme + json.dumps(raw)
-            self.assertNotIn("Someone", blob)                    # the engine's model_path never reaches the report
+            self.assertNotIn(
+                "Someone", blob
+            )  # the engine's model_path never reaches the report
             # a second run the same day does not overwrite the first
             self.assertEqual(self.run_main(srv, d), 0)
             self.assertEqual(len(list(Path(d).iterdir())), 2)
@@ -303,20 +438,41 @@ class ReportTests(unittest.TestCase):
         """#1985: a PC with two cards, the engine on one: the report names that one, with its VRAM."""
         srv = FakeStrata()
         self.addCleanup(srv.stop)
-        two = {"gpus": [{"name": "NVIDIA GeForce RTX 3060", "vram_mib": 12288, "driver": "560.1"},
-                        {"name": "NVIDIA GeForce RTX 9999", "vram_mib": 16384, "driver": "560.1"}]}
+        two = {
+            "gpus": [
+                {
+                    "name": "NVIDIA GeForce RTX 3060",
+                    "vram_mib": 12288,
+                    "driver": "560.1",
+                },
+                {
+                    "name": "NVIDIA GeForce RTX 9999",
+                    "vram_mib": 16384,
+                    "driver": "560.1",
+                },
+            ]
+        }
         with mock.patch.object(B, "gpu_info_local", return_value=two):
             m = B.collect_machine(srv.base, "", {"gpu": 1})
-            self.assertEqual((m["gpu"], m["gpu_vram_mib"]), (["NVIDIA GeForce RTX 9999"], 16384))
+            self.assertEqual(
+                (m["gpu"], m["gpu_vram_mib"]), (["NVIDIA GeForce RTX 9999"], 16384)
+            )
             m = B.collect_machine(srv.base, "", {"gpu": [0, 1]})
-            self.assertEqual((m["gpu"], m["gpu_vram_mib"]), (["NVIDIA GeForce RTX 3060", "NVIDIA GeForce RTX 9999"], 28672))
-            m = B.collect_machine(srv.base, "", {"gpu": "0"}, "1")            # the bench's own --gpu wins
+            self.assertEqual(
+                (m["gpu"], m["gpu_vram_mib"]),
+                (["NVIDIA GeForce RTX 3060", "NVIDIA GeForce RTX 9999"], 28672),
+            )
+            m = B.collect_machine(
+                srv.base, "", {"gpu": "0"}, "1"
+            )  # the bench's own --gpu wins
             self.assertEqual(m["gpu"], ["NVIDIA GeForce RTX 9999"])
             m = B.collect_machine(srv.base, "", {"args": ["--gpu", "0"]})
             self.assertEqual(m["gpu"], ["NVIDIA GeForce RTX 3060"])
             # nothing selected: one card, the one the server reports (not every card of the PC)
             m = B.collect_machine(srv.base, "", {})
-            self.assertEqual((m["gpu"], m["gpu_vram_mib"]), (["NVIDIA GeForce RTX 9999"], 16384))
+            self.assertEqual(
+                (m["gpu"], m["gpu_vram_mib"]), (["NVIDIA GeForce RTX 9999"], 16384)
+            )
         self.assertEqual(B.gpu_selection({"gpu": "0,2"}), [0, 2])
         self.assertEqual(B.gpu_selection({}, None), [])
 
@@ -327,55 +483,111 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(B.gpu_slug({"gpu": [a, b]}), "rtx-5070-ti-plus-rtx-a4000")
         self.assertEqual(B.gpu_slug({"gpu": [b, a]}), "rtx-a4000-plus-rtx-5070-ti")
         self.assertEqual(B.gpu_slug({"gpu": [b, b]}), "2x-rtx-a4000")
-        self.assertEqual(B.gpu_slug({"gpu": [b, a, b]}), "2x-rtx-a4000-plus-rtx-5070-ti")
+        self.assertEqual(
+            B.gpu_slug({"gpu": [b, a, b]}), "2x-rtx-a4000-plus-rtx-5070-ti"
+        )
 
     def test_a_card_the_pc_s_nvidia_smi_does_not_list_is_the_servers_own(self):
         """#2001: the engine on an Intel Arc beside a GeForce: the report names the Arc (the name the server reads)."""
         srv = FakeStrata()
         self.addCleanup(srv.stop)
-        nv = {"gpus": [{"name": "NVIDIA GeForce RTX 3080 Ti", "vram_mib": 12288, "driver": "560.1"}], "cuda": "12.6"}
-        with mock.patch.object(B, "gpu_info_local", return_value=nv), mock.patch.object(
-                B, "try_json", side_effect=lambda base, path, *a, **k: (
-                    {"hardware_static": {"gpu_name": "Intel Arc Pro B70"}} if path == "/metrics" else {})):
+        nv = {
+            "gpus": [
+                {
+                    "name": "NVIDIA GeForce RTX 3080 Ti",
+                    "vram_mib": 12288,
+                    "driver": "560.1",
+                }
+            ],
+            "cuda": "12.6",
+        }
+        with (
+            mock.patch.object(B, "gpu_info_local", return_value=nv),
+            mock.patch.object(
+                B,
+                "try_json",
+                side_effect=lambda base, path, *a, **k: (
+                    {"hardware_static": {"gpu_name": "Intel Arc Pro B70"}}
+                    if path == "/metrics"
+                    else {}
+                ),
+            ),
+        ):
             m = B.collect_machine(srv.base, "", {"backend": "sycl"})
         self.assertEqual((m["gpu"], m["cuda"]), (["Intel Arc Pro B70"], None))
 
     def test_a_bench_server_never_saves_over_the_users_profile(self):
         """#2088: --expert-profile-save writes the profile at quit; the bench's own server runs without it."""
-        cfg = {"args": ["--expert-profile", "p.bin", "--expert-profile-save", "p.bin", "--spec", "4"]}
+        cfg = {
+            "args": [
+                "--expert-profile",
+                "p.bin",
+                "--expert-profile-save",
+                "p.bin",
+                "--spec",
+                "4",
+            ]
+        }
         safe, removed = B.without_profile_save(cfg)
         self.assertTrue(removed)
         self.assertEqual(safe["args"], ["--expert-profile", "p.bin", "--spec", "4"])
-        self.assertEqual(cfg["args"][3], "p.bin")                       # the input is not changed
-        safe, removed = B.without_profile_save({"args": ["--expert-profile-save=p.bin", "--spec", "4"]})
+        self.assertEqual(cfg["args"][3], "p.bin")  # the input is not changed
+        safe, removed = B.without_profile_save(
+            {"args": ["--expert-profile-save=p.bin", "--spec", "4"]}
+        )
         self.assertEqual((safe["args"], removed), (["--spec", "4"], True))
         same = {"args": ["--spec", "4"]}
         self.assertEqual(B.without_profile_save(same), (same, False))
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             c = Path(d) / "strata-x.json"
             c.write_text(json.dumps(cfg))
-            with mock.patch.object(B.subprocess, "Popen") as popen, contextlib.redirect_stderr(io.StringIO()):
+            with (
+                mock.patch.object(B.subprocess, "Popen") as popen,
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
                 B.start_server(c, 8080, None, Path(d) / "run.log")
-            used = Path(popen.call_args[0][0][popen.call_args[0][0].index("--config") + 1])
-            self.assertNotIn("--expert-profile-save", json.loads(used.read_text())["args"])
-            self.assertIn("--expert-profile-save", json.loads(c.read_text())["args"])   # the user's file is as it was
+            used = Path(
+                popen.call_args[0][0][popen.call_args[0][0].index("--config") + 1]
+            )
+            self.assertNotIn(
+                "--expert-profile-save", json.loads(used.read_text())["args"]
+            )
+            self.assertIn(
+                "--expert-profile-save", json.loads(c.read_text())["args"]
+            )  # the user's file is as it was
 
     def test_an_attached_server_is_not_stopped(self):
         """#2088: with --url the bench only reads; the server it did not start keeps running."""
         srv = FakeStrata()
         self.addCleanup(srv.stop)
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(B, "stop_server") as stop:
+        with (
+            tempfile.TemporaryDirectory() as d,
+            mock.patch.object(B, "stop_server") as stop,
+        ):
             self.assertEqual(self.run_main(srv, d), 0)
         stop.assert_not_called()
 
     def test_names(self):
-        m = {"gpu": ["NVIDIA GeForce RTX 3060"], "model": "Qwen3.8 Flash-Next", "quant": "IQ3_XXS"}
-        self.assertEqual(B.results_dir_name(m, "2026-10-10"), "2026-10-10-community-rtx-3060-qwen3-8-flash-next-iq3-xxs")
-        m["model"] = "qwen-iq3_xxs"                                      # a quant already in the name is not added twice
-        self.assertEqual(B.results_dir_name(m, "2026-10-10"), "2026-10-10-community-rtx-3060-qwen-iq3-xxs")
+        m = {
+            "gpu": ["NVIDIA GeForce RTX 3060"],
+            "model": "Qwen3.8 Flash-Next",
+            "quant": "IQ3_XXS",
+        }
+        self.assertEqual(
+            B.results_dir_name(m, "2026-10-10"),
+            "2026-10-10-community-rtx-3060-qwen3-8-flash-next-iq3-xxs",
+        )
+        m["model"] = "qwen-iq3_xxs"  # a quant already in the name is not added twice
+        self.assertEqual(
+            B.results_dir_name(m, "2026-10-10"),
+            "2026-10-10-community-rtx-3060-qwen-iq3-xxs",
+        )
         self.assertEqual(B.gpu_slug({"gpu": ["A B 4090", "A B 4090"]}), "2x-a-b-4090")
-        m["model"] = "qwen-iq3_xxs"                                      # a quant already in the name is not added twice
-        self.assertEqual(B.results_dir_name(m, "2026-10-10"), "2026-10-10-community-rtx-3060-qwen-iq3-xxs")
+        m["model"] = "qwen-iq3_xxs"  # a quant already in the name is not added twice
+        self.assertEqual(
+            B.results_dir_name(m, "2026-10-10"),
+            "2026-10-10-community-rtx-3060-qwen-iq3-xxs",
+        )
         self.assertEqual(B.gpu_slug({"gpu": []}), "cpu")
 
     def test_no_server_is_an_error_not_a_crash(self):
@@ -384,7 +596,9 @@ class ReportTests(unittest.TestCase):
     def test_a_config_that_is_not_there_is_named(self):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            self.assertEqual(B.main(["--config", "run-qwen36-ud-q3_k_m.json", "--quiet"]), 2)
+            self.assertEqual(
+                B.main(["--config", "run-qwen36-ud-q3_k_m.json", "--quiet"]), 2
+            )
         self.assertIn("run-qwen36-ud-q3_k_m.json: no such run config", err.getvalue())
 
 

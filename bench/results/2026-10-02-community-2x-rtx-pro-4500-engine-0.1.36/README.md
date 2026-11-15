@@ -41,11 +41,11 @@ Config as run: `strata-swift-iq3_xxs.json` (this folder). Start: `serve/server.p
 ### Engine 0.1.36 (this entry)
 
 | Context | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | Time to first token, s median (range) | Draft accept |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: |
-| 1k | 1,023 | 0 | 256 | 3 | 1,862 (1,842-1,869) | 132.3 (126.2-144.8) | 0.5 (0.5-0.6) | 77% |
-| 4k | 4,233 | 0 | 256 | 3 | 2,960 (2,950-2,964) | 127.0 (122.3-128.5) | 1.4 (1.4-1.4) | 71% |
-| 32k | 30,792 | 0 | 256 | 3 | 5,065 (5,060-5,066) | 130.0 (127.2-134.0) | 6.1 (6.1-6.1) | 73% |
-| 128k | 120,605 | 0 | 256 | 3 | 5,762 (5,752-5,780) | 104.8 (103.4-108.4) | 20.9 (20.9-21.0) | 60% |
+| ------- | -------------------: | ------------: | ---------------: | ---: | --------------------------- | --------------------------- | ------------------------------------- | -----------: |
+| 1k      |                1,023 |             0 |              256 |    3 | 1,862 (1,842-1,869)         | 132.3 (126.2-144.8)         | 0.5 (0.5-0.6)                         |          77% |
+| 4k      |                4,233 |             0 |              256 |    3 | 2,960 (2,950-2,964)         | 127.0 (122.3-128.5)         | 1.4 (1.4-1.4)                         |          71% |
+| 32k     |               30,792 |             0 |              256 |    3 | 5,065 (5,060-5,066)         | 130.0 (127.2-134.0)         | 6.1 (6.1-6.1)                         |          73% |
+| 128k    |              120,605 |             0 |              256 |    3 | 5,762 (5,752-5,780)         | 104.8 (103.4-108.4)         | 20.9 (20.9-21.0)                      |          60% |
 
 Time to first token is derived as actual prompt tokens / prompt tok/s (the prompt read time; no separate timer).
 
@@ -54,11 +54,11 @@ Time to first token is derived as actual prompt tokens / prompt tok/s (the promp
 Same machine, model files, prompts and script. 0.1.30 was measured on 2026-10-01 with the old driver and CUDA 13.3, 0.1.36 on 2026-10-02 with the new driver and CUDA 13.4 (see the note above).
 
 | Context | Prompt tok/s 0.1.30 | Prompt tok/s 0.1.36 | Change | Decode tok/s 0.1.30 | Decode tok/s 0.1.36 | Change |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1k | 903 | 1,862 | +106% | 124.0 | 132.3 | +7% |
-| 4k | 1,428 | 2,960 | +107% | 115.4 | 127.0 | +10% |
-| 32k | 2,454 | 5,065 | +106% | 120.0 | 130.0 | +8% |
-| 128k | 2,785 | 5,762 | +107% | 93.0 | 104.8 | +13% |
+| ------- | ------------------: | ------------------: | -----: | ------------------: | ------------------: | -----: |
+| 1k      |                 903 |               1,862 |  +106% |               124.0 |               132.3 |    +7% |
+| 4k      |               1,428 |               2,960 |  +107% |               115.4 |               127.0 |   +10% |
+| 32k     |               2,454 |               5,065 |  +106% |               120.0 |               130.0 |    +8% |
+| 128k    |               2,785 |               5,762 |  +107% |                93.0 |               104.8 |   +13% |
 
 Prompt reading is about 2x faster. Output speed is 7-13% higher, which is above but close to the 3-5% spread between server
 runs we saw on 0.1.30, so I would not call the output gain certain. An earlier run of the same script right after
@@ -75,10 +75,10 @@ Time from starting the server to the first successful 1-token chat answer. Befor
 model files, pack, MTP files and engine was dropped (`posix_fadvise(DONTNEED)`; `free` showed 0 buff/cache). Two
 runs per disk, alternating:
 
-| Model files on | Run 1 | Run 2 | "experts loaded 39.97 GiB at" |
-| --- | ---: | ---: | --- |
-| PCIe 4.0 x4 NVMe (`/mnt/models`) | 24.5 s | 23.9 s | 6.40 / 6.41 GiB/s |
-| PCIe 5.0 x4 NVMe (`/home`) | 23.9 s | 23.9 s | 6.36 / 6.34 GiB/s |
+| Model files on                   |  Run 1 |  Run 2 | "experts loaded 39.97 GiB at" |
+| -------------------------------- | -----: | -----: | ----------------------------- |
+| PCIe 4.0 x4 NVMe (`/mnt/models`) | 24.5 s | 23.9 s | 6.40 / 6.41 GiB/s             |
+| PCIe 5.0 x4 NVMe (`/home`)       | 23.9 s | 23.9 s | 6.36 / 6.34 GiB/s             |
 
 Raw read with `dd iflag=direct bs=16M count=512` (8 GiB, one file): 4.4 GB/s on the PCIe 4 disk, 7.0 GB/s on the
 PCIe 5 disk. So the faster disk is faster, but the start is not limited by the disk: loading the experts into RAM runs

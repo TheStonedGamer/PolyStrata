@@ -69,14 +69,11 @@ On a PC with no NVIDIA card PolyStrata can use, the AMD card is chosen by itself
   install, no compiler, no admin rights.
 - **Detection:** setup reads the display adapters Windows lists (their PCI ids; the VRAM size from the display
   driver's registry entry). An integrated Radeon is listed as not supported, except the Ryzen AI Max "Strix Halo" (Radeon 8060S / 8050S / 8040S, gfx1151: [STRIX_HALO.md](STRIX_HALO.md)); a Strix Point (890M / 880M, gfx1150), Krackan (860M / 840M, gfx1152) or Phoenix / Hawk Point (780M / 760M, gfx1103) Radeon is named as what it is and not supported (on Linux the 780M / 760M has an opt-in build: [RADEON_780M.md](RADEON_780M.md)).
-- **Engine:** by default the ready-made `strata-windows-x64-hip.zip` from the release (built by `tools\hip\build_windows.bat`
-  for gfx1100, gfx1101, gfx1102, gfx1200, gfx1201, gfx1030 and, from 0.1.40, gfx1151 (Strix Halo, unvalidated on Windows)) goes into `engine\`.
-  `START-HERE.bat --backend hip --build` compiles the engine on the PC instead (Visual Studio 2022 Build Tools with the
-  C++ workload and git, no admin, no AMD GPU; 10-20 minutes once), and later runs keep that build until the engine's
-  source changes. The zip carries the ROCm libraries the
+- **Engine:** the ready-made `strata-windows-x64-hip.zip` from the release (built by `tools\hip\build_windows.bat`
+  for gfx1100, gfx1101, gfx1102, gfx1200, gfx1201, gfx1030 and, from 0.1.40, gfx1151 (Strix Halo, unvalidated on Windows)) goes into `engine\`. It carries the ROCm libraries the
   engine loads (`engine\rocm\bin`: the HIP runtime, hipBLAS / rocBLAS / hipBLASLt with their kernels for these cards,
   amd_comgr and the Microsoft C++ runtime; ROCm 10.2.0a20260930 from AMD's TheRock builds, licenses in
-  `engine\rocm\licenses`); a build made here loads `.rocm-win`'s ROCm instead. The HIP runtime works through the AMD driver's own components, so the driver is the one
+  `engine\rocm\licenses`). The HIP runtime works through the AMD driver's own components, so the driver is the one
   thing it needs from the PC.
 - **The HIP runtime next to `strata.exe` (0.1.35, #468 #461):** `amdhip64_7.dll` and `amd_comgr.dll` are also put in
   `engine\` (setup copies them there on every start). Windows looks in the program's folder before System32, where
@@ -98,7 +95,7 @@ On a PC with no NVIDIA card PolyStrata can use, the AMD card is chosen by itself
   does not subtract what the desktop and other programs hold on the card, so `--expert-cache auto` filled the card
   past what Windows keeps in VRAM and decode fell from 41 to 30 tok/s. The engine now lowers that free figure by
   what Windows' video memory budget for the process withholds (logged once: `strata: Windows budgets N of this
-  card's M MiB ...`; `STRATA_WDDM_BUDGET=0` turns it off). And the PCIe probe times its copies on the host clock
+card's M MiB ...`; `STRATA_WDDM_BUDGET=0` turns it off). And the PCIe probe times its copies on the host clock
   there, since HIP's events read impossible speeds (3,300-26,000 GB/s), so a slow link now gets a smaller
   `pcie_frac` as on NVIDIA.
 
@@ -120,11 +117,9 @@ engine\strata-device.exe --selftest
 (from the PolyStrata folder, after `set PATH=%CD%\engine\rocm\bin;%PATH%`), the end of `strata-<model>.log`, and the
 speed lines the server window prints for a first answer.
 
-**Building it yourself:** `START-HERE.bat --backend hip --build` compiles the engine on this PC (Visual Studio 2022
-Build Tools with the C++ workload, Python, git; no admin, no AMD GPU): AMD's TheRock wheels go into `.rocm-win`, the
-build into `build-hip-win`, and later runs keep that build (it is compiled again when the source changes).
-`tools\hip\build_windows.bat` builds and packages `dist\strata-windows-x64-hip.zip`;
-`START-HERE.bat --backend hip --prebuilt dist\` installs that one.
+**Building it yourself:** `tools\hip\build_windows.bat` (Visual Studio 2022 Build Tools with the C++ workload, Python,
+git; no admin, no AMD GPU) installs ROCm from AMD's TheRock wheels into `.rocm-win`, builds, and packages
+`dist\strata-windows-x64-hip.zip`; `START-HERE.bat --backend hip --prebuilt dist\` installs that one.
 `tools\hip\build_windows.bat tests` also builds the HIP tests (`ctest` in `build-hip-win`, with
 `.rocm-win\Lib\site-packages\_rocm_sdk_devel\bin` on the PATH). `STRATA_HIP_ARCHS` picks other architectures.
 
@@ -188,14 +183,14 @@ gives 1.020 and 1.015). "Section 5" is the nine variables of `STRIX_HALO.md` sec
 "defaults" is the engine without them (section 4's gfx1151 defaults stay). Times are medians; the ratio is the geometric mean of
 the 11 off / on ratios with a 95% bootstrap interval; "faster" counts the pairs in which the switch was faster:
 
-| tokens | arm | off -> on | off / on | faster |
-|---:|---|---:|---:|---:|
-| 4,096 | section 5 | 3.703 -> 3.641 s | 1.018 [1.016, 1.020] | 11 of 11 |
-| 4,096 | defaults | 5.914 -> 5.829 s | 1.014 [1.010, 1.017] | 10 of 11 |
-| 32,768 | section 5 | 26.157 -> 25.589 s | 1.021 [1.020, 1.023] | 11 of 11 |
-| 32,768 | defaults | 44.082 -> 43.479 s | 1.015 [1.012, 1.017] | 11 of 11 |
+|  tokens | arm       |            off -> on |             off / on |   faster |
+| ------: | --------- | -------------------: | -------------------: | -------: |
+|   4,096 | section 5 |     3.703 -> 3.641 s | 1.018 [1.016, 1.020] | 11 of 11 |
+|   4,096 | defaults  |     5.914 -> 5.829 s | 1.014 [1.010, 1.017] | 10 of 11 |
+|  32,768 | section 5 |   26.157 -> 25.589 s | 1.021 [1.020, 1.023] | 11 of 11 |
+|  32,768 | defaults  |   44.082 -> 43.479 s | 1.015 [1.012, 1.017] | 11 of 11 |
 | 128,000 | section 5 | 107.149 -> 104.866 s | 1.021 [1.020, 1.023] | 11 of 11 |
-| 128,000 | defaults | 193.439 -> 191.055 s | 1.014 [1.012, 1.016] | 11 of 11 |
+| 128,000 | defaults  | 193.439 -> 191.055 s | 1.014 [1.012, 1.016] | 11 of 11 |
 
 So about 2% on top of section 5 and about 1.5% on the defaults. At 36 gated-DeltaNet layers the layer figures predict about
 0.56 s for a 32K prompt; 0.57 s (section 5) and 0.60 s (defaults) were measured.
@@ -366,7 +361,7 @@ an RX 9070 XT 16 GB and a Radeon AI PRO R9700 32 GB (both gfx1201), a Ryzen 9 39
 47 GB RAM, Ubuntu 24.04 in a KVM/VFIO guest.
 
 - **Build:** complete HIP build with tests (`-DCMAKE_HIP_ARCHITECTURES=gfx1201 -DSTRATA_BUILD_TESTS=ON
-  -DSTRATA_PREFILL_MMQ=ON`), with the system ROCm 7.14 (hipBLASLt 1.4.1) and with setup's own path: TheRock
+-DSTRATA_PREFILL_MMQ=ON`), with the system ROCm 7.14 (hipBLASLt 1.4.1) and with setup's own path: TheRock
   7.10.0a20251120 wheels from `gfx120X-all` (hipBLASLt 1.2.0) and `build_engine_hip`.
 - **ctest** (all 45 registered tests, R9700): 42 pass, `hip_prefill_hipblaslt_gemm` skips (no table), and two
   fail for reasons outside the GPU: `ple_parity` needs the Q2_0 model fixture, `expert_multi_test` needs an
@@ -379,15 +374,16 @@ an RX 9070 XT 16 GB and a Radeon AI PRO R9700 32 GB (both gfx1201), a Ryzen 9 39
   are coherent and the same on both cards. The live server smoke (`serve/server.py`: web page, models, props,
   chat, prefix reuse, streaming, the Anthropic endpoint, a sampled code answer) passed 9/9 on each card.
 
-  | card | expert cache | peak VRAM | 4K prompt | 4K decode | 16K prompt | 16K decode |
-  |---|---|---|---|---|---|---|
-  | Radeon AI PRO R9700 32 GB | 12,288 slots, 23.4 GiB | 29.7 GiB | 982 tok/s | 45.5 tok/s | 1,402 tok/s | 48.3 tok/s |
-  | RX 9070 XT 16 GB | 4,931 slots, 9.4 GiB | 15.6 GiB | 782 tok/s | 30.8 tok/s | 1,235 tok/s | 35.4 tok/s |
-  | R9700, TheRock 7.10 wheels | 12,288 slots | | 957 tok/s | 44.2 tok/s | 1,284 tok/s | 43.9 tok/s |
+  | card                       | expert cache           | peak VRAM | 4K prompt | 4K decode  | 16K prompt  | 16K decode |
+  | -------------------------- | ---------------------- | --------- | --------- | ---------- | ----------- | ---------- |
+  | Radeon AI PRO R9700 32 GB  | 12,288 slots, 23.4 GiB | 29.7 GiB  | 982 tok/s | 45.5 tok/s | 1,402 tok/s | 48.3 tok/s |
+  | RX 9070 XT 16 GB           | 4,931 slots, 9.4 GiB   | 15.6 GiB  | 782 tok/s | 30.8 tok/s | 1,235 tok/s | 35.4 tok/s |
+  | R9700, TheRock 7.10 wheels | 12,288 slots           |           | 957 tok/s | 44.2 tok/s | 1,284 tok/s | 43.9 tok/s |
 
   The engine's resident memory was about 26 GB in every run. Since 0.1.31 `__byte_perm` is one `v_perm_b32` and the
   packed byte subtracts/compare work on four lanes at once (#262, ttio2tech): decode +15% on the R9700 (46.0 -> 53.0
   tok/s on a 4K prompt, 52.0 -> 60.5 warm) and +5-7% on the 9070 XT, prompts unchanged, the same tokens.
+
 - **hipBLASLt:** the validation above used hipBLASLt 1.4.1. A table calibrated on the R9700 at the engine's shapes
   with that version (0.98-1.76x per GEMM over hipBLAS) changed the end-to-end prompt speed by 0-3%, within noise,
   so none was shipped for it: there the plain hipBLAS path is already close (a table I calibrated on my own R9700
@@ -397,7 +393,7 @@ an RX 9070 XT 16 GB and a Radeon AI PRO R9700 32 GB (both gfx1201), a Ryzen 9 39
   With the hipBLASLt 1.2.2 of a system ROCm 7.2.4 the plain path is far off, and `tools/hip/gfx1201-hipblaslt-100202.txt`
   is shipped for it (24 of the gfx1100 table's 26 shapes; setup uses it only with that exact version): on an R9700
   with the full IQ3_XXS, `--kv int8 --kv-resident 32768`, a fresh 32K prompt read at 638 -> 1,177 tok/s and a 7K one
-  at 656 -> 1,164 tok/s with it, decode unchanged.  `hip_prefill_hipblaslt_gemm` passes with it.
+  at 656 -> 1,164 tok/s with it, decode unchanged. `hip_prefill_hipblaslt_gemm` passes with it.
 - **Both cards in one run (layer split, engine 0.1.30):** the config's `"backend": "hip", "gpu": [1, 0]` (R9700
   first) runs through `serve/server.py` (setup writes it with `--gpus 1,0` since 0.1.31). Auto split put layers 0-27 on the R9700 and
   28-47 on the 9070 XT. With every expert on the GPUs the split gives exactly the tokens of the R9700 alone (4K and
@@ -405,11 +401,11 @@ an RX 9070 XT 16 GB and a Radeon AI PRO R9700 32 GB (both gfx1201), a Ryzen 9 39
   retried) give exactly the tokens of a fresh read. The conversation cache refuses a split at start (exit 2).
   On this pair the split does not pay: the R9700 alone already holds all 12,288 expert pairs.
 
-  | run (the same session, warm) | 4K prompt | 16K prompt | decode |
-  |---|---|---|---|
-  | R9700 alone | 1,794 tok/s | 1,804 tok/s | 51-52 tok/s |
-  | R9700 + 9070 XT, auto split | 1,384 tok/s | 1,906 tok/s | 42-43 tok/s |
-  | RX 9070 XT alone | 1,016 tok/s | 1,519 tok/s | 38-40 tok/s |
+  | run (the same session, warm) | 4K prompt   | 16K prompt  | decode      |
+  | ---------------------------- | ----------- | ----------- | ----------- |
+  | R9700 alone                  | 1,794 tok/s | 1,804 tok/s | 51-52 tok/s |
+  | R9700 + 9070 XT, auto split  | 1,384 tok/s | 1,906 tok/s | 42-43 tok/s |
+  | RX 9070 XT alone             | 1,016 tok/s | 1,519 tok/s | 38-40 tok/s |
 
   A split is worth it when no single card holds the model's experts. Since 0.1.31 a split pins the whole expert
   arena on Linux (the 8 GiB cap is for Windows/WSL2 only, #253): with an expert cache of 1,500 on the R9700 (most
@@ -417,6 +413,7 @@ an RX 9070 XT 16 GB and a Radeon AI PRO R9700 32 GB (both gfx1201), a Ryzen 9 39
   starts. `"split_skip_if_fits": true` in the config (0.1.31, opt-in) runs such a pair on the first card alone when it
   holds every profiled expert: with the R9700 first, 4K prompts 1,776 tok/s (split: 1,244) and decode ~60 tok/s
   (split: ~51), the tokens of the R9700 alone (docs/MULTI_GPU.md).
+
 - **Speed switches (engine 0.1.32, measured on the R9700 / 9070 XT with the Coder IQ1_M pack):**
   - the MoE router (`router_top10`) runs a HIP kernel without its serial FP64 sum and block barriers by default: the
     same ids and weights bit for bit (`hip_router_fast` checks 65,536 rows), 39 -> 9-12 us per call, the same greedy
@@ -447,7 +444,7 @@ an RX 9070 XT 16 GB and a Radeon AI PRO R9700 32 GB (both gfx1201), a Ryzen 9 39
   - `STRATA_PF_FUSED=1` (opt-in, gfx1200 / gfx1201, the native IQ packs, #1277): the prompt's experts run on int8
     matrix-core kernels (`v_wmma_i32_16x16x16_iu8`: the gfx11 kernels with gfx12's lane layout) instead of MMQ. Earlier
     engines ignored the flag on RDNA4 (MMQ stayed, no banner); now the engine prints `strata: prompt experts on the fused
-    int8 kernels (STRATA_PF_FUSED=1, #136)` once, at the first prompt. It is not an arch default: it rounds differently
+int8 kernels (STRATA_PF_FUSED=1, #136)` once, at the first prompt. It is not an arch default: it rounds differently
     from MMQ, and those defaults hold only bit-identical switches. `STRATA_PF_FUSED_NATIVE=0` keeps MMQ with the flag set
     (for an A/B). R9700 (gfx1201, ROCm 7.14, Coder IQ1_M pack), prompt time as the server reports it, alternating
     starts per arm: 4K 1,612 -> 1,353 ms (+19.1%), 16K 5,579 -> 5,147 ms (+8.4%), 32K 11,890 -> 10,962 ms (+8.5%); a
@@ -491,33 +488,18 @@ before it installs a model.
   free pool (an RX 7600 showed 48 MiB free after releasing 1 GiB, [#13](https://github.com/VecSzn/PolyStrata/issues/13)), so a long prompt was refused
   with "no VRAM for the attention cache". With the caches whole, 32K of context fits on 8 GB beside 4,592 of
   Qwen3.6's 10,496 experts (4.4 GiB).
-- Opt-in `--vram-pool` (strata-poly, one card, VMM): the engine claims the card's VRAM once at load, as 2 MiB
-  handles, and keeps it for the whole run. The attention caches and the expert cache trade handles of that pool as the
-  context grows and shrinks, and nothing is released to the card, so the "released VRAM never returns" above does not
-  arise (not tried on Linux ROCm). `--vram-reserve-mib` is then the margin left outside the pool (256 MiB at least),
-  not VRAM kept free and idle. Under Windows the claim is sized by the budget Windows gives the process, read again
-  every 256 MiB while the pool grows, because that budget falls as the process does (on an RX 5700 XT, 8 GB: 7,383
-  to 6,956 MiB while 3.4 GiB were claimed), and memory past it is moved out to system RAM: sized from the card's free
-  VRAM, a margin of 256 MiB left the process 150 MiB over its budget and 2.4 GB were moved out (decode 6 tokens/s).
-  The pool is capped at what the model can use (every expert slot, the caches' whole address range and 512 MiB), so a
-  card that holds the model keeps the rest. Measured on that RX 5700 XT (Ryzen 5 3600X, 32 GB, Windows 11), Tiel
-  Coder 35B-A3B UD-Q4_K_XL, `--max-context 262144 --kv q8_0`, a 34K-token prompt between short chats:
-  `--vram-reserve-mib 2048` without the pool held 1,172 experts and wrote 40 to 46 tokens/s after the prompt;
-  `--vram-pool` with a margin of 256 MiB held 1,882 and wrote 50 to 53, with the same 648 MiB of shared GPU memory and
-  the prompt read at 312 against 314 tokens/s. A long read grows the pinned host buffers, which count as shared GPU
-  memory (+460 MiB after a 53K prompt); that is not a spill. `STRATA_FREEZE_EXPERTS` cannot grow the caches past the
-  pool.
 - Measured by the port's author on an RX 7600 (gfx1102, 8 GB; Ryzen 5 5600X, 30 GB of RAM) with the README's
   benchmark, `--kv-whole` on ([#13](https://github.com/VecSzn/PolyStrata/issues/13)):
 
-  | Model | Short chat, writes | After a 32K prompt, reads / writes |
-  | --- | --- | --- |
-  | Qwen3.6-35B-A3B UD-Q2_K_XL | 74 tokens/s | 481 / 53 tokens/s |
-  | Ornith 1.5 APEX-I-Mini | 40 tokens/s | 444 / 43 tokens/s |
+  | Model                      | Short chat, writes | After a 32K prompt, reads / writes |
+  | -------------------------- | ------------------ | ---------------------------------- |
+  | Qwen3.6-35B-A3B UD-Q2_K_XL | 74 tokens/s        | 481 / 53 tokens/s                  |
+  | Ornith 1.5 APEX-I-Mini     | 40 tokens/s        | 444 / 43 tokens/s                  |
 
   The first tokens after a load come slower while the expert cache fills (the port's own steady-state figures
   were 64 and 35 tokens/s, with 5,125 and 4,517 experts in VRAM). GLM 5.3 Flash, DeepSeek V4, Flint and
   Kolibri 1 have not been tried on an AMD card, and setup warns so.
+
 - Measured under Windows 11 on an RX 9070 XT (gfx1201, 16 GB; Ryzen 7 7800X3D, 64 GB of RAM), engine 0.1.45
   compiled by setup from AMD's TheRock wheels (ROCm 10.2.0a20260930), Tiel Coder 35B-A3B UD-Q3_K_XL, 32K of
   context, `--kv-whole`, one request at a time: the engine loaded in 8.5 s (15.5 s the first time) with 8,031 of
@@ -550,11 +532,11 @@ and compare the prompt speed with and without it).
   hipBLASLt 1.2.2): ctest 32/32 (without `ple_parity` and `platform_memory_test`). Coder IQ1_M, greedy, MTP
   `--spec 4 --spec-min-p 0.5`, with a table the owner calibrated:
 
-  | prompt | prompt speed | decode |
-  |---|---|---|
-  | 2,374 tokens | 540 tok/s | 27.1 tok/s (0.69 draft acceptance; 31.0 at 1.00) |
-  | 65K (`--kv int8 --kv-resident 65536 --prefill 16384`) | 748-753 tok/s | 26-40 tok/s by acceptance |
-  | 130K (the same flags) | 725 tok/s | - |
+  | prompt                                                | prompt speed  | decode                                           |
+  | ----------------------------------------------------- | ------------- | ------------------------------------------------ |
+  | 2,374 tokens                                          | 540 tok/s     | 27.1 tok/s (0.69 draft acceptance; 31.0 at 1.00) |
+  | 65K (`--kv int8 --kv-resident 65536 --prefill 16384`) | 748-753 tok/s | 26-40 tok/s by acceptance                        |
+  | 130K (the same flags)                                 | 725 tok/s     | -                                                |
 
   Greedy output was the same across runs. For comparison, llama.cpp's HIP build measured 20 tok/s decode and
   450 tok/s prompt on that card.
@@ -564,11 +546,11 @@ and compare the prompt speed with and without it).
   the short prompt and 16384 with `--kv int8 --kv-resident 65536` otherwise, two runs each - prompt speed
   with the table vs plain hipBLAS (no table):
 
-  | prompt | with the table | plain hipBLAS | gain |
-  |---|---|---|---|
-  | 2,374 tokens | 597-599 tok/s | 396-398 tok/s | 1.50x |
-  | 65,045 tokens | 754-757 tok/s | 380 tok/s | 1.99x |
-  | 130,091 tokens (the same flags) | 719 tok/s | 363-370 tok/s | 1.98x |
+  | prompt                          | with the table | plain hipBLAS | gain  |
+  | ------------------------------- | -------------- | ------------- | ----- |
+  | 2,374 tokens                    | 597-599 tok/s  | 396-398 tok/s | 1.50x |
+  | 65,045 tokens                   | 754-757 tok/s  | 380 tok/s     | 1.99x |
+  | 130,091 tokens (the same flags) | 719 tok/s      | 363-370 tok/s | 1.98x |
 
 ## RDNA2 (gfx1030)
 
@@ -586,7 +568,7 @@ run it; the report below is from a community machine: an RX 6900 XT 16 GB (gfx10
   `hip_device_selftest`. An engine 0.1.30 build of this branch configures, builds and runs clean on the same card;
   the speeds below are measured on it.
 - **End to end** (Swift 1.5 IQ3_XXS, `--context 131072` with `--kv-resident 32768 --adapt-every 1
-  --vram-reserve-mib 1024`, 200 greedy tokens): 38-42 tok/s decode with the default 15 CPU pool workers (one per
+--vram-reserve-mib 1024`, 200 greedy tokens): 38-42 tok/s decode with the default 15 CPU pool workers (one per
   physical core except the host thread; 8 workers: 36; 24 = every logical core: 27), consistent even with the
   131,072-token context full.
 - **Prefill** (the same 15-worker configuration): 246 tok/s on a 2,000-token prompt, 330-339 tok/s at the auto
@@ -634,12 +616,12 @@ run it; the report below is from a community machine: an RX 6900 XT 16 GB (gfx10
   as the gfx103x default; here it is a switch because it is not bit-identical to the native call (below). Measured on an RX 6800 16 GB over OCuLink (PCIe 4.0 x4, 7.1 GB/s), Ryzen 7 8845HS, 28.8 GB RAM, Windows 11,
   Coder IQ1_M with setup's arguments (64K context, MTP), fresh 12K-token prompts, 4 per arm, A/B in one binary:
 
-  | | native GEMMs | SGEMM route |
-  |---|---|---|
-  | prompt | 312 tok/s | 452 tok/s |
-  | prompt GPU timeline (`STRATA_PREFILL_TIMING`) | 37.2 s | 25.5 s |
-  | of which gdn / qsa proj / hc read | 9.4 / 3.6 / 3.85 s | 2.8 / 1.4 / 2.84 s |
-  | decode | 29-34 tok/s | 29-35 tok/s |
+  |                                               | native GEMMs       | SGEMM route        |
+  | --------------------------------------------- | ------------------ | ------------------ |
+  | prompt                                        | 312 tok/s          | 452 tok/s          |
+  | prompt GPU timeline (`STRATA_PREFILL_TIMING`) | 37.2 s             | 25.5 s             |
+  | of which gdn / qsa proj / hc read             | 9.4 / 3.6 / 3.85 s | 2.8 / 1.4 / 2.84 s |
+  | decode                                        | 29-34 tok/s        | 29-35 tok/s        |
 
   The exact calls on the card (opA = T, opB = N, FP32 out): N 10240 x T 8192 x K 2560 86.7 -> 27.7 ms including
   the widening; N 320 x T 8192 x K 10240 (BF16) 10.9 -> 7.5 ms. Against a float64 reference on random inputs in
@@ -653,6 +635,7 @@ run it; the report below is from a community machine: an RX 6900 XT 16 GB (gfx10
   solved 9/9 on the first try with both (model time 374 s SGEMM, 307 s FP16). The SGEMM route is the slower of the
   two; no value passes through FP16, so it has no 65504 limit to stay under. It is not bit-identical to the native
   call (at most 4.3e-6 of the largest output apart), which can flip a near-tied greedy token like any such change.
+
 - **rocBLAS solution table** (for the `STRATA_HIP_PROMPT_F16=1` route above; with it off, nothing runs through the
   table): rocBLAS picks the kernel for each of those FP16 GEMMs from its own table by shape, and
   on gfx1030 that pick is far from the best kernel the library holds for some shapes: the GDN input projection
@@ -722,7 +705,7 @@ run it; the report below is from a community machine: an RX 6900 XT 16 GB (gfx10
   gfx1150 and gfx1151 only), no card has reported on it, and setup does not install for it (an integrated Radeon other
   than Strix Halo is named and not supported). A report from a real 860M is welcome.
 - **gfx1032** (RX 6600/6600 XT): unvalidated; built with `STRATA_HIP_ARCHS=gfx1030;gfx1032` and ran under Windows as
-  the *helper* expert GPU of an RX 6800 ([SECOND_GPU.md](SECOND_GPU.md)), 3.4-3.8k expert slots in its 8 GB and
+  the _helper_ expert GPU of an RX 6800 ([SECOND_GPU.md](SECOND_GPU.md)), 3.4-3.8k expert slots in its 8 GB and
   +8-18% decode over the 6800 alone. Its 14 WGP make a helper row about 2-3x the 6800's cost, so it pays as a
   cache tier for the CPU pool, not as a compute peer. No report of it as a primary card.
 - **Not validated:** setup's own build path and the
@@ -758,16 +741,16 @@ container with `--device=/dev/kfd --device=/dev/dri --group-add video --ipc=host
 
 **What differs from the CUDA build** (all under `STRATA_HIP_GFX906`; each A/B switch restores the CUDA layout):
 
-| | gfx906 | switch |
-|---|---|---|
-| grouped native experts | mode 7: signs as `dp4a(g ^ m, u) - dp4a(m, u)` (no byte SIMD), grids and activations in LDS, one weight load per group; the IQ formats only (Unsloth's K-quant / Q5_1 / Q8_0 experts take the CUDA layout) | `STRATA_EXP_MODE=2` (previous AMD layout) |
-| MMVQ | one wavefront per row, 64-lane butterfly, no LDS | `STRATA_MMVQ_WAVE=0` |
-| router top-10 | one wavefront, register argmax | - |
-| verify-window routing (256-expert router) | the window's tokens in one multi-column BF16 projection + one top-k, ~3 ms of a ~55 ms window | `STRATA_ROUTE_PER_TOKEN=1` |
-| hyper-connection read | norm loads in flight, 8 lanes per row for `up` | `STRATA_GR_FAST=0` |
-| `gr_down_multi`, opt-in | split along K (8 rows x 5 slices of 2048), ~3% per window; sums in another order than the single-token read, so off by default | `STRATA_GR_SPLIT=1` |
-| IQ4 table lookup | llama.cpp's `v_perm_b32` sequence (HIP's `__byte_perm` is a scratch array) | - |
-| QSA prompt attention | the FP32 kernel (no tensor cores / WMMA) | - |
+|                                           | gfx906                                                                                                                                                                                                     | switch                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| grouped native experts                    | mode 7: signs as `dp4a(g ^ m, u) - dp4a(m, u)` (no byte SIMD), grids and activations in LDS, one weight load per group; the IQ formats only (Unsloth's K-quant / Q5_1 / Q8_0 experts take the CUDA layout) | `STRATA_EXP_MODE=2` (previous AMD layout) |
+| MMVQ                                      | one wavefront per row, 64-lane butterfly, no LDS                                                                                                                                                           | `STRATA_MMVQ_WAVE=0`                      |
+| router top-10                             | one wavefront, register argmax                                                                                                                                                                             | -                                         |
+| verify-window routing (256-expert router) | the window's tokens in one multi-column BF16 projection + one top-k, ~3 ms of a ~55 ms window                                                                                                              | `STRATA_ROUTE_PER_TOKEN=1`                |
+| hyper-connection read                     | norm loads in flight, 8 lanes per row for `up`                                                                                                                                                             | `STRATA_GR_FAST=0`                        |
+| `gr_down_multi`, opt-in                   | split along K (8 rows x 5 slices of 2048), ~3% per window; sums in another order than the single-token read, so off by default                                                                             | `STRATA_GR_SPLIT=1`                       |
+| IQ4 table lookup                          | llama.cpp's `v_perm_b32` sequence (HIP's `__byte_perm` is a scratch array)                                                                                                                                 | -                                         |
+| QSA prompt attention                      | the FP32 kernel (no tensor cores / WMMA)                                                                                                                                                                   | -                                         |
 
 Every switch above was checked bitwise against the layout it replaces: the parity tests on synthetic data,
 `native_expert_bench` on real GGUF rows (one mode against another), and the greedy text of a fixed request.
@@ -969,99 +952,6 @@ attention into 1,024-key parts and merges them, but uses CUDA tensor cores and
 keeps the old path on HIP. This new option is a HIP value-reduction kernel; it
 does not replace `STRATA_FDEC` and makes no claim to the general split-key
 algorithm itself.
-
-## Opt-in split-key decode attention in strata-poly (wave32 HIP)
-
-`STRATA_HIP_SPLIT_ATTEND=1` (or `=2`) replaces the three decode attention
-kernels (scores, softmax, values), which walk the whole context in 16 to 32
-blocks, with one kernel that splits the keys into blocks of 512, keeps a running
-softmax per block and joins the blocks afterwards. It is the fuller version of
-the idea behind `STRATA_HIP_VALUE_SPLIT`: the keys are split in the score phase
-too, so the card has enough blocks to read the cache at its memory speed.
-
-It applies only to `attend()` with head dimension 256, eight query heads per KV
-head, a Q8_0 key and value cache, at least 4,096 keys, no sliding window, ring
-buffer, sinks or whole-context attention, and a card with 32-lane waves. Up to
-four tokens go in one launch (a decode step with MTP drafts). It needs room for
-its partial sums in the existing score scratch (the engine passes its size as
-`part_floats`); where that is short, or any condition
-fails, the old kernels run unchanged. Only the values `1` and `2` enable it;
-unset, `0` and other values keep the default path, byte-identical to before.
-Set it before starting the engine: a captured HIP graph keeps the path chosen
-at capture time. It allocates no VRAM.
-
-* `=1` reads the queries as FP32, as the old kernels do. Against an FP64
-  reference its error is about 1e-8 on outputs of 0.005 to 0.03, the same size
-  as the old kernels' (8e-9).
-* `=2` also quantizes each query to int8 in blocks of 32 values and computes
-  the scores with integer dot products (`dp4a`; on gfx1010 and gfx1012 the
-  same SDWA sequence the other kernels use). Its error against FP64 is
-  1.2e-5 to 5.7e-5 on the same outputs, about 0.2% of the largest value. That
-  is a different rounding of the query, not a reordering: judge it as you
-  would a lower-precision attention. `=1` is the choice when exactness matters.
-
-Measured on an RX 5700 XT (gfx1010, 8 GB), Windows, `strata-poly` with
-Cyber-Tiel-Coder-35B-A3B UD-Q4_K_XL, Q8_0 KV, MTP on. A microbenchmark of
-`attend()` alone at 110K keys: one token 2.34 ms with the old kernels, 1.62 with
-`STRATA_HIP_VALUE_SPLIT=1`, 1.05 with `=1` and 0.91 with `=2`; four tokens 8.54,
-8.56, 3.42 and 2.06 ms (2.5x and 4.1x faster than the old kernels). At 8K keys
-the gain is 1.3x to 1.9x, below 4,096 keys the old kernels run. On a replay of a
-recorded agentic session (eight requests at 90K to 112K tokens of context, the
-same each time), decode went from 24.5 tokens/s with the old kernels to 27.5
-with the value split, 32.2 with `=1` (graphs off) and 37.4 with `=2` (graphs
-on), with 76% to 88% of drafts accepted in each run. At 100K tokens of context
-attention was about 57% of a decode step before. Prompt processing is unchanged (`attend_batch` is another path).
-
-A needle test (a code word hidden in 54K tokens, asked for twice) found the
-word both times with `=1`.
-
-What was not tested: any card but gfx1010, CUDA and SYCL builds (the kernel
-is HIP only and compiled out elsewhere), other head geometries (they use the
-old kernels), and the text of long generations beyond the checks below.
-`poly_hip_split_attend_test` (79 checks, about 12 s, needs a card; exits 77
-without one) compares both modes with an FP64 reference and the old kernels
-at sizes around the 4,096-key start and the 512-key blocks, with the position
-read on the card, the short-scratch fallback and a graph replay at three
-positions.
-
-## Opt-in FP32 prompt attention in strata-poly (HIP)
-
-`STRATA_HIP_PREFILL_FP32=1` or `=2` runs the two products of the prompt's attention (`attend_batch()`: the
-scores, then the weighted values, for every block of keys) on FP32 inputs instead of FP16 ones with an FP32
-sum. On an RX 5700 XT (gfx1010) hipBLAS's FP32 products reach 4.5 to 5 TFLOPS, its FP16-input ones 3 to 4: the
-card has no packed FP16 math with an FP32 sum, so the halves only add the work of rounding to them. The
-queries, the keys and values and the softmax's weights stay FP32. It is also closer to the exact attention:
-against an FP64 reference, on outputs of 0.009 to 0.04, the default path's largest error is 2e-6 to 1.5e-5
-(about 3e-4 of the largest output, from rounding to halves), these paths' 6e-9 to 9e-8.
-
-- `=1`: hipBLAS SGEMM on an FP32 copy of each block of the cache. Needs a q8 workspace of at least 256 FP32
-  rows (the engine's holds 1,024); a block of keys is shortened by 16 where it would be a multiple of 1,024,
-  at which hipBLAS's FP32 values product runs at half its speed.
-- `=2`: our own kernels (`src/poly/hip_prefill_gemm.cuh`) read the q8_0 codes and fp16 scales as they lie,
-  so there is no FP32 copy, no dequantizing kernel and no workspace. 128 x 128 x 16 register tiles of
-  8 x 8 outputs a thread, double-buffered in LDS, a loop without bounds checks for whole tiles. On the
-  engine's shapes (4,096 columns, 900 to 1,400 keys a block, two KV heads of 256) they reach 5.4 TFLOPS for the
-  scores and 6.3 to 6.6 for the values, against hipBLAS SGEMM's 4.5 and 5.0 (the card's peak is 9.75).
-
-Both apply to a q8_0 cache for K and V and a score scratch four times the grouped queries' room (`=2` also to
-heads of a multiple of 32 values); anything else runs the default path unchanged. Unset, `0` and other values
-keep the default path, byte-identical to before. No extra VRAM: the scores, the weights and the grouped
-queries share the score scratch. Decode, `STRATA_FDEC` and the CUDA and SYCL builds are unaffected (the code
-is compiled only under HIP). Set it before starting the engine.
-
-Measured on an RX 5700 XT 8 GB, Windows, with the engine's buffers (512 tokens a chunk, 16 query heads, two KV
-heads of 256, q8_0 cache): `attend_batch()` for 512 tokens, one layer (the model has ten), default / `=1` /
-`=2`: at 30,000 keys 83.4 / 61.5 / 50.9 ms, at 100,000 keys 277 / 204 / 169 ms (1.36x and 1.64x). On a replay
-of a recorded agentic session (8 requests at 90K to 112K tokens of context, Cyber-Tiel-Coder-35B-A3B
-UD-Q4_K_XL, MTP on) the engine read new prompt tokens at 122 / 145 / 159 tokens/s and a cold 90K prompt at
-216 / 247 / 266; decode speed was unchanged (37.4 / 37.5 / 38.6 tokens/s, within the noise of the runs). A
-needle test (a code word in 54K tokens, three rounds) found it every time with both.
-
-What was not tested: any card but gfx1010, CUDA and SYCL builds (the new kernels are compiled only under HIP),
-other cache formats (an FP16 cache runs the default path) and text quality beyond the FP64 comparison above.
-`poly_hip_prefill_fp32_test` (32 checks, about 10 s, needs a card; exits 77 without one) compares both levels
-with an FP64 reference and the default path at several lengths and chunk sizes, for heads of 64, 128 and 256,
-and checks the fallbacks.
 
 ## Original backend validation (PR #94)
 

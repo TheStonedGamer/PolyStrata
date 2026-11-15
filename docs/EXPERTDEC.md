@@ -71,16 +71,16 @@ The blobs rotate over >= 96 MB so every call reads its weights cold from DRAM, a
 
 Gate/up phase, us per call, synthetic blobs, 20 distinct experts (shape `real`); `dec` = the defaults above:
 
-| card | format | T=1 def / dec | T=2 | T=3 | T=4 |
-|---|---|---|---|---|---|
-| RTX 2080 Ti | IQ3_S | 72 / 0.73x | 112 / 0.79x | 124 / 0.75x | 138 / 0.74x |
-| RTX 2080 Ti | IQ3_XXS | 61 / 0.79x | 95 / 0.84x | 107 / 0.79x | 119 / 0.77x |
-| RTX 2080 Ti | IQ2_XXS | 42 / 0.98x | 74 / 0.92x | 86 / 0.86x | 97 / 0.84x |
-| RTX 2080 Ti | IQ2_XS | 60 / 0.75x | 80 / 0.92x | 92 / 0.87x | 104 / 0.84x |
-| RTX 2080 Ti | IQ2_S | 62 / 0.75x | 83 / 0.92x | 96 / 0.86x | 109 / 0.84x |
-| RTX 3060 | IQ3_S | 74 / 1.09x | 144 / 0.99x | 154 / 0.89x | 174 / 0.87x |
-| RTX 3060 | IQ3_XXS | 78 / 0.89x | 132 / 0.92x | 143 / 0.90x | 162 / 0.82x |
-| RTX 3060 | IQ2_XXS / XS / S | 60-68 / 0.90-1.04x | 112-118 / 0.89-1.00x | 119-136 / 0.89-0.95x | 132-149 / 0.87-0.91x |
+| card        | format           | T=1 def / dec      | T=2                  | T=3                  | T=4                  |
+| ----------- | ---------------- | ------------------ | -------------------- | -------------------- | -------------------- |
+| RTX 2080 Ti | IQ3_S            | 72 / 0.73x         | 112 / 0.79x          | 124 / 0.75x          | 138 / 0.74x          |
+| RTX 2080 Ti | IQ3_XXS          | 61 / 0.79x         | 95 / 0.84x           | 107 / 0.79x          | 119 / 0.77x          |
+| RTX 2080 Ti | IQ2_XXS          | 42 / 0.98x         | 74 / 0.92x           | 86 / 0.86x           | 97 / 0.84x           |
+| RTX 2080 Ti | IQ2_XS           | 60 / 0.75x         | 80 / 0.92x           | 92 / 0.87x           | 104 / 0.84x          |
+| RTX 2080 Ti | IQ2_S            | 62 / 0.75x         | 83 / 0.92x           | 96 / 0.86x           | 109 / 0.84x          |
+| RTX 3060    | IQ3_S            | 74 / 1.09x         | 144 / 0.99x          | 154 / 0.89x          | 174 / 0.87x          |
+| RTX 3060    | IQ3_XXS          | 78 / 0.89x         | 132 / 0.92x          | 143 / 0.90x          | 162 / 0.82x          |
+| RTX 3060    | IQ2_XXS / XS / S | 60-68 / 0.90-1.04x | 112-118 / 0.89-1.00x | 119-136 / 0.89-0.95x | 132-149 / 0.87-0.91x |
 
 Per-expert / per-entry cost (us per layer call, RTX 2080 Ti, IQ3_S gate/up): 5.20 / 1.26 default, 3.73 / 0.64 with
 EXPDEC. Down Q2_0 with `w1` (EXPDEC for the down): 0.65-0.85x in the bench on both cards; down IQ4_NL 0.95-1.07x
@@ -91,12 +91,12 @@ EXPDEC. Down Q2_0 with `w1` (EXPDEC for the down): 0.65-0.85x in the bench on bo
 nsys of a 131k decode (layer split: RTX 3060 layers 0-15, RTX 2080 Ti layers 16-47 and the head, `--pipeline-windows
 2`, Windows, 96 verify windows), median kernel time per window, T = 1 / 2 / 3 / 4:
 
-| | default | EXPDEC |
-|---|---|---|
-| RTX 2080 Ti, gate/up kernel | 1.60 / 2.58 / 3.51 / 4.16 ms | 1.42 / 2.07 / 2.75 / 3.20 ms (-11 / -20 / -22 / -23%) |
-| RTX 2080 Ti, gate/up slope per row | +0.86 ms | +0.60 ms |
-| RTX 3060, gate/up kernel | 0.77 / 1.43 / 1.97 / 2.23 ms | 0.80 / 1.21 / 1.83 / 1.84 ms |
-| RTX 2080 Ti, down Q2_0 with `STRATA_EXPDEC_DOWN=1` | - | ~10% slower than the default (hence off by default) |
+|                                                    | default                      | EXPDEC                                                |
+| -------------------------------------------------- | ---------------------------- | ----------------------------------------------------- |
+| RTX 2080 Ti, gate/up kernel                        | 1.60 / 2.58 / 3.51 / 4.16 ms | 1.42 / 2.07 / 2.75 / 3.20 ms (-11 / -20 / -22 / -23%) |
+| RTX 2080 Ti, gate/up slope per row                 | +0.86 ms                     | +0.60 ms                                              |
+| RTX 3060, gate/up kernel                           | 0.77 / 1.43 / 1.97 / 2.23 ms | 0.80 / 1.21 / 1.83 / 1.84 ms                          |
+| RTX 2080 Ti, down Q2_0 with `STRATA_EXPDEC_DOWN=1` | -                            | ~10% slower than the default (hence off by default)   |
 
 End to end, same machine, a deterministic 131k bench (forced tokens and window sizes, 1024 tokens, B-A-B with the
 lever on / off / on): **+1.1%** decode tokens/s (+0.0 and +2.1 in the two B arms, no B below A), the text identical.

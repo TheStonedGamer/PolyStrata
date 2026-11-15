@@ -14,10 +14,7 @@
       "started_monotonic_s": 20321.641291153,
       "ready_monotonic_s": 20337.921068112,
       "elapsed_s": 16.27977710900086,
-      "startup_phases_seen": [
-        "ready",
-        "starting"
-      ],
+      "startup_phases_seen": ["ready", "starting"],
       "pending_write_observed": false,
       "supervisor": {
         "state": "running",
@@ -233,11 +230,7 @@
       "started_monotonic_s": 20337.931044575,
       "ready_monotonic_s": 20358.439595027,
       "elapsed_s": 20.50855058199886,
-      "startup_phases_seen": [
-        "ready",
-        "restoring_cache",
-        "starting"
-      ],
+      "startup_phases_seen": ["ready", "restoring_cache", "starting"],
       "pending_write_observed": false,
       "supervisor": {
         "state": "running",
@@ -317,13 +310,8 @@
               "n_ctx": 1048576
             },
             "architecture": {
-              "input_modalities": [
-                "text",
-                "image"
-              ],
-              "output_modalities": [
-                "text"
-              ]
+              "input_modalities": ["text", "image"],
+              "output_modalities": ["text"]
             }
           }
         ]
@@ -595,10 +583,7 @@
       "started_monotonic_s": 20360.193873242,
       "ready_monotonic_s": 20371.597723876,
       "elapsed_s": 11.403850754002633,
-      "startup_phases_seen": [
-        "ready",
-        "starting"
-      ],
+      "startup_phases_seen": ["ready", "starting"],
       "pending_write_observed": true,
       "supervisor": {
         "state": "running",
@@ -924,11 +909,7 @@
       "started_monotonic_s": 20371.600705248,
       "ready_monotonic_s": 20391.716294719,
       "elapsed_s": 20.11558966099983,
-      "startup_phases_seen": [
-        "ready",
-        "restoring_cache",
-        "starting"
-      ],
+      "startup_phases_seen": ["ready", "restoring_cache", "starting"],
       "pending_write_observed": false,
       "supervisor": {
         "state": "running",
@@ -1008,13 +989,8 @@
               "n_ctx": 1048576
             },
             "architecture": {
-              "input_modalities": [
-                "text",
-                "image"
-              ],
-              "output_modalities": [
-                "text"
-              ]
+              "input_modalities": ["text", "image"],
+              "output_modalities": ["text"]
             }
           }
         ]

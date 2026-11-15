@@ -4,6 +4,7 @@ HTTP server plays ModelScope.
 
     python -m unittest tools.test_setup_modelscope
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -49,15 +50,21 @@ class Base(unittest.TestCase):
 
 class Source(Base):
     def test_explicit(self):
-        for value, want in (("modelscope", "modelscope"), ("ms", "modelscope"), ("huggingface", "huggingface"),
-                            ("hf", "huggingface")):
+        for value, want in (
+            ("modelscope", "modelscope"),
+            ("ms", "modelscope"),
+            ("huggingface", "huggingface"),
+            ("hf", "huggingface"),
+        ):
             setup._sources.clear()
             os.environ["STRATA_SOURCE"] = value
             self.assertEqual(setup.model_source(), want, value)
 
     def test_auto_is_huggingface_and_never_asks_the_network(self):
         """#908: setup does not switch hosts by itself, whatever answers."""
-        with mock.patch.object(setup, "reachable", side_effect=AssertionError("no probe")):
+        with mock.patch.object(
+            setup, "reachable", side_effect=AssertionError("no probe")
+        ):
             self.assertEqual(setup.model_source(), "huggingface")
 
     def test_a_failed_download_recommends_modelscope(self):
@@ -72,9 +79,13 @@ class Source(Base):
 
     def test_mapping(self):
         self.assertEqual(setup.ms_file(HF_URL), (REPO, PATH))
-        self.assertEqual(setup.ms_url(REPO, PATH),
-                         "https://www.modelscope.cn/models/" + REPO + "/resolve/master/" + PATH)
-        self.assertIsNone(setup.ms_file("https://huggingface.co/someone/other/resolve/main/x.gguf"))
+        self.assertEqual(
+            setup.ms_url(REPO, PATH),
+            "https://www.modelscope.cn/models/" + REPO + "/resolve/master/" + PATH,
+        )
+        self.assertIsNone(
+            setup.ms_file("https://huggingface.co/someone/other/resolve/main/x.gguf")
+        )
         self.assertIsNone(setup.ms_file(setup.LLAMA_CPP_ZIP))
 
 
@@ -92,25 +103,38 @@ class Download(Base):
         f.parent.mkdir(parents=True)
         f.write_bytes(self.data)
         self.server = http.server.ThreadingHTTPServer(
-            ("127.0.0.1", 0), lambda *a, **k: Quiet(*a, directory=str(self.www), **k))
+            ("127.0.0.1", 0), lambda *a, **k: Quiet(*a, directory=str(self.www), **k)
+        )
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
-        os.environ["MODELSCOPE_ENDPOINT"] = "http://127.0.0.1:%d" % self.server.server_address[1]
+        os.environ["MODELSCOPE_ENDPOINT"] = (
+            "http://127.0.0.1:%d" % self.server.server_address[1]
+        )
         os.environ["STRATA_SOURCE"] = "modelscope"
         self.dst = Path(self.tmp.name) / "out" / Path(PATH).name
 
     def api(self, sha):
         p = self.www / "api" / "v1" / "models" / REPO / "repo" / "files"
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"Data": {"Files": [{"Path": PATH, "Size": len(self.data), "Sha256": sha}]}}))
+        p.write_text(
+            json.dumps(
+                {
+                    "Data": {
+                        "Files": [{"Path": PATH, "Size": len(self.data), "Sha256": sha}]
+                    }
+                }
+            )
+        )
 
     def test_right_hash_is_kept(self):
         sha = hashlib.sha256(self.data).hexdigest()
         self.api(sha)
         setup.download(HF_URL, self.dst)
         self.assertEqual(self.dst.read_bytes(), self.data)
-        self.assertIn("sha256 " + sha, self.dst.with_name(self.dst.name + ".done").read_text())
+        self.assertIn(
+            "sha256 " + sha, self.dst.with_name(self.dst.name + ".done").read_text()
+        )
 
     def test_wrong_hash_is_deleted(self):
         self.api("0" * 64)
@@ -120,17 +144,27 @@ class Download(Base):
         self.assertFalse(self.dst.with_name(self.dst.name + ".done").exists())
 
     def test_no_hash_published(self):
-        setup.download(HF_URL, self.dst)              # no API file: the download is kept, as from Hugging Face
+        setup.download(
+            HF_URL, self.dst
+        )  # no API file: the download is kept, as from Hugging Face
         self.assertEqual(self.dst.read_bytes(), self.data)
         self.assertTrue(self.dst.with_name(self.dst.name + ".done").exists())
 
     def test_falls_back_when_modelscope_is_silent(self):
         calls = []
-        with mock.patch.object(setup, "reachable", return_value=False), \
-                mock.patch.object(setup.urllib.request, "urlopen",
-                                  side_effect=lambda req, timeout=0: calls.append(req.full_url) or (_ for _ in ()).throw(
-                                      OSError("offline"))), \
-                mock.patch.object(setup.time, "sleep"), self.assertRaises(SystemExit):
+        with (
+            mock.patch.object(setup, "reachable", return_value=False),
+            mock.patch.object(
+                setup.urllib.request,
+                "urlopen",
+                side_effect=lambda req, timeout=0: (
+                    calls.append(req.full_url)
+                    or (_ for _ in ()).throw(OSError("offline"))
+                ),
+            ),
+            mock.patch.object(setup.time, "sleep"),
+            self.assertRaises(SystemExit),
+        ):
             setup.download(HF_URL, self.dst)
         self.assertTrue(calls and all(u == HF_URL for u in calls), calls[:2])
 

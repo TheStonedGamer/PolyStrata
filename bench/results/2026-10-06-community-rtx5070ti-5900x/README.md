@@ -8,11 +8,11 @@ a six-configuration A/B of the settings that helped a similar machine in #832.
 Headline, medians of three runs (greedy, reasoning off, 256-token cap, synthetic
 code-explanation prompts, engine-reported timings):
 
-| Model | prompt 4,096: prefill / decode | prompt 32,768: prefill / decode |
-| --- | --- | --- |
-| **IQ2_XS** | 1,992 tok/s / 102.0 tok/s | 2,817 tok/s / 101.3 tok/s |
-| **IQ3_XXS** | 1,653 tok/s / 72.5 tok/s | 2,482 tok/s / 73.7 tok/s |
-| **IQ3_S** | 1,439 tok/s / 62.9 tok/s | 2,261 tok/s / 66.1 tok/s |
+| Model       | prompt 4,096: prefill / decode | prompt 32,768: prefill / decode |
+| ----------- | ------------------------------ | ------------------------------- |
+| **IQ2_XS**  | 1,992 tok/s / 102.0 tok/s      | 2,817 tok/s / 101.3 tok/s       |
+| **IQ3_XXS** | 1,653 tok/s / 72.5 tok/s       | 2,482 tok/s / 73.7 tok/s        |
+| **IQ3_S**   | 1,439 tok/s / 62.9 tok/s       | 2,261 tok/s / 66.1 tok/s        |
 
 **The A/B is the part worth reading:** the `--prefill auto:32768` cap is worth **+18–29%
 prefill at 32K** on this machine (measured in two sessions; the baseline is the reproducible
@@ -57,14 +57,14 @@ The arms differ only in the settings below; everything else is the configuration
 [`strata-iq3_s.json`](strata-iq3_s.json) (arm A), **with its local paths replaced by `<repo>`
 and `<data-dir>`**:
 
-| arm | `--kv` | `--prefill` | engine env |
-| --- | --- | --- | --- |
-| **A** baseline | `int8` | `auto` | — |
-| **B** | `q4_0` | `auto:32768` | `STRATA_PF_FUSED=1`, `STRATA_PF_FUSED_TILE=128`, `STRATA_GR_DOWN_MAX4=1` |
-| **C** | `q4_0` | `auto` | the same three |
-| **D** | `int8` | `auto` | the same three |
-| **E** | `q4_0` | `auto` | — |
-| **F** | `int8` | `auto:32768` | — |
+| arm            | `--kv` | `--prefill`  | engine env                                                               |
+| -------------- | ------ | ------------ | ------------------------------------------------------------------------ |
+| **A** baseline | `int8` | `auto`       | —                                                                        |
+| **B**          | `q4_0` | `auto:32768` | `STRATA_PF_FUSED=1`, `STRATA_PF_FUSED_TILE=128`, `STRATA_GR_DOWN_MAX4=1` |
+| **C**          | `q4_0` | `auto`       | the same three                                                           |
+| **D**          | `int8` | `auto`       | the same three                                                           |
+| **E**          | `q4_0` | `auto`       | —                                                                        |
+| **F**          | `int8` | `auto:32768` | —                                                                        |
 
 Everything else is identical in all six: `--expert-cache auto --spec 4 --spec-min-p 0.5`,
 `--max-context 65536 --kv-resident 32768`, MTP on, one GPU, the same pack and profile.
@@ -106,13 +106,13 @@ arm is in [`results.json`](results.json) (one object per run, with the engine's 
 timing and cache fields); the medians are in [`summary.json`](summary.json).
 
 | Model, 64K context | Prompt tokens | Reused | Prompt tok/s [range] | Decode tok/s [range] | TTFT s | Total s |
-| --- | ---: | ---: | --- | --- | ---: | ---: |
-| IQ2_XS | 4,096 | 0 | 1,992 [1,899–2,001] | 102.0 [83.3–103.0] | 2.10 | 4.60 |
-| IQ2_XS | 32,768 | 0 | 2,817 [2,781–2,826] | 101.3 [92.8–104.6] | 11.72 | 14.29 |
-| IQ3_XXS | 4,096 | 0 | 1,653 [1,600–1,666] | 72.5 [64.7–77.9] | 2.51 | 6.03 |
-| IQ3_XXS | 32,768 | 0 | 2,482 [2,452–2,527] | 73.7 [73.1–77.6] | 13.29 | 16.57 |
-| IQ3_S | 4,096 | 0 | 1,439 [1,360–1,442] | 62.9 [54.6–64.1] | 2.89 | 6.93 |
-| IQ3_S | 32,768 | 0 | 2,261 [2,259–2,261] | 66.1 [64.9–68.0] | 14.59 | 18.45 |
+| ------------------ | ------------: | -----: | -------------------- | -------------------- | -----: | ------: |
+| IQ2_XS             |         4,096 |      0 | 1,992 [1,899–2,001]  | 102.0 [83.3–103.0]   |   2.10 |    4.60 |
+| IQ2_XS             |        32,768 |      0 | 2,817 [2,781–2,826]  | 101.3 [92.8–104.6]   |  11.72 |   14.29 |
+| IQ3_XXS            |         4,096 |      0 | 1,653 [1,600–1,666]  | 72.5 [64.7–77.9]     |   2.51 |    6.03 |
+| IQ3_XXS            |        32,768 |      0 | 2,482 [2,452–2,527]  | 73.7 [73.1–77.6]     |  13.29 |   16.57 |
+| IQ3_S              |         4,096 |      0 | 1,439 [1,360–1,442]  | 62.9 [54.6–64.1]     |   2.89 |    6.93 |
+| IQ3_S              |        32,768 |      0 | 2,261 [2,259–2,261]  | 66.1 [64.9–68.0]     |  14.59 |   18.45 |
 
 Moving up a size costs ~27–29% of decode throughput (IQ3_XXS vs IQ2_XS) and ~35–38% (IQ3_S vs
 IQ2_XS) on this machine, a little steeper than the ratios in `docs/MODELS.md` (~22% and ~33%
@@ -121,14 +121,14 @@ prompt path is fed longer batches.
 
 ### A/B: the settings that help a 9800X3D do not transfer here
 
-| arm | 4K prefill (runs) | 32K prefill (runs) | 4K decode | 32K decode |
-| --- | --- | --- | --- | --- |
-| **A** baseline | **1,439** (1,362–1,454, n=6) | **2,256** (2,087–2,262, n=6) | 61.6 | 64.5 |
-| **F** `auto:32768` | 1,450 (n=1) | **2,907** (n=1) | 62.1 | 64.7 |
-| **D** env trio | 1,459 (n=1) | 2,282 (n=1) | 62.6 | 63.1 |
-| **B** q4_0 + env + cap | 1,168 (n=2) | 2,427 (2,340–2,514, n=2) | 60.0 | 63.2 |
-| **C** q4_0 + env | 1,186 (n=2) | 1,899 (1,889–1,908, n=2) | 62.6 | 64.2 |
-| **E** q4_0 only | 1,180 (n=1) | 1,902 (n=1) | 60.6 | 65.0 |
+| arm                    | 4K prefill (runs)            | 32K prefill (runs)           | 4K decode | 32K decode |
+| ---------------------- | ---------------------------- | ---------------------------- | --------- | ---------- |
+| **A** baseline         | **1,439** (1,362–1,454, n=6) | **2,256** (2,087–2,262, n=6) | 61.6      | 64.5       |
+| **F** `auto:32768`     | 1,450 (n=1)                  | **2,907** (n=1)              | 62.1      | 64.7       |
+| **D** env trio         | 1,459 (n=1)                  | 2,282 (n=1)                  | 62.6      | 63.1       |
+| **B** q4_0 + env + cap | 1,168 (n=2)                  | 2,427 (2,340–2,514, n=2)     | 60.0      | 63.2       |
+| **C** q4_0 + env       | 1,186 (n=2)                  | 1,899 (1,889–1,908, n=2)     | 62.6      | 64.2       |
+| **E** q4_0 only        | 1,180 (n=1)                  | 1,902 (n=1)                  | 60.6      | 65.0       |
 
 Three findings:
 

@@ -28,14 +28,14 @@ Means ± sample standard deviation, n=3 per arm; all per-arm responses, grades,
 timings, token counts, GPU budgets and memory aggregates are in
 [results.json](tail-skip/results.json). No statistical-significance claim is made.
 
-| Metric | Tail skip6 | Tail skip0 |
-|---|---:|---:|
-|384-generated-token task, decode tok/s |31.23 ±0.31 |29.77 ±0.85 |
-|Long prompt processing tok/s |345.70 ±0.36 |345.73 ±0.21 |
-|Long wall TTFT seconds |168.162 |168.162 |
-|Long48-token reply, decode tok/s |25.50 ±0.26 |23.27 ±1.72 |
-|Long wall total seconds |170.041 |170.232 |
-|Coding decode tok/s |33.60 ±0.66 |31.37 ±0.76 |
+| Metric                                 |   Tail skip6 |   Tail skip0 |
+| -------------------------------------- | -----------: | -----------: |
+| 384-generated-token task, decode tok/s |  31.23 ±0.31 |  29.77 ±0.85 |
+| Long prompt processing tok/s           | 345.70 ±0.36 | 345.73 ±0.21 |
+| Long wall TTFT seconds                 |      168.162 |      168.162 |
+| Long48-token reply, decode tok/s       |  25.50 ±0.26 |  23.27 ±1.72 |
+| Long wall total seconds                |      170.041 |      170.232 |
+| Coding decode tok/s                    |  33.60 ±0.66 |  31.37 ±0.76 |
 
 Skipping disabled had approximately4.7% lower throughput on the384-token task.
 The paired generated texts differ, so this is not identical-token replay; the
@@ -43,11 +43,11 @@ generation cap can truncate answers. Coding output lengths/content also differ.
 The48-token retrieval reply is a short decode sample. Prefill was essentially
 unchanged in this experiment; that does not establish a universal speed effect.
 
-| Bounded correctness check | Tail skip6 | Tail skip0 |
-|---|---:|---:|
-|Strict JSON sort |2/3 |0/3 (Markdown fences) |
-|Coding, all8 functional cases and strict format |2/3 |3/3 |
-|Long strict JSON and all3 facts |3/3 |3/3 |
+| Bounded correctness check                       | Tail skip6 |            Tail skip0 |
+| ----------------------------------------------- | ---------: | --------------------: |
+| Strict JSON sort                                |        2/3 | 0/3 (Markdown fences) |
+| Coding, all8 functional cases and strict format |        2/3 |                   3/3 |
+| Long strict JSON and all3 facts                 |        3/3 |                   3/3 |
 
 One tail6 coding answer merged one-unit gaps and passed6/8 cases; the other two
 passed8/8. The three tail0 coding answers passed8/8. These are one coding task

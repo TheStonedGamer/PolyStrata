@@ -4,10 +4,7 @@
   "loaded": true,
   "auto_load": true,
   "structured_output": {
-    "formats": [
-      "json_object",
-      "json_schema"
-    ],
+    "formats": ["json_object", "json_schema"],
     "method": "prompt_and_validate",
     "constrained_decoding": false,
     "stream_buffered": true
@@ -24,11 +21,7 @@
     "serving": 1,
     "requested": 1
   },
-  "dialects": [
-    "/v1/chat/completions",
-    "/v1/messages",
-    "/v1/responses"
-  ],
+  "dialects": ["/v1/chat/completions", "/v1/messages", "/v1/responses"],
   "vision": {
     "enabled": true,
     "available": true,

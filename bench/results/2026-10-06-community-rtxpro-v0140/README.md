@@ -12,16 +12,16 @@ artifacts to the exact v0.1.40 source tree.
 The same 8K coding prompt and 512-output cap were run with ngram-only and with
 MTP plus ngram. No engine changes were made.
 
-| Model / path | Decode tok/s | Prefill s | Whole request s | Effective tok/s |
-|---|---:|---:|---:|---:|
-| Q4_K_XL, no speculation | 129.9 | 3.115 | 7.057 | 72.6 |
-| Q4_K_XL, MTP T4 | 257.6 | 3.035 | 5.024 | 101.9 |
-| Q4_K_XL, ngram only | 133.8 | 2.990 | 6.817 | 75.1 |
-| Q4_K_XL, MTP + ngram | 255.4 | 3.017 | 5.023 | 102.0 |
-| Q8_0, no speculation | 82.6 | 12.790 | 18.989 | 27.0 |
-| Q8_0, MTP T4 | 140.2 | 12.812 | 16.465 | 31.1 |
-| Q8_0, ngram only | 81.6 | 12.782 | 19.056 | 26.9 |
-| Q8_0, MTP + ngram | 133.8 | 12.761 | 16.589 | 30.9 |
+| Model / path            | Decode tok/s | Prefill s | Whole request s | Effective tok/s |
+| ----------------------- | -----------: | --------: | --------------: | --------------: |
+| Q4_K_XL, no speculation |        129.9 |     3.115 |           7.057 |            72.6 |
+| Q4_K_XL, MTP T4         |        257.6 |     3.035 |           5.024 |           101.9 |
+| Q4_K_XL, ngram only     |        133.8 |     2.990 |           6.817 |            75.1 |
+| Q4_K_XL, MTP + ngram    |        255.4 |     3.017 |           5.023 |           102.0 |
+| Q8_0, no speculation    |         82.6 |    12.790 |          18.989 |            27.0 |
+| Q8_0, MTP T4            |        140.2 |    12.812 |          16.465 |            31.1 |
+| Q8_0, ngram only        |         81.6 |    12.782 |          19.056 |            26.9 |
+| Q8_0, MTP + ngram       |        133.8 |    12.761 |          16.589 |            30.9 |
 
 Ngram-only removes `--mtp`, enables `--suffix-draft 3`, and allows the verifier
 up to T8 (`--spec 8`). Combined mode keeps MTP capped at T4 and enables
@@ -29,12 +29,12 @@ up to T8 (`--spec 8`). Combined mode keeps MTP capped at T4 and enables
 window or append up to four drafts. This tests one recorded configuration,
 not a threshold sweep or a claim about every ngram workload.
 
-| Model / path | Suffix drafts accepted / offered | Chained drafts accepted / offered | Exact tokens versus corresponding non-ngram path |
-|---|---:|---:|---|
-| Q4, ngram only | 33 / 109 | Not enabled | All 512 identical |
-| Q4, MTP + ngram | 3 / 14 | 4 / 8 | All 512 identical |
-| Q8, ngram only | 6 / 36 | Not enabled | First difference at output token 4 |
-| Q8, MTP + ngram | 22 / 27 | 0 / 3 | First difference at output token 4 |
+| Model / path    | Suffix drafts accepted / offered | Chained drafts accepted / offered | Exact tokens versus corresponding non-ngram path |
+| --------------- | -------------------------------: | --------------------------------: | ------------------------------------------------ |
+| Q4, ngram only  |                         33 / 109 |                       Not enabled | All 512 identical                                |
+| Q4, MTP + ngram |                           3 / 14 |                             4 / 8 | All 512 identical                                |
+| Q8, ngram only  |                           6 / 36 |                       Not enabled | First difference at output token 4               |
+| Q8, MTP + ngram |                          22 / 27 |                             0 / 3 | First difference at output token 4               |
 
 All four follow-ups completed and passed the small function check. Input hashes
 matched the corresponding baseline. Counts above are for the timed request,
@@ -61,16 +61,16 @@ number and no patched-engine substitute in this comparison.
 
 ## Results
 
-| Model / mode | Release | Decode tok/s | Prefill s | Whole request s | Effective tok/s |
-|---|---|---:|---:|---:|---:|
-| Q4_K_XL, MTP T4 | 0.1.39 | 244.2 | 3.023 | 5.121 | 100.0 |
-| Q4_K_XL, MTP T4 | 0.1.40 | **257.6** | 3.035 | **5.024** | **101.9** |
-| Q4_K_XL, no MTP | 0.1.39 | 118.5 | 3.017 | 7.340 | 69.8 |
-| Q4_K_XL, no MTP | 0.1.40 | **129.9** | 3.115 | **7.057** | **72.6** |
-| Q8_0, MTP T4 | 0.1.39 | Unsupported Q8 PLE | â€” | â€” | â€” |
-| Q8_0, MTP T4 | 0.1.40 | **140.2** | 12.812 | 16.465 | 31.1 |
-| Q8_0, no MTP | 0.1.39 | Unsupported Q8 PLE | â€” | â€” | â€” |
-| Q8_0, no MTP | 0.1.40 | **82.6** | 12.790 | 18.989 | 27.0 |
+| Model / mode    | Release |       Decode tok/s | Prefill s | Whole request s | Effective tok/s |
+| --------------- | ------- | -----------------: | --------: | --------------: | --------------: |
+| Q4_K_XL, MTP T4 | 0.1.39  |              244.2 |     3.023 |           5.121 |           100.0 |
+| Q4_K_XL, MTP T4 | 0.1.40  |          **257.6** |     3.035 |       **5.024** |       **101.9** |
+| Q4_K_XL, no MTP | 0.1.39  |              118.5 |     3.017 |           7.340 |            69.8 |
+| Q4_K_XL, no MTP | 0.1.40  |          **129.9** |     3.115 |       **7.057** |        **72.6** |
+| Q8_0, MTP T4    | 0.1.39  | Unsupported Q8 PLE |       â€” |             â€” |             â€” |
+| Q8_0, MTP T4    | 0.1.40  |          **140.2** |    12.812 |          16.465 |            31.1 |
+| Q8_0, no MTP    | 0.1.39  | Unsupported Q8 PLE |       â€” |             â€” |             â€” |
+| Q8_0, no MTP    | 0.1.40  |           **82.6** |    12.790 |          18.989 |            27.0 |
 
 Decode is committed output count / engine decode time. Effective throughput is
 output count / (engine prefill + decode time). Whole request is client wall time;
@@ -107,14 +107,14 @@ The native model files and each quant's pack were unchanged across versions.
 This is not a test of freshly generated installer presets. Model repository
 revision and whole-GGUF hashes were not captured for this screen.
 
-| Setting | Q4_K_XL | Q8_0 |
-|---|---|---|
-| GPU expert slots | All 24,576 | 15,472 |
-| GPU expert cache | 71.73 GiB | 75.25 GiB |
-| Expert complement | None | About 44.28 GiB in RAM; 56 GiB budget |
-| PLE placement | RAM | RAM, about 50.66 GiB |
-| Adaptation | Disabled | Every 4 steps, 96 swaps, decay 0.7 |
-| New release adaptation flags | Not used | `--adapt-async 1`, `STRATA_EXCHANGE_ROTATE=1` |
+| Setting                      | Q4_K_XL    | Q8_0                                          |
+| ---------------------------- | ---------- | --------------------------------------------- |
+| GPU expert slots             | All 24,576 | 15,472                                        |
+| GPU expert cache             | 71.73 GiB  | 75.25 GiB                                     |
+| Expert complement            | None       | About 44.28 GiB in RAM; 56 GiB budget         |
+| PLE placement                | RAM        | RAM, about 50.66 GiB                          |
+| Adaptation                   | Disabled   | Every 4 steps, 96 swaps, decay 0.7            |
+| New release adaptation flags | Not used   | `--adapt-async 1`, `STRATA_EXCHANGE_ROTATE=1` |
 
 Both modes allocated **16,384 tokens**, used FP16 KV, temperature 0, thinking off,
 prefill chunk 1,024, a 2,048 MiB VRAM reserve, and the same expert profile. Prompt

@@ -10,6 +10,7 @@ The output is a one-tensor GGUF: `per_layer_token_embd.weight`, ne = [160, 32000
 (GGUF has no FP8 type), with `strata.ple.format` = "f8_e4m3" and `strata.ple.scale` (F32). The bytes are copied
 straight out of the safetensors files in shard order - nothing is decoded or rounded - so memory stays flat.
 """
+
 import argparse
 import json
 import pathlib
@@ -43,11 +44,17 @@ def kv_f32(key, val):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--model", required=True, help="the checkpoint directory (model.safetensors.index.json)")
+    ap.add_argument(
+        "--model",
+        required=True,
+        help="the checkpoint directory (model.safetensors.index.json)",
+    )
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     model, out = pathlib.Path(a.model), pathlib.Path(a.out)
-    wmap = json.loads((model / "model.safetensors.index.json").read_text(encoding="utf-8"))["weight_map"]
+    wmap = json.loads(
+        (model / "model.safetensors.index.json").read_text(encoding="utf-8")
+    )["weight_map"]
 
     shards = {}
     scale_name = None
@@ -59,7 +66,9 @@ def main():
     if not shards or scale_name is None:
         sys.exit("no ngram_embedding shards / weight_scale in " + str(model))
     if sorted(shards) != list(range(len(shards))):
-        sys.exit("the n-gram shards are not numbered 0..%d without gaps" % (len(shards) - 1))
+        sys.exit(
+            "the n-gram shards are not numbered 0..%d without gaps" % (len(shards) - 1)
+        )
 
     hdr, base = safetensors_header(model / wmap[scale_name])
     t = hdr[scale_name]
@@ -76,22 +85,39 @@ def main():
         hdr, base = safetensors_header(model / wmap[name])
         t = hdr[name]
         if t["dtype"] != "F8_E4M3" or len(t["shape"]) != 2:
-            sys.exit("%s is %s %s, not a 2-D F8_E4M3 tensor" % (name, t["dtype"], t["shape"]))
+            sys.exit(
+                "%s is %s %s, not a 2-D F8_E4M3 tensor" % (name, t["dtype"], t["shape"])
+            )
         if dim is None:
             dim = t["shape"][1]
-        if t["shape"][1] != dim or t["data_offsets"][1] - t["data_offsets"][0] != t["shape"][0] * dim:
+        if (
+            t["shape"][1] != dim
+            or t["data_offsets"][1] - t["data_offsets"][0] != t["shape"][0] * dim
+        ):
             sys.exit("%s: inconsistent shape %s" % (name, t["shape"]))
-        parts.append((model / wmap[name], base + t["data_offsets"][0], t["shape"][0] * dim))
+        parts.append(
+            (model / wmap[name], base + t["data_offsets"][0], t["shape"][0] * dim)
+        )
         rows += t["shape"][0]
-    print("%d shards, %d rows x %d, scale %.9g, %.2f GB" % (len(parts), rows, dim, scale, rows * dim / 1e9), flush=True)
+    print(
+        "%d shards, %d rows x %d, scale %.9g, %.2f GB"
+        % (len(parts), rows, dim, scale, rows * dim / 1e9),
+        flush=True,
+    )
 
-    kvs = [kv_string("general.architecture", "strata-ple"),
-           kv_string("general.name", "PLE n-gram table, FP8 E4M3 as shipped"),
-           kv_string("strata.ple.format", "f8_e4m3"),
-           kv_f32("strata.ple.scale", scale),
-           kv_string("strata.ple.source", model.name)]
+    kvs = [
+        kv_string("general.architecture", "strata-ple"),
+        kv_string("general.name", "PLE n-gram table, FP8 E4M3 as shipped"),
+        kv_string("strata.ple.format", "f8_e4m3"),
+        kv_f32("strata.ple.scale", scale),
+        kv_string("strata.ple.source", model.name),
+    ]
     head = b"GGUF" + struct.pack("<IQQ", 3, 1, len(kvs)) + b"".join(kvs)
-    head += gguf_string("per_layer_token_embd.weight") + struct.pack("<I", 2) + struct.pack("<QQ", dim, rows)
+    head += (
+        gguf_string("per_layer_token_embd.weight")
+        + struct.pack("<I", 2)
+        + struct.pack("<QQ", dim, rows)
+    )
     head += struct.pack("<I", GGML_TYPE_I8) + struct.pack("<Q", 0)
     head += b"\0" * ((-len(head)) % ALIGN)
 
@@ -112,9 +138,14 @@ def main():
                     left -= len(b)
             written += n
             if i % 16 == 15 or i == len(parts) - 1:
-                print("  %3d/%d shards, %.1f GB" % (i + 1, len(parts), written / 1e9), flush=True)
+                print(
+                    "  %3d/%d shards, %.1f GB" % (i + 1, len(parts), written / 1e9),
+                    flush=True,
+                )
     if tmp.stat().st_size != len(head) + rows * dim:
-        sys.exit("size check failed: %d != %d" % (tmp.stat().st_size, len(head) + rows * dim))
+        sys.exit(
+            "size check failed: %d != %d" % (tmp.stat().st_size, len(head) + rows * dim)
+        )
     tmp.replace(out)
     print("wrote %s (%d rows x %d FP8, header %d B)" % (out, rows, dim, len(head)))
 

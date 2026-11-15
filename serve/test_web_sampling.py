@@ -7,6 +7,7 @@ Skipped without node.
 
     python -m unittest serve.test_web_sampling -v
 """
+
 from __future__ import annotations
 
 import json
@@ -21,7 +22,7 @@ APP = Path(__file__).resolve().parent / "web" / "app.js"
 
 def slice_between(src: str, start: str, end: str) -> str:
     a = src.index(start)
-    return src[a:src.index(end, a)]
+    return src[a : src.index(end, a)]
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
@@ -30,25 +31,43 @@ class WebSampling(unittest.TestCase):
     def setUpClass(cls):
         src = APP.read_text(encoding="utf-8")
         cls.defaults = slice_between(src, "const DEFAULTS", "let settings")
-        cls.shared = slice_between(src, "function sharedDefaults", "async function saveShared")
-        cls.body = slice_between(src, "  if (!(settings.temperature > 0)) {", "  if (settings.seed)")
+        cls.shared = slice_between(
+            src, "function sharedDefaults", "async function saveShared"
+        )
+        cls.body = slice_between(
+            src, "  if (!(settings.temperature > 0)) {", "  if (settings.seed)"
+        )
 
     def run_js(self, settings: dict, pieces: str):
-        js = (self.defaults + "function projectionLoaded() { return false; }\n" + self.shared +
-              f"\nconst settings = {json.dumps(settings)};\nconst body = {{}};\n{pieces}\n"
-              "console.log(JSON.stringify({body, shared: sharedDefaults(settings)}));")
-        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
+        js = (
+            self.defaults
+            + "function projectionLoaded() { return false; }\n"
+            + self.shared
+            + f"\nconst settings = {json.dumps(settings)};\nconst body = {{}};\n{pieces}\n"
+            "console.log(JSON.stringify({body, shared: sharedDefaults(settings)}));"
+        )
+        out = subprocess.run(
+            ["node", "-e", js], capture_output=True, text=True, timeout=30
+        )
         self.assertEqual(out.returncode, 0, out.stderr)
         return json.loads(out.stdout)
 
     def sampling(self, **kw):
-        s = {"thinking": "high", "temperature": 1.0, "top_p": 0.95, "top_k": 20, "max": "", "seed": "", "esp": True}
+        s = {
+            "thinking": "high",
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "max": "",
+            "seed": "",
+            "esp": True,
+        }
         s.update(kw)
         r = self.run_js(s, self.body)
         return r["body"], r["shared"]
 
     def test_untouched_sends_nothing(self):
-        for t in (1.0, 0.6):                       # the shown default, and the old stored default
+        for t in (1.0, 0.6):  # the shown default, and the old stored default
             body, shared = self.sampling(temperature=t)
             self.assertEqual(body, {})
             self.assertEqual(shared, {"reasoning_effort": "high"})
@@ -69,7 +88,10 @@ class WebSampling(unittest.TestCase):
 
     def test_the_old_default_is_shown_as_the_new_one(self):
         src = APP.read_text(encoding="utf-8")
-        self.assertRegex(src, r"if \(samplingUntouched\(settings\)\) settings\.temperature = DEFAULTS\.temperature;")
+        self.assertRegex(
+            src,
+            r"if \(samplingUntouched\(settings\)\) settings\.temperature = DEFAULTS\.temperature;",
+        )
         self.assertIsNone(re.search(r"temperature: 0\.6", src))
 
 

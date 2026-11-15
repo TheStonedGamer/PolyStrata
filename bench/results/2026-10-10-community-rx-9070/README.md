@@ -13,11 +13,11 @@ with no clock or power capture.
   clocks not recorded**.
 - **CPU / RAM:** AMD Ryzen 7 5800X3D, 8 cores / 16 threads, **no AVX-512** (the engine
   logs `this CPU has no AVX-512: the expert kernels run on AVX-2` and used 7 pool workers
-  + the host thread); 63.9 GiB installed RAM, 2x 32 GiB DDR4-3200.
+  - the host thread); 63.9 GiB installed RAM, 2x 32 GiB DDR4-3200.
 - **Storage:** Samsung SSD 970 EVO Plus 2 TB (model from Windows; the engine kept it
   awake with its SSD keepalive and read the expert arena unbuffered).
 - **PCIe:** engine probe `14.1 GB/s host->device (best of 14.1 14.0 14.1 14.1) ->
-  pcie_frac 0.39`; **link generation and width not measured**.
+pcie_frac 0.39`; **link generation and width not measured**.
 - **OS:** Windows 11, version 10.0.26200 (build 26200).
 - **Engine:** prebuilt Windows HIP engine **0.1.41** (`engine/BUILD.json`: source
   prebuilt, backend hip, ROCm 10.2.0a20260930, hipBLASLt 100500, archs include gfx1201,
@@ -46,7 +46,7 @@ with no clock or power capture.
   layer resident in VRAM and the K/V in 1.55 GiB of pinned RAM. **Expert cache** auto ->
   4,776 PROFILE slots, 7.75 GiB of VRAM. **Prefill** auto (8,192-token prompt chunks; the
   prompt path borrows 2,564 cache slots / 4.12 GiB). **Speculation** `--spec 4
-  --spec-min-p 0.5` plus the MTP draft layer (835 MiB of VRAM). **Vision** off (this
+--spec-min-p 0.5` plus the MTP draft layer (835 MiB of VRAM). **Vision** off (this
   build has none). No calibration, no experimental speed projection, no API key.
 
 Engine arguments as written in [strata-iq3_xxs.json](strata-iq3_xxs.json):
@@ -103,11 +103,11 @@ shows `hipBLASLt tuning enabled (32 rows, gfx1201, version 100500)` and the
 
 Medians and ranges of three runs; prompt/decode from the engine log, TTFT client-side.
 
-| Configuration | Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT s median (range) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| label 4,096 | 4,195 / 4,198 / 4,199 | 0 | 256 each | 3 | **586.2** (584.0-590.7) | **58.7** (57.9-60.5) | 7.208 (7.127-7.225) |
-| label 32,768 | 33,467 each | 0 | 256 each | 3 | **804.5** (803.4-804.8) | **57.9** (55.8-59.8) | 41.669 (41.640-41.716) |
-| label 126,640 (fit from 128,000) | 129,970 / 129,972 / 129,973 | 0 | 256 each | 3 | **832.9** (831.8-844.1) | **57.9** (54.6-61.0) | 156.180 (154.094-156.386) |
+| Configuration                    |        Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT s median (range)     |
+| -------------------------------- | --------------------------: | -----: | --------: | ---: | --------------------------- | --------------------------- | ------------------------- |
+| label 4,096                      |       4,195 / 4,198 / 4,199 |      0 |  256 each |    3 | **586.2** (584.0-590.7)     | **58.7** (57.9-60.5)        | 7.208 (7.127-7.225)       |
+| label 32,768                     |                 33,467 each |      0 |  256 each |    3 | **804.5** (803.4-804.8)     | **57.9** (55.8-59.8)        | 41.669 (41.640-41.716)    |
+| label 126,640 (fit from 128,000) | 129,970 / 129,972 / 129,973 |      0 |  256 each |    3 | **832.9** (831.8-844.1)     | **57.9** (54.6-61.0)        | 156.180 (154.094-156.386) |
 
 Total latency (client, whole request, median of three): 11.47 s (11.41-11.62) at 4.2K,
 46.03 s (45.96-46.23) at 33.5K, 160.56 s (158.76-160.57) at ~130K.
@@ -129,7 +129,7 @@ engine session, including startup and every timing line:
   and 94.83-95.39 % (~130K) of block reads.
 - **Failures:** six rows (three speed, three needles at the nominal 128,000 label) were
   rejected with HTTP 400 `prompt (131428 tokens) + max tokens (256) exceeds the context
-  (131072)` before any processing; they are listed in
+(131072)` before any processing; they are listed in
   [bench-output.json](bench-output.json) and excluded from every median above.
 - **Memory (startup snapshot):** expert arena 39.97 GiB loaded at 2.99 GiB/s (Windows
   refused large pages, `VirtualAlloc error 1314`, 4 KB pages used), expert cache 4,776
@@ -140,10 +140,10 @@ engine session, including startup and every timing line:
 
 Needle recall (one run per depth, exact string):
 
-| Prompt tokens | Depth 10 / 50 / 90 % | Prompt tok/s | Decode tok/s (13 tokens out) |
-| ---: | --- | --- | --- |
-| 33,512 | **FOUND / FOUND / FOUND** | 795.4 / 797.6 / 788.0 | 36.5 / 37.7 / 37.0 |
-| 130,018 | **FOUND / FOUND / FOUND** | 832.8 / 835.7 / 831.3 | 29.2 / 29.3 / 48.5 |
+| Prompt tokens | Depth 10 / 50 / 90 %      | Prompt tok/s          | Decode tok/s (13 tokens out) |
+| ------------: | ------------------------- | --------------------- | ---------------------------- |
+|        33,512 | **FOUND / FOUND / FOUND** | 795.4 / 797.6 / 788.0 | 36.5 / 37.7 / 37.0           |
+|       130,018 | **FOUND / FOUND / FOUND** | 832.8 / 835.7 / 831.3 | 29.2 / 29.3 / 48.5           |
 
 ## Correctness and limitations
 

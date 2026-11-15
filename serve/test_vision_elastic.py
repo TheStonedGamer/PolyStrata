@@ -2,6 +2,7 @@
 expert cache keep the encoder's VRAM free and then starts it, later pictures use it as it is, an idle encoder stops and
 the cache takes its VRAM back, a POST /v1/vram reserve stacks on the encoder's share, and the engine's load never starts
 it on its own."""
+
 import tempfile
 import time
 import unittest
@@ -17,6 +18,7 @@ IMAGE = {"type": "image", "source": "x.png"}
 
 class ElasticVision:
     """An encoder process stand-in: starts, stops, and turns every picture into three image tokens."""
+
     def __init__(self, d, elastic=True):
         self.elastic, self.elastic_mib, self.elastic_idle_s = elastic, 2048, 60.0
         self.up, self.starts, self.unloads = False, 0, 0
@@ -45,7 +47,12 @@ class Elastic(unittest.TestCase):
         self.engine = VramEngine(self.tok)
         self.engine.loaded = True
         self.vision = ElasticVision(d)
-        self.svc = Service(self.engine, self.tok, ChatTemplate(ROOT / "serve/chat_template.jinja"), vision=self.vision)
+        self.svc = Service(
+            self.engine,
+            self.tok,
+            ChatTemplate(ROOT / "serve/chat_template.jinja"),
+            vision=self.vision,
+        )
         self.addCleanup(self.drop_embeddings)
 
     def drop_embeddings(self):
@@ -54,29 +61,44 @@ class Elastic(unittest.TestCase):
             path.unlink(missing_ok=True)
 
     def picture(self):
-        self.svc.prepare([{"role": "user", "content": [{"type": "text", "text": "what is it"}, IMAGE]}], None, {})
+        self.svc.prepare(
+            [
+                {
+                    "role": "user",
+                    "content": [{"type": "text", "text": "what is it"}, IMAGE],
+                }
+            ],
+            None,
+            {},
+        )
 
     def test_the_first_picture_makes_room_then_starts_the_encoder(self):
         self.picture()
-        self.assertEqual(self.engine.calls, [2048])         # the cache keeps the encoder's share free first
+        self.assertEqual(
+            self.engine.calls, [2048]
+        )  # the cache keeps the encoder's share free first
         self.assertEqual(self.vision.starts, 1)
         self.assertTrue(self.svc.vision_held)
-        self.picture()                                      # the next one uses the running encoder
+        self.picture()  # the next one uses the running encoder
         self.assertEqual(self.engine.calls, [2048])
         self.assertEqual(self.vision.starts, 1)
 
     def test_an_idle_encoder_stops_and_the_cache_grows_back_whole(self):
         self.picture()
-        self.assertEqual(self.svc._vision_idle_down(), "busy")             # a picture came just now
+        self.assertEqual(
+            self.svc._vision_idle_down(), "busy"
+        )  # a picture came just now
         self.svc.last_image_at = time.time() - 61
-        with self.svc.fifo:                                                # a request holds the turn
+        with self.svc.fifo:  # a request holds the turn
             self.assertEqual(self.svc._vision_idle_down(), "busy")
         self.assertEqual(self.svc._vision_idle_down(), "down")
         self.assertFalse(self.vision.up)
         self.assertFalse(self.svc.vision_held)
-        self.assertEqual(self.engine.calls, [2048, 0])      # 0, not None: the full size, not the start's reserve
+        self.assertEqual(
+            self.engine.calls, [2048, 0]
+        )  # 0, not None: the full size, not the start's reserve
         self.assertEqual(self.svc._vision_idle_down(), "nothing")
-        self.picture()                                      # and the next picture starts it again
+        self.picture()  # and the next picture starts it again
         self.assertEqual(self.vision.starts, 2)
         self.assertEqual(self.engine.calls, [2048, 0, 2048])
 
@@ -84,11 +106,13 @@ class Elastic(unittest.TestCase):
         self.svc.vram(4000)
         self.picture()
         self.assertEqual(self.engine.calls, [4000, 6048])
-        self.svc.vram(1000)                                 # asked while the encoder runs
+        self.svc.vram(1000)  # asked while the encoder runs
         self.assertEqual(self.engine.calls[-1], 3048)
         self.svc.last_image_at = 0
         self.svc._vision_idle_down()
-        self.assertEqual(self.engine.calls[-1], 1000)       # back to the asked reserve, not to 0
+        self.assertEqual(
+            self.engine.calls[-1], 1000
+        )  # back to the asked reserve, not to 0
 
     def test_an_engine_that_cannot_shrink_still_gets_its_encoder(self):
         self.engine.elastic = False
@@ -97,12 +121,29 @@ class Elastic(unittest.TestCase):
         self.assertFalse(self.svc.vision_held)
         self.svc.last_image_at = 0
         self.assertEqual(self.svc._vision_idle_down(), "down")
-        self.assertEqual(self.engine.calls, [2048])         # the refused shrink only: nothing to give back
+        self.assertEqual(
+            self.engine.calls, [2048]
+        )  # the refused shrink only: nothing to give back
 
     def test_the_load_never_starts_an_elastic_encoder(self):
         self.assertFalse(self.svc._vision_down())
         self.svc.vision = ElasticVision(tempfile.mkdtemp(), elastic=False)
-        self.assertTrue(self.svc._vision_down())            # a non-elastic encoder that is down is started again
+        self.assertTrue(
+            self.svc._vision_down()
+        )  # a non-elastic encoder that is down is started again
+
+    def test_a_tool_picture_restarts_a_stopped_encoder_before_encoding(self):
+        self.vision.unload()
+        messages = [{"role": "tool", "content": [IMAGE]}]
+        self.svc._note_unreadable_tool_images(messages)
+        self.assertEqual(self.vision.starts, 1)
+        self.assertTrue(self.vision.up)
+        self.assertEqual(messages[0]["content"], [IMAGE])
+
+    def test_a_tool_picture_does_not_restart_a_running_encoder(self):
+        self.vision.up = True
+        self.svc._note_unreadable_tool_images([{"role": "tool", "content": [IMAGE]}])
+        self.assertEqual(self.vision.starts, 0)
 
     def test_an_unload_lets_go_of_the_share(self):
         self.picture()
@@ -114,7 +155,9 @@ class Elastic(unittest.TestCase):
         self.vision.on_cpu = True
         self.picture()
         self.assertEqual(self.vision.starts, 1)
-        self.assertEqual(self.engine.calls, [])             # it takes no VRAM, so the cache is left as it is
+        self.assertEqual(
+            self.engine.calls, []
+        )  # it takes no VRAM, so the cache is left as it is
         self.assertFalse(self.svc.vision_held)
         self.svc.last_image_at = 0
         self.assertEqual(self.svc._vision_idle_down(), "down")
@@ -122,16 +165,35 @@ class Elastic(unittest.TestCase):
         self.assertEqual(self.engine.calls, [])
 
     def test_the_config_keys(self):
-        v = Vision({"exe": "e", "mmproj": "m", "model": "t", "gpu": True, "elastic": True, "elastic_mib": 3000,
-                    "elastic_idle_s": 30}, lazy=False)          # elastic: nothing starts with the server
-        self.assertTrue(v.elastic and v.elastic_mib == 3000 and v.elastic_idle_s == 30 and not v.alive())
+        v = Vision(
+            {
+                "exe": "e",
+                "mmproj": "m",
+                "model": "t",
+                "gpu": True,
+                "elastic": True,
+                "elastic_mib": 3000,
+                "elastic_idle_s": 30,
+            },
+            lazy=False,
+        )  # elastic: nothing starts with the server
+        self.assertTrue(
+            v.elastic
+            and v.elastic_mib == 3000
+            and v.elastic_idle_s == 30
+            and not v.alive()
+        )
         v = Vision({"exe": "e", "mmproj": "m", "model": "t", "gpu": True}, lazy=True)
         self.assertFalse(v.elastic)
         self.assertEqual((v.elastic_mib, v.elastic_idle_s), (2048, 120.0))
         v = Vision({"exe": "e", "mmproj": "m", "model": "t", "gpu": False}, lazy=False)
-        self.assertTrue(v.elastic and v.on_cpu and not v.alive())   # on the CPU by default
-        v = Vision({"exe": "e", "mmproj": "m", "model": "t", "elastic": False}, lazy=True)
-        self.assertFalse(v.elastic)                         # and kept running when the config says so
+        self.assertTrue(
+            v.elastic and v.on_cpu and not v.alive()
+        )  # on the CPU by default
+        v = Vision(
+            {"exe": "e", "mmproj": "m", "model": "t", "elastic": False}, lazy=True
+        )
+        self.assertFalse(v.elastic)  # and kept running when the config says so
 
 
 if __name__ == "__main__":

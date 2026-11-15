@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Materialize a recorded config for a reconstructed source tree and existing model assets."""
+
 import argparse
 import json
 from pathlib import Path
@@ -15,7 +16,10 @@ def main():
     args = parser.parse_args()
     if args.out.exists():
         parser.error("output already exists")
-    substitutions = {"${MEASURED_REPO}": str(args.source.resolve()), "${ASSETS}": str(args.assets.resolve())}
+    substitutions = {
+        "${MEASURED_REPO}": str(args.source.resolve()),
+        "${ASSETS}": str(args.assets.resolve()),
+    }
 
     def replace(value):
         if isinstance(value, str):

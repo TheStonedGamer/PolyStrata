@@ -5,7 +5,7 @@ kind: ServiceMonitor
 metadata:
   name: strata
   labels:
-    release: kube-prometheus-stack   # whatever your Prometheus selects ServiceMonitors by
+    release: kube-prometheus-stack # whatever your Prometheus selects ServiceMonitors by
 spec:
   selector:
     matchLabels:

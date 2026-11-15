@@ -60,9 +60,7 @@
     "ROCBLAS_USE_HIPBLASLT": "0",
     "STRATA_IQ_MT_MIN": "1"
   },
-  "lib_dirs": [
-    "/opt/rocm/lib"
-  ],
+  "lib_dirs": ["/opt/rocm/lib"],
   "host": "127.0.0.1",
   "port": 8097
 }

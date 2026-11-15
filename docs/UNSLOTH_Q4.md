@@ -57,9 +57,9 @@ What setup does differently for this model:
 Four shards, 111,334,654,784 bytes (111.3 GB) together. Shard 1 holds only the metadata; layer 11's down projection is
 in shard 2 and its gate/up in shard 3, which this engine handles (`native_experts.txt` v4).
 
-| File | Bytes | SHA-256 |
-| --- | --- | --- |
-| `Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf` | 10,946,624 | `4448186216b3af4cc558bbce2c3213f01608f8f8b2e5267a9767971dd3ec8082` |
+| File                                                | Bytes          | SHA-256                                                            |
+| --------------------------------------------------- | -------------- | ------------------------------------------------------------------ |
+| `Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf` | 10,946,624     | `4448186216b3af4cc558bbce2c3213f01608f8f8b2e5267a9767971dd3ec8082` |
 | `Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf` | 49,859,583,136 | `3f342f1c1580473f1ee94ddd5b28206e8c07a70fa1a366f59d1d6c922919a6c9` |
 | `Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf` | 49,376,141,504 | `56758f40269cad5cd9b0d3d6fbae0f40f6d5be6de49e4ab392dbe83157d9cbd3` |
 | `Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf` | 12,087,983,520 | `753bda48b98ba4f1636134a90a967de1b2d3908a236c026e464777342e53510a` |
@@ -71,11 +71,11 @@ Hugging Face snapshot symlinks work if you pass the snapshot's file name, not th
 
 ## What it needs
 
-| | |
-| --- | --- |
+|      |                                                                                                                                                                                                                                                                                                    |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Disk | 111.3 GB for the four files, 1.4 GB for the pack, ~6 GB for the MTP draft layer if you have none yet. **No `experts.bin`**: the engine reads the experts from the GGUF files in place. An NVMe SSD matters: the experts that fit neither VRAM nor the RAM budget are read from it for every token. |
-| RAM | 64 GB measured. The RAM budget (below) holds the most-used experts; the rest come from the SSD through the OS file cache. |
-| GPU | 12 GB measured (RTX 5070): after the weights, the draft layer and the buffers, the expert cache held 1,280 of the 24,576 experts (3.7 GiB) at 4K context. |
+| RAM  | 64 GB measured. The RAM budget (below) holds the most-used experts; the rest come from the SSD through the OS file cache.                                                                                                                                                                          |
+| GPU  | 12 GB measured (RTX 5070): after the weights, the draft layer and the buffers, the expert cache held 1,280 of the 24,576 experts (3.7 GiB) at 4K context.                                                                                                                                          |
 
 ## The pack (by hand)
 
@@ -123,12 +123,26 @@ pointing at **shard 1**. `--ple-gguf` is not needed: the engine finds the shard 
 {
   "exe": "engine/strata.exe",
   "args": [
-    "--pack", "packs/ud-q4_k_xl",
-    "--native", "/path/to/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
-    "--resident-budget-gib", "40",
-    "--expert-profile", "data/expert-profile.bin", "--expert-cache", "auto",
-    "--prefill", "auto", "--spec", "4", "--spec-min-p", "0.5",
-    "--mtp", "mtp/rt", "--max-context", "8192"
+    "--pack",
+    "packs/ud-q4_k_xl",
+    "--native",
+    "/path/to/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+    "--resident-budget-gib",
+    "40",
+    "--expert-profile",
+    "data/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "mtp/rt",
+    "--max-context",
+    "8192"
   ],
   "cwd": ".",
   "tokenizer": "packs/ud-q4_k_xl/tokenizer",
@@ -165,10 +179,10 @@ also fails, the warning preserves both the GPU allocation or mapping error and t
 
 ## What to expect (RTX 5070 12 GB, 64 GB RAM, Windows, one short greedy prompt)
 
-| RAM budget | Greedy output | Notes |
-| --- | --- | --- |
-| 24 GiB | 5.1-5.2 tok/s (2 runs, before the routing prefetch below) | 2.2 GB read from the SSD per verify round (~3.5 tokens) |
-| 40 GiB | **7-8.5 tok/s** (6 runs: 6.7-8.6, mean 7.9) | 1.1 GB read from the SSD per verify round, ~0.33 GB per token |
+| RAM budget | Greedy output                                             | Notes                                                         |
+| ---------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| 24 GiB     | 5.1-5.2 tok/s (2 runs, before the routing prefetch below) | 2.2 GB read from the SSD per verify round (~3.5 tokens)       |
+| 40 GiB     | **7-8.5 tok/s** (6 runs: 6.7-8.6, mean 7.9)               | 1.1 GB read from the SSD per verify round, ~0.33 GB per token |
 
 - The first answer comes about 60 s after the engine starts (mostly loading: the RAM budget is copied from the GGUF
   files at start). A 30-token prompt then took 5-6 s.
@@ -199,13 +213,13 @@ one batch. PolyStrata ran with the recommended settings (RAM budget 40 GiB, the 
 agreement), how many of the 5 / 10 most likely tokens both have, the KL divergence (llama.cpp's distribution against
 PolyStrata's, over llama.cpp's top 20 plus one bucket for the rest), and the perplexity of the sequence under each.
 
-| Token set | Positions | Argmax agreement | Top-5 / top-10 overlap | KL | Perplexity PolyStrata / llama.cpp |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Code: PolyStrata's greedy answer to a coding prompt (an LRU cache in Python, 56-token prompt) | 400 | **99.0%** | 95.6% / 95.3% | 0.0008 | 1.067 / 1.070 |
-| Thinking: PolyStrata's greedy answer to a reasoning puzzle (with thinking, 55-token prompt) | 324 | **97.5%** | 96.2% / 96.4% | 0.0016 | 1.107 / 1.106 |
-| After a 16K prompt: PolyStrata's greedy continuation (256 tokens) of the 16,384 real-text tokens below | 256 | 90.2% | 88.1% / 89.3% | 0.039 | 1.619 / 1.623 |
-| Real text after a 16K prompt: the last 510 tokens of 16,384 tokens of this repository's docs and code | 510 | 91.2% | 88.3% / 89.9% | 0.035 | 4.27 / 4.29 |
-| The same 511 positions with only 512 tokens before them | 511 | 89.2% | 86.0% / 86.3% | 0.061 | 8.99 / 8.87 |
+| Token set                                                                                              | Positions | Argmax agreement | Top-5 / top-10 overlap |     KL | Perplexity PolyStrata / llama.cpp |
+| ------------------------------------------------------------------------------------------------------ | --------: | ---------------: | ---------------------: | -----: | --------------------------------: |
+| Code: PolyStrata's greedy answer to a coding prompt (an LRU cache in Python, 56-token prompt)          |       400 |        **99.0%** |          95.6% / 95.3% | 0.0008 |                     1.067 / 1.070 |
+| Thinking: PolyStrata's greedy answer to a reasoning puzzle (with thinking, 55-token prompt)            |       324 |        **97.5%** |          96.2% / 96.4% | 0.0016 |                     1.107 / 1.106 |
+| After a 16K prompt: PolyStrata's greedy continuation (256 tokens) of the 16,384 real-text tokens below |       256 |            90.2% |          88.1% / 89.3% |  0.039 |                     1.619 / 1.623 |
+| Real text after a 16K prompt: the last 510 tokens of 16,384 tokens of this repository's docs and code  |       510 |            91.2% |          88.3% / 89.9% |  0.035 |                       4.27 / 4.29 |
+| The same 511 positions with only 512 tokens before them                                                |       511 |            89.2% |          86.0% / 86.3% |  0.061 |                       8.99 / 8.87 |
 
 For comparison, [eddoursul/Strata](https://github.com/eddoursul/Strata) reported 98.2-99.3% (code), 95.6-95.8%
 (thinking) and 97.7% (after a 16K prompt) for the same file against llama.cpp on an RTX 3090.
@@ -229,12 +243,12 @@ engine with `--short-read` covering the positions to compare; llama.cpp's side w
 
 ## Opt-ins and switches (environment variables)
 
-| | |
-| --- | --- |
-| `STRATA_LOOKAHEAD=0` | Turns off the routing-aware prefetch (on by default in this mode): while the CPU works on a layer, a thread applies the next layer's router to this layer's input and asks the OS to read the predicted experts' pages. Pages only, the answers are the same. About half of the SSD reads were predicted; mean +14% (6.9 -> 7.9 tok/s). `STRATA_LOOKAHEAD_K` sets the experts per token (default 10). |
-| `STRATA_KQ256=1` | Multi-token AVX2 kernels for the Q4_K / Q5_1 / Q8_0 experts. Bit-exact with ggml's, but measured no faster, so off. |
-| `STRATA_PARTIAL_PIN=1` | Registers the hottest part of the RAM budget (up to `STRATA_PARTIAL_PIN_GIB`, default 24) with the GPU driver, so the GPU computes a share of the misses over PCIe (`--pcie-frac`). Measured no faster on this PC, and it changes the numerics of those experts (GPU kernels instead of the CPU's), so off. |
-| `STRATA_FETCH_THREADS=N` | Threads that read the experts from the GGUF while it answers (default 8; 16 was no faster). The prompt path has its own: `STRATA_STAGER_THREADS` (default 32 here) and `STRATA_STAGER_RING` (128). |
+|                          |                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STRATA_LOOKAHEAD=0`     | Turns off the routing-aware prefetch (on by default in this mode): while the CPU works on a layer, a thread applies the next layer's router to this layer's input and asks the OS to read the predicted experts' pages. Pages only, the answers are the same. About half of the SSD reads were predicted; mean +14% (6.9 -> 7.9 tok/s). `STRATA_LOOKAHEAD_K` sets the experts per token (default 10). |
+| `STRATA_KQ256=1`         | Multi-token AVX2 kernels for the Q4_K / Q5_1 / Q8_0 experts. Bit-exact with ggml's, but measured no faster, so off.                                                                                                                                                                                                                                                                                   |
+| `STRATA_PARTIAL_PIN=1`   | Registers the hottest part of the RAM budget (up to `STRATA_PARTIAL_PIN_GIB`, default 24) with the GPU driver, so the GPU computes a share of the misses over PCIe (`--pcie-frac`). Measured no faster on this PC, and it changes the numerics of those experts (GPU kernels instead of the CPU's), so off.                                                                                           |
+| `STRATA_FETCH_THREADS=N` | Threads that read the experts from the GGUF while it answers (default 8; 16 was no faster). The prompt path has its own: `STRATA_STAGER_THREADS` (default 32 here) and `STRATA_STAGER_RING` (128).                                                                                                                                                                                                    |
 
 ## UD-IQ4_XS (setup from 0.1.39, #621)
 
@@ -244,9 +258,9 @@ newer). It sits between IQ3_S and UD-Q4_K_XL: its routed experts are IQ3_S gate/
 in one layer) with IQ4_NL downs (Q8_0 in five layers), 59.5 GB of them; the dense side (Q8_0 projections, the IQ4_NL
 PLE table, a Q6_K head) is UD-Q4_K_XL's. Three shards, 93.7 GB:
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| `Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf` | 10,946,624 | `5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4` |
+| File                                               |          Bytes | SHA-256                                                            |
+| -------------------------------------------------- | -------------: | ------------------------------------------------------------------ |
+| `Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf` |     10,946,624 | `5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4` |
 | `Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf` | 49,835,229,856 | `577a38a2392b40ca2193cea502e1d92f60b8cd370675d308e0ec21885d9daaa7` |
 | `Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf` | 43,836,407,744 | `d4634e6d84f0ebb0940be15c90d3790bf6464e3dea3a1cddc567dc0e83ad8833` |
 
@@ -282,12 +296,12 @@ Measured on one RTX 3060 12 GB (PCIe 3.0 x16), Xeon E5-2696 v4, 121 GiB DDR4-240
 RAM, `--max-context 131072 --kv int8 --kv-resident 20480`, expert cache `auto` (1,960 slots, 5.06 GiB), prompt chunk
 `auto` (6,144 tokens); greedy, `reasoning_effort` medium, one request at a time:
 
-| Prompt | Prompt read | Output |
-| --- | --- | --- |
-| 63 tokens (prose) | - | 25.4 tok/s |
-| 111 tokens (code) | - | 28.0 tok/s |
-| 24,461 tokens | 787 tok/s | 24.0 tok/s |
-| 67,934 tokens (a fact hidden in the middle: found) | 737 tok/s | 26.4 tok/s |
+| Prompt                                             | Prompt read | Output     |
+| -------------------------------------------------- | ----------- | ---------- |
+| 63 tokens (prose)                                  | -           | 25.4 tok/s |
+| 111 tokens (code)                                  | -           | 28.0 tok/s |
+| 24,461 tokens                                      | 787 tok/s   | 24.0 tok/s |
+| 67,934 tokens (a fact hidden in the middle: found) | 737 tok/s   | 26.4 tok/s |
 
 A coding prompt was answered correctly. Not measured: agreement with llama.cpp on this file (as
 [above](#quality-against-llamacpp-on-the-same-file) for UD-Q4_K_XL), AMD, Windows, and bartowski's Swift-1.5 Q4_0,
@@ -299,7 +313,7 @@ whose header shows the same formats.
   quantizations use formats this engine may not have kernels for; the engine checks every layer's formats at start
   and refuses an unsupported one by name.
 - Tests: the packer's synthetic 4-shard and conversion tests (`.venv/bin/python -m unittest discover -s tools -p
-  test_iq_pack.py`); CTests `gguf_split_test`, `expert_layout_test`, `native_expert_parity_*` (the three real expert
+test_iq_pack.py`); CTests `gguf_split_test`, `expert_layout_test`, `native_expert_parity_*` (the three real expert
   format pairs against ggml-cpu, the Q5_1 min term, Q8_0 rows, Q4_0/Q4_0 and Q4_0/Q4_1), `prefill_mmq_kquant_test` (with `-DSTRATA_MMQ_KQUANTS=ON`: the
   prompt path's MMQ products for Q4_K / Q5_K / Q5_1 / Q8_0 against ggml's dequantized weights); the in-place mode against `experts.bin` on the Coder
   (identical tokens and logits).

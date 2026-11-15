@@ -84,12 +84,12 @@ are shown. The same binary, frozen expert profile and request were used. The
 8,192-key row is a fallback control: the flag is inactive below 12,288 keys,
 so its spread measures ordinary run-to-run noise.
 
-| Corpus depth | Actual prompt | Runs per flag | Decode off, median (range) | Decode on, median (range) | Gain | PP off / on, median |
-| ---: | ---: | ---: | --- | --- | ---: | --- |
-| 8,192 | 8,441 | 3 / 3 | 56.6 (53.1-59.1) | 53.1 (52.7-56.4) | fallback; noise | 2966.5 / 2979.1 |
-| 12,288 | 12,539 | 3 / 3 | 58.5 (54.6-58.7) | 59.8 (52.7-60.9) | 2.2% | 3813.8 / 3675.9 |
-| 32,768 | 33,019 | 3 / 3 | 48.5 (46.6-49.6) | 52.3 (51.3-54.2) | 7.8% | 3780.5 / 3785.9 |
-| 98,304 | 98,563 | 3 / 3 | 36.5 (35.6-36.6) | 44.6 (42.5-45.0) | 22.2% | 2493.3 / 2488.8 |
+| Corpus depth | Actual prompt | Runs per flag | Decode off, median (range) | Decode on, median (range) |            Gain | PP off / on, median |
+| -----------: | ------------: | ------------: | -------------------------- | ------------------------- | --------------: | ------------------- |
+|        8,192 |         8,441 |         3 / 3 | 56.6 (53.1-59.1)           | 53.1 (52.7-56.4)          | fallback; noise | 2966.5 / 2979.1     |
+|       12,288 |        12,539 |         3 / 3 | 58.5 (54.6-58.7)           | 59.8 (52.7-60.9)          |            2.2% | 3813.8 / 3675.9     |
+|       32,768 |        33,019 |         3 / 3 | 48.5 (46.6-49.6)           | 52.3 (51.3-54.2)          |            7.8% | 3780.5 / 3785.9     |
+|       98,304 |        98,563 |         3 / 3 | 36.5 (35.6-36.6)           | 44.6 (42.5-45.0)          |           22.2% | 2493.3 / 2488.8     |
 
 The 12K ranges overlap, so treat that row as no measured regression rather
 than a reliable gain. The effect becomes repeatable at 32K and is largest at
@@ -154,7 +154,7 @@ labels the run; it does not change the running engine's configuration.
   output comparison was discarded.
 - Focused CTest suite: 3/3 passed (`final-focused-tests.txt`). Existing sink-attention test passed in both
   builds. Existing `poly_attend_test` aborts with `attention scores: cuBLAS
-  status 1` on **both** unpatched and modified HIP builds; it is not reported
+status 1` on **both** unpatched and modified HIP builds; it is not reported
   as a pass. Its batch fixture supplies a null BLAS handle; the cause has not
   been independently repaired or established here.
 - The changed reduction is not bitwise equivalent when enabled. Small smoke

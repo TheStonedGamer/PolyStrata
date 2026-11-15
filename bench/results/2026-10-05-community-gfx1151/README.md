@@ -27,18 +27,17 @@ request records and the detailed calculation are in [prefill-ab.md](prefill-ab.m
 The exact generated server configurations are [strata-q2_0.json](strata-q2_0.json) and
 [strata-unsloth-ud-iq4_xs.json](strata-unsloth-ud-iq4_xs.json). They preserve the measured directory layout as an
 audit record, but replace the account name with `$USER`. JSON does not expand that placeholder, so these files are
-not portable templates. The Q2_0 file was saved after its vision limit was raised from the measured 300 tokens to
-512. That setting does not affect the text-only observations.
+not portable templates. The Q2_0 file was saved after its vision limit was raised from the measured 300 tokens to 512. That setting does not affect the text-only observations.
 
-| | Strata | llama.cpp |
-|---|---|---|
-| GPU backend | HIP, `gfx1151` | Vulkan |
-| target layers | all | all (`-ngl 99`, `-ngld 99`) |
-| parallel requests | 1 | 1 (`-np 1`) |
-| MTP | `--spec 4 --spec-min-p 0.5`; prompt lookup can extend the verification window to 6 | Q8_0 MTP, 1-3 drafts, probability floor 0.0 |
-| KV/context, Q2_0 | int8, 32K resident of 131K | 65K context; llama.cpp KV setting not recorded |
-| KV/context, UD-IQ4_XS | int8, 32K resident of 65K | 65K context; llama.cpp KV setting not recorded |
-| Strata version | engine 0.1.39 | - |
+|                       | Strata                                                                             | llama.cpp                                      |
+| --------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
+| GPU backend           | HIP, `gfx1151`                                                                     | Vulkan                                         |
+| target layers         | all                                                                                | all (`-ngl 99`, `-ngld 99`)                    |
+| parallel requests     | 1                                                                                  | 1 (`-np 1`)                                    |
+| MTP                   | `--spec 4 --spec-min-p 0.5`; prompt lookup can extend the verification window to 6 | Q8_0 MTP, 1-3 drafts, probability floor 0.0    |
+| KV/context, Q2_0      | int8, 32K resident of 131K                                                         | 65K context; llama.cpp KV setting not recorded |
+| KV/context, UD-IQ4_XS | int8, 32K resident of 65K                                                          | 65K context; llama.cpp KV setting not recorded |
+| Strata version        | engine 0.1.39                                                                      | -                                              |
 
 Both interactive Strata runs cached all 24,576 routed experts in the shared GPU pool: 31.64 GiB for Q2_0 and 55.43
 GiB for UD-IQ4_XS. The latter therefore did not read experts from SSD while answering, despite using the model
@@ -51,20 +50,20 @@ Model: [Qwen3.8-Flash-Next-GSQ-RCO-Q2_0](https://huggingface.co/ISTA-DASLab/Qwen
 
 ### Long matching prompts
 
-| Prompt | Strata HIP | llama.cpp Vulkan | Strata difference |
-|---|---:|---:|---:|
-| Long reasoning answer | 1,921 tokens at 47.8 tok/s | 1,545 tokens at 35.23 tok/s | +35.7% |
-| Following long answer | 3,401 tokens at 46.3 tok/s | 3,359 tokens at 37.74 tok/s | +22.7% |
+| Prompt                |                 Strata HIP |            llama.cpp Vulkan | Strata difference |
+| --------------------- | -------------------------: | --------------------------: | ----------------: |
+| Long reasoning answer | 1,921 tokens at 47.8 tok/s | 1,545 tokens at 35.23 tok/s |            +35.7% |
+| Following long answer | 3,401 tokens at 46.3 tok/s | 3,359 tokens at 37.74 tok/s |            +22.7% |
 
 The second row is the cleaner comparison because the generated lengths are nearly equal. The first few answers had
 different reasoning behavior and were short enough for draft acceptance and startup effects to dominate.
 
 ### Whole observed sessions
 
-| Backend | Requests | Output tokens | Decode time | Weighted decode rate | MTP drafts accepted |
-|---|---:|---:|---:|---:|---:|
-| Strata HIP | 5 | 5,552 | 118.236 s | 46.96 tok/s | 3,169 / 4,684 (67.7%) |
-| llama.cpp Vulkan | 6 | 5,540 | 147.197 s | 37.64 tok/s | 3,320 / 6,678 (49.7%) |
+| Backend          | Requests | Output tokens | Decode time | Weighted decode rate |   MTP drafts accepted |
+| ---------------- | -------: | ------------: | ----------: | -------------------: | --------------------: |
+| Strata HIP       |        5 |         5,552 |   118.236 s |          46.96 tok/s | 3,169 / 4,684 (67.7%) |
+| llama.cpp Vulkan |        6 |         5,540 |   147.197 s |          37.64 tok/s | 3,320 / 6,678 (49.7%) |
 
 The session totals happen to contain almost the same number of output tokens, but llama.cpp has one extra short
 request and the generated text is not identical. Treat the resulting 24.8% Strata lead as an observed workload
@@ -74,20 +73,20 @@ result, not a kernel-only benchmark.
 
 Model: [Qwen3.8-Flash-Next-UD-IQ4_XS](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF), three shards. Both servers used a 65,536-token context.
 
-| Prompt order | Strata HIP | llama.cpp Vulkan | Strata difference |
-|---:|---:|---:|---:|
-| 1 | 52 tokens at 44.3 tok/s | 93 tokens at 38.87 tok/s | +14.0% |
-| 2 | 266 tokens at 42.2 tok/s | 209 tokens at 34.24 tok/s | +23.2% |
-| 3 | 188 tokens at 41.6 tok/s | 378 tokens at 40.87 tok/s | +1.8% |
-| 4 | 959 tokens at 34.6 tok/s | 891 tokens at 35.44 tok/s | -2.4% |
-| 5 | 2,205 tokens at 36.1 tok/s | 1,438 tokens at 36.02 tok/s | +0.2% |
+| Prompt order |                 Strata HIP |            llama.cpp Vulkan | Strata difference |
+| -----------: | -------------------------: | --------------------------: | ----------------: |
+|            1 |    52 tokens at 44.3 tok/s |    93 tokens at 38.87 tok/s |            +14.0% |
+|            2 |   266 tokens at 42.2 tok/s |   209 tokens at 34.24 tok/s |            +23.2% |
+|            3 |   188 tokens at 41.6 tok/s |   378 tokens at 40.87 tok/s |             +1.8% |
+|            4 |   959 tokens at 34.6 tok/s |   891 tokens at 35.44 tok/s |             -2.4% |
+|            5 | 2,205 tokens at 36.1 tok/s | 1,438 tokens at 36.02 tok/s |             +0.2% |
 
 The two sustained runs are effectively tied at about 35-36 tok/s. Across the complete observed sessions:
 
-| Backend | Output tokens | Decode time | Weighted decode rate | MTP drafts accepted |
-|---|---:|---:|---:|---:|
-| Strata HIP | 3,670 | 100.784 s | 36.41 tok/s | 2,126 / 3,283 (64.8%) |
-| llama.cpp Vulkan | 3,009 | 82.673 s | 36.40 tok/s | 1,912 / 3,300 (57.9%) |
+| Backend          | Output tokens | Decode time | Weighted decode rate |   MTP drafts accepted |
+| ---------------- | ------------: | ----------: | -------------------: | --------------------: |
+| Strata HIP       |         3,670 |   100.784 s |          36.41 tok/s | 2,126 / 3,283 (64.8%) |
+| llama.cpp Vulkan |         3,009 |    82.673 s |          36.40 tok/s | 1,912 / 3,300 (57.9%) |
 
 Strata's first prompt read 63 tokens at 75.5 tok/s. Its cached follow-ups read 18-32 new tokens at 63.8-70.7 tok/s.
 llama.cpp's first request reported 381 prompt tokens at 215.6 tok/s; its cached follow-ups read 19-30 new tokens at
@@ -102,10 +101,10 @@ the same image produced byte-identical embeddings. The direct encoder test made 
 
 The same `docs/media/pagoda-preview.webp` image and the prompt `Describe this image concisely.` produced:
 
-| Model | Prompt | Prompt processing | Output | Decode | MTP drafts accepted |
-|---|---:|---:|---:|---:|---:|
-| Q2_0 | 320 tokens in 2.011 s | 159.2 tok/s | 53 tokens in 1.035 s | 51.2 tok/s | 35 / 38 (92.1%) |
-| UD-IQ4_XS | 320 tokens in 2.217 s | 144.3 tok/s | 97 tokens in 3.053 s | 31.8 tok/s | 52 / 104 (50.0%) |
+| Model     |                Prompt | Prompt processing |               Output |     Decode | MTP drafts accepted |
+| --------- | --------------------: | ----------------: | -------------------: | ---------: | ------------------: |
+| Q2_0      | 320 tokens in 2.011 s |       159.2 tok/s | 53 tokens in 1.035 s | 51.2 tok/s |     35 / 38 (92.1%) |
+| UD-IQ4_XS | 320 tokens in 2.217 s |       144.3 tok/s | 97 tokens in 3.053 s | 31.8 tok/s |    52 / 104 (50.0%) |
 
 Both answers correctly identified the voxel pagoda, island, cherry blossoms, pond, torii gate and control panel.
 UD-IQ4_XS gave more detail; Q2_0 followed "concisely" more literally. This single decode-speed difference is not a
@@ -144,13 +143,13 @@ prompts contained 140, 280, 140 and 280 generated JavaScript functions. Sampling
 1, top-p 1, min-p 0 and seed 42, reasoning was disabled, and every measured request generated 128 tokens. Every
 fresh request had zero reused KV tokens. The server was restarted between arms.
 
-| Arm | Dense prompt path | Dense MMQ | SH stream | Weighted fresh prompt rate |
-|---|---|---|---|---:|
-| A | plain hipBLAS | off | default on | 250.91 tok/s |
-| B | tuned hipBLASLt | off | default on | 528.91 tok/s |
-| C | tuned hipBLASLt | on | default on | 529.96 tok/s |
-| D | tuned hipBLASLt | on | explicitly on | 532.43 tok/s |
-| E | tuned hipBLASLt | on | off | 532.58 tok/s |
+| Arm | Dense prompt path | Dense MMQ | SH stream     | Weighted fresh prompt rate |
+| --- | ----------------- | --------- | ------------- | -------------------------: |
+| A   | plain hipBLAS     | off       | default on    |               250.91 tok/s |
+| B   | tuned hipBLASLt   | off       | default on    |               528.91 tok/s |
+| C   | tuned hipBLASLt   | on        | default on    |               529.96 tok/s |
+| D   | tuned hipBLASLt   | on        | explicitly on |               532.43 tok/s |
+| E   | tuned hipBLASLt   | on        | off           |               532.58 tok/s |
 
 The tuning table improved weighted fresh-prompt throughput by **110.8%**. Its four matched request improvements
 were 109-113%. Dense MMQ changed the weighted B result by +0.2%, below this session's observed timing variation.

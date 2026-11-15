@@ -2,6 +2,7 @@
 writes one small PNG per image whose pixels encode the seed, size and prompt, so a test can tell the images apart.
 FAKE_SD_FAIL=1: exits 1 after a log line.  FAKE_SD_SLEEP=<s>: waits that long first (cancel tests).
 FAKE_SD_ARGS=<file>: writes its argument list there (JSON)."""
+
 import hashlib
 import json
 import os
@@ -15,18 +16,38 @@ def png(w: int, h: int, seed: int, text: str) -> bytes:
     digest = hashlib.sha256(f"{seed}|{w}x{h}|{text}".encode()).digest()
     row = b"\x00" + digest[:3] * 4
     raw = row * 4
+
     def chunk(t, d):
-        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0))
-            + chunk(b"tEXt", f"parameters\x00{text}, Seed: {seed}, Size: {w}x{h}".encode("latin-1", "replace"))
-            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+        return (
+            struct.pack(">I", len(d))
+            + t
+            + d
+            + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+        )
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0))
+        + chunk(
+            b"tEXt",
+            f"parameters\x00{text}, Seed: {seed}, Size: {w}x{h}".encode(
+                "latin-1", "replace"
+            ),
+        )
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
 
 
 def main(argv):
     a = {}
     i = 0
     while i < len(argv):
-        if argv[i].startswith("-") and i + 1 < len(argv) and not argv[i + 1].startswith("--"):
+        if (
+            argv[i].startswith("-")
+            and i + 1 < len(argv)
+            and not argv[i + 1].startswith("--")
+        ):
             a[argv[i]] = argv[i + 1]
             i += 2
         else:

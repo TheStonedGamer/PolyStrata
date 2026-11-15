@@ -16,14 +16,14 @@ its archived patches are not applied to the engine and runtime defaults are unch
 
 ## Hardware, source and model
 
-| Item | Recorded environment |
-| --- | --- |
-| Selected GPU | Radeon AI PRO R9700, 32 GB, gfx1201, BDF `0000:63:00.0` |
-| Host | Two EPYC 9334 CPUs, 128 logical CPUs, approximately 503 GiB OS-visible RAM |
-| Placement | CPU NUMA nodes 0,1; memory preferred node 1 with fallback; 15 engine workers |
-| OS and runtime | Ubuntu 24.04.1 LTS, kernel 7.0.0-31-generic, ROCm 7.2.3, HIP 7.2.53211, hipBLASLt 100202 |
-| Storage and PCIe | NVMe SSD for model/PLE; sysfs reported 32.0 GT/s x16; startup H2D probe 36.9 GB/s |
-| Build | Release, gfx1201, native experts and HIP prefill MMQ enabled, llama.cpp `3cf03257` |
+| Item             | Recorded environment                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| Selected GPU     | Radeon AI PRO R9700, 32 GB, gfx1201, BDF `0000:63:00.0`                                  |
+| Host             | Two EPYC 9334 CPUs, 128 logical CPUs, approximately 503 GiB OS-visible RAM               |
+| Placement        | CPU NUMA nodes 0,1; memory preferred node 1 with fallback; 15 engine workers             |
+| OS and runtime   | Ubuntu 24.04.1 LTS, kernel 7.0.0-31-generic, ROCm 7.2.3, HIP 7.2.53211, hipBLASLt 100202 |
+| Storage and PCIe | NVMe SSD for model/PLE; sysfs reported 32.0 GT/s x16; startup H2D probe 36.9 GB/s        |
+| Build            | Release, gfx1201, native experts and HIP prefill MMQ enabled, llama.cpp `3cf03257`       |
 
 The eight-GPU host was isolated by ROCr UUID; HIP enumerated exactly one device and its BDF was
 checked. Request-boundary process VRAM snapshots show allocations on that card and 32 KiB of runtime
@@ -54,18 +54,18 @@ native token and excludes HTTP/SSE, networking and model loading. Prompt rate is
 divided by engine prompt time; decode rate is generated tokens divided by engine decode time.
 Whole-request latency includes both stages. Warmups are retained and excluded from summaries.
 
-| Setting | Product-style fresh speed | Controlled code comparison |
-| --- | --- | --- |
-| BLAS / attention | Tensile; WMMA off; Lt tuning empty | Same |
-| Native prefill MMQ | Enabled | Enabled |
-| Expert cache | Auto: 13,021 slots, 24.71 GiB on IQ3_S | Budget 8,000 largest-expert slots |
-| Chunk / ring | Auto: 8,192 / 384 | Fixed 4,096 / 96 |
-| PCIe / adaptation | Defaults retained; probe selected PCIe fraction 0.55 | PCIe=0, adaptation disabled |
-| IQ kernel selection | Default | `STRATA_IQ_MT_MIN=1` |
-| MTP | `--spec 4 --spec-min-p 0.5`, default suffix/lookup policies | Same limit; suffix/chain disabled |
-| KV / context | int8, 32,768 resident cells, 147,456 maximum context | Same |
-| Workers / reserve | 15 / 1,024 MiB requested reserve | Same |
-| Prompt cache | 0, no reuse | 0 for fresh input; incremental runner sets 6 |
+| Setting             | Product-style fresh speed                                   | Controlled code comparison                   |
+| ------------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| BLAS / attention    | Tensile; WMMA off; Lt tuning empty                          | Same                                         |
+| Native prefill MMQ  | Enabled                                                     | Enabled                                      |
+| Expert cache        | Auto: 13,021 slots, 24.71 GiB on IQ3_S                      | Budget 8,000 largest-expert slots            |
+| Chunk / ring        | Auto: 8,192 / 384                                           | Fixed 4,096 / 96                             |
+| PCIe / adaptation   | Defaults retained; probe selected PCIe fraction 0.55        | PCIe=0, adaptation disabled                  |
+| IQ kernel selection | Default                                                     | `STRATA_IQ_MT_MIN=1`                         |
+| MTP                 | `--spec 4 --spec-min-p 0.5`, default suffix/lookup policies | Same limit; suffix/chain disabled            |
+| KV / context        | int8, 32,768 resident cells, 147,456 maximum context        | Same                                         |
+| Workers / reserve   | 15 / 1,024 MiB requested reserve                            | Same                                         |
+| Prompt cache        | 0, no reuse                                                 | 0 for fresh input; incremental runner sets 6 |
 
 Both use `ROCBLAS_USE_HIPBLASLT=0`, `STRATA_PREFILL_MMQ=1`, `STRATA_HIP_WMMA=0` and empty
 `STRATA_HIPBLASLT_TUNING`. Tensile was chosen after numerical failures on this installation's
@@ -81,11 +81,11 @@ and Python parser. Every measured input is fully read (`reused=0`). Filesystem a
 are warmed. Brackets show minimum–maximum across all three repeats.
 
 | Input tokens | Prompt tok/s median [range] | Decode tok/s median [range] | Native TTFT seconds median [range] | Total seconds median |
-| ---: | ---: | ---: | ---: | ---: |
-| 1,024 | 632.9 [514.8–634.0] | 101.9 [101.2–102.8] | 1.64 [1.64–2.01] | 4.15 |
-| 4,096 | 768.1 [716.3–768.8] | 96.4 [94.4–100.6] | 5.35 [5.35–5.74] | 8.05 |
-| 32,768 | 750.5 [750.4–775.4] | 95.6 [90.4–98.2] | 43.69 [42.29–43.70] | 46.29 |
-| 131,072 | 718.4 [713.9–719.0] | 87.6 [85.3–91.4] | 182.48 [182.33–183.64] | 185.39 |
+| -----------: | --------------------------: | --------------------------: | ---------------------------------: | -------------------: |
+|        1,024 |         632.9 [514.8–634.0] |         101.9 [101.2–102.8] |                   1.64 [1.64–2.01] |                 4.15 |
+|        4,096 |         768.1 [716.3–768.8] |           96.4 [94.4–100.6] |                   5.35 [5.35–5.74] |                 8.05 |
+|       32,768 |         750.5 [750.4–775.4] |            95.6 [90.4–98.2] |                43.69 [42.29–43.70] |                46.29 |
+|      131,072 |         718.4 [713.9–719.0] |            87.6 [85.3–91.4] |             182.48 [182.33–183.64] |               185.39 |
 
 All 12 formal requests reached the 256-token cap. Output IDs and draft counts vary between repeats
 under retained product policies. These absolute rates are not a before/after attribution to #1107.
@@ -100,13 +100,13 @@ pairs. Each engine warms the shape sequence, then measures each increment once a
 the same 32,768-token history. Corresponding input/output IDs, reuse/read counts and MTP accepted/offered
 counts match. The controlled configuration above holds in both arms.
 
-| New tokens after 32K | Baseline TTFT median | Candidate TTFT median | Median paired time reduction | Paired range |
-| ---: | ---: | ---: | ---: | ---: |
-| 256 | 1.327 s | 1.100 s | 16.42% | −23.87% to +33.90% |
-| 512 | 1.868 s | 1.570 s | **16.18%** | +15.07% to +25.58% |
-| 900 | 2.545 s | 2.185 s | **14.07%** | +13.49% to +14.27% |
-| 2,048 | 4.045 s | 4.060 s | −0.32% | −0.80% to −0.11% |
-| 4,096 | 6.623 s | 6.640 s | −0.30% | −4.00% to −0.19% |
+| New tokens after 32K | Baseline TTFT median | Candidate TTFT median | Median paired time reduction |       Paired range |
+| -------------------: | -------------------: | --------------------: | ---------------------------: | -----------------: |
+|                  256 |              1.327 s |               1.100 s |                       16.42% | −23.87% to +33.90% |
+|                  512 |              1.868 s |               1.570 s |                   **16.18%** | +15.07% to +25.58% |
+|                  900 |              2.545 s |               2.185 s |                   **14.07%** | +13.49% to +14.27% |
+|                2,048 |              4.045 s |               4.060 s |                       −0.32% |   −0.80% to −0.11% |
+|                4,096 |              6.623 s |               6.640 s |                       −0.30% |   −4.00% to −0.19% |
 
 Paired reduction is `100 * (1 - candidate_time / baseline_time)` per pair, then the median;
 it need not equal the ratio of the displayed time medians. All five pairs are faster at 512/900;
@@ -135,13 +135,13 @@ bands was established. The two speed configurations must not be combined into on
 
 ## Data and reproduction
 
-| File | Contents |
-| --- | --- |
-| [requests.csv](data/requests.csv) | One row per request, including all warmups and slow samples; token counts, timings, draft counts and input/output hashes |
-| [fresh-speed.csv](data/fresh-speed.csv) | Three-repeat absolute-speed medians and ranges |
-| [comparisons.csv](data/comparisons.csv) | Controlled paired statistics for every shape and timing metric |
-| [measurements.json.gz](data/measurements.json.gz) | Complete original JSON objects, output IDs/text, session/launch metadata and all 23 full engine logs |
-| [SHA256SUMS](SHA256SUMS) | Hashes of the published report files |
+| File                                              | Contents                                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [requests.csv](data/requests.csv)                 | One row per request, including all warmups and slow samples; token counts, timings, draft counts and input/output hashes |
+| [fresh-speed.csv](data/fresh-speed.csv)           | Three-repeat absolute-speed medians and ranges                                                                           |
+| [comparisons.csv](data/comparisons.csv)           | Controlled paired statistics for every shape and timing metric                                                           |
+| [measurements.json.gz](data/measurements.json.gz) | Complete original JSON objects, output IDs/text, session/launch metadata and all 23 full engine logs                     |
+| [SHA256SUMS](SHA256SUMS)                          | Hashes of the published report files                                                                                     |
 
 The bundle retains all 94 paired + 12 absolute-speed formal requests and all their recorded warmups:
 213 records in total. Its `json` and `logs` maps use the original report-relative paths. JSON values

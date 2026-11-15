@@ -13,16 +13,16 @@ Measured the same way as [Flint 40B-A2.5B](flint.md), with a prompt of 31,676 to
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB RAM</th><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 120 GB RAM</th></tr>
 <tr><td>
 
-| Size | Writes answers | Reads your prompt |
-| --- | ---: | ---: |
-| **Q4_K_M** | Not measured | Not measured |
-| **Q2_K** | Not measured | Not measured |
-| **Q3_K_M** | Not measured | Not measured |
+| Size       | Writes answers | Reads your prompt |
+| ---------- | -------------: | ----------------: |
+| **Q4_K_M** |   Not measured |      Not measured |
+| **Q2_K**   |   Not measured |      Not measured |
+| **Q3_K_M** |   Not measured |      Not measured |
 
 </td><td>
 
-| Size | Writes answers | Reads your prompt |
-| --- | ---: | ---: |
+| Size     |   Writes answers |    Reads your prompt |
+| -------- | ---------------: | -------------------: |
 | **Q2_K** | 189-192 tokens/s | 4,980-5,070 tokens/s |
 
 </td></tr>
@@ -42,12 +42,12 @@ this engine's second or third choice at all but one step, a near tie.
 
 ## What you need
 
-| | |
-| --- | --- |
+|                   |                                                                                                                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Graphics card** | One **NVIDIA** GeForce RTX 20 series card or newer with **8 GB of VRAM or more**. About 4 GB are taken before any expert. It has run on a 12 GB card, a 32 GB Tesla V100 and a 32 GB RTX 5090. |
-| **RAM** | About **52, 33 or 42 GB** beside an 8 GB card for Q4_K_M, Q2_K and Q3_K_M, the installer's estimate. Beside a 32 GB card Q2_K needs about 10 GB and Q4_K_M about 26 GB. |
-| **Disk** | 29 to 48 GB for the model file. |
-| **System** | Linux or Windows 10 / 11, and a current NVIDIA driver. |
+| **RAM**           | About **52, 33 or 42 GB** beside an 8 GB card for Q4_K_M, Q2_K and Q3_K_M, the installer's estimate. Beside a 32 GB card Q2_K needs about 10 GB and Q4_K_M about 26 GB.                        |
+| **Disk**          | 29 to 48 GB for the model file.                                                                                                                                                                |
+| **System**        | Linux or Windows 10 / 11, and a current NVIDIA driver.                                                                                                                                         |
 
 The installer sets up everything else, as for [Qwen3.6-35B-A3B](qwen36.md). It has not been tried on an AMD card. It
 reads text only, and it has no draft model, so it writes one token at a time. Its license is Apache 2.0.
@@ -58,11 +58,11 @@ Three sizes, from [Hob-forge](https://huggingface.co/Hob-forge/Kolibri-1-GGUF)'s
 installer takes Q4_K_M from about 48 GB of RAM and Q2_K below that; beside a larger card both need less. Q3_K_M is
 chosen by name: `--model Q3_K_M`.
 
-| Size | What it is | Download | RAM beside an 8 GB card |
-| --- | --- | ---: | ---: |
-| **Q4_K_M** | 4-bit, with 6-bit down projections in half the layers | 48 GB | about 52 GB |
-| **Q2_K** | 2-bit: the least RAM | 29 GB | about 33 GB |
-| **Q3_K_M** | 3-bit | 38 GB | about 42 GB |
+| Size       | What it is                                            | Download | RAM beside an 8 GB card |
+| ---------- | ----------------------------------------------------- | -------: | ----------------------: |
+| **Q4_K_M** | 4-bit, with 6-bit down projections in half the layers |    48 GB |             about 52 GB |
+| **Q2_K**   | 2-bit: the least RAM                                  |    29 GB |             about 33 GB |
+| **Q3_K_M** | 3-bit                                                 |    38 GB |             about 42 GB |
 
 ## How does it work?
 

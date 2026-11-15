@@ -36,10 +36,10 @@ can refill borrowed expert slots. Relayout and destruction also drain the stream
 ABBA comparison, two observations per arm, all 20 complete JSON checks passed:
 
 | Cold input | Serial prefill | Overlapped prefill | Serial request | Overlapped request |
-| --- | ---: | ---: | ---: | ---: |
-| 8K | 5.013 s | 5.025 s | 6.727 s | 6.726 s |
-| 32K | 16.989 s | 16.082 s | 18.468 s | 17.559 s |
-| 64K | 32.604 s | 31.259 s | 34.354 s | 32.775 s |
+| ---------- | -------------: | -----------------: | -------------: | -----------------: |
+| 8K         |        5.013 s |            5.025 s |        6.727 s |            6.726 s |
+| 32K        |       16.989 s |           16.082 s |       18.468 s |           17.559 s |
+| 64K        |       32.604 s |           31.259 s |       34.354 s |           32.775 s |
 
 Prefill time fell by 5.3% at 32K and 4.1% at 64K.
 There was no useful 8K improvement and no decode speedup.

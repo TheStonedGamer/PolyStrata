@@ -4,6 +4,7 @@
 Run once immediately after the measured 32k-run-3 result is present, before
 another request changes the engine's active conversation prefix.
 """
+
 import argparse
 import copy
 import json
@@ -38,10 +39,16 @@ def latest_engine_record(metrics, request_started):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8081")
-    parser.add_argument("--raw", type=Path, default=Path(__file__).resolve().parent /
-                        "workers-31-long" / "raw.jsonl")
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent /
-                        "workers-31-long" / "followup.json")
+    parser.add_argument(
+        "--raw",
+        type=Path,
+        default=Path(__file__).resolve().parent / "workers-31-long" / "raw.jsonl",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path(__file__).resolve().parent / "workers-31-long" / "followup.json",
+    )
     parser.add_argument("--api-key", default="")
     args = parser.parse_args()
 
@@ -54,11 +61,15 @@ def main():
             if row.get("label") == "32k-run-3" and not row.get("warmup"):
                 source = row
     if source is None:
-        raise SystemExit(f"No completed 32k-run-3 record found in {args.raw}; no request was sent.")
+        raise SystemExit(
+            f"No completed 32k-run-3 record found in {args.raw}; no request was sent."
+        )
     original = source.get("request_body") or {}
     original_messages = original.get("messages") or []
     if len(original_messages) != 1 or original_messages[0].get("role") != "user":
-        raise SystemExit("The saved 32k-run-3 request does not contain the expected single user message.")
+        raise SystemExit(
+            "The saved 32k-run-3 request does not contain the expected single user message."
+        )
     assistant_text = source.get("output_text") or ""
     if not assistant_text:
         raise SystemExit("The saved 32k-run-3 response is empty; no request was sent.")
@@ -121,7 +132,9 @@ def main():
     total = time.perf_counter() - started
     after = get_json(base + "/metrics", get_headers)
     engine = latest_engine_record(after, started_wall)
-    timings_chunk = next((chunk["timings"] for chunk in reversed(chunks) if chunk.get("timings")), None)
+    timings_chunk = next(
+        (chunk["timings"] for chunk in reversed(chunks) if chunk.get("timings")), None
+    )
     engine_timings = None
     if engine:
         fresh = max(0, (engine.get("prompt_tokens") or 0) - (engine.get("reused") or 0))
@@ -130,7 +143,9 @@ def main():
             "fresh_prompt_tokens": fresh,
             "reused_tokens": engine.get("reused"),
             "prompt_ms": engine.get("prompt_ms"),
-            "prefill_tok_s": fresh / (engine["prompt_ms"] / 1000) if engine.get("prompt_ms") else None,
+            "prefill_tok_s": fresh / (engine["prompt_ms"] / 1000)
+            if engine.get("prompt_ms")
+            else None,
             "generated_tokens": engine.get("engine_generated"),
             "decode_ms": engine.get("decode_ms"),
             "decode_tok_s": engine.get("decode_tok_s"),
@@ -145,7 +160,9 @@ def main():
         "finish_reason": finish_reason,
         "usage": usage,
         "prefix_reused_tokens": (engine or {}).get("reused"),
-        "api_cached_tokens": ((usage or {}).get("prompt_tokens_details") or {}).get("cached_tokens"),
+        "api_cached_tokens": ((usage or {}).get("prompt_tokens_details") or {}).get(
+            "cached_tokens"
+        ),
         "engine": engine,
         "engine_timings": timings_chunk or engine_timings,
         "output_text": "".join(text_parts),
@@ -155,15 +172,27 @@ def main():
         "metrics_before": before,
         "metrics_after": after,
         "cache_note": "This is a continuation of the saved 32k-run-3 conversation. Reuse is reported from the "
-                      "engine history/API usage, not inferred from the repeated messages.",
+        "engine history/API usage, not inferred from the repeated messages.",
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({"output": str(args.out), "ttft_s": first_text, "total_s": total,
-                      "prompt_tokens": (engine or {}).get("prompt_tokens"),
-                      "reused_tokens": result["prefix_reused_tokens"], "decode_tok_s":
-                      (engine or {}).get("decode_tok_s"), "finish_reason": finish_reason,
-                      "error": stream_error}, ensure_ascii=False))
+    args.out.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "output": str(args.out),
+                "ttft_s": first_text,
+                "total_s": total,
+                "prompt_tokens": (engine or {}).get("prompt_tokens"),
+                "reused_tokens": result["prefix_reused_tokens"],
+                "decode_tok_s": (engine or {}).get("decode_tok_s"),
+                "finish_reason": finish_reason,
+                "error": stream_error,
+            },
+            ensure_ascii=False,
+        )
+    )
     if stream_error:
         raise SystemExit(f"The stream reported an error; details saved in {args.out}")
 

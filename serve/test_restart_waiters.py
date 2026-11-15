@@ -8,6 +8,7 @@ StrataEngine and Service.
 
     python -m unittest serve.test_restart_waiters -v
 """
+
 import json
 import subprocess
 import sys
@@ -23,19 +24,27 @@ from serve import test_parallel
 
 REAL_POPEN = subprocess.Popen
 
+
 class RestartWaiters(unittest.TestCase):
     # the fake-engine helpers of test_parallel (its module, not its class, is imported: no duplicate tests)
     chat = test_parallel.ParallelService.chat
-    _start, tearDown = test_parallel.ParallelService.start, test_parallel.ParallelService.tearDown
+    _start, tearDown = (
+        test_parallel.ParallelService.start,
+        test_parallel.ParallelService.tearDown,
+    )
 
     def start(self, slots, fit=None):
         """The fake engine, and it stays the engine for the restarts that follow (Popen is patched for the test)."""
         import serve.server as server
+
         real = REAL_POPEN
         self._start(slots, fit=fit)
         script = Path(self.tmp.name) / "fake_strata.py"
-        patch = mock.patch.object(server.subprocess, "Popen",
-                                  lambda cmd, **kw: real([sys.executable, str(script), *cmd[1:]], **kw))
+        patch = mock.patch.object(
+            server.subprocess,
+            "Popen",
+            lambda cmd, **kw: real([sys.executable, str(script), *cmd[1:]], **kw),
+        )
         patch.start()
         self.addCleanup(patch.stop)
 
@@ -44,7 +53,7 @@ class RestartWaiters(unittest.TestCase):
             out[i] = ("ok", self.chat(text)["choices"][0]["message"]["content"])
         except urllib.error.HTTPError as e:
             out[i] = ("http", e.code, json.loads(e.read().decode())["error"]["message"])
-        except Exception as e:      # noqa: BLE001 - reported by the assertions
+        except Exception as e:  # noqa: BLE001 - reported by the assertions
             out[i] = ("exc", repr(e))
 
     def waiters(self, n):
@@ -81,15 +90,17 @@ class RestartWaiters(unittest.TestCase):
         cv, ctl, old_proc = e.slot_cv, e.ctl, e.proc
         out, threads = self.waiters(3)
         self.kill()
-        restarter = threading.Thread(target=e.restart)               # what ensure_loaded does for the next request
+        restarter = threading.Thread(
+            target=e.restart
+        )  # what ensure_loaded does for the next request
         restarter.start()
         time.sleep(0.2)
-        e.ctl.release()                                              # the request that held the lines is gone
+        e.ctl.release()  # the request that held the lines is gone
         restarter.join(120)
         self.joined(threads)
         self.assertEqual(out, {i: ("ok", "ok, done.") for i in range(3)})
         self.assertIsNot(e.proc, old_proc)
-        self.assertIs(e.slot_cv, cv)                                 # the same condition variable and lock
+        self.assertIs(e.slot_cv, cv)  # the same condition variable and lock
         self.assertIs(e.ctl, ctl)
         self.clean()
 
@@ -111,7 +122,9 @@ class RestartWaiters(unittest.TestCase):
             self.assertIn("engine", out[i][2])
         self.clean()
         # the next request starts the engine again and is served
-        self.assertEqual(self.chat("after")["choices"][0]["message"]["content"], "ok, done.")
+        self.assertEqual(
+            self.chat("after")["choices"][0]["message"]["content"], "ok, done."
+        )
         self.clean()
 
     def test_waiters_get_a_clean_503_when_the_engine_stays_down_2_slots(self):
@@ -126,10 +139,15 @@ class RestartWaiters(unittest.TestCase):
         out, threads = self.waiters(2)
         self.kill()
 
-        def refuse(*a, **k):                    # as __init__ when the new engine exits before READY
-            e.proc = REAL_POPEN([sys.executable, "-c", "pass"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                text=True)
+        def refuse(*a, **k):  # as __init__ when the new engine exits before READY
+            e.proc = REAL_POPEN(
+                [sys.executable, "-c", "pass"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+            )
             raise RuntimeError("the engine exited before it was ready")
+
         e.__init__ = refuse
         try:
             with self.assertRaises(RuntimeError):
@@ -147,7 +165,11 @@ class RestartWaiters(unittest.TestCase):
         300 s drain for an end line that had been read already."""
         self.start(slots)
         out, threads = {}, []
-        threads.append(threading.Thread(target=self.post, args=("LONGREPLY " + "word " * 740, out, "long")))
+        threads.append(
+            threading.Thread(
+                target=self.post, args=("LONGREPLY " + "word " * 740, out, "long")
+            )
+        )
         threads[0].start()
         time.sleep(0.25)
         for i in range(others):
@@ -160,10 +182,14 @@ class RestartWaiters(unittest.TestCase):
         self.kill()
         self.joined(threads)
         self.assertLess(time.time() - t0, 20)
-        self.assertTrue(all(v[0] == "ok" or v[:2] == ("http", 503) for v in out.values()), out)
+        self.assertTrue(
+            all(v[0] == "ok" or v[:2] == ("http", 503) for v in out.values()), out
+        )
         self.assertEqual(out["long"][:2], ("http", 503), out)
         self.clean()
-        self.assertEqual(self.chat("after")["choices"][0]["message"]["content"], "ok, done.")
+        self.assertEqual(
+            self.chat("after")["choices"][0]["message"]["content"], "ok, done."
+        )
 
     def test_killed_while_reading_alone(self):
         self.killed_mid_read(2, 0)
@@ -175,11 +201,12 @@ class RestartWaiters(unittest.TestCase):
         """A request that learns its engine died while restart() has already taken the process (self.proc is None):
         its death note and its sends answer with EngineDied, not AttributeError (the client got no reply at all)."""
         from serve.server import EngineDied
+
         self.start(2)
         self.kill()
-        self.engine.close()                                           # what restart() does first
+        self.engine.close()  # what restart() does first
         self.assertIsNone(self.engine.proc)
-        self.assertTrue(self.engine.death_note())                    # a sentence, no AttributeError
+        self.assertTrue(self.engine.death_note())  # a sentence, no AttributeError
         self.assertFalse(self.engine.alive())
         with self.assertRaises(EngineDied):
             self.engine._send("STOP")
@@ -195,7 +222,9 @@ class RestartWaiters(unittest.TestCase):
         self.assertEqual(out[0][0], "http", out)
         self.assertIn("refused", out[0][2])
         self.clean()
-        self.assertEqual(self.chat("after")["choices"][0]["message"]["content"], "ok, done.")
+        self.assertEqual(
+            self.chat("after")["choices"][0]["message"]["content"], "ok, done."
+        )
 
     def test_an_engine_err_answers_at_once_solo_loop(self):
         self.refused(2)
@@ -204,9 +233,11 @@ class RestartWaiters(unittest.TestCase):
         self.refused(0)
 
     def test_solo_engine_is_unchanged(self):
-        self.start(4, fit=0)                                          # the engine turns batching off
+        self.start(4, fit=0)  # the engine turns batching off
         self.kill()
-        self.assertEqual(self.chat("hi")["choices"][0]["message"]["content"], "ok, done.")
+        self.assertEqual(
+            self.chat("hi")["choices"][0]["message"]["content"], "ok, done."
+        )
 
 
 if __name__ == "__main__":

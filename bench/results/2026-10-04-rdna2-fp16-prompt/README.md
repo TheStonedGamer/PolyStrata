@@ -12,9 +12,9 @@ number below is the same binary with and without that switch.
 - 2x AMD Radeon RX 6900 XT 16 GB (gfx1030), each PCIe 4.0 x8, no P2P used. AMD Ryzen 5 5600X, 128 GB DDR4-3200.
 - Ubuntu 26.04, kernel 7.0.0-38-generic, ROCm 10.0.0 (HIP 7.15.26333, rocBLAS 5.6).
 - Engine: `origin/main` at `6f32ec0` (0.1.39) with this change, `-DSTRATA_ENABLE_HIP=ON -DCMAKE_HIP_ARCHITECTURES=gfx1030
-  -DSTRATA_PREFILL_MMQ=ON -DSTRATA_NATIVE_EXPERTS=ON`.
+-DSTRATA_PREFILL_MMQ=ON -DSTRATA_NATIVE_EXPERTS=ON`.
 - Model: Qwen3.8-Flash-Next GSQ-RCO IQ3_S (2 shards, `--native`), MTP draft layer on, `--kv int8 --kv-resident 32768
-  --max-context 131072`, `--expert-cache auto`. Not one of setup's models (see the limits).
+--max-context 131072`, `--expert-cache auto`. Not one of setup's models (see the limits).
 
 ## Why: rocBLAS on gfx1030
 
@@ -22,10 +22,10 @@ A 7.3K-token prompt on one card (rocprofv3, 0.1.38): rocBLAS `Cijk_..._HSS_..._M
 tile) was 54% of the prompt's 15.2 s of GPU time, the BF16 products (`BSS`) another ~15%. Microbenchmark, N = 10240,
 T = 7313, K = 2560:
 
-| rocBLAS GEMM on gfx1030 | TFLOPS |
-| --- | ---: |
-| FP16 in, FP32 out (HSS) | 5.6 |
-| BF16 in, any out | ~5.3 |
+| rocBLAS GEMM on gfx1030                     |   TFLOPS |
+| ------------------------------------------- | -------: |
+| FP16 in, FP32 out (HSS)                     |      5.6 |
+| BF16 in, any out                            |     ~5.3 |
 | **FP16 in, FP16 out (HH, fp32 accumulate)** | **37.7** |
 
 ## Prompt speed
@@ -34,22 +34,22 @@ One card, cold server per run, the first message of each chat below read by the 
 server's own line `strata serve: prompt N tokens = 0 reused + N read in T ms`. Three runs per path (two of them the
 distribution check's), all within 0.3%:
 
-| Prompt tokens | old path (`STRATA_HIP_PROMPT_F16=0`) | FP16 | gain | read time, old -> FP16 |
-| ---: | ---: | ---: | ---: | ---: |
-| 9,427 | 439 tok/s | 744 tok/s | +69% | 21.5 s -> 12.7 s |
-| 34,659 | 466 tok/s | 915 tok/s | +96% | 74.4 s -> 37.9 s |
-| 105,811 | 461 tok/s | 926 tok/s | +101% | 229.5 s -> 114.3 s |
+| Prompt tokens | old path (`STRATA_HIP_PROMPT_F16=0`) |      FP16 |  gain | read time, old -> FP16 |
+| ------------: | -----------------------------------: | --------: | ----: | ---------------------: |
+|         9,427 |                            439 tok/s | 744 tok/s |  +69% |       21.5 s -> 12.7 s |
+|        34,659 |                            466 tok/s | 915 tok/s |  +96% |       74.4 s -> 37.9 s |
+|       105,811 |                            461 tok/s | 926 tok/s | +101% |     229.5 s -> 114.3 s |
 
 Decode is unchanged within the noise (44-48 tok/s on one card): it does not use these GEMMs.
 
 Both cards, cold server per run, one 8,275- and one 33,586-token prompt of repository text (128 tokens answered):
 
-| | old path | FP16 | gain |
-| --- | ---: | ---: | ---: |
-| `--layer-split auto` (25 / 23 layers), 8.3K | 444 tok/s | 833 tok/s | +88% |
-| `--layer-split auto`, 33.6K | 707 tok/s | 1,356 tok/s | +92% |
-| one card + the second as expert helper (`--expert-cache-device1 auto --remote-expert-opt`), 8.3K | 432 tok/s | 798 tok/s | +85% |
-| the same, 33.6K | 454 tok/s | 887 tok/s | +95% |
+|                                                                                                  |  old path |        FP16 | gain |
+| ------------------------------------------------------------------------------------------------ | --------: | ----------: | ---: |
+| `--layer-split auto` (25 / 23 layers), 8.3K                                                      | 444 tok/s |   833 tok/s | +88% |
+| `--layer-split auto`, 33.6K                                                                      | 707 tok/s | 1,356 tok/s | +92% |
+| one card + the second as expert helper (`--expert-cache-device1 auto --remote-expert-opt`), 8.3K | 432 tok/s |   798 tok/s | +85% |
+| the same, 33.6K                                                                                  | 454 tok/s |   887 tok/s | +95% |
 
 Decode is the same within the noise in both setups (these short answers: 51-58 tok/s split, 36-42 helper).
 
@@ -61,11 +61,11 @@ FP32 accumulate, `STRATA_RDNA2_SGEMM=0` for the old path). Built at its `63a92c2
 server per arm, temperature 0, 8 tokens answered, `STRATA_PREFILL_TIMING=1`. The old path here is #1006's branch with
 its switch off. One run per cell; a second cold run of this change's arm repeated it within 1.3%.
 
-| prompt tokens | old path | #1006 (SGEMM) | this change (FP16 HGEMM) |
-| ---: | ---: | ---: | ---: |
-| 8,368 | 412 tok/s | 622 tok/s (+51%) | 730 tok/s (+77%) |
-| 32,813 | 455 tok/s | 742 tok/s (+63%) | 900 tok/s (+98%) |
-| 104,412 | 456 tok/s | 750 tok/s (+65%) | 904 tok/s (+98%) |
+| prompt tokens |  old path |    #1006 (SGEMM) | this change (FP16 HGEMM) |
+| ------------: | --------: | ---------------: | -----------------------: |
+|         8,368 | 412 tok/s | 622 tok/s (+51%) |         730 tok/s (+77%) |
+|        32,813 | 455 tok/s | 742 tok/s (+63%) |         900 tok/s (+98%) |
+|       104,412 | 456 tok/s | 750 tok/s (+65%) |         904 tok/s (+98%) |
 
 The 32,813-token prompt's GPU timeline, the phases these GEMMs sit in (old / SGEMM / FP16): gdn 22.0 -> 6.2 -> 4.0 s,
 qsa proj 8.6 -> 3.2 -> 2.1 s, hc read 8.1 -> 6.1 -> 4.4 s, router+shared 4.0 -> 2.5 -> 0.7 s; `wait copy` is 1.0 s in
@@ -90,11 +90,11 @@ logs, C++), two prompts (118K and 64K tokens) built to push activations - delimi
 Japanese / Russian / Arabic / Hindi text, 2,000 SQL lines - and four batches (40-49K tokens) of real requests recorded
 from this machine's API:
 
-| | activation images, max abs | BF16 weights, max abs | FP16 GEMM outputs, max abs | beyond 65504 / not finite |
-| --- | ---: | ---: | ---: | ---: |
-| corpus slices (3) | 84.0 / 103.4 / 112.2 | 11.56 | 387.0 / 392.0 / 391.5 | 0 |
-| built to push (2) | 76.6 / 99.0 | 11.56 | 409.5 / 399.2 | 0 |
-| real requests (4) | 73.9 - 92.7 | 11.56 | 374.2 - 382.5 | 0 |
+|                   | activation images, max abs | BF16 weights, max abs | FP16 GEMM outputs, max abs | beyond 65504 / not finite |
+| ----------------- | -------------------------: | --------------------: | -------------------------: | ------------------------: |
+| corpus slices (3) |       84.0 / 103.4 / 112.2 |                 11.56 |      387.0 / 392.0 / 391.5 |                         0 |
+| built to push (2) |                76.6 / 99.0 |                 11.56 |              409.5 / 399.2 |                         0 |
+| real requests (4) |                73.9 - 92.7 |                 11.56 |              374.2 - 382.5 |                         0 |
 
 The largest output is 409.5, 160x below 65504; the largest activation 112, 580x below. The prompts built to push
 activations did not: their maxima are below the ordinary corpus's. Offline, the pack's dense BF16 tensors (484 in the
@@ -114,13 +114,13 @@ path - the code under test), a fixed assistant reply, and a last message of ~580
 read through the verify windows, where every position is scored: 578 / 519 / 481 positions. KL is P || Q over P's top 256
 plus one bucket for the rest.
 
-| comparison | KL mean (9K / 35K / 106K) | KL median | argmax same | top-10 overlap |
-| --- | --- | --- | --- | --- |
-| old path vs old path (a second run) | 0 / 0 / 0 | 0 | 100% | 100% |
-| FP16 vs FP16 (a second run) | 0 / 0 / 0 | 0 | 100% | 100% |
-| old path vs FP16 | 0.032 / 0.021 / 0.019 | 0.0056 / 0.0041 / 0.0038 | 94.5 / 95.0 / 96.5% | 91.4 / 92.8 / 91.5% |
-| **reference vs old path** | 0.061 / 0.033 / 0.023 | 0.0092 / 0.0096 / 0.0055 | 93.1 / 93.3 / 93.8% | 90.6 / 92.8 / 91.9% |
-| **reference vs FP16** | 0.020 / 0.015 / 0.028 | 0.0034 / 0.0044 / 0.0038 | 95.5 / 96.5 / 95.8% | 92.7 / 93.2 / 91.6% |
+| comparison                          | KL mean (9K / 35K / 106K) | KL median                | argmax same         | top-10 overlap      |
+| ----------------------------------- | ------------------------- | ------------------------ | ------------------- | ------------------- |
+| old path vs old path (a second run) | 0 / 0 / 0                 | 0                        | 100%                | 100%                |
+| FP16 vs FP16 (a second run)         | 0 / 0 / 0                 | 0                        | 100%                | 100%                |
+| old path vs FP16                    | 0.032 / 0.021 / 0.019     | 0.0056 / 0.0041 / 0.0038 | 94.5 / 95.0 / 96.5% | 91.4 / 92.8 / 91.5% |
+| **reference vs old path**           | 0.061 / 0.033 / 0.023     | 0.0092 / 0.0096 / 0.0055 | 93.1 / 93.3 / 93.8% | 90.6 / 92.8 / 91.9% |
+| **reference vs FP16**               | 0.020 / 0.015 / 0.028     | 0.0034 / 0.0044 / 0.0038 | 95.5 / 96.5 / 95.8% | 92.7 / 93.2 / 91.6% |
 
 The reference is the old path with `STRATA_PREFILL_BF16X2=1` (every BF16 activation image carries its low part too, close
 to fp32 activations; 393-411 tok/s). The FP16 path is closer to it than the old path in all three chats by median KL and
@@ -138,10 +138,10 @@ Round-to-nearest bounds per value rounded, for values in FP16's normal range (|x
 subnormal and its relative error grows): BF16 keeps 8 significant bits (≤ 2^-8 ≈ 0.39%), FP16 keeps 11
 (≤ 2^-11 ≈ 0.049%) but ends at 65504. Both paths accumulate in fp32.
 
-| | old path | FP16 path |
-| --- | --- | --- |
+|                                                                                                                               | old path                                                                | FP16 path                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | BF16-weight products: hyper-connection down / up / inject, router, shared-expert gate, indexer, `ssm_alpha` / `ssm_beta`, PLE | W: the pack's BF16; **X rounded to BF16** (≤ 0.39% per element); Y fp32 | W converted to FP16 (exact in the normal range; 0.1-0.9% of these weights lie below it); X rounded to FP16 (≤ 0.049% per element); **Y rounded to FP16** (≤ 0.049%), then widened |
-| quantized-weight products through `Gemm::native` / `Gemm::f16`, beta = 0 (X and W already FP16 in both paths) | Y fp32 | **Y rounded to FP16** (≤ 0.049%), then widened |
+| quantized-weight products through `Gemm::native` / `Gemm::f16`, beta = 0 (X and W already FP16 in both paths)                 | Y fp32                                                                  | **Y rounded to FP16** (≤ 0.049%), then widened                                                                                                                                    |
 
 So the change removes most of the BF16 activation rounding and adds an FP16 rounding of every output. The two are not
 directly comparable - an element's rounding enters a K-long dot product, where it partly cancels or adds up depending

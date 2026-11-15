@@ -37,15 +37,10 @@
   "tokenizer": "<data root>/packs/coder-iq1_m/tokenizer",
   "model_name": "qwen3.8-flash-next-coder-iq1_m",
   "log": "<strata checkout>/strata-coder-iq1_m.log",
-  "lib_dirs": [
-    "<local opt>/rocm/lib"
-  ],
+  "lib_dirs": ["<local opt>/rocm/lib"],
   "port": 8080,
   "backend": "hip",
-  "gpu": [
-    1,
-    0
-  ],
+  "gpu": [1, 0],
   "reasoning_budget_tokens": 2048,
   "layer_split": "27",
   "fit_max_tokens": true,

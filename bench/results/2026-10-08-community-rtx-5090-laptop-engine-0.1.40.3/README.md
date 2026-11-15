@@ -53,11 +53,11 @@ the folder small).
 
 Median **[minimum–maximum]** of three runs. Every request generated 256 tokens; no failed or cancelled requests.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 1,949.7 [1,805.6–1,958.6] | 138.1 [125.5–148.5] | 2.133 [2.124–2.302] | 4.083 [3.848–4.329] |
-| 32,768 | 0 | 2,893.3 [2,888.9–2,906.8] | 144.4 [140.1–145.3] | 11.384 [11.330–11.427] | 13.145 [13.145–13.177] |
-| 128,000 | 0 | 2,780.1 [2,752.8–2,801.1] | 131.0 [123.2–140.4] | 46.246 [45.884–46.702] | 48.513 [47.827–48.540] |
+| Prompt tokens | Reused |              Prompt tok/s |        Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------------: | ------------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 1,949.7 [1,805.6–1,958.6] | 138.1 [125.5–148.5] |    2.133 [2.124–2.302] |    4.083 [3.848–4.329] |
+|        32,768 |      0 | 2,893.3 [2,888.9–2,906.8] | 144.4 [140.1–145.3] | 11.384 [11.330–11.427] | 13.145 [13.145–13.177] |
+|       128,000 |      0 | 2,780.1 [2,752.8–2,801.1] | 131.0 [123.2–140.4] | 46.246 [45.884–46.702] | 48.513 [47.827–48.540] |
 
 Raw per-run records: [results.json](results.json); aggregates: [summary.json](summary.json). Decode expert-cache hit
 rates were 90.2–98.7% for the nine speed requests. Peak GPU memory 23,221 MiB; host RAM in use (system-wide, includes
@@ -67,10 +67,10 @@ the WSL2 VM) 12.74 GiB before load, 54.88 GiB peak; page file unchanged at 0.50 
 requests per length each):
 
 | Prompt tokens | 0.1.40.1 (2026-10-06) | 0.1.40.2 (2026-10-07 23:16) | 0.1.40.3 (2026-10-08 00:50) |
-| ---: | ---: | ---: | ---: |
-| 4,096 | 136.9 / 1,952.5 | 139.3 / 1,960.0 | 138.1 / 1,949.7 |
-| 32,768 | 137.7 / 2,877.8 | 141.6 / 2,890.0 | 144.4 / 2,893.3 |
-| 128,000 | 134.6 / 2,764.1 | 137.2 / 2,764.1 | 131.0 / 2,780.1 |
+| ------------: | --------------------: | --------------------------: | --------------------------: |
+|         4,096 |       136.9 / 1,952.5 |             139.3 / 1,960.0 |             138.1 / 1,949.7 |
+|        32,768 |       137.7 / 2,877.8 |             141.6 / 2,890.0 |             144.4 / 2,893.3 |
+|       128,000 |       134.6 / 2,764.1 |             137.2 / 2,764.1 |             131.0 / 2,780.1 |
 
 Decode differences of a few percent are inside the min–max ranges of single runs; prompt throughput is flat.
 We read this as "no measurable speed change on this hardware" for 0.1.40.2 and 0.1.40.3, and no regression.

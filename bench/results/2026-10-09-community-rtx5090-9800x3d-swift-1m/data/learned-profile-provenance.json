@@ -79,9 +79,7 @@
       "token_type.json": "5088c8c298fc06af8382ddb3b76c888703ac2634e82263b97eedcc2ad202738b",
       "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
     },
-    "depths": [
-      131072
-    ],
+    "depths": [131072],
     "rounds": 1,
     "max_tokens": 256,
     "control": true,

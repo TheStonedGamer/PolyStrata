@@ -3,6 +3,7 @@
 
     python -m unittest serve.test_admit_order -v
 """
+
 from __future__ import annotations
 
 import sys
@@ -56,8 +57,9 @@ class AdmitOrderTest(unittest.TestCase):
                 if s.value:
                     with self.order_lock:
                         self.order.append(name)
-                    time.sleep(0.05)                # its read
+                    time.sleep(0.05)  # its read
                     self.e.ctl.release()
+
         threading.Thread(target=go, daemon=True).start()
 
     def until(self, cond, s=5.0):
@@ -71,25 +73,42 @@ class AdmitOrderTest(unittest.TestCase):
         self.assertTrue(self.e.ctl.acquire(timeout=1))
         for name, plen in reqs:
             self.take(name, plen, new=True)
-            self.until(lambda n=len(self.order) + sum(1 for _ in self.e.wait_lens): self.e.waiting >= 1)
-            time.sleep(0.02)                        # (distinct arrival times)
+            self.until(
+                lambda n=len(self.order) + sum(1 for _ in self.e.wait_lens): (
+                    self.e.waiting >= 1
+                )
+            )
+            time.sleep(0.02)  # (distinct arrival times)
         self.until(lambda: self.e.waiting == len(reqs))
         self.e.ctl.release()
         self.until(lambda: len(self.order) == len(reqs), s=15.0)
         return self.order
 
     def test_short_first_puts_the_chat_before_the_agent_reads(self):
-        with mock.patch.object(server, "ADMIT_SHORT_FIRST", 8192), mock.patch.object(server, "ADMIT_MAX_WAIT_S", 60.0):
-            order = self.queue(("agent1", 120000), ("agent2", 190000), ("chat", 500), ("agent3", 150000))
+        with (
+            mock.patch.object(server, "ADMIT_SHORT_FIRST", 8192),
+            mock.patch.object(server, "ADMIT_MAX_WAIT_S", 60.0),
+        ):
+            order = self.queue(
+                ("agent1", 120000),
+                ("agent2", 190000),
+                ("chat", 500),
+                ("agent3", 150000),
+            )
         self.assertEqual(order[0], "chat")
-        self.assertEqual(order[1:], ["agent1", "agent2", "agent3"])      # arrival order among the long ones
+        self.assertEqual(
+            order[1:], ["agent1", "agent2", "agent3"]
+        )  # arrival order among the long ones
 
     def test_a_long_request_that_waited_too_long_goes_first(self):
-        with mock.patch.object(server, "ADMIT_SHORT_FIRST", 8192), mock.patch.object(server, "ADMIT_MAX_WAIT_S", 0.2):
+        with (
+            mock.patch.object(server, "ADMIT_SHORT_FIRST", 8192),
+            mock.patch.object(server, "ADMIT_MAX_WAIT_S", 0.2),
+        ):
             self.assertTrue(self.e.ctl.acquire(timeout=1))
             self.take("agent", 120000, new=True)
             self.until(lambda: self.e.waiting == 1)
-            time.sleep(0.4)                         # past STRATA_ADMIT_MAX_WAIT_S
+            time.sleep(0.4)  # past STRATA_ADMIT_MAX_WAIT_S
             self.take("chat", 500, new=True)
             self.until(lambda: self.e.waiting == 2)
             self.e.ctl.release()
@@ -97,15 +116,24 @@ class AdmitOrderTest(unittest.TestCase):
         self.assertEqual(self.order, ["agent", "chat"])
 
     def test_off_by_default(self):
-        self.assertEqual(server.ADMIT_SHORT_FIRST if "STRATA_ADMIT_SHORT_FIRST" not in __import__("os").environ
-                         else 0, 0)
+        self.assertEqual(
+            server.ADMIT_SHORT_FIRST
+            if "STRATA_ADMIT_SHORT_FIRST" not in __import__("os").environ
+            else 0,
+            0,
+        )
         with mock.patch.object(server, "ADMIT_SHORT_FIRST", 0):
             order = self.queue(("agent1", 120000), ("chat", 500))
-        self.assertEqual(sorted(order), ["agent1", "chat"])            # both get their turn, in any order
+        self.assertEqual(
+            sorted(order), ["agent1", "chat"]
+        )  # both get their turn, in any order
 
     def test_a_continuation_is_not_held_back(self):
         """A request already admitted once (new=False: promoted from the solo path) is not part of the order."""
-        with mock.patch.object(server, "ADMIT_SHORT_FIRST", 8192), mock.patch.object(server, "ADMIT_MAX_WAIT_S", 60.0):
+        with (
+            mock.patch.object(server, "ADMIT_SHORT_FIRST", 8192),
+            mock.patch.object(server, "ADMIT_MAX_WAIT_S", 60.0),
+        ):
             self.assertTrue(self.e.ctl.acquire(timeout=1))
             self.take("chat", 500, new=True)
             self.take("continuation", 190000)

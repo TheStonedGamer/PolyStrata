@@ -13,13 +13,13 @@ third or fourth client appears. `--batch-mtp` cannot admit at all with this mode
 
 ## Files in this folder
 
-| File | What it is |
-| --- | --- |
-| `benchmark.py` | the speed script (the same file as in the paired reports) |
-| `config-kvpref.json` | the server config copy of the KV-prefetch arm (the working config plus one environment variable) |
-| `runs-kvpref.json` | the KV-prefetch runs |
-| `conc_bench.py` | the concurrency script: N identical-shaped requests sent at the same time |
-| `runs-parallel-off.json`, `runs-parallel-2.json`, `runs-parallel-2-batch-mtp.json` | the three concurrency arms |
+| File                                                                               | What it is                                                                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `benchmark.py`                                                                     | the speed script (the same file as in the paired reports)                                        |
+| `config-kvpref.json`                                                               | the server config copy of the KV-prefetch arm (the working config plus one environment variable) |
+| `runs-kvpref.json`                                                                 | the KV-prefetch runs                                                                             |
+| `conc_bench.py`                                                                    | the concurrency script: N identical-shaped requests sent at the same time                        |
+| `runs-parallel-off.json`, `runs-parallel-2.json`, `runs-parallel-2-batch-mtp.json` | the three concurrency arms                                                                       |
 
 ## 1. `STRATA_KV_PREFETCH=1` (#732)
 
@@ -28,9 +28,9 @@ Measured with the machine's working configuration plus that one environment vari
 the paired report — same day, same arguments, no such variable.
 
 | Configuration | Prompt tok/s without → with `STRATA_KV_PREFETCH=1` |
-| --- | --- |
-| 32768-prompt | 3136.3 → 3001.8 (-4.3%) |
-| 131072-prompt | 3118.5 → 3052.3 (-2.1%) |
+| ------------- | -------------------------------------------------- |
+| 32768-prompt  | 3136.3 → 3001.8 (-4.3%)                            |
+| 131072-prompt | 3118.5 → 3052.3 (-2.1%)                            |
 
 With the option on: 32768-prompt 3001.8 tok/s (range 2936.9–3063.2, n=3), decode 113.8 (110.1–128.5), TTFT 10.51 s
 (10.31–10.75);
@@ -91,12 +91,12 @@ measured in [2026-10-06-community-rtx4090-toolcall-hotfix](../2026-10-06-communi
 
 ### Results
 
-| Level | `"parallel"` off | `"parallel": 2` |
-| --- | --- | --- |
-| 1 client | wall 4.7-5.2 s, TTFT 2.3-3.0 s, decode 93-95 tok/s | wall 6.6-7.1 s, TTFT 2.7-3.5 s, decode **65-72** tok/s |
+| Level     | `"parallel"` off                                                                     | `"parallel": 2`                                                                      |
+| --------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| 1 client  | wall 4.7-5.2 s, TTFT 2.3-3.0 s, decode 93-95 tok/s                                   | wall 6.6-7.1 s, TTFT 2.7-3.5 s, decode **65-72** tok/s                               |
 | 2 clients | wall 8.2-8.6 s, TTFT med 4.2-4.3 s (max 6.6), decode 94-100 tok/s, total 46-52 tok/s | wall 9.5-10.2 s, TTFT med 3.8-4.1 s (max 5.5), decode 43-46 tok/s, total 45-48 tok/s |
-| 3 clients | wall 53.9-58.9 s, TTFT med 47.9-52.3 s, total **12.1** tok/s | wall **13.6-14.6 s**, TTFT med 4.9 s (max 11.4), total 45-46 tok/s |
-| 4 clients | wall 50.7-53.5 s, TTFT med 41.9-44.6 s, total **16.1-18.0** tok/s | wall **17.2-17.7 s**, TTFT med 7.7-7.9 s (max 13.7), total 48-50 tok/s |
+| 3 clients | wall 53.9-58.9 s, TTFT med 47.9-52.3 s, total **12.1** tok/s                         | wall **13.6-14.6 s**, TTFT med 4.9 s (max 11.4), total 45-46 tok/s                   |
+| 4 clients | wall 50.7-53.5 s, TTFT med 41.9-44.6 s, total **16.1-18.0** tok/s                    | wall **17.2-17.7 s**, TTFT med 7.7-7.9 s (max 13.7), total 48-50 tok/s               |
 
 - One client: `"parallel": 2` costs about **28%** of decode speed (93–95 → 65–72 tok/s). This is the expert cache
   shrinking, exactly the trade the docs describe for a card whose experts mostly fit in VRAM.

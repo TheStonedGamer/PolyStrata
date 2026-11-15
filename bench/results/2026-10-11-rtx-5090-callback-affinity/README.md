@@ -32,10 +32,10 @@ g++ -O2 -std=c++20 -I/usr/local/cuda/include bench/micro/cuda_callback_affinity.
 Run the two modes as separate processes so the second does not reuse a callback
 worker from the first. Each measures 200 callback/spin handshakes, without profiling:
 
-| Callback worker initialized | Observed affinity | Median latency | p95 |
-|---|---|---:|---:|
-| After host pinning | CPU 0 | 984.51 us | 998.06 us |
-| Before host pinning | CPUs 0–31 | 4.01 us | 15.95 us |
+| Callback worker initialized | Observed affinity | Median latency |       p95 |
+| --------------------------- | ----------------- | -------------: | --------: |
+| After host pinning          | CPU 0             |      984.51 us | 998.06 us |
+| Before host pinning         | CPUs 0–31         |        4.01 us |  15.95 us |
 
 This is a scheduling reproducer, not an inference benchmark. Nsight separately
 showed callback bodies averaging 0.62 us but much longer dispatch gaps; profiler
@@ -57,10 +57,10 @@ temperature 0, 512-token output caps. Calibration's three prompts were prefixed
 with synthetic sensor-record documents at 4K; only the code prompt at 100K.
 Each context had one warm-up round followed by two measured rounds per start.
 
-| Case | Normal callbacks, mean | Early warm-up, mean | Gain | Requests per setting |
-|---|---:|---:|---:|---:|
-| 4K, three prompts | 142.82 TPS | 207.75 TPS | 45.5% | 12 |
-| 100K, warmed code prompt | 232.96 TPS | 252.19 TPS | 8.3% | 4 |
+| Case                     | Normal callbacks, mean | Early warm-up, mean |  Gain | Requests per setting |
+| ------------------------ | ---------------------: | ------------------: | ----: | -------------------: |
+| 4K, three prompts        |             142.82 TPS |          207.75 TPS | 45.5% |                   12 |
+| 100K, warmed code prompt |             232.96 TPS |          252.19 TPS |  8.3% |                    4 |
 
 Across both starts, including warm-up, adaptive-gate waiting dropped from
 15043.63 ms / 3453 active windows (4.357 ms/window) to 1.16 ms / 3378 windows

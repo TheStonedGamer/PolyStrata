@@ -4,31 +4,19 @@
       "checks": 21,
       "all_passed": true,
       "exact_target_only_one_draft_MTP4_streams": true,
-      "native_exit_codes": [
-        0,
-        0,
-        0
-      ]
+      "native_exit_codes": [0, 0, 0]
     },
     "8k-4096": {
       "checks": 21,
       "all_passed": true,
       "exact_target_only_one_draft_MTP4_streams": true,
-      "native_exit_codes": [
-        0,
-        0,
-        0
-      ]
+      "native_exit_codes": [0, 0, 0]
     },
     "262k-512": {
       "checks": 5,
       "all_passed": true,
       "exact_MTP4_at_32k_and_full_one_draft_at_32k": true,
-      "native_exit_codes": [
-        0,
-        0,
-        0
-      ]
+      "native_exit_codes": [0, 0, 0]
     }
   },
   "api": {

@@ -5,9 +5,9 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 4 files, 0.0 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file                   | bytes | why          |
+| ---------------------- | ----: | ------------ |
 | `bench-prefill32k.out` | 1,961 | log/raw dump |
-| `bench.out` | 1,964 | log/raw dump |
-| `demo.out` | 447 | log/raw dump |
-| `needles.out` | 504 | log/raw dump |
+| `bench.out`            | 1,964 | log/raw dump |
+| `demo.out`             |   447 | log/raw dump |
+| `needles.out`          |   504 | log/raw dump |

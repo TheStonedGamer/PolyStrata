@@ -5,7 +5,7 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 2 files, 0.3 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file                 |   bytes | why          |
+| -------------------- | ------: | ------------ |
 | `results-2gpu.jsonl` | 131,756 | log/raw dump |
 | `results-3gpu.jsonl` | 130,536 | log/raw dump |

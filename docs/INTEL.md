@@ -14,17 +14,17 @@ PCIe 3.0 x8 slot (the card trains at Gen3 x8 there; it can do Gen5 x16).
 
 ## What you get (2026-10-01)
 
-| | NVIDIA (PolyStrata engine) | Intel Arc, PolyStrata SYCL port | Intel Arc, llama.cpp |
-|---|---|---|---|
-| models | all four | the Coder IQ1_M; the original IQ2_XS too (experts beyond VRAM in the host mirror: 58-64 tok/s) | the Coder (fits VRAM) |
-| model files | the same GGUFs | the same GGUFs + a native pack | the same GGUFs |
-| where the model lives | experts in RAM, hot ones on the card | every expert in VRAM (`--stream-experts`: no host copy), shard 2's lookup table read from the SSD by row | all of shard 1 on the card, shard 2 paged from disk |
-| RAM needed | 32-64 GB | little (23 GB is fine) | little (23 GB is fine) |
-| decode, Coder IQ1_M | 44-51 tok/s on an RTX 5070 | **78.2 tok/s** (19-token prompt, 256 greedy tokens), **75.7** after a 2,184-token prompt, 69 after 40K, 66.6 after 128K, 55.9 after 256K; 48-72 through the API | 23-25 tok/s |
-| prompt reading | ~1,870 tok/s | **790 tok/s** at 2,184 tokens, 1,117 at 40K, 888 at 128K, 757 at 256K | ~150 tok/s (424 at 105K) |
-| speculative decoding (MTP) | yes | yes (the base checkpoint's draft layer; 70-85% of drafts accepted on code) | no |
-| images | yes | not yet | not yet |
-| context | up to 262K | 256K measured, 56 tok/s decode there (`--kv-resident`: the KV in pinned host memory, the attended window in VRAM) | 131K measured ceiling |
+|                            | NVIDIA (PolyStrata engine)           | Intel Arc, PolyStrata SYCL port                                                                                                                                 | Intel Arc, llama.cpp                                |
+| -------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| models                     | all four                             | the Coder IQ1_M; the original IQ2_XS too (experts beyond VRAM in the host mirror: 58-64 tok/s)                                                                  | the Coder (fits VRAM)                               |
+| model files                | the same GGUFs                       | the same GGUFs + a native pack                                                                                                                                  | the same GGUFs                                      |
+| where the model lives      | experts in RAM, hot ones on the card | every expert in VRAM (`--stream-experts`: no host copy), shard 2's lookup table read from the SSD by row                                                        | all of shard 1 on the card, shard 2 paged from disk |
+| RAM needed                 | 32-64 GB                             | little (23 GB is fine)                                                                                                                                          | little (23 GB is fine)                              |
+| decode, Coder IQ1_M        | 44-51 tok/s on an RTX 5070           | **78.2 tok/s** (19-token prompt, 256 greedy tokens), **75.7** after a 2,184-token prompt, 69 after 40K, 66.6 after 128K, 55.9 after 256K; 48-72 through the API | 23-25 tok/s                                         |
+| prompt reading             | ~1,870 tok/s                         | **790 tok/s** at 2,184 tokens, 1,117 at 40K, 888 at 128K, 757 at 256K                                                                                           | ~150 tok/s (424 at 105K)                            |
+| speculative decoding (MTP) | yes                                  | yes (the base checkpoint's draft layer; 70-85% of drafts accepted on code)                                                                                      | no                                                  |
+| images                     | yes                                  | not yet                                                                                                                                                         | not yet                                             |
+| context                    | up to 262K                           | 256K measured, 56 tok/s decode there (`--kv-resident`: the KV in pinned host memory, the attended window in VRAM)                                               | 131K measured ceiling                               |
 
 Decode speed with speculative decoding depends on the text: code drafts well, prose less so (see "Speed depends
 on the text"). The SYCL numbers are greedy runs of the engine (as in "How to run it by hand" below, 256 new
@@ -43,6 +43,7 @@ On Ubuntu 24.04 or newer, from nothing. The Intel GPU driver (the `xe` or `i915`
 
    Log out and in again (or reboot) so the groups apply. `docker ps` must work without `sudo`; the `render` group lets
    the container open the GPU.
+
 2. **Get PolyStrata and build the engine** ("How to build it" below, about 10 minutes the first time).
 3. **Run setup:**
 
@@ -132,14 +133,14 @@ Per token, the 12 attention layers keep 2 KV heads x 256 x (K + V) at q8_0, plus
 sparse-attention indexer's keys. **Measured: about 20 KiB per token** (VRAM grows 0.6 GB per 32k
 of context with everything else unchanged).
 
-| context | VRAM in use, model loaded | headroom on 32 GB | status |
-|---|---|---|---|
-| 32,768 | 28.4 GB | 3.5 GB | measured, the default |
-| 65,536 | 29.0 GB | 2.9 GB | measured, loads |
-| 98,304 | 29.6 GB | 2.3 GB | measured, loads |
-| 131,072 | 30.3 GB | 1.5 GB | **measured, the practical ceiling**: a 104,798-token prompt (79% of the window) read in 247 s at 424 tok/s, then answered |
-| 163,840 | ~31.0 GB | ~0.9 GB | not attempted: under the 1.2 GB safety margin |
-| 262,144 | ~32.6 GB | none | **does not fit - asking for it took the host down** |
+| context | VRAM in use, model loaded | headroom on 32 GB | status                                                                                                                    |
+| ------- | ------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 32,768  | 28.4 GB                   | 3.5 GB            | measured, the default                                                                                                     |
+| 65,536  | 29.0 GB                   | 2.9 GB            | measured, loads                                                                                                           |
+| 98,304  | 29.6 GB                   | 2.3 GB            | measured, loads                                                                                                           |
+| 131,072 | 30.3 GB                   | 1.5 GB            | **measured, the practical ceiling**: a 104,798-token prompt (79% of the window) read in 247 s at 424 tok/s, then answered |
+| 163,840 | ~31.0 GB                  | ~0.9 GB           | not attempted: under the 1.2 GB safety margin                                                                             |
+| 262,144 | ~32.6 GB                  | none              | **does not fit - asking for it took the host down**                                                                       |
 
 **Do not ask for more than fits.** On this driver a GPU allocation past VRAM does not fail: the xe
 driver evicts buffers into host RAM, the kernel runs out of memory, and the machine livelocks until
@@ -191,12 +192,12 @@ migration tool.
 parity tests. On the B70, 19 of the 22 pass byte-for-byte or within their tolerances; the other three
 need model fixtures (`iq_parity`, `ple_parity`) or the tensor-core kernel below (`qsa_prompt_attn`).
 
-| parity test | result |
-|---|---|
-| bf16_gemv, cvec, dequant_s2, elementwise, gdn, gr, kv_q4, kv_q8, kv_stream, qsa, quantize_act, rope, router_top10, s2_gemv, s2_gemv_q8, s_gemv, s_gemv_q8k, sampler, shared_expert | pass |
-| iq_parity, ple_parity | `ctest` generates the `iq_parity` fixtures into the build tree (`iq_parity_fixtures`, needs python3 with numpy; skipped without). `ple_parity` needs the Q2_0 shard 2 GGUF and the dense pack: configure with `-DSTRATA_PLE_GGUF=<shard 2 .gguf>` (and `-DSTRATA_PLE_FIXTURE_DIR=<dir with ple_in.bin and ple_out.bin>`); a missing input is a hard error, as in the CUDA build (#1795) |
-| qsa_prompt_attn_parity | needs the tensor-core kernel (below) |
-| kv_hybrid_parity (0.1.27, hybrid K8V4 KV) | appends, gathers and attention pass; its last step is that same tensor-core kernel |
+| parity test                                                                                                                                                                        | result                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| bf16_gemv, cvec, dequant_s2, elementwise, gdn, gr, kv_q4, kv_q8, kv_stream, qsa, quantize_act, rope, router_top10, s2_gemv, s2_gemv_q8, s_gemv, s_gemv_q8k, sampler, shared_expert | pass                                                                                                                                                                                                                                                                                                                                                                                    |
+| iq_parity, ple_parity                                                                                                                                                              | `ctest` generates the `iq_parity` fixtures into the build tree (`iq_parity_fixtures`, needs python3 with numpy; skipped without). `ple_parity` needs the Q2_0 shard 2 GGUF and the dense pack: configure with `-DSTRATA_PLE_GGUF=<shard 2 .gguf>` (and `-DSTRATA_PLE_FIXTURE_DIR=<dir with ple_in.bin and ple_out.bin>`); a missing input is a hard error, as in the CUDA build (#1795) |
+| qsa_prompt_attn_parity                                                                                                                                                             | needs the tensor-core kernel (below)                                                                                                                                                                                                                                                                                                                                                    |
+| kv_hybrid_parity (0.1.27, hybrid K8V4 KV)                                                                                                                                          | appends, gathers and attention pass; its last step is that same tensor-core kernel                                                                                                                                                                                                                                                                                                      |
 
 **The engine end to end (2026-09-29, later the same day).** It generates. Prompt "Write a Python function
 that returns the n-th Fibonacci number", greedy, 64 tokens:
@@ -208,11 +209,11 @@ that returns the n-th Fibonacci number", greedy, 64 tokens:
 Measured on the same card, same 2,185-token prompt, 64 greedy tokens (AOT build, `--spec 2`,
 `--no-prefill-borrow`), against llama.cpp's SYCL build serving the same GGUF:
 
-| | llama.cpp SYCL | PolyStrata SYCL port |
-|---|---|---|
-| prompt reading | 138-319 tok/s | **560 tok/s** (693 at 2,000 tokens, 180 at 300) |
-| decode, suffix drafter only (`--spec 2`) | 24.2-26.0 tok/s | 20.2-20.8 tok/s |
-| decode with the MTP draft layer (`--spec 4 --mtp`) | - | **42.7 tok/s** at the 2,185-token context (81% accepted, 2.9 tokens/round); 45.3 on a short prompt |
+|                                                    | llama.cpp SYCL  | PolyStrata SYCL port                                                                               |
+| -------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------- |
+| prompt reading                                     | 138-319 tok/s   | **560 tok/s** (693 at 2,000 tokens, 180 at 300)                                                    |
+| decode, suffix drafter only (`--spec 2`)           | 24.2-26.0 tok/s | 20.2-20.8 tok/s                                                                                    |
+| decode with the MTP draft layer (`--spec 4 --mtp`) | -               | **42.7 tok/s** at the 2,185-token context (81% accepted, 2.9 tokens/round); 45.3 on a short prompt |
 
 Prompt reading is where PolyStrata's design pays (oneMKL GEMM over dequantised experts, the whole model on
 the card). Decode is at ~80%: a speculative round costs ~53 ms whatever its size and the suffix drafter
@@ -252,7 +253,7 @@ What the port had to get right beyond compiling (each is an entry in `sycl/tools
 
 - **Host-mapped flags.** PolyStrata's decode is a GPU/CPU handshake through host-mapped memory. `volatile`
   device loads do not bypass the caches on Intel; system-scope atomics do, and they are the only thing
-  measured to work (`sycl/probe/doorbell.cpp`, six variants). Host-to-device visibility *during* a kernel
+  measured to work (`sycl/probe/doorbell.cpp`, six variants). Host-to-device visibility _during_ a kernel
   stays unreliable on this platform, which is why the all-resident path waits for the window instead.
 - **Bounded spins.** A device spin that never sees its flag is not a hang of one process: the xe driver
   times the queue out and resets the GT node by node - a window graph has 2,400 - and the card stays
@@ -278,17 +279,17 @@ the ramp, not the kernel).
 **Speed work, 2026-09-30 (after the 0.1.27 merge).** What moved the numbers, measured on the B70 with the
 same prompts as above (outputs identical before and after each change):
 
-| change | effect |
-|---|---|
-| every window graph and the drafter's graphs captured at load (`STRATA_WARM_GRAPHS=0`: as before) | the first request no longer pays 250-290 ms of captures |
-| the commit graph left running while the drafter's round runs on its own queue (`Verifier::commit(wait=false)` + `commit_finish`) | decode 38.3 -> 43.0 tok/s at the 2,184-token context, 46.5 -> 49.8 short |
-| upstream 0.1.29 merged (GDN recurrence pipelining, the block-scores read, sampler) | 2,184-token prompt 765 -> 792 tok/s, decode at that context 43.1 -> 45.2 |
-| the draft layer's batched prompt pass takes prompts under 64 rows (it fell back to per-6-token graphs) | its prompt cost on 19 tokens 106 -> 16 ms |
-| one device module per kernel (`-fsycl-device-code-split=per_kernel`) | the first launch in the prompt path (the embedding gather) 245 -> 1 ms |
-| the expert dequant writes each thread's run of FP16 values as one vector store (it wrote them one 2-byte store at a time) | dequant per expert 0.085 -> 0.030 ms; prompt 496 -> 575 tok/s at 2,184 tokens, 720 -> 841 at 8,000 |
-| SWAR sign compare/subtract in the expert dots, a local-memory resident-plan kernel, a split-K fused down kernel (bit-identical to the single-token one) | parity-clean, no measurable decode change; kept |
-| the PLE row reader's default queue depth 16 -> 64 blocking O_DIRECT threads (`STRATA_IO_THREADS`; 128 and 256 change nothing: the drive tops out near 85k IOPS on the 27k random 4 KB reads a 2,184-token prompt needs) | the rows of that prompt 466 -> 330 ms |
-| a short first prompt chunk (`STRATA_PREFILL_FIRST`, default 256 tokens) so the GPU starts while the remaining rows are still being read | 2,184 tokens: 711 -> 765 tok/s, 8,000: 857 -> 986; time to first token about 150 ms less. The chunk boundary moves rounding in the expert GEMMs, so a long greedy continuation can diverge late (token 45 of 64 on the test prompt) |
+| change                                                                                                                                                                                                                  | effect                                                                                                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| every window graph and the drafter's graphs captured at load (`STRATA_WARM_GRAPHS=0`: as before)                                                                                                                        | the first request no longer pays 250-290 ms of captures                                                                                                                                                                             |
+| the commit graph left running while the drafter's round runs on its own queue (`Verifier::commit(wait=false)` + `commit_finish`)                                                                                        | decode 38.3 -> 43.0 tok/s at the 2,184-token context, 46.5 -> 49.8 short                                                                                                                                                            |
+| upstream 0.1.29 merged (GDN recurrence pipelining, the block-scores read, sampler)                                                                                                                                      | 2,184-token prompt 765 -> 792 tok/s, decode at that context 43.1 -> 45.2                                                                                                                                                            |
+| the draft layer's batched prompt pass takes prompts under 64 rows (it fell back to per-6-token graphs)                                                                                                                  | its prompt cost on 19 tokens 106 -> 16 ms                                                                                                                                                                                           |
+| one device module per kernel (`-fsycl-device-code-split=per_kernel`)                                                                                                                                                    | the first launch in the prompt path (the embedding gather) 245 -> 1 ms                                                                                                                                                              |
+| the expert dequant writes each thread's run of FP16 values as one vector store (it wrote them one 2-byte store at a time)                                                                                               | dequant per expert 0.085 -> 0.030 ms; prompt 496 -> 575 tok/s at 2,184 tokens, 720 -> 841 at 8,000                                                                                                                                  |
+| SWAR sign compare/subtract in the expert dots, a local-memory resident-plan kernel, a split-K fused down kernel (bit-identical to the single-token one)                                                                 | parity-clean, no measurable decode change; kept                                                                                                                                                                                     |
+| the PLE row reader's default queue depth 16 -> 64 blocking O_DIRECT threads (`STRATA_IO_THREADS`; 128 and 256 change nothing: the drive tops out near 85k IOPS on the 27k random 4 KB reads a 2,184-token prompt needs) | the rows of that prompt 466 -> 330 ms                                                                                                                                                                                               |
+| a short first prompt chunk (`STRATA_PREFILL_FIRST`, default 256 tokens) so the GPU starts while the remaining rows are still being read                                                                                 | 2,184 tokens: 711 -> 765 tok/s, 8,000: 857 -> 986; time to first token about 150 ms less. The chunk boundary moves rounding in the expert GEMMs, so a long greedy continuation can diverge late (token 45 of 64 on the test prompt) |
 
 Draft policy sweep (2,184-token prompt, 128 tokens): windows of 6 (`--spec 4`) at 41.6-43.5 tok/s; `--spec 2`
 33.6, `--spec 6` 35-37; `--spec-min-p` 0.3-0.7 within noise. Profiles (unitrace, `strata-sycl-dev:metrics` with
@@ -310,7 +311,7 @@ output tokens between paths, never only timings.
 
 **An 80,000-token prompt (2026-09-30).** Where the time goes changes completely at this scale:
 
-- **The VRAM plan.** `--expert-cache auto` fills the card down to `--vram-reserve-mib` *before* the KV state
+- **The VRAM plan.** `--expert-cache auto` fills the card down to `--vram-reserve-mib` _before_ the KV state
   (about 1 GB in INT8 at 81,920 cells) and the prompt chunk buffers (about 2 GB at `--prefill 8192`) exist. With
   the 1,536 MiB default that put 30.95 of the B70's 32.6 GB in use, the driver started migrating buffers and the
   run never finished. `--max-context 81920 --kv int8 --vram-reserve-mib 3072 --prefill 4096` peaks at 28.8 GB.
@@ -337,14 +338,14 @@ output tokens between paths, never only timings.
 --prefill 4096`, the prompt path borrowing cache slots - the default above 32K).** Same text repeated to length,
 then 256 greedy tokens:
 
-| context | KV | prompt | decode after | peak VRAM | experts in the host mirror |
-|---|---|---|---|---|---|
-| 128K | int8 | 888 tok/s (144 s) | **66.6 tok/s** | 29.9 GB | none |
-| 128K | q4_0 | 848 tok/s (151 s) | 62.8 tok/s | 29.7 GB | none |
-| 128K | k8v4, KV in VRAM | **1,006 tok/s** (127 s) | **66.8 tok/s** | 30.7 GB | 103 (0.2 GB) |
-| 256K | int8 | 757 tok/s (338 s) | **55.9 tok/s** | 30.2 GB | none |
-| 256K | q4_0 | 737 tok/s (347 s) | 51.7 tok/s | 30.0 GB | none |
-| 256K | k8v4, KV in VRAM | 823 tok/s (311 s) | 52.2 tok/s | 30.9 GB | 865 (1.7 GB) |
+| context | KV               | prompt                  | decode after   | peak VRAM | experts in the host mirror |
+| ------- | ---------------- | ----------------------- | -------------- | --------- | -------------------------- |
+| 128K    | int8             | 888 tok/s (144 s)       | **66.6 tok/s** | 29.9 GB   | none                       |
+| 128K    | q4_0             | 848 tok/s (151 s)       | 62.8 tok/s     | 29.7 GB   | none                       |
+| 128K    | k8v4, KV in VRAM | **1,006 tok/s** (127 s) | **66.8 tok/s** | 30.7 GB   | 103 (0.2 GB)               |
+| 256K    | int8             | 757 tok/s (338 s)       | **55.9 tok/s** | 30.2 GB   | none                       |
+| 256K    | q4_0             | 737 tok/s (347 s)       | 51.7 tok/s     | 30.0 GB   | none                       |
+| 256K    | k8v4, KV in VRAM | 823 tok/s (311 s)       | 52.2 tok/s     | 30.9 GB   | 865 (1.7 GB)               |
 
 Borrowing keeps every expert in VRAM (the prompt buffers live in lent cache slots, refilled after the prompt).
 Without it (`--no-prefill-borrow`) the buffers keep their own VRAM and ~1,000-2,300 experts move to the pinned host
@@ -458,16 +459,16 @@ runtime's teardown began); it now exits directly once its requests are done.
 **Decode round 2 (2026-09-30), from a unitrace of 256 decoded tokens.** Each step measured on its own, 19-token prompt,
 256 tokens, two runs each, output tokens identical throughout:
 
-| | decode |
-|---|---|
-| after the Q6_K alignment fix | 53.9 tok/s |
-| + `resident_plan` grouping in parallel (thread 0 alone took 73 us per layer, ~3.5 ms a round) | 57.1 |
-| + the GR down kernel reads the activations directly (the 60 KB SLM tile per group capped occupancy) | 58.7 |
-| + wide 16-byte-load kernels for Q4_K, Q5_K, IQ4_XS (codebook in registers) | 62.6 |
-| + wide kernels for Q8_0 (MTP dense, shexp down of layer 0) and IQ4_NL (shexp down); Q6_K's activation loads aligned | 65.6 |
-| + the GR down projection sliced by columns (each group stages one 128-column slice of xn, 4 lanes per row) + a fixed-order reduce | 70.6 |
-| + IQ4_NL expert dots (the down projection in 39 of 48 layers): codebook in registers, weights as aligned 4-byte loads, bitwise the same ints (2026-10-01) | 76.1 |
-| + GR norm per (token, stream), bitwise the same; aligned weight loads in the IQ3_XXS/IQ3_S/IQ2_S gate/up dots | **77.9** |
+|                                                                                                                                                           | decode     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| after the Q6_K alignment fix                                                                                                                              | 53.9 tok/s |
+| + `resident_plan` grouping in parallel (thread 0 alone took 73 us per layer, ~3.5 ms a round)                                                             | 57.1       |
+| + the GR down kernel reads the activations directly (the 60 KB SLM tile per group capped occupancy)                                                       | 58.7       |
+| + wide 16-byte-load kernels for Q4_K, Q5_K, IQ4_XS (codebook in registers)                                                                                | 62.6       |
+| + wide kernels for Q8_0 (MTP dense, shexp down of layer 0) and IQ4_NL (shexp down); Q6_K's activation loads aligned                                       | 65.6       |
+| + the GR down projection sliced by columns (each group stages one 128-column slice of xn, 4 lanes per row) + a fixed-order reduce                         | 70.6       |
+| + IQ4_NL expert dots (the down projection in 39 of 48 layers): codebook in registers, weights as aligned 4-byte loads, bitwise the same ints (2026-10-01) | 76.1       |
+| + GR norm per (token, stream), bitwise the same; aligned weight loads in the IQ3_XXS/IQ3_S/IQ2_S gate/up dots                                             | **77.9**   |
 
 The last step changes the output: identical for 146 tokens, then a near-tie after a comma goes the other way (the new
 kernels sum in a different order). Q8_0 kernels 4-6x (189 -> 31 us at 2560 x 10240, 2 columns), IQ4_NL 640 -> 2560
@@ -504,21 +505,17 @@ trace of the PLE reader (`STRATA_PLE_TRACE=1`) shows the slow runs pay one 226 m
 decode round, after the window graphs are captured; every other read and round matches the fast runs. Prompt time
 plus decode time is the same in both modes (4.95-5.17 s): the stall lands either in the prompt's PLE wait or in the
 first decode round, so it is a once-per-process cost, not lost throughput. Ruled out: NVMe APST, the I/O scheduler
-(`none`), CPU starvation (93% idle during decode), I/O thread count. Compare runs on time to first token + decode.
-6. INT8 prompt GEMMs: experts dequantized to INT8, oneMKL/oneDNN INT8 on XMX (half the dequant bytes, 2x rate).
-7. Fewer graph nodes per decode round (~2,500 at ~5 us): norm+rope, scores+top-k, gate+quantize fused.
-8. Wider speculation (two draft branches per verify window): the kernels are latency-bound, so it is nearly free.
-9. A model bigger than VRAM: the original Qwen3.8-Flash-Next IQ2_XS (35.5 GB of experts; the same path suits Q2_0
-   and Swift 1.5) on the B70 with 23 GB of RAM. ~24 GB of experts in VRAM, the rest (~10-12 GB) in the pinned host
-   mirror the device plan reads over PCIe (item 2). The port has the IQ2_XS/IQ3_XXS/Q2_0 expert kernels. Open: whether
-   a 10+ GB pinned mirror fits beside everything else in 23 GB, and decode with that share of experts on a Gen3 x8
-   link (3.6 GB mirrored measured 40.9 tok/s; expect less). Needs the 68 GB download.
-   **Done (2026-10-01)**: shard 1 downloaded (39.2 GB; shard 2 is byte-identical to the Coder's, so a hard link),
-   a native pack (`tools/iq_pack.py`, 6 s), the original model's expert profile, the same MTP draft layer. 18,329 of
-   24,576 experts in VRAM (24.6 GiB), 6,247 in the pinned host mirror (8.4 GiB, 9 s to fill), host RAM never below
-   12 GB free. **Decode 50.8 tok/s** on the 19-token prompt and **60.6** after 2,184 tokens, prompt 549 tok/s;
-   coherent, correct answers on both. Q2_0 and Swift 1.5 (similar size) should behave the same; IQ3_XXS/IQ3_S
-   (43-50 GB of experts) would need 19-26 GB mirrored, more than 23 GB of RAM allows.
+(`none`), CPU starvation (93% idle during decode), I/O thread count. Compare runs on time to first token + decode. 6. INT8 prompt GEMMs: experts dequantized to INT8, oneMKL/oneDNN INT8 on XMX (half the dequant bytes, 2x rate). 7. Fewer graph nodes per decode round (~2,500 at ~5 us): norm+rope, scores+top-k, gate+quantize fused. 8. Wider speculation (two draft branches per verify window): the kernels are latency-bound, so it is nearly free. 9. A model bigger than VRAM: the original Qwen3.8-Flash-Next IQ2_XS (35.5 GB of experts; the same path suits Q2_0
+and Swift 1.5) on the B70 with 23 GB of RAM. ~24 GB of experts in VRAM, the rest (~10-12 GB) in the pinned host
+mirror the device plan reads over PCIe (item 2). The port has the IQ2_XS/IQ3_XXS/Q2_0 expert kernels. Open: whether
+a 10+ GB pinned mirror fits beside everything else in 23 GB, and decode with that share of experts on a Gen3 x8
+link (3.6 GB mirrored measured 40.9 tok/s; expect less). Needs the 68 GB download.
+**Done (2026-10-01)**: shard 1 downloaded (39.2 GB; shard 2 is byte-identical to the Coder's, so a hard link),
+a native pack (`tools/iq_pack.py`, 6 s), the original model's expert profile, the same MTP draft layer. 18,329 of
+24,576 experts in VRAM (24.6 GiB), 6,247 in the pinned host mirror (8.4 GiB, 9 s to fill), host RAM never below
+12 GB free. **Decode 50.8 tok/s** on the 19-token prompt and **60.6** after 2,184 tokens, prompt 549 tok/s;
+coherent, correct answers on both. Q2_0 and Swift 1.5 (similar size) should behave the same; IQ3_XXS/IQ3_S
+(43-50 GB of experts) would need 19-26 GB mirrored, more than 23 GB of RAM allows.
 
 **Keeping up with upstream.** A merge of upstream `main` into `b70` leaves the copies in `sycl/` behind
 wherever upstream touched a file they mirror. They are refreshed by re-migration, not by hand (done for
@@ -527,7 +524,7 @@ wherever upstream touched a file they mirror. They are refreshed by re-migration
 1. Merge upstream into `b70`. No shared file should conflict: the Intel code is all in `sycl/`. Then check that
    `sycl/setup_intel.py --check` and `sycl/serve/server_intel.py --engine mock` still run against the new
    setup.py and server.py.
-2. Migrate the *old* upstream tree (a `git archive` of the pre-merge commit) with `migrate.sh` into
+2. Migrate the _old_ upstream tree (a `git archive` of the pre-merge commit) with `migrate.sh` into
    `sycl-base`, and the merged tree into `sycl-new`; about 3 minutes each in the dev image.
 3. `sycl/tools/normalize.sh <dir> <commit>` on both: dpct's file names, the unchanged files, the
    message serials, then `fixups.py`. Two runs of dpct on the same source now differ only in the kernel
@@ -635,12 +632,12 @@ past that it would copy several times the routed experts (the IQ2_XS keeps a qua
 2,184-token prompt fell from ~560 to 254 tok/s with it). `STRATA_PREFILL_STREAM_ALL=1` / `=0` force it on or off.
 Coder, outputs identical either way:
 
-| prompt | routed-only | stream-all |
-|---|---|---|
-| 40K int8 | 1,106 tok/s | 1,160 |
-| 128K int8, KV streaming | 897 | 920 |
-| 128K k8v4 | 1,006 | 1,041 |
-| 256K int8, KV streaming | 760 | 780 |
+| prompt                  | routed-only | stream-all |
+| ----------------------- | ----------- | ---------- |
+| 40K int8                | 1,106 tok/s | 1,160      |
+| 128K int8, KV streaming | 897         | 920        |
+| 128K k8v4               | 1,006       | 1,041      |
+| 256K int8, KV streaming | 760         | 780        |
 
 Measured alongside: the 2,184-token prompt reads 784-799 tok/s on both the 0.1.35+PR and the 0.1.38 build (three
 runs each), so the 825 seen once on 0.1.35 was session variance, not a regression. The prompt path at 40K (Coder,
@@ -667,15 +664,15 @@ q4_0` prompt takes the older kernel, as before. Outputs identical (Coder, IQ2_XS
 PRs ported into `sycl/` ahead of upstream (one dpct run of main + all of them, 3-way merged into only the files they
 touch; `sycl/tools/merge_upstream.py`). Their header changes live in `sycl/include` until upstream merges them.
 
-| PR | what | on the B70 |
-|---|---|---|
-| #385 (sergqwer) | stager: a buffer's first job of a generation waits for the previous DMA from it | race fix; same output |
-| #463 (constantindjonkam) | decode waits for an adaptive swap before reading the residency table | determinism fix |
-| #453 (architectds) | the drafter's batched K/V on the KV-streaming ring | 128K int8: 888 -> 895 tok/s prompt, 66.6 -> 67.0 decode |
-| #374 (sergqwer) | the first chunk's PLE rows read beside layer 0 | part of the 2,184-token prompt's 784 -> 825 tok/s |
-| #363 (BlueKingMuch) | the PCIe expert call: group stride, fused SwiGLU + q8_1 | IQ2_XS decode +1.7%; re-done on the port's lane kernels |
-| #407 (sergqwer) | `--adapt-tuned` (opt-in) | neutral here; stays opt-in |
-| #413 (BlueKingMuch) | DeltaNet recurrence per key head | bit-identical but 8% slower prompt here: off (`STRATA_GDN_KEYHEAD=1`) |
+| PR                       | what                                                                            | on the B70                                                            |
+| ------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| #385 (sergqwer)          | stager: a buffer's first job of a generation waits for the previous DMA from it | race fix; same output                                                 |
+| #463 (constantindjonkam) | decode waits for an adaptive swap before reading the residency table            | determinism fix                                                       |
+| #453 (architectds)       | the drafter's batched K/V on the KV-streaming ring                              | 128K int8: 888 -> 895 tok/s prompt, 66.6 -> 67.0 decode               |
+| #374 (sergqwer)          | the first chunk's PLE rows read beside layer 0                                  | part of the 2,184-token prompt's 784 -> 825 tok/s                     |
+| #363 (BlueKingMuch)      | the PCIe expert call: group stride, fused SwiGLU + q8_1                         | IQ2_XS decode +1.7%; re-done on the port's lane kernels               |
+| #407 (sergqwer)          | `--adapt-tuned` (opt-in)                                                        | neutral here; stays opt-in                                            |
+| #413 (BlueKingMuch)      | DeltaNet recurrence per key head                                                | bit-identical but 8% slower prompt here: off (`STRATA_GDN_KEYHEAD=1`) |
 
 #374 needed two port fixes: its next-chunk read assumed every chunk is the full chunk length (the port's first chunk
 is 256 tokens: the second chunk's rows were read from the wrong place), and its host wait on the PLE upload's event,
@@ -699,14 +696,14 @@ Measured on an Arc A750 (8 GB, `i915`, PCIe 4.0) with the Flash-Next IQ3_XXS in 
 (AVX2, no AVX-512). `./setup.sh --backend sycl` writes a different config for an `i915` card (and a 300 MiB VRAM reserve and
 `--draft-vocab en` for any card under 12 GB):
 
-| | Arc Pro B70 (`xe`, 32 GB) | Arc A750 (`i915`, 8 GB) |
-|---|---|---|
-| experts | `--stream-experts`: from the GGUF into VRAM, the rest in a pinned RAM mirror | no `--stream-experts`: all of them in a RAM arena (39.97 GiB for IQ3_XXS), 406 of 24,576 in VRAM, the CPU computes the others |
-| `STRATA_VERIFY_NO_HOST` | 1 (the wrapper's default) | 0, written to the config's `"env"` |
-| `--vram-reserve-mib` | 1024 / 2048 | 300 |
-| `--ple-io` | `ram` (rotational-disk rule of setup) | `ram` |
-| FP64 | native | emulated: `IGC_EnableDPEmulation=1`, `OverrideDefaultFP64Settings=1`, `NEOReadDebugKeys=1` in `"env"` |
-| build | AOT `bmg-g31` | JIT (no `AOT=`) |
+|                         | Arc Pro B70 (`xe`, 32 GB)                                                    | Arc A750 (`i915`, 8 GB)                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| experts                 | `--stream-experts`: from the GGUF into VRAM, the rest in a pinned RAM mirror | no `--stream-experts`: all of them in a RAM arena (39.97 GiB for IQ3_XXS), 406 of 24,576 in VRAM, the CPU computes the others |
+| `STRATA_VERIFY_NO_HOST` | 1 (the wrapper's default)                                                    | 0, written to the config's `"env"`                                                                                            |
+| `--vram-reserve-mib`    | 1024 / 2048                                                                  | 300                                                                                                                           |
+| `--ple-io`              | `ram` (rotational-disk rule of setup)                                        | `ram`                                                                                                                         |
+| FP64                    | native                                                                       | emulated: `IGC_EnableDPEmulation=1`, `OverrideDefaultFP64Settings=1`, `NEOReadDebugKeys=1` in `"env"`                         |
+| build                   | AOT `bmg-g31`                                                                | JIT (no `AOT=`)                                                                                                               |
 
 - **Why no `--stream-experts`.** The mirror is one pinned host allocation for everything the card does not hold (40 GB here). A
   single `sycl::malloc_host` above a few GB fails on the A750 (`STRATA_MIRROR_MIB` 3,000 worked, 8,192 and 24,000 did not, also
@@ -752,11 +749,11 @@ Measured on an Arc A750 (8 GB, `i915`, PCIe 4.0) with the Flash-Next IQ3_XXS in 
   shuffles instead of SLM round trips and a token needs one work-group barrier instead of five (256 GRFs a thread).
   Measured on an Arc A770 (16 GB, `xe`, oneAPI 2026.1 JIT), 2026-10-13: `gdn_parity --prefill-tokens 8192` 51.0 ->
   24.5 ms, 32,768 tokens 204-236 -> 110-113 ms (48 heads), 0 mismatches; end to end, Coder IQ1_M, `--max-context
-  131072 --kv int8 --kv-resident 20480 --vram-reserve-mib 1200 --resident-experts`, prompt 386 -> 396-407 tok/s at
+131072 --kv int8 --kv-resident 20480 --vram-reserve-mib 1200 --resident-experts`, prompt 386 -> 396-407 tok/s at
   8K and 478-480 -> 511-518 tok/s at 32K, the same output tokens. On by default on Alchemist only, the column kernels everywhere else (not measured there). `STRATA_GDN_XE=0`
   turns it off, `STRATA_GDN_XE=1` turns it on for any Intel GPU with 16-lane sub-groups. To check another Intel card:
   `STRATA_GDN_XE=1 ./gdn_parity --selftest --prefill-only` (or `ctest -R prefill_gdn_parity`), and `--prefill-tokens
-  8192 --prefill-repeat 5` for the time of both kernels. Not taken: the same kernel with its state in SLM (no register
+8192 --prefill-repeat 5` for the time of both kernels. Not taken: the same kernel with its state in SLM (no register
   spills, the same bits, ~4x slower: 13.7 vs 3.1-3.3 ms at T=1000).
 
 ## Not done
@@ -792,13 +789,13 @@ the B70 VM (xe driver, kernel 7.0, oneAPI 2026.1, PCIe measured at 13.3 GB/s hos
 **Numbers** (greedy, `--spec 4 --spec-min-p 0.5 --mtp`, INT8 KV, 32K context, `--stream-experts --vram-reserve-mib 1024
 --ple-io ram`, 11.5k experts resident; the 10-prompt `mg_norepeat` gate passes 10 of 10, the xe error counters did not move):
 
-| | before | after |
-|---|---|---|
-| 4,095-token prompt, `--prefill auto` (2,048-token chunks) | 618 tok/s | 730 |
-| 4,095-token prompt, `--prefill 4096` | 784 | **980-1,002** |
-| 8,169-token prompt: auto / 4096 / 8192 lending cache slots / 8192 own buffers | 676 | 953 / 1,037 / 1,117 (9.4k slots) |
-| decode, 200-token story (66% of drafts accepted, 1.98 tokens per round) | 31.4 tok/s | 30.5 with 4096-token chunks (700 fewer cache slots) |
-| decode, 200-token code answer (90% accepted, 3.65 tokens per round) | not measured | 40.8 with 4096-token chunks |
+|                                                                               | before       | after                                               |
+| ----------------------------------------------------------------------------- | ------------ | --------------------------------------------------- |
+| 4,095-token prompt, `--prefill auto` (2,048-token chunks)                     | 618 tok/s    | 730                                                 |
+| 4,095-token prompt, `--prefill 4096`                                          | 784          | **980-1,002**                                       |
+| 8,169-token prompt: auto / 4096 / 8192 lending cache slots / 8192 own buffers | 676          | 953 / 1,037 / 1,117 (9.4k slots)                    |
+| decode, 200-token story (66% of drafts accepted, 1.98 tokens per round)       | 31.4 tok/s   | 30.5 with 4096-token chunks (700 fewer cache slots) |
+| decode, 200-token code answer (90% accepted, 3.65 tokens per round)           | not measured | 40.8 with 4096-token chunks                         |
 
 (Interleaved A/B pairs, medians of 3-5. "Before" is the same build with the old short first chunk; the decode figures are
 the old default and `--prefill 4096`.)
@@ -864,20 +861,20 @@ gate identical in the 32K and the 128K configuration); every one has an off swit
 
 ## Measured, 2026-10-01, Arc Pro B70, Coder IQ1_M, 32K context, INT8 KV: the SYCL port (engine 0.1.31-sycl)
 
-| | |
-|---|---|
-| decode | 78.2 tok/s on a 19-token prompt, 75.7 after a 2,184-token prompt (256 greedy tokens, MTP + suffix drafts) |
-| prompt | 780 tok/s on 2,184 tokens; 934 tok/s at 128K, 784 at 256K |
+|                 |                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| decode          | 78.2 tok/s on a 19-token prompt, 75.7 after a 2,184-token prompt (256 greedy tokens, MTP + suffix drafts)    |
+| prompt          | 780 tok/s on 2,184 tokens; 934 tok/s at 128K, 784 at 256K                                                    |
 | through the API | 48-72 tok/s on a ~190-token chat answer, prompt included (the first request after a start is the slower one) |
-| VRAM | all 12,288 experts resident, ~1.9 GB free with everything loaded (`--vram-reserve-mib 1024`) |
-| RAM | no host copy of the experts (`--stream-experts`) |
+| VRAM            | all 12,288 experts resident, ~1.9 GB free with everything loaded (`--vram-reserve-mib 1024`)                 |
+| RAM             | no host copy of the experts (`--stream-experts`)                                                             |
 
 ## Measured, 2026-09-29, Arc Pro B70, Coder IQ1_M, 32K context, q8_0 KV: llama.cpp
 
-| | |
-|---|---|
-| load | ~100 s |
-| VRAM | 28.4 of 32 GB |
-| decode | 23-25 tok/s; GPU 92% busy at 165 W, CPU idle |
-| prefill | 149 tok/s on a 2,701-token prompt; 424 tok/s on a 104,798-token prompt at 131k context |
+|         |                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------- |
+| load    | ~100 s                                                                                      |
+| VRAM    | 28.4 of 32 GB                                                                               |
+| decode  | 23-25 tok/s; GPU 92% busy at 165 W, CPU idle                                                |
+| prefill | 149 tok/s on a 2,701-token prompt; 424 tok/s on a 104,798-token prompt at 131k context      |
 | quality | correct code on every test; matches the NVIDIA path token for token in spirit, not measured |

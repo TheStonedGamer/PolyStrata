@@ -23,16 +23,16 @@ settings). Each short and 4K result is the median of three fresh prompts generat
 warm-up was excluded and measured prompts reused zero prefix tokens. Prompt and decode rates below use the engine's
 token counts and timings. TTFT and total latency are client-side medians in seconds.
 
-| Pool build | Explicit workers | Input tokens | Prompt tok/s | Decode tok/s | TTFT s | Total s | Initial VRAM free |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Before group-aware build | 63 | 94 | 38.08 | 12.69 | 2.64 | 22.66 | 425 MiB |
-| Experimental group-aware build | 63 | 94 | 46.84 | 46.09 | 2.05 | 7.57 | 214 MiB (LOW) |
-| Before group-aware build | 63 | 4,022 | 312.02 | 13.08 | 13.13 | 32.49 | 425 MiB |
-| Experimental group-aware build | 63 | 4,022 | 316.11 | 47.43 | 12.79 | 18.16 | 214 MiB (LOW) |
-| Before group-aware build | 31 | 94 | 47.47 | 46.97 | 2.02 | 7.44 | 423 MiB |
-| Experimental group-aware build | 31 | 94 | 43.55 | 34.78 | 2.21 | 9.52 | 145 MiB (LOW) |
-| Before group-aware build | 31 | 4,022 | 318.13 | 44.99 | 12.72 | 18.42 | 423 MiB |
-| Experimental group-aware build | 31 | 4,022 | 315.39 | 34.60 | 12.83 | 20.13 | 145 MiB (LOW) |
+| Pool build                     | Explicit workers | Input tokens | Prompt tok/s | Decode tok/s | TTFT s | Total s | Initial VRAM free |
+| ------------------------------ | ---------------: | -----------: | -----------: | -----------: | -----: | ------: | ----------------: |
+| Before group-aware build       |               63 |           94 |        38.08 |        12.69 |   2.64 |   22.66 |           425 MiB |
+| Experimental group-aware build |               63 |           94 |        46.84 |        46.09 |   2.05 |    7.57 |     214 MiB (LOW) |
+| Before group-aware build       |               63 |        4,022 |       312.02 |        13.08 |  13.13 |   32.49 |           425 MiB |
+| Experimental group-aware build |               63 |        4,022 |       316.11 |        47.43 |  12.79 |   18.16 |     214 MiB (LOW) |
+| Before group-aware build       |               31 |           94 |        47.47 |        46.97 |   2.02 |    7.44 |           423 MiB |
+| Experimental group-aware build |               31 |           94 |        43.55 |        34.78 |   2.21 |    9.52 |     145 MiB (LOW) |
+| Before group-aware build       |               31 |        4,022 |       318.13 |        44.99 |  12.72 |   18.42 |           423 MiB |
+| Experimental group-aware build |               31 |        4,022 |       315.39 |        34.60 |  12.83 |   20.13 |     145 MiB (LOW) |
 
 Both paired binaries contained an earlier automatic-worker proposal, bypassed by the explicit counts in every comparison. The final [code PR #626](https://github.com/Niko1221/Strata/pull/626) removes that proposal and leaves automatic worker sizing unchanged.
 

@@ -32,7 +32,7 @@ uses a unique nonce so no prefix-cache reuse occurs (reused tokens = 0 everywher
 ## Settings (identical for both configurations)
 
 - Launch: `START-HERE.bat --setup --yes --family qwen --model <quant> --gpu 1 --vision yes
-  --context 262144` (host 0.0.0.0, API key set — key not included anywhere in this PR)
+--context 262144` (host 0.0.0.0, API key set — key not included anywhere in this PR)
 - Context: 262144 (native), KV int8, KV streaming on (KV cache in RAM)
 - Calibration: `START-HERE.bat --calibrate` run per model → both tuned to
   `--pcie-frac 0.00, --spec-min-p 0.70`, 7 CPU workers
@@ -54,16 +54,16 @@ uses a unique nonce so no prefix-cache reuse occurs (reused tokens = 0 everywher
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| IQ2_XS | 1748 | 0 | 65 | 3 | 188.3 (188.2–188.8) | 112.2 (106.2–116.9) | not measured |
-| IQ2_XS | 6488 | 0 | 72 | 3 | 560.2 (560.0–560.3) | 101.1 (97.0–114.8) | not measured |
-| IQ2_XS | 26990 | 0 | 63 | 3 | 618.1 (617.6–618.3) | 111.5 (105.1–115.2) | not measured |
-| IQ2_XS (TTFT, short prompt) | ~25 | 0 | 419 | 3 | not measured | 81.1 streamed (79.2–81.8) | 2.171 (2.069–2.811) |
-| IQ3_XXS | 1748 | 0 | 68 | 3 | 128.0 (127.9–128.3) | 60.2 (54.8–70.7) | not measured |
-| IQ3_XXS | 6490 | 0 | 69 | 3 | 421.4 (421.4–421.7) | 74.2 (74.0–76.7) | not measured |
-| IQ3_XXS | 26991 | 0 | 42 | 3 | 467.6 (467.4–467.7) | 81.3 (59.2–89.2) | not measured |
-| IQ3_XXS (TTFT, short prompt) | ~25 | 0 | 211 | 3 | not measured | 60.3 streamed (58.5–65.2) | 3.587 (3.533–4.612) |
+| Configuration                | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ---------------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| IQ2_XS                       |                 1748 |             0 |               65 |    3 | 188.3 (188.2–188.8)           | 112.2 (106.2–116.9)           | not measured                  |
+| IQ2_XS                       |                 6488 |             0 |               72 |    3 | 560.2 (560.0–560.3)           | 101.1 (97.0–114.8)            | not measured                  |
+| IQ2_XS                       |                26990 |             0 |               63 |    3 | 618.1 (617.6–618.3)           | 111.5 (105.1–115.2)           | not measured                  |
+| IQ2_XS (TTFT, short prompt)  |                  ~25 |             0 |              419 |    3 | not measured                  | 81.1 streamed (79.2–81.8)     | 2.171 (2.069–2.811)           |
+| IQ3_XXS                      |                 1748 |             0 |               68 |    3 | 128.0 (127.9–128.3)           | 60.2 (54.8–70.7)              | not measured                  |
+| IQ3_XXS                      |                 6490 |             0 |               69 |    3 | 421.4 (421.4–421.7)           | 74.2 (74.0–76.7)              | not measured                  |
+| IQ3_XXS                      |                26991 |             0 |               42 |    3 | 467.6 (467.4–467.7)           | 81.3 (59.2–89.2)              | not measured                  |
+| IQ3_XXS (TTFT, short prompt) |                  ~25 |             0 |              211 |    3 | not measured                  | 60.3 streamed (58.5–65.2)     | 3.587 (3.533–4.612)           |
 
 Decode tok/s comes from the server-reported per-request timings (predicted tokens ÷
 generation time), never from generated tokens ÷ total request time. Decode is measured

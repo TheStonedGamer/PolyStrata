@@ -378,9 +378,7 @@
       "expected_fields": 2,
       "reason": "JSON values, types or keys differ"
     },
-    "probe_violations": [
-      "JSON values, types or keys differ"
-    ]
+    "probe_violations": ["JSON values, types or keys differ"]
   },
   {
     "label": "code-contract",

@@ -4,11 +4,11 @@ Benchmark target: `Qwen3.8-Flash-Next` IQ2_XS (the README's "recommended" varian
 
 ## Summary
 
-| Context | KV | Prompt tokens | **Avg TPS** | Peak TPS (best of 3) | **Engine-predicted TPS (avg)** | Prefill TPS (avg) | Draft accepted | TTFT |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| 32k | `int8` | 29,966 | **97.15** | 130.06 | **95.10** | 167.4 | 79.9 % | 168 ms |
-| 64k | `int8` | 60,270 | **83.93** | 114.38 | **82.23** | 127.8 | 75.8 % | 264 ms |
-| 128k | `q4_0` | 120,748 | **73.97** | 114.68 | **72.97** | 132.8 | 73.7 % | 409 ms |
+| Context | KV     | Prompt tokens | **Avg TPS** | Peak TPS (best of 3) | **Engine-predicted TPS (avg)** | Prefill TPS (avg) | Draft accepted |   TTFT |
+| ------: | ------ | ------------: | ----------: | -------------------: | -----------------------------: | ----------------: | -------------: | -----: |
+|     32k | `int8` |        29,966 |   **97.15** |               130.06 |                      **95.10** |             167.4 |         79.9 % | 168 ms |
+|     64k | `int8` |        60,270 |   **83.93** |               114.38 |                      **82.23** |             127.8 |         75.8 % | 264 ms |
+|    128k | `q4_0` |       120,748 |   **73.97** |               114.68 |                      **72.97** |             132.8 |         73.7 % | 409 ms |
 
 (Three stream runs per row; `reasoning_effort=minimal`, `max_tokens=192`, `temperature=0`, prompt filled to 92 % of `--max-context`.)
 
@@ -21,7 +21,7 @@ Benchmark target: `Qwen3.8-Flash-Next` IQ2_XS (the README's "recommended" varian
 
 ## Why KV flips at 128 k
 
-At `--max-context 131072` with KV=int8 the VRAM estimate exceeds the 16 GiB card, so we re-launched with `KV=q4_0`. That is the only way to keep the engine inside VRAM at 128 k on this card; the model degrades ~12 % vs int8 at 64 k. The 128 k row is therefore a *different* configuration than the lower rows; do not compare the 32k→64k→128k slope as a pure context effect — about half of the slope is KV compression overhead.
+At `--max-context 131072` with KV=int8 the VRAM estimate exceeds the 16 GiB card, so we re-launched with `KV=q4_0`. That is the only way to keep the engine inside VRAM at 128 k on this card; the model degrades ~12 % vs int8 at 64 k. The 128 k row is therefore a _different_ configuration than the lower rows; do not compare the 32k→64k→128k slope as a pure context effect — about half of the slope is KV compression overhead.
 
 Draft acceptance also glides down modestly with context (80 → 76 → 74 %); the MTP layer's head was tuned for short windows and degrades slightly with longer reasoning spans.
 

@@ -81,23 +81,23 @@ Two arms, each a fresh server start: `STRATA_RESIDENT_HEADROOM_GIB=6` and the de
 Headroom 6, the deployed arm ([results-headroom6.jsonl](results-headroom6.jsonl)):
 
 | Target prompt tokens | Actual prompt tokens | Read seconds | Prefill tok/s | Decode at depth tok/s | Recall | Min MemAvailable GiB | Max swap GiB |
-| ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 32,000 | 31,841 | 12.9 | 2,486.1 | 117.9 | yes | 3.71 | 1.41 |
-| 120,000 | 119,233 | 32.3 | 3,709.4 | 129.8 | yes | 3.64 | 2.27 |
-| 240,000 | 238,480 | 60.4 | 3,696.9 | 128.2 | yes | 3.53 | 2.38 |
-| 480,000 | 476,820 | 135.5 | 3,411.1 | 122.0 | yes | 3.53 | 2.50 |
+| -------------------: | -------------------: | -----------: | ------------: | --------------------: | ------ | -------------------: | -----------: |
+|               32,000 |               31,841 |         12.9 |       2,486.1 |                 117.9 | yes    |                 3.71 |         1.41 |
+|              120,000 |              119,233 |         32.3 |       3,709.4 |                 129.8 | yes    |                 3.64 |         2.27 |
+|              240,000 |              238,480 |         60.4 |       3,696.9 |                 128.2 | yes    |                 3.53 |         2.38 |
+|              480,000 |              476,820 |        135.5 |       3,411.1 |                 122.0 | yes    |                 3.53 |         2.50 |
 
 The same harness on the default headroom 4 ([results-headroom4.jsonl](results-headroom4.jsonl)), and the 0.1.38
 baseline for context:
 
-| Prompt tokens | 0.1.38 (baseline) | 0.1.39, headroom 4 | 0.1.39, headroom 6 |
-| ---: | --- | --- | --- |
-| 31,841 | 15.1 s / 2,133 / 112.9 | 8.5 s / 3,791 / 120.1 | 12.9 s / 2,486 / 117.9 |
-| 119,233 | 32.0 s / 3,748 / 131.0 | 30.2 s / 3,975 / 135.0 | 32.3 s / 3,709 / 129.8 |
-| 238,480 | 64.8 s / 3,444 / 121.8 | 59.1 s / 3,778 / 126.5 | 60.4 s / 3,697 / 128.2 |
-| 476,820 | 154.6 s / 2,990 / 111.3 | 133.1 s / 3,473 / 121.6 | 135.5 s / 3,411 / 122.0 |
-| Recall, all four sizes | yes | yes | yes |
-| Min MemAvailable / max swap (GiB) | 3.36 / 3.47 | **1.41** / 2.38 | 3.53 / 2.50 |
+|                     Prompt tokens | 0.1.38 (baseline)       | 0.1.39, headroom 4      | 0.1.39, headroom 6      |
+| --------------------------------: | ----------------------- | ----------------------- | ----------------------- |
+|                            31,841 | 15.1 s / 2,133 / 112.9  | 8.5 s / 3,791 / 120.1   | 12.9 s / 2,486 / 117.9  |
+|                           119,233 | 32.0 s / 3,748 / 131.0  | 30.2 s / 3,975 / 135.0  | 32.3 s / 3,709 / 129.8  |
+|                           238,480 | 64.8 s / 3,444 / 121.8  | 59.1 s / 3,778 / 126.5  | 60.4 s / 3,697 / 128.2  |
+|                           476,820 | 154.6 s / 2,990 / 111.3 | 133.1 s / 3,473 / 121.6 | 135.5 s / 3,411 / 122.0 |
+|            Recall, all four sizes | yes                     | yes                     | yes                     |
+| Min MemAvailable / max swap (GiB) | 3.36 / 3.47             | **1.41** / 2.38         | 3.53 / 2.50             |
 
 Read seconds / prefill tok/s / decode at depth tok/s.
 
@@ -139,11 +139,11 @@ attends to about 2K selected positions however long the context is - decode at 2
 `strata bench` on the live 262K q4_0 config, base and #783 alternated twice each
 ([pr783-raw.txt](pr783-raw.txt)). Base = 0.1.39 + #700, the same build as above.
 
-| Shape | Base run 1 | Base run 2 | #783 run 1 | #783 run 2 | Mean delta |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| code | 138.5 | 138.5 | 141.9 | 140.3 | +1.9% |
-| reason | 155.3 | 151.0 | 158.6 | 159.8 | +3.9% |
-| agent | 134.1 | 134.3 | 141.8 | 139.1 | +4.7% |
+| Shape  | Base run 1 | Base run 2 | #783 run 1 | #783 run 2 | Mean delta |
+| ------ | ---------: | ---------: | ---------: | ---------: | ---------: |
+| code   |      138.5 |      138.5 |      141.9 |      140.3 |      +1.9% |
+| reason |      155.3 |      151.0 |      158.6 |      159.8 |      +3.9% |
+| agent  |      134.1 |      134.3 |      141.8 |      139.1 |      +4.7% |
 
 Small but consistent across the alternation. Parity: 30/33 as run; `qsa_topk_parity --selftest` PASS;
 `iq_parity` 0 failures with fixtures; `native_expert_parity --synthetic q4_K q5_1` has 2 failures on stock

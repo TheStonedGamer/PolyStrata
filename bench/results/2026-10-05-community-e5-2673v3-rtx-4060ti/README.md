@@ -7,10 +7,10 @@ measurements behind each part: #906.
 
 Median decode over 4 prompts (3 rounds x 2 passes):
 
-| Model | 0.1.39 path | Improved | |
-| --- | ---: | ---: | ---: |
-| **Q2_0** | **48.1 tok/s** (rounds 48.08 / 48.33 / 48.14) | **55.7 tok/s** (55.40 / 55.80 / 55.66) | +15.6% |
-| **IQ3_S** | **30.5 tok/s** (30.52 / 30.51 / 30.51) | **35.0 tok/s** (34.79 / 35.05 / 35.04) | +14.8% |
+| Model     |                                   0.1.39 path |                               Improved |        |
+| --------- | --------------------------------------------: | -------------------------------------: | -----: |
+| **Q2_0**  | **48.1 tok/s** (rounds 48.08 / 48.33 / 48.14) | **55.7 tok/s** (55.40 / 55.80 / 55.66) | +15.6% |
+| **IQ3_S** |        **30.5 tok/s** (30.52 / 30.51 / 30.51) | **35.0 tok/s** (34.79 / 35.05 / 35.04) | +14.8% |
 
 A 3,454-token prompt was read at 715 tok/s (Q2_0) and 439 tok/s (IQ3_S) in both arms. The prompts are four short chat
 requests; they do not establish speed at long context or on other workloads.
@@ -26,7 +26,7 @@ requests; they do not establish speed at long context or on other workloads.
 - **Storage:** SATA SSD (the models and the n-gram table).
 - **OS:** Ubuntu 24.04.3 LTS, kernel 7.0.0-34-generic, driver 580.178.04.
 - **Build:** source, CUDA 12.8 (V12.8.93), gcc 13.3, `-DSTRATA_ENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=89
-  -DSTRATA_EXPERIMENTAL_SM60=ON` (as setup builds a CUDA 12 engine), llama.cpp at the pinned 3cf0325.
+-DSTRATA_EXPERIMENTAL_SM60=ON` (as setup builds a CUDA 12 engine), llama.cpp at the pinned 3cf0325.
   Source: [`1872183316/Strata` branch `oldhw`](https://github.com/1872183316/Strata/tree/oldhw) at 3b67090, which is
   main 6f32ec0 (0.1.39) + #706's two commits + #764 ported + two measurement switches (`STRATA_LOOKAHEAD_STATS`,
   `STRATA_ROUTE_TRACE`, both off here) + the setup PRs #907, #908, #911, #912 (setup only). One binary for both arms.
@@ -56,7 +56,7 @@ projection. `STRATA_DECODE_TIMING=1` in both arms (one log line per request).
 - **0.1.39 path:** `STRATA_Q2_LEGACY=1` (#706's switch back to the current Q2_0 kernel), `STRATA_ADAPT_LAG=1` (#463's
   wait, #764's switch back), the default tier (every 4 rounds, 96 swaps, decay 0.7).
 - **Improved:** #706's kernel and #764's lag 2 (the branch's defaults), `--adapt-every 1 --adapt-swaps 160
-  --adapt-decay 0.97`.
+--adapt-decay 0.97`.
 
 ## Method
 
@@ -73,21 +73,21 @@ then Q2_0 round c and IQ3_S round c (0.1.39, improved each).
 
 Per prompt, median of 6 (3 rounds x 2 passes) with the range, tok/s; hit rate = the VRAM share of the expert lookups:
 
-| Q2_0 | 0.1.39 path | hit | Improved | hit |
-| --- | ---: | ---: | ---: | ---: |
-| essay | 46.1 (43.7-49.6) | 0.86 | 53.5 (52.3-54.2) | 0.91 |
-| code edit | 46.5 (46.3-47.0) | 0.63 | 59.6 (59.3-60.2) | 0.74 |
-| translation | 44.5 (42.9-45.8) | 0.73 | 46.0 (45.6-46.9) | 0.72 |
-| explanation | 55.5 (54.1-56.5) | 0.84 | 63.2 (62.2-65.0) | 0.86 |
-| 3,454-token prompt read (round c) | 714.6 (714.0-715.2), 2 runs | | 716.5 (714.9-718.1) | |
+| Q2_0                              |                 0.1.39 path |  hit |            Improved |  hit |
+| --------------------------------- | --------------------------: | ---: | ------------------: | ---: |
+| essay                             |            46.1 (43.7-49.6) | 0.86 |    53.5 (52.3-54.2) | 0.91 |
+| code edit                         |            46.5 (46.3-47.0) | 0.63 |    59.6 (59.3-60.2) | 0.74 |
+| translation                       |            44.5 (42.9-45.8) | 0.73 |    46.0 (45.6-46.9) | 0.72 |
+| explanation                       |            55.5 (54.1-56.5) | 0.84 |    63.2 (62.2-65.0) | 0.86 |
+| 3,454-token prompt read (round c) | 714.6 (714.0-715.2), 2 runs |      | 716.5 (714.9-718.1) |      |
 
-| IQ3_S | 0.1.39 path | hit | Improved | hit |
-| --- | ---: | ---: | ---: | ---: |
-| essay | 31.3 (30.6-32.9) | 0.79 | 38.5 (36.9-38.8) | 0.84 |
-| code edit | 29.2 (29.1-29.7) | 0.53 | 34.4 (34.2-34.7) | 0.61 |
-| translation | 25.9 (25.2-26.3) | 0.58 | 27.6 (27.3-28.1) | 0.58 |
-| explanation | 35.4 (34.5-36.6) | 0.73 | 39.5 (39.1-39.9) | 0.75 |
-| 3,454-token prompt read (round c) | 438.9 (438.4-439.4), 2 runs | | 440.2 (439.5-440.9) | |
+| IQ3_S                             |                 0.1.39 path |  hit |            Improved |  hit |
+| --------------------------------- | --------------------------: | ---: | ------------------: | ---: |
+| essay                             |            31.3 (30.6-32.9) | 0.79 |    38.5 (36.9-38.8) | 0.84 |
+| code edit                         |            29.2 (29.1-29.7) | 0.53 |    34.4 (34.2-34.7) | 0.61 |
+| translation                       |            25.9 (25.2-26.3) | 0.58 |    27.6 (27.3-28.1) | 0.58 |
+| explanation                       |            35.4 (34.5-36.6) | 0.73 |    39.5 (39.1-39.9) | 0.75 |
+| 3,454-token prompt read (round c) | 438.9 (438.4-439.4), 2 runs |      | 440.2 (439.5-440.9) |      |
 
 Generated tokens: explanation always 512; code edit 401-413; essay 362-435 (greedy answers differ between passes and
 arms - other window sizes and other experts in VRAM round differently, #152); translation 103-112. All requests are in

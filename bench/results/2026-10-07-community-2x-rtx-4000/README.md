@@ -22,6 +22,7 @@ Prompt reading speeds reached **126.3 to 249.2 tok/s** on 73,000–74,600 token 
 ## Model and Configuration
 
 **Model:** `Swift-Qwen3.8-Flash-Next` (125B MoE, IQ2_XS quantization).
+
 - Native base weights: `Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf`
 - Quantized expert shards: `Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf`
 - Multimodal Vision Projector: `mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf` (866 MB BF16 ViT on GPU 0 with an automated 5-minute idle watchdog).
@@ -29,6 +30,7 @@ Prompt reading speeds reached **126.3 to 249.2 tok/s** on 73,000–74,600 token 
 - Speculative Draft: MTP runtime (`/opt/Strata-data/mtp/rt`).
 
 **Configuration (`strata-swift-iq2_xs.json`):**
+
 - Context limit: 131,072 tokens (`--max-context 131072`)
 - KV Cache: `--kv q4_0 --kv-resident 32768` (32,768 KV cells resident in VRAM, remainder streamed dynamically)
 - GPU mapping: `"gpu": [0, 1]`, `layer_split: auto`
@@ -45,25 +47,25 @@ Prompt reading speeds reached **126.3 to 249.2 tok/s** on 73,000–74,600 token 
 
 Measurements captured directly from the engine runtime log under deep-context workloads:
 
-| Prompt Tokens | Reused Tokens | Fresh Tokens Read | Prefill Speed | Generated Tokens | Generation Time | Decode Speed | Expert Cache Hit Rate | KV VRAM Hit Rate |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **73,416** | 0 | 73,416 | **249.2 tok/s** | 814 | 38.38 s | **21.2 tok/s** | 52.5% | 97.70% |
-| **74,110** | 73,411 | 699 | **126.3 tok/s** | 566 | 24.84 s | **22.8 tok/s** | 48.2% | 97.84% |
-| **74,641** | 74,105 | 536 | **99.9 tok/s** | 271 | 14.94 s | **18.1 tok/s** | 52.5% | 98.07% |
-| **72,891** | 71,733 | 1,158 | **139.1 tok/s** | 397 | 17.55 s | **22.6 tok/s** | 52.6% | 98.63% |
+| Prompt Tokens | Reused Tokens | Fresh Tokens Read | Prefill Speed   | Generated Tokens | Generation Time | Decode Speed   | Expert Cache Hit Rate | KV VRAM Hit Rate |
+| :------------ | :------------ | :---------------- | :-------------- | :--------------- | :-------------- | :------------- | :-------------------- | :--------------- |
+| **73,416**    | 0             | 73,416            | **249.2 tok/s** | 814              | 38.38 s         | **21.2 tok/s** | 52.5%                 | 97.70%           |
+| **74,110**    | 73,411        | 699               | **126.3 tok/s** | 566              | 24.84 s         | **22.8 tok/s** | 48.2%                 | 97.84%           |
+| **74,641**    | 74,105        | 536               | **99.9 tok/s**  | 271              | 14.94 s         | **18.1 tok/s** | 52.5%                 | 98.07%           |
+| **72,891**    | 71,733        | 1,158             | **139.1 tok/s** | 397              | 17.55 s         | **22.6 tok/s** | 52.6%                 | 98.63%           |
 
 ### 2. Real-World Production Pipeline Comparison (Data Orchestrator)
 
 Prior to deploying Strata 125B MoE, the pipeline ran **Gemma 4 12B** (Dense) on a single GPU. Here is the operational delta recorded across production podcast dossier ingestions:
 
-| Metric | Gemma 4 12B (Dense, 1x GPU) | Strata 125B MoE (Dual GPU) | Impact / Delta |
-| :--- | :--- | :--- | :--- |
-| **Model Size** | 12B Dense | 125B MoE | **10.4× Parameter Scale** |
-| **Zero-Tag Extraction Failures** | 5 of 15 episodes (33.3% failure) | 0 of 6 episodes (0.0% failure) | **100% Extraction Reliability** |
-| **Avg. Validated Tags / Dossier** | 15.4 tags | 24.5 tags (max 25 cap) | **+59.1% Entity Density** |
-| **Leftover Unmapped Speaker IDs** | 814 across 15 files | 160 across 6 files | **78% Reduction in Unmapped IDs** |
-| **60,000+ Token Full Ingestion** | Failed (Context fatigue / broken JSON) | 60,927 prompt tokens in single pass | **Zero Dropouts** |
-| **2-Host Dialogue Script Generation** | 180s+ (frequent timeouts / truncation) | 81.6s (1,103 words, 21 turns) | **2.2× Speedup** |
+| Metric                                | Gemma 4 12B (Dense, 1x GPU)            | Strata 125B MoE (Dual GPU)          | Impact / Delta                    |
+| :------------------------------------ | :------------------------------------- | :---------------------------------- | :-------------------------------- |
+| **Model Size**                        | 12B Dense                              | 125B MoE                            | **10.4× Parameter Scale**         |
+| **Zero-Tag Extraction Failures**      | 5 of 15 episodes (33.3% failure)       | 0 of 6 episodes (0.0% failure)      | **100% Extraction Reliability**   |
+| **Avg. Validated Tags / Dossier**     | 15.4 tags                              | 24.5 tags (max 25 cap)              | **+59.1% Entity Density**         |
+| **Leftover Unmapped Speaker IDs**     | 814 across 15 files                    | 160 across 6 files                  | **78% Reduction in Unmapped IDs** |
+| **60,000+ Token Full Ingestion**      | Failed (Context fatigue / broken JSON) | 60,927 prompt tokens in single pass | **Zero Dropouts**                 |
+| **2-Host Dialogue Script Generation** | 180s+ (frequent timeouts / truncation) | 81.6s (1,103 words, 21 turns)       | **2.2× Speedup**                  |
 
 ---
 

@@ -8,6 +8,7 @@ config's "native" is true), and only in CUDA / HIP builds.
 Two new files (the kernels into ggml/src/ggml-cuda/, which ggml-cuda and ggml-hip compile by glob; the runner into
 src/model/diffusion/) and two small edits (model_builders.cpp picks the runner; CMakeLists.txt defines SD_QI_NATIVE
 for CUDA / HIP builds)."""
+
 from __future__ import annotations
 
 import shutil
@@ -24,9 +25,12 @@ BUILDER_OLD = """            if (version == VERSION_QWEN_IMAGE_2_1) {
                                                                              weight_manager,
                                                                              sd_ctx_params->model_args);
 """
-BUILDER_NEW = """            if (version == VERSION_QWEN_IMAGE_2_1) {
+BUILDER_NEW = (
+    """            if (version == VERSION_QWEN_IMAGE_2_1) {
 #ifdef SD_QI_NATIVE
-                """ + MARK + """ (--model-args qwen_image_2_1_native=1)
+                """
+    + MARK
+    + """ (--model-args qwen_image_2_1_native=1)
                 if (sd_ctx_params->model_args != nullptr &&
                     std::strstr(sd_ctx_params->model_args, "qwen_image_2_1_native=1") != nullptr &&
                     sd_ctx_params->diffusion_model_path != nullptr && sd_ctx_params->diffusion_model_path[0] != 0) {
@@ -44,11 +48,20 @@ BUILDER_NEW = """            if (version == VERSION_QWEN_IMAGE_2_1) {
                                                                              weight_manager,
                                                                              sd_ctx_params->model_args);
 """
+)
 INCLUDE_OLD = '#include "model/diffusion/minit2i.hpp"\n'
-INCLUDE_NEW = INCLUDE_OLD + "#ifdef SD_QI_NATIVE\n#include \"model/diffusion/qwen_image_2_1_native.hpp\"  " + MARK + "\n#endif\n"
+INCLUDE_NEW = (
+    INCLUDE_OLD
+    + '#ifdef SD_QI_NATIVE\n#include "model/diffusion/qwen_image_2_1_native.hpp"  '
+    + MARK
+    + "\n#endif\n"
+)
 CMAKE_OLD = "target_include_directories(${SD_LIB} PUBLIC . src include)\n"
-CMAKE_NEW = ("if (SD_CUDA OR SD_HIPBLAS)  # " + MARK.lstrip("/ ") + "\n"
-             "    target_compile_definitions(${SD_LIB} PRIVATE SD_QI_NATIVE)\nendif()\n" + CMAKE_OLD)
+CMAKE_NEW = (
+    "if (SD_CUDA OR SD_HIPBLAS)  # " + MARK.lstrip("/ ") + "\n"
+    "    target_compile_definitions(${SD_LIB} PRIVATE SD_QI_NATIVE)\nendif()\n"
+    + CMAKE_OLD
+)
 
 
 def edit(path: Path, old: str, new: str) -> None:
@@ -56,14 +69,21 @@ def edit(path: Path, old: str, new: str) -> None:
     if new in text:
         return
     if text.count(old) != 1:
-        raise SystemExit(f"{path}: the expected code is not there (another stable-diffusion.cpp commit?)")
+        raise SystemExit(
+            f"{path}: the expected code is not there (another stable-diffusion.cpp commit?)"
+        )
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def apply(sd: Path) -> None:
     sd = Path(sd)
-    shutil.copy2(HERE / "qi21-native.cu", sd / "ggml" / "src" / "ggml-cuda" / "qi21-native.cu")
-    shutil.copy2(HERE / "qwen_image_2_1_native.hpp", sd / "src" / "model" / "diffusion" / "qwen_image_2_1_native.hpp")
+    shutil.copy2(
+        HERE / "qi21-native.cu", sd / "ggml" / "src" / "ggml-cuda" / "qi21-native.cu"
+    )
+    shutil.copy2(
+        HERE / "qwen_image_2_1_native.hpp",
+        sd / "src" / "model" / "diffusion" / "qwen_image_2_1_native.hpp",
+    )
     builders = sd / "src" / "pipeline" / "model_builders.cpp"
     edit(builders, INCLUDE_OLD, INCLUDE_NEW)
     edit(builders, BUILDER_OLD, BUILDER_NEW)

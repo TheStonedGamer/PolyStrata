@@ -83,14 +83,8 @@
       },
       "baseline": {}
     },
-    "depths": [
-      32768,
-      131072
-    ],
-    "modes": [
-      "greedy",
-      "sampled"
-    ],
+    "depths": [32768, 131072],
+    "modes": ["greedy", "sampled"],
     "rounds": 2,
     "max_tokens": 512,
     "cache_depths": [],

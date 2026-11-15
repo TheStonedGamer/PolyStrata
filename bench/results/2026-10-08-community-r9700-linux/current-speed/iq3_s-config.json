@@ -46,9 +46,7 @@
     "STRATA_HIP_WMMA": "0",
     "STRATA_HIPBLASLT_TUNING": ""
   },
-  "lib_dirs": [
-    "/opt/rocm/lib"
-  ],
+  "lib_dirs": ["/opt/rocm/lib"],
   "host": "127.0.0.1",
   "port": 8097
 }

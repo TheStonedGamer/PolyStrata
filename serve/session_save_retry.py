@@ -4,6 +4,7 @@ The caller holds the service FIFO. Only an unpublished, typed RAM preflight
 refusal is retried, on the same live engine process and with its floor intact.
 No model unload, working-set trim or unrelated process is involved.
 """
+
 from __future__ import annotations
 
 import re
@@ -15,8 +16,11 @@ POLL_SECONDS = 0.5
 
 
 def required_mib(error) -> int | None:
-    match = re.search(r'^not enough RAM to save the session '
-                      r'\((\d+) MiB plus a floor of (\d+) MiB needed,', str(error))
+    match = re.search(
+        r"^not enough RAM to save the session "
+        r"\((\d+) MiB plus a floor of (\d+) MiB needed,",
+        str(error),
+    )
     # Each diagnostic term rounds bytes down; two MiB preserve admission headroom.
     return sum(map(int, match.groups())) + 2 if match else None
 
@@ -24,8 +28,13 @@ def required_mib(error) -> int | None:
 def available_mib() -> int | None:
     try:
         import psutil
+
         available = psutil.virtual_memory().available
-        if isinstance(available, bool) or not isinstance(available, int) or available < 0:
+        if (
+            isinstance(available, bool)
+            or not isinstance(available, int)
+            or available < 0
+        ):
             return None
         return available // 2**20
     except (ImportError, OSError, AttributeError, ValueError):
@@ -33,14 +42,18 @@ def available_mib() -> int | None:
 
 
 def retryable(action, error) -> bool:
-    return (action == 'save' and error.kind == 'memory' and not error.published
-            and required_mib(error) is not None)
+    return (
+        action == "save"
+        and error.kind == "memory"
+        and not error.published
+        and required_mib(error) is not None
+    )
 
 
 def session_file(service, action, path, refused_type):
     """Called only when --session-save-reclaim is enabled; never changes RESTORE."""
     engine = service.engine
-    process = getattr(engine, 'proc', None)
+    process = getattr(engine, "proc", None)
     try:
         return engine.session_file(action, path)
     except refused_type as error:
@@ -51,13 +64,20 @@ def session_file(service, action, path, refused_type):
 
         def same_process():
             try:
-                return (service.engine is engine and engine.proc is process
-                        and not getattr(engine, 'ended', False) and process.poll() is None)
+                return (
+                    service.engine is engine
+                    and engine.proc is process
+                    and not getattr(engine, "ended", False)
+                    and process.poll() is None
+                )
             except OSError:
                 return False
 
-        print('[strata] SAVE waiting for RAM after cache reclaim: '
-              f'need={required_mib(error)} MiB, limit={SETTLE_SECONDS:g}s; floor unchanged', flush=True)
+        print(
+            "[strata] SAVE waiting for RAM after cache reclaim: "
+            f"need={required_mib(error)} MiB, limit={SETTLE_SECONDS:g}s; floor unchanged",
+            flush=True,
+        )
         for attempt in range(MAX_RETRIES):
             while True:
                 if not same_process() or time.monotonic() >= deadline:

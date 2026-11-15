@@ -6,13 +6,13 @@ Status: preliminary; prompt set and harness guidance requested upstream.
 
 ## Hardware
 
-| Component | Guest-visible details |
-|---|---|
-| CPU | AMD EPYC 7453, 20 vCPU, AVX2; AVX-512 not exposed |
-| RAM | 165 GiB visible to Ubuntu 24.04.5 KVM guest; physical DIMM layout and bandwidth not verified |
-| GPUs | 2x RTX 3090 24 GB; PCIe Gen4 x16 maximum reported per card; driver 595.91.07 |
+| Component   | Guest-visible details                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| CPU         | AMD EPYC 7453, 20 vCPU, AVX2; AVX-512 not exposed                                             |
+| RAM         | 165 GiB visible to Ubuntu 24.04.5 KVM guest; physical DIMM layout and bandwidth not verified  |
+| GPUs        | 2x RTX 3090 24 GB; PCIe Gen4 x16 maximum reported per card; driver 595.91.07                  |
 | Power limit | 280 W configured on each GPU; defaults are 350 W / 420 W, max-adjustable limits 366 W / 450 W |
-| Storage | 541 GiB ext4 guest data disk; host storage layout not verified |
+| Storage     | 541 GiB ext4 guest data disk; host storage layout not verified                                |
 
 The power values above are configured caps, not measured workload draw. Idle draw during the hardware capture was approximately 35 W / 29 W.
 

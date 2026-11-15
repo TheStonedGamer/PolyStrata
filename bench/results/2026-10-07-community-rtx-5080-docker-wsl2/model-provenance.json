@@ -40,7 +40,11 @@
   "mtp_draft_layer": {
     "source": "Qwen/Qwen3.8-Flash-Next (the BF16 checkpoint's MTP block), fetched by tools/mtp_fetch.py",
     "inventory": "31 tensors, 5.214 GB, in 28 shards",
-    "files": ["mtp-manifest.json", "mtp-inventory.md", "mtp-q2_0.gguf.report.json"],
+    "files": [
+      "mtp-manifest.json",
+      "mtp-inventory.md",
+      "mtp-q2_0.gguf.report.json"
+    ],
     "note": "The manifest carries a SHA-256 per tensor, which the fetcher verifies against the checkpoint's own hashes; the full BF16 shards were not downloaded. The installer then built mtp-q2_0.gguf and the runtime pack under /data/mtp/rt (6.5 GB on disk including the tensors)."
   },
   "prepared_pack": {

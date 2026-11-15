@@ -98,11 +98,7 @@
       "draft_total_accepted": 364,
       "draft_total_proposed": 480,
       "draft_pct": 75.8,
-      "ttft_ms_per_run": [
-        189,
-        160,
-        199
-      ]
+      "ttft_ms_per_run": [189, 160, 199]
     },
     {
       "label": "64k",
@@ -190,11 +186,7 @@
       "draft_total_accepted": 348,
       "draft_total_proposed": 467,
       "draft_pct": 74.5,
-      "ttft_ms_per_run": [
-        280,
-        260,
-        271
-      ]
+      "ttft_ms_per_run": [280, 260, 271]
     },
     {
       "label": "128k",
@@ -282,11 +274,7 @@
       "draft_total_accepted": 348,
       "draft_total_proposed": 453,
       "draft_pct": 76.8,
-      "ttft_ms_per_run": [
-        431,
-        403,
-        429
-      ]
+      "ttft_ms_per_run": [431, 403, 429]
     },
     {
       "label": "256k",
@@ -374,11 +362,7 @@
       "draft_total_accepted": 335,
       "draft_total_proposed": 481,
       "draft_pct": 69.6,
-      "ttft_ms_per_run": [
-        721,
-        741,
-        714
-      ]
+      "ttft_ms_per_run": [721, 741, 714]
     },
     {
       "label": "IQ3_XXS @32k",
@@ -466,11 +450,7 @@
       "draft_total_accepted": 356,
       "draft_total_proposed": 510,
       "draft_pct": 69.8,
-      "ttft_ms_per_run": [
-        218,
-        209,
-        222
-      ]
+      "ttft_ms_per_run": [218, 209, 222]
     },
     {
       "label": "IQ3_XXS @64k",
@@ -558,11 +538,7 @@
       "draft_total_accepted": 359,
       "draft_total_proposed": 511,
       "draft_pct": 70.3,
-      "ttft_ms_per_run": [
-        328,
-        272,
-        284
-      ]
+      "ttft_ms_per_run": [328, 272, 284]
     },
     {
       "label": "IQ3_XXS @128k",
@@ -650,11 +626,7 @@
       "draft_total_accepted": 343,
       "draft_total_proposed": 507,
       "draft_pct": 67.7,
-      "ttft_ms_per_run": [
-        491,
-        429,
-        463
-      ]
+      "ttft_ms_per_run": [491, 429, 463]
     },
     {
       "label": "IQ3_XXS @256k",
@@ -742,11 +714,7 @@
       "draft_total_accepted": 335,
       "draft_total_proposed": 503,
       "draft_pct": 66.6,
-      "ttft_ms_per_run": [
-        764,
-        761,
-        779
-      ]
+      "ttft_ms_per_run": [764, 761, 779]
     }
   ]
 }

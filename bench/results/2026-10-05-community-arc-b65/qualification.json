@@ -7,10 +7,7 @@
   "separate_iq_and_native_expert_checks_passed": true,
   "additional_gemm_stride_cases_passed": 12,
   "api_checks_passed": 24,
-  "api_native_shutdown_exit_codes": [
-    0,
-    0
-  ],
+  "api_native_shutdown_exit_codes": [0, 0],
   "inflight_long_prefill_stop_and_restart_passed": true,
   "complete_mirror_startup_guard_retained": true,
   "native_shutdown_mirror_release_retained": true,

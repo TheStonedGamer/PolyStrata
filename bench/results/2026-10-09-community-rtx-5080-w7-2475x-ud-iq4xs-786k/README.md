@@ -15,16 +15,16 @@ does not show").
 
 ## Hardware and software
 
-| | |
-| --- | --- |
-| GPU | NVIDIA GeForce RTX 5080 16 GB (Palit GamingPro), driver 595.97, WDDM, power limit 360 W; VRAM clock raised to 2125 MHz (about 1,088 GB/s against 960 GB/s stock, submitter's measurement) |
-| PCIe | x16; `nvidia-smi` reported gen 2 at idle, the generation under load was not recorded |
-| CPU | Intel Xeon w7-2475X, 20 cores / 40 threads, all-core 4.5 GHz (manual overclock), AVX-512 |
-| RAM | 128 GB: 4x 32 GB Kingston FURY Renegade Pro DDR5 RDIMM ECC at JEDEC 4800 MT/s, one DIMM per channel (quad-channel) |
-| Storage | Samsung 9100 PRO 2 TB NVMe SSD (model files, pack and MTP on it) |
-| OS | Windows 11, build 26200.9457 |
-| CUDA | nvcc 13.3 (CUDA toolkit 13.3), source build; runtime 13.2 per `nvidia-smi` |
-| Strata | tag `v0.1.41` (commit `fb58e0d`), built from source with `build.bat` in this folder: `-DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=120`, MSVC 19.44, Ninja |
+|         |                                                                                                                                                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GPU     | NVIDIA GeForce RTX 5080 16 GB (Palit GamingPro), driver 595.97, WDDM, power limit 360 W; VRAM clock raised to 2125 MHz (about 1,088 GB/s against 960 GB/s stock, submitter's measurement)                            |
+| PCIe    | x16; `nvidia-smi` reported gen 2 at idle, the generation under load was not recorded                                                                                                                                 |
+| CPU     | Intel Xeon w7-2475X, 20 cores / 40 threads, all-core 4.5 GHz (manual overclock), AVX-512                                                                                                                             |
+| RAM     | 128 GB: 4x 32 GB Kingston FURY Renegade Pro DDR5 RDIMM ECC at JEDEC 4800 MT/s, one DIMM per channel (quad-channel)                                                                                                   |
+| Storage | Samsung 9100 PRO 2 TB NVMe SSD (model files, pack and MTP on it)                                                                                                                                                     |
+| OS      | Windows 11, build 26200.9457                                                                                                                                                                                         |
+| CUDA    | nvcc 13.3 (CUDA toolkit 13.3), source build; runtime 13.2 per `nvidia-smi`                                                                                                                                           |
+| Strata  | tag `v0.1.41` (commit `fb58e0d`), built from source with `build.bat` in this folder: `-DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=120`, MSVC 19.44, Ninja |
 
 Background workloads: a desktop chat app, two browsers and Docker Desktop were open and idle; no other GPU
 compute. The engine ran as a normal process (not Task Scheduler).
@@ -34,9 +34,9 @@ compute. The engine ran as a normal process (not Task Scheduler).
 Qwen3.8-Flash-Next **Unsloth UD-IQ4_XS** from `unsloth/Qwen3.8-Flash-Next-GGUF` (revision not recorded; files dated
 2026-09-13), three GGUF shards, 93.7 GB in all:
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| `Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf` | 10,946,624 | `5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4` |
+| File                                               |          Bytes | SHA-256                                                            |
+| -------------------------------------------------- | -------------: | ------------------------------------------------------------------ |
+| `Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf` |     10,946,624 | `5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4` |
 | `Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf` | 49,835,229,856 | `577a38a2392b40ca2193cea502e1d92f60b8cd370675d308e0ec21885d9daaa7` |
 | `Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf` | 43,836,407,744 | `d4634e6d84f0ebb0940be15c90d3790bf6464e3dea3a1cddc567dc0e83ad8833` |
 
@@ -102,20 +102,20 @@ expert cache's state.
 
 Synthetic sweep, `sweep-4k-32k-128k.json` (3 runs each; "range" is min-max over the runs):
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4K synthetic | 4,093 | 0 | 256 | 3 | 1,814 (1,663-1,816) | 68.6 (66.1-70.3) | 2.28 (2.27-2.48) |
-| 32K synthetic | 32,708 | 0 | 256 | 3 | 3,299 (3,285-3,306) | 70.2 (68.3-71.2) | 9.96 (9.93-9.98) |
-| 128K synthetic | 128,835 | 0 | 256 | 3 | 3,398 (3,366-3,402) | 64.1 (63.5-69.2) | 38.0 (37.96-38.36) |
+| Configuration  | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| -------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| 4K synthetic   |                4,093 |             0 |              256 |    3 | 1,814 (1,663-1,816)           | 68.6 (66.1-70.3)              | 2.28 (2.27-2.48)              |
+| 32K synthetic  |               32,708 |             0 |              256 |    3 | 3,299 (3,285-3,306)           | 70.2 (68.3-71.2)              | 9.96 (9.93-9.98)              |
+| 128K synthetic |              128,835 |             0 |              256 |    3 | 3,398 (3,366-3,402)           | 64.1 (63.5-69.2)              | 38.0 (37.96-38.36)            |
 
 352K rows (single prompt reads; the warm decode row is 3 runs):
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s | Decode tok/s | TTFT seconds |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 352K synthetic, warm expert cache (`synthetic-352k.json`) | 354,285 | 0 | 256 | 1 | 3,111 | 60.7 | 114.1 |
-| 352K real conversation, first request after engine start (`real-thread-352k-fresh-engine.json`) | 352,130 | 0 | 512 | 1 | 2,253 (156.3 s) | 51.3 | 166.6 total |
-| 352K real conversation, warm expert cache, full read (`real-thread-352k-warm-expert-cache.json`) | 352,130 | 0 | 512 | 1 | 2,635 (133.6 s) | 51.3 | 143.9 total |
-| 352K real conversation, prefix reused, decode only (same file) | 352,130 | 352,123 | 512 | 3 | n/a (7 fresh tokens) | 56.3 (55.3-58.5) | n/a |
+| Configuration                                                                                    | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s         | Decode tok/s     | TTFT seconds |
+| ------------------------------------------------------------------------------------------------ | -------------------: | ------------: | ---------------: | ---: | -------------------- | ---------------- | ------------ |
+| 352K synthetic, warm expert cache (`synthetic-352k.json`)                                        |              354,285 |             0 |              256 |    1 | 3,111                | 60.7             | 114.1        |
+| 352K real conversation, first request after engine start (`real-thread-352k-fresh-engine.json`)  |              352,130 |             0 |              512 |    1 | 2,253 (156.3 s)      | 51.3             | 166.6 total  |
+| 352K real conversation, warm expert cache, full read (`real-thread-352k-warm-expert-cache.json`) |              352,130 |             0 |              512 |    1 | 2,635 (133.6 s)      | 51.3             | 143.9 total  |
+| 352K real conversation, prefix reused, decode only (same file)                                   |              352,130 |       352,123 |              512 |    3 | n/a (7 fresh tokens) | 56.3 (55.3-58.5) | n/a          |
 
 Draft acceptance (MTP, `--spec 5`, min-p 0.8): 0.60-0.68 on the real conversation, 0.70-0.82 on the synthetic
 prompts; the per-run `draft_n` / `draft_n_accepted` are in the JSON files.
@@ -133,11 +133,11 @@ engine's VRAM use is the expert cache's 6.0 GiB plus dense weights, KV window an
 The repeated-paragraph prompts that most reports use route each chunk to few distinct experts, so they understate
 the prompt cost of real text. Same engine, same session, same length:
 
-| 352K prompt | Prompt tok/s | Decode expert cache hit | KV blocks served from VRAM |
-| --- | ---: | ---: | ---: |
-| synthetic (warm cache) | 3,111 | 68.4 % | 91.6 % |
-| real conversation (warm cache) | 2,635 | 56.7 % | 84.3 % |
-| real conversation (first request after start) | 2,253 | 56.7 % | 85.3 % |
+| 352K prompt                                   | Prompt tok/s | Decode expert cache hit | KV blocks served from VRAM |
+| --------------------------------------------- | -----------: | ----------------------: | -------------------------: |
+| synthetic (warm cache)                        |        3,111 |                  68.4 % |                     91.6 % |
+| real conversation (warm cache)                |        2,635 |                  56.7 % |                     84.3 % |
+| real conversation (first request after start) |        2,253 |                  56.7 % |                     85.3 % |
 
 (The hit rates are the engine's per-request log lines, in `engine.log`.) From 128K to 352K the synthetic prompt
 loses 8 % (3,398 to 3,111); the real conversation at 352K reads another 15 % slower than the synthetic one at the

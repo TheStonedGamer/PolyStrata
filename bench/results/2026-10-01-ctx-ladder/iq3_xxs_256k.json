@@ -3,9 +3,7 @@
   "model_name": "qwen3.8-flash-next-iq3_xxs",
   "host": "Shin-BlackMamba",
   "started_at_utc": 1791232655,
-  "contexts": [
-    262144
-  ],
+  "contexts": [262144],
   "note": "IQ3_XXS @ 256k (KV=k8v4) - upstream 6f32ec07 fresh rebuild, sm_89 fat-bin",
   "results": [
     {
@@ -91,26 +89,10 @@
       "avg_peak_decode_tps": 69.39,
       "peak_decode_tps_overall": 71.09,
       "engine_predicted_avg_tps": 52.97,
-      "engine_predicted_per_run": [
-        48.8,
-        54.1,
-        56.0
-      ],
-      "ttft_ms_per_run": [
-        764.08,
-        761.64,
-        779.4
-      ],
-      "engine_prefill_per_run": [
-        89.9,
-        96.4,
-        89.4
-      ],
-      "finish_reasons": [
-        "length",
-        "length",
-        "length"
-      ]
+      "engine_predicted_per_run": [48.8, 54.1, 56.0],
+      "ttft_ms_per_run": [764.08, 761.64, 779.4],
+      "engine_prefill_per_run": [89.9, 96.4, 89.4],
+      "finish_reasons": ["length", "length", "length"]
     }
   ],
   "finished_at_utc": 1791232964

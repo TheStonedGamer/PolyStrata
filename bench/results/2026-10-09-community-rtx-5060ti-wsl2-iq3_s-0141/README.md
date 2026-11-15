@@ -70,7 +70,7 @@ card as "GPU 0: NVIDIA GeForce RTX 5060 Ti".
   `experimental_speed_projection` true and false (max_tokens 500).
 - Timing boundaries: the engine log's own lines
   (`prompt N tokens = R reused + M read in X ms (Y tok/s),
-  G generated in Z ms (W tok/s)`); client-side wall clock is also listed
+G generated in Z ms (W tok/s)`); client-side wall clock is also listed
   and includes ~2-4 s of HTTP/python overhead versus the engine sums.
 - Engine 0.1.41 caveat: prompt chunks under 1024 tokens partly run on
   the CPU (`STRATA_PREFILL_CPU_SHARE` default), so the 47-48-token prompt
@@ -80,12 +80,12 @@ card as "GPU 0: NVIDIA GeForce RTX 5060 Ti".
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| decode-story (1100-word lighthouse story) | 48 | 0 | 1400 (finish=length) | 1 | 45.4 (single run) | 48.2 (single run) | not measured |
-| decode-explan (1100-word tides article) | 47 | 0 | 1284 (finish=stop) | 1 | 41.9 (single run) | 47.7 (single run) | not measured |
-| prompt-4k (unique nonsense-word document) | 3820 | 0 | 5 | 1 | 343.0 (single run) | n/a (5 output tokens) | not measured |
-| prompt-20k (same, longer document) | 19196 | 0 | 4 | 1 | 598.3 (single run) | n/a (4 output tokens) | not measured |
+| Configuration                             | Actual prompt tokens | Reused tokens |     Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ----------------------------------------- | -------------------: | ------------: | -------------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| decode-story (1100-word lighthouse story) |                   48 |             0 | 1400 (finish=length) |    1 | 45.4 (single run)             | 48.2 (single run)             | not measured                  |
+| decode-explan (1100-word tides article)   |                   47 |             0 |   1284 (finish=stop) |    1 | 41.9 (single run)             | 47.7 (single run)             | not measured                  |
+| prompt-4k (unique nonsense-word document) |                 3820 |             0 |                    5 |    1 | 343.0 (single run)            | n/a (5 output tokens)         | not measured                  |
+| prompt-20k (same, longer document)        |                19196 |             0 |                    4 |    1 | 598.3 (single run)            | n/a (4 output tokens)         | not measured                  |
 
 Per-request rows: `requests.csv`. Per-condition medians (each of one run):
 `measurements.csv`. Engine timing excerpts: `engine-logs/`.

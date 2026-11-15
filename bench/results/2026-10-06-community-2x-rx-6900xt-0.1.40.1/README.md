@@ -41,7 +41,7 @@ match the GFXOFF-off rows to the token). The one-card configurations ran at the 
   range counter for the FP16 route); the tree is `341922e` in each `BUILD.txt`. The engine source of #1148 and #1149
   does not change any number here.
 - **Build:** both trees built by hand with cmake and ROCm's clang: `-DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_HIP=ON
-  -DCMAKE_HIP_ARCHITECTURES=gfx1030 -DSTRATA_PREFILL_MMQ=ON` (the options setup uses for AMD), llama.cpp at the pinned
+-DCMAKE_HIP_ARCHITECTURES=gfx1030 -DSTRATA_PREFILL_MMQ=ON` (the options setup uses for AMD), llama.cpp at the pinned
   commit. Each configuration's `BUILD.txt` has the tree, the commit, the binary's SHA-256, the environment and the
   GFXOFF knob's reading at start.
 - **Other load:** nothing else used the GPUs during the runs (telemetry, below). The machine's other services (an idle
@@ -61,18 +61,18 @@ attention layer in VRAM, the rest streamed from pinned RAM), `--expert-cache aut
 chunks), MTP with `--spec 4 --spec-min-p 0.5`, suffix drafting on, and the adaptive expert swaps at their default
 (`--adapt-every 4`, not passed).
 
-| name | cards | engine | environment |
-| --- | --- | --- | --- |
-| `single-stock` | one (PCI 0f) | stock | none |
-| `single-sw` | one | stock | `STRATA_HIP_PROMPT_F16=1 STRATA_SH_STREAM=1` |
-| `single-prs` | one | PRs | the two above + `STRATA_ROCBLAS_TUNING=/work/prs/tools/hip STRATA_SELECT_SGEMM=1 STRATA_SELECT_SGEMM_VERBOSE=1 STRATA_IO_THREADS=128` |
-| `split-stock` | both, `layer_split: auto` | stock | none |
-| `split-sw` | both | stock | the two switches |
-| `split-prs` | both | PRs | as `single-prs` |
-| `helper-stock` | one + the other as helper (`--expert-cache-device1 auto --remote-expert-opt`), the probed PCIe share 0.39 | stock | none |
-| `helper-sw` | the same | stock | the two switches |
-| `helper-prs` | the same | PRs | as `single-prs` |
-| `split-stock-gfxoffon`, `split-sw-gfxoffon` | both | stock | as the two split arms above, GFXOFF at the kernel default; stalled at 128K (below) |
+| name                                        | cards                                                                                                     | engine | environment                                                                                                                           |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `single-stock`                              | one (PCI 0f)                                                                                              | stock  | none                                                                                                                                  |
+| `single-sw`                                 | one                                                                                                       | stock  | `STRATA_HIP_PROMPT_F16=1 STRATA_SH_STREAM=1`                                                                                          |
+| `single-prs`                                | one                                                                                                       | PRs    | the two above + `STRATA_ROCBLAS_TUNING=/work/prs/tools/hip STRATA_SELECT_SGEMM=1 STRATA_SELECT_SGEMM_VERBOSE=1 STRATA_IO_THREADS=128` |
+| `split-stock`                               | both, `layer_split: auto`                                                                                 | stock  | none                                                                                                                                  |
+| `split-sw`                                  | both                                                                                                      | stock  | the two switches                                                                                                                      |
+| `split-prs`                                 | both                                                                                                      | PRs    | as `single-prs`                                                                                                                       |
+| `helper-stock`                              | one + the other as helper (`--expert-cache-device1 auto --remote-expert-opt`), the probed PCIe share 0.39 | stock  | none                                                                                                                                  |
+| `helper-sw`                                 | the same                                                                                                  | stock  | the two switches                                                                                                                      |
+| `helper-prs`                                | the same                                                                                                  | PRs    | as `single-prs`                                                                                                                       |
+| `split-stock-gfxoffon`, `split-sw-gfxoffon` | both                                                                                                      | stock  | as the two split arms above, GFXOFF at the kernel default; stalled at 128K (below)                                                    |
 
 The engine's own log confirms each switch: `STRATA_HIP_PROMPT_F16=1: the prompt's 16-bit GEMMs run FP16 in and out`
 (once per card), `prefill gemm: rocBLAS tuning enabled (112 rows, 76 with a solution, gfx1030, rocBLAS 5.6.0.8d1ae90e)`
@@ -122,31 +122,31 @@ failed, was cancelled or stalled.
 
 ### One card (PCI 0f), GFXOFF default
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 458.0 [451.4-458.8] | 47.5 [42.2-49.3] | 8.98 [8.97-9.11] | 14.33 [14.15-15.15] |
-| stock | 32,768 | 473.4 [472.9-473.7] | 46.9 [46.5-50.7] | 69.30 [69.26-69.36] | 74.77 [74.28-74.79] |
-| stock | 128,000 | 458.5 [458.3-458.9] | 48.3 [45.0-48.3] | 279.37 [279.10-279.51] | 284.77 [284.37-285.03] |
-| switches | 4,096 | **810.9** [780.2-811.5] | 50.5 [45.1-54.9] | 5.09 [5.09-5.29] | 10.13 [9.72-10.94] |
-| switches | 32,768 | **973.3** [971.9-974.2] | 48.5 [48.3-51.1] | 33.74 [33.71-33.79] | 38.99 [38.72-39.04] |
-| switches | 128,000 | **912.8** [912.1-913.0] | 51.3 [49.8-52.7] | 140.42 [140.40-140.53] | 145.38 [145.23-145.63] |
-| PRs | 4,096 | **969.4** [954.8-982.8] | 51.8 [44.6-54.2] | 4.26 [4.21-4.33] | 9.12 [8.96-10.04] |
-| PRs | 32,768 | **1,152.4** [1,150.7-1,152.7] | 50.9 [50.1-54.3] | 28.51 [28.50-28.55] | 33.50 [33.20-33.63] |
-| PRs | 128,000 | **1,125.6** [1,123.2-1,126.2] | 50.0 [49.2-50.1] | 113.92 [113.86-114.16] | 119.03 [119.01-119.24] |
+|          | Prompt tokens |                  Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| -------- | ------------: | ----------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock    |         4,096 |           458.0 [451.4-458.8] | 47.5 [42.2-49.3] |       8.98 [8.97-9.11] |    14.33 [14.15-15.15] |
+| stock    |        32,768 |           473.4 [472.9-473.7] | 46.9 [46.5-50.7] |    69.30 [69.26-69.36] |    74.77 [74.28-74.79] |
+| stock    |       128,000 |           458.5 [458.3-458.9] | 48.3 [45.0-48.3] | 279.37 [279.10-279.51] | 284.77 [284.37-285.03] |
+| switches |         4,096 |       **810.9** [780.2-811.5] | 50.5 [45.1-54.9] |       5.09 [5.09-5.29] |     10.13 [9.72-10.94] |
+| switches |        32,768 |       **973.3** [971.9-974.2] | 48.5 [48.3-51.1] |    33.74 [33.71-33.79] |    38.99 [38.72-39.04] |
+| switches |       128,000 |       **912.8** [912.1-913.0] | 51.3 [49.8-52.7] | 140.42 [140.40-140.53] | 145.38 [145.23-145.63] |
+| PRs      |         4,096 |       **969.4** [954.8-982.8] | 51.8 [44.6-54.2] |       4.26 [4.21-4.33] |      9.12 [8.96-10.04] |
+| PRs      |        32,768 | **1,152.4** [1,150.7-1,152.7] | 50.9 [50.1-54.3] |    28.51 [28.50-28.55] |    33.50 [33.20-33.63] |
+| PRs      |       128,000 | **1,125.6** [1,123.2-1,126.2] | 50.0 [49.2-50.1] | 113.92 [113.86-114.16] | 119.03 [119.01-119.24] |
 
 ### Layer split across both cards, GFXOFF disabled
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 446.5 [439.2-447.3] | 62.1 [61.9-70.0] | 9.21 [9.19-9.36] | 13.29 [12.84-13.48] |
-| stock | 32,768 | 723.4 [721.6-724.5] | 67.0 [61.1-69.4] | 45.37 [45.30-45.48] | 49.28 [48.96-49.53] |
-| stock | 128,000 | 821.2 [820.7-821.9] | 59.0 [58.2-59.1] | 156.06 [155.93-156.16] | 160.43 [160.24-160.46] |
-| switches | 4,096 | **790.9** [752.2-793.7] | **70.4** [67.6-75.3] | 5.21 [5.20-5.48] | 8.81 [8.59-9.24] |
-| switches | 32,768 | **1,443.3** [1,442.6-1,443.3] | **73.3** [69.1-75.4] | 22.77 [22.77-22.78] | 26.24 [26.15-26.46] |
-| switches | 128,000 | **1,631.5** [1,629.7-1,634.1] | **64.7** [62.2-68.6] | 78.65 [78.52-78.73] | 82.61 [82.36-82.66] |
-| PRs | 4,096 | **968.0** [945.7-971.4] | **72.2** [62.2-78.7] | 4.26 [4.25-4.36] | 7.79 [7.48-8.46] |
-| PRs | 32,768 | **1,684.7** [1,682.5-1,688.8] | **74.7** [69.6-77.5] | 19.52 [19.47-19.54] | 22.92 [22.82-23.13] |
-| PRs | 128,000 | **2,003.1** [2,001.0-2,005.9] | **70.3** [68.9-72.1] | 64.09 [64.00-64.16] | 67.68 [67.62-67.78] |
+|          | Prompt tokens |                  Prompt tok/s |         Decode tok/s |           TTFT seconds |          Total seconds |
+| -------- | ------------: | ----------------------------: | -------------------: | ---------------------: | ---------------------: |
+| stock    |         4,096 |           446.5 [439.2-447.3] |     62.1 [61.9-70.0] |       9.21 [9.19-9.36] |    13.29 [12.84-13.48] |
+| stock    |        32,768 |           723.4 [721.6-724.5] |     67.0 [61.1-69.4] |    45.37 [45.30-45.48] |    49.28 [48.96-49.53] |
+| stock    |       128,000 |           821.2 [820.7-821.9] |     59.0 [58.2-59.1] | 156.06 [155.93-156.16] | 160.43 [160.24-160.46] |
+| switches |         4,096 |       **790.9** [752.2-793.7] | **70.4** [67.6-75.3] |       5.21 [5.20-5.48] |       8.81 [8.59-9.24] |
+| switches |        32,768 | **1,443.3** [1,442.6-1,443.3] | **73.3** [69.1-75.4] |    22.77 [22.77-22.78] |    26.24 [26.15-26.46] |
+| switches |       128,000 | **1,631.5** [1,629.7-1,634.1] | **64.7** [62.2-68.6] |    78.65 [78.52-78.73] |    82.61 [82.36-82.66] |
+| PRs      |         4,096 |       **968.0** [945.7-971.4] | **72.2** [62.2-78.7] |       4.26 [4.25-4.36] |       7.79 [7.48-8.46] |
+| PRs      |        32,768 | **1,684.7** [1,682.5-1,688.8] | **74.7** [69.6-77.5] |    19.52 [19.47-19.54] |    22.92 [22.82-23.13] |
+| PRs      |       128,000 | **2,003.1** [2,001.0-2,005.9] | **70.3** [68.9-72.1] |    64.09 [64.00-64.16] |    67.68 [67.62-67.78] |
 
 The two stalled runs at the GFXOFF default, 4K and 32K rows only (`split-stock-gfxoffon`, `split-sw-gfxoffon`):
 stock 447.2 / 723.3 tok/s prompt and 62.1 / 67.0 decode; switches 782.2 / 1,446.6 and 70.5 / 73.5 - the same as with
@@ -154,17 +154,17 @@ GFXOFF disabled.
 
 ### One card with the other as expert helper (probed PCIe share 0.39), GFXOFF disabled
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 459.2 [452.6-459.9] | 71.3 [63.2-73.1] | 8.95 [8.94-9.08] | 12.52 [12.42-13.11] |
-| stock | 32,768 | 473.6 [473.4-473.7] | 66.4 [65.3-68.7] | 69.26 [69.25-69.29] | 73.12 [72.96-73.15] |
-| stock | 128,000 | 458.7 [458.5-458.7] | 63.9 [63.3-70.3] | 279.25 [279.22-279.38] | 283.27 [282.83-283.36] |
-| switches | 4,096 | **816.5** [780.0-819.6] | 74.9 [62.3-80.8] | 5.05 [5.03-5.28] | 8.44 [8.17-9.37] |
-| switches | 32,768 | **975.2** [973.4-975.8] | 71.5 [69.8-71.6] | 33.67 [33.65-33.73] | 37.23 [37.21-37.38] |
-| switches | 128,000 | **912.8** [912.7-912.8] | 68.7 [68.3-69.2] | 140.42 [140.41-140.44] | 144.13 [144.09-144.16] |
-| PRs | 4,096 | **979.7** [962.5-980.5] | 72.1 [66.1-76.5] | 4.21 [4.21-4.29] | 7.74 [7.54-8.14] |
-| PRs | 32,768 | **1,151.0** [1,150.3-1,152.8] | 72.1 [71.3-77.7] | 28.54 [28.49-28.56] | 32.02 [31.81-32.13] |
-| PRs | 128,000 | **1,126.9** [1,126.8-1,127.1] | 65.5 [64.2-66.8] | 113.78 [113.76-113.79] | 117.67 [117.60-117.72] |
+|          | Prompt tokens |                  Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| -------- | ------------: | ----------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock    |         4,096 |           459.2 [452.6-459.9] | 71.3 [63.2-73.1] |       8.95 [8.94-9.08] |    12.52 [12.42-13.11] |
+| stock    |        32,768 |           473.6 [473.4-473.7] | 66.4 [65.3-68.7] |    69.26 [69.25-69.29] |    73.12 [72.96-73.15] |
+| stock    |       128,000 |           458.7 [458.5-458.7] | 63.9 [63.3-70.3] | 279.25 [279.22-279.38] | 283.27 [282.83-283.36] |
+| switches |         4,096 |       **816.5** [780.0-819.6] | 74.9 [62.3-80.8] |       5.05 [5.03-5.28] |       8.44 [8.17-9.37] |
+| switches |        32,768 |       **975.2** [973.4-975.8] | 71.5 [69.8-71.6] |    33.67 [33.65-33.73] |    37.23 [37.21-37.38] |
+| switches |       128,000 |       **912.8** [912.7-912.8] | 68.7 [68.3-69.2] | 140.42 [140.41-140.44] | 144.13 [144.09-144.16] |
+| PRs      |         4,096 |       **979.7** [962.5-980.5] | 72.1 [66.1-76.5] |       4.21 [4.21-4.29] |       7.74 [7.54-8.14] |
+| PRs      |        32,768 | **1,151.0** [1,150.3-1,152.8] | 72.1 [71.3-77.7] |    28.54 [28.49-28.56] |    32.02 [31.81-32.13] |
+| PRs      |       128,000 | **1,126.9** [1,126.8-1,127.1] | 65.5 [64.2-66.8] | 113.78 [113.76-113.79] | 117.67 [117.60-117.72] |
 
 What the tables show:
 

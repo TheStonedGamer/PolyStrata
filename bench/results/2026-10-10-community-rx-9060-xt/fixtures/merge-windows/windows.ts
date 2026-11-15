@@ -1,6 +1,6 @@
-export type Window = {start: number; end: number};
+export type Window = { start: number; end: number };
 export function mergeWindows(windows: Window[], gap = 0): Window[] {
-  windows.sort((a,b)=>a.start-b.start);
+  windows.sort((a, b) => a.start - b.start);
   const result: Window[] = [];
   for (const w of windows) {
     const last = result.at(-1);

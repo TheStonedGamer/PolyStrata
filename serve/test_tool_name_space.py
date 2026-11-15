@@ -7,6 +7,7 @@ typed without the tool's schema.
 
     python -m unittest serve.test_tool_name_space -v
 """
+
 import sys
 import unittest
 from pathlib import Path
@@ -16,15 +17,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from serve.frontend import OutputParser  # noqa: E402
 
 # "42" for a string parameter stays a string only when the call finds its tool's schema
-SCHEMA = [{"name": "capture", "parameters": {"properties": {"content": {"type": "string"}}}}]
+SCHEMA = [
+    {"name": "capture", "parameters": {"properties": {"content": {"type": "string"}}}}
+]
 CALL = "<tool_call>\n<function= capture>\n<parameter=content>\n42\n</parameter>\n</function>\n</tool_call>"
 
 
 def calls(text, stream_tools):
     p = OutputParser(thinking=True, tools=SCHEMA, stream_tools=stream_tools)
     evs = []
-    for i in range(0, len(text), 3):                   # fed in small pieces, as a stream arrives
-        evs += p.feed(text[i:i + 3])
+    for i in range(0, len(text), 3):  # fed in small pieces, as a stream arrives
+        evs += p.feed(text[i : i + 3])
     evs += p.finish("stop")
     return [(e.call.name, e.call.arguments) for e in evs if e.kind == "tool_call"]
 
@@ -33,7 +36,9 @@ class SpacedName(unittest.TestCase):
     def check(self, text):
         for stream_tools in (False, True):
             with self.subTest(stream_tools=stream_tools):
-                self.assertEqual(calls(text, stream_tools), [("capture", {"content": "42"})])
+                self.assertEqual(
+                    calls(text, stream_tools), [("capture", {"content": "42"})]
+                )
 
     def test_inside_the_thinking(self):
         self.check("Let me save this.\n" + CALL + "\n")

@@ -1,9 +1,6 @@
 {
   "url": "http://127.0.0.1:8084",
-  "cases": [
-    "short",
-    "4k"
-  ],
+  "cases": ["short", "4k"],
   "runs_per_case": 3,
   "request_settings": {
     "max_tokens": 256,
@@ -51,11 +48,7 @@
         "min": 44.96197551679927,
         "max": 47.251651962051014
       },
-      "finish_reasons": [
-        "length",
-        "length",
-        "length"
-      ]
+      "finish_reasons": ["length", "length", "length"]
     },
     "4k": {
       "runs": 3,
@@ -94,11 +87,7 @@
         "min": 44.59075786870112,
         "max": 47.89343710244705
       },
-      "finish_reasons": [
-        "length",
-        "length",
-        "length"
-      ]
+      "finish_reasons": ["length", "length", "length"]
     }
   },
   "raw_jsonl": "bench\\results\\2026-10-03-windows-groups\\baseline-31\\raw.jsonl"

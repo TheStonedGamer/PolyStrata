@@ -22,16 +22,16 @@ runs and 133 in one, which alone moves tok/s by ~10%.
 
 ## The three paths
 
-| path | cold | warm | expert bytes read per round |
-|---|---:|---:|---:|
-| pinned arena (no `--mmap-experts`) | 27.90 | 33.85 | — (60.94 GiB loaded at 1.88–2.19 GiB/s, every run) |
-| `--mmap-experts` over `experts.bin`, setup's arguments | 14.06 | 16.88 | ~1.2 GB |
-| same + `--kv-resident 20480` + `STRATA_IQ_PREFETCH=16384` | 33.3 | **37.5–39.0** | ~1.2 GB, 28 GB/s over the rows |
-| GGUF read in place (pack without `experts.bin`) | 9.63 | 9.74 | **1325 MB** |
-| GGUF in place + `--resident-budget-gib 40` | 26.7 | 26.0 | 42 MB |
-| GGUF in place + budget 40 + the two knobs above | 26.7 | 27.5 | 34 MB |
-| `experts.bin` + `--resident-budget-gib 40` | 24.7 | 25.4 | 0 (all from the RAM copy) |
-| reference: the same model's IQ3_S, arena | 50.6 | 51.5 | ~0.94 GB |
+| path                                                      |  cold |          warm |                        expert bytes read per round |
+| --------------------------------------------------------- | ----: | ------------: | -------------------------------------------------: |
+| pinned arena (no `--mmap-experts`)                        | 27.90 |         33.85 | — (60.94 GiB loaded at 1.88–2.19 GiB/s, every run) |
+| `--mmap-experts` over `experts.bin`, setup's arguments    | 14.06 |         16.88 |                                            ~1.2 GB |
+| same + `--kv-resident 20480` + `STRATA_IQ_PREFETCH=16384` |  33.3 | **37.5–39.0** |                     ~1.2 GB, 28 GB/s over the rows |
+| GGUF read in place (pack without `experts.bin`)           |  9.63 |          9.74 |                                        **1325 MB** |
+| GGUF in place + `--resident-budget-gib 40`                |  26.7 |          26.0 |                                              42 MB |
+| GGUF in place + budget 40 + the two knobs above           |  26.7 |          27.5 |                                              34 MB |
+| `experts.bin` + `--resident-budget-gib 40`                |  24.7 |          25.4 |                          0 (all from the RAM copy) |
+| reference: the same model's IQ3_S, arena                  |  50.6 |          51.5 |                                           ~0.94 GB |
 
 So on this machine the order is **mmap over `experts.bin` > pinned arena > resident budget > GGUF in
 place**, and the spread between the best and the worst way to run the same file is **4×**.
@@ -39,8 +39,8 @@ place**, and the spread between the best and the worst way to run the same file 
 ## What each number came from
 
 **1. The arena does not pin, and at this size that flips the ranking.** The comment in
-`generate.cpp` measures the arena at *1.79x better than the warm mmap and 3.7x better than the cold
-one*, on a **34 GB `experts.bin` on a 63 GB machine**, and it already states that the arena is not
+`generate.cpp` measures the arena at _1.79x better than the warm mmap and 3.7x better than the cold
+one_, on a **34 GB `experts.bin` on a 63 GB machine**, and it already states that the arena is not
 pinned there (`cudaHostRegister` on 31.64 GiB fails with "out of memory" - "you cannot pin 34 of
 63 GB"). The same failure here, at a larger size:
 
@@ -65,10 +65,10 @@ adaptive tier   2688 experts swapped into the VRAM tier (every 4 rounds, 7.580 m
 
 7.6 ms/round of PCIe traffic that the mapped mode does not have, and:
 
-| | GB/s over the rows |
-|---|---:|
-| mmap, page cache | 27.4 |
-| resident budget, page-locked complement | **15.5** |
+|                                         | GB/s over the rows |
+| --------------------------------------- | -----------------: |
+| mmap, page cache                        |               27.4 |
+| resident budget, page-locked complement |           **15.5** |
 
 The pinned complement is good for the device and slower for the CPU pool that reads it.
 
@@ -85,10 +85,10 @@ more experts read by the CPU pool). Re-run with kv-resident held constant, three
 interleaved rounds with the order rotated, compared as total time for 300 tokens:
 
 | model (expert path) | prefetch off | 2048 (the default) | 8192 |
-|---|---:|---:|---:|
-| IQ3_S (arena) | 5885 ms | 5980 | 5859 |
-| IQ3_XXS (arena) | 5472 | **5449** | 5503 |
-| IQ4_XS (mapped) | 7617 | **7525** | 7748 |
+| ------------------- | -----------: | -----------------: | ---: |
+| IQ3_S (arena)       |      5885 ms |               5980 | 5859 |
+| IQ3_XXS (arena)     |         5472 |           **5449** | 5503 |
+| IQ4_XS (mapped)     |         7617 |           **7525** | 7748 |
 
 Spread 0-3% with no ordering: turning the row prefetch off entirely costs nothing, and on the mapped
 path the current default is the best of the three. What does move the numbers is the row-read rate:
@@ -105,8 +105,8 @@ state, and there a hint in front of the fault may pay; not tested.
 with and without `STRATA_LOOKAHEAD=0`: 26.74/25.94 vs 26.25/26.00 tok/s. With 42 MB per round of
 file reads there is almost nothing left to warm.
 
-**6. Two refusals reproduced.** `--resident-cpu-experts` on the mapped mode: *"resident complement
-53.40 GiB exceeds available RAM minus the 8 GiB safety headroom"* — which is what
+**6. Two refusals reproduced.** `--resident-cpu-experts` on the mapped mode: _"resident complement
+53.40 GiB exceeds available RAM minus the 8 GiB safety headroom"_ — which is what
 `--resident-budget-gib` exists for. And budget 50 hits #403 from the other side:
 
 ```

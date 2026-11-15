@@ -45,12 +45,12 @@ microseconds. Exit 0 (77: no GPU; 1: a parity failure).
 
 `qsa_block_scores`, us per call, 131k context (both kernels read the same pooled keys):
 
-| | T=1 | T=2 | T=3 | T=4 | per row |
-|---|---|---|---|---|---|
-| RTX 2080 Ti, multi (reference) | 47.2 | 56.9 | 78.2 | 101.2 | +18.0 |
-| RTX 2080 Ti, `STRATA_QSA_ROWS=1` | 36.2 | 38.0 | 49.2 | 54.6 | +6.1 |
-| RTX 3060, multi | 73.4 | 109.4 | 151.9 | 193.5 | +40.0 |
-| RTX 3060, `STRATA_QSA_ROWS=1` | 63.3 | 75.5 | 98.0 | 130.2 | +22.3 |
+|                                  | T=1  | T=2   | T=3   | T=4   | per row |
+| -------------------------------- | ---- | ----- | ----- | ----- | ------- |
+| RTX 2080 Ti, multi (reference)   | 47.2 | 56.9  | 78.2  | 101.2 | +18.0   |
+| RTX 2080 Ti, `STRATA_QSA_ROWS=1` | 36.2 | 38.0  | 49.2  | 54.6  | +6.1    |
+| RTX 3060, multi                  | 73.4 | 109.4 | 151.9 | 193.5 | +40.0   |
+| RTX 3060, `STRATA_QSA_ROWS=1`    | 63.3 | 75.5  | 98.0  | 130.2 | +22.3   |
 
 Parity: 8 cases per card, 0 differ. On the RTX 3060 at T=4 the
 kernel is at 94 registers (2 CTAs per SM); a two-pass version of 2 queries would stay at 63 if that card matters.

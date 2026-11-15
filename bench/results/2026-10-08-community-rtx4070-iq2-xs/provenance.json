@@ -292,13 +292,7 @@
     },
     "frozen_current_best_reference": {
       "configuration": "final-audit-winner",
-      "runs": [
-        45.94,
-        47.22,
-        50.04,
-        47.76,
-        49.37
-      ],
+      "runs": [45.94, 47.22, 50.04, 47.76, 49.37],
       "n": 5,
       "median_tok_s": 47.76,
       "mean_tok_s": 48.07,

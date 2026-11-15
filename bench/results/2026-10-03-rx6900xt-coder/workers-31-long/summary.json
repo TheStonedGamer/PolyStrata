@@ -1,9 +1,6 @@
 {
   "url": "http://127.0.0.1:8081",
-  "cases": [
-    "4k",
-    "32k"
-  ],
+  "cases": ["4k", "32k"],
   "runs_per_case": 3,
   "request_settings": {
     "max_tokens": 256,
@@ -51,11 +48,7 @@
         "min": 43.63909107955611,
         "max": 45.37237247882032
       },
-      "finish_reasons": [
-        "length",
-        "length",
-        "length"
-      ]
+      "finish_reasons": ["length", "length", "length"]
     },
     "32k": {
       "runs": 3,
@@ -94,11 +87,7 @@
         "min": 41.52136890763118,
         "max": 46.82898275010519
       },
-      "finish_reasons": [
-        "length",
-        "length",
-        "length"
-      ]
+      "finish_reasons": ["length", "length", "length"]
     }
   },
   "raw_jsonl": "bench\\results\\2026-10-03-rx6900xt-coder\\workers-31-long\\raw.jsonl"

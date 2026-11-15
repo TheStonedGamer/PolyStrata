@@ -94,10 +94,10 @@ Recall used the unchanged `tools/needle_bench.py` at 32k and 128k, depths
 ## Results
 
 | Prompt tokens | Reused | Generated | Runs | Prompt tok/s median (min–max) | Decode tok/s median (min–max) | TTFT seconds median (min–max) |
-| ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4096 | 0 | 256 | 3 | 3775 (2617–3825) | 171.7 (130.2–173.9) | 1.11 (1.09–1.59) |
-| 32768 | 0 | 256 | 3 | 6367 (6221–6382) | 181.2 (157.3–183.0) | 5.22 (5.19–5.34) |
-| 128000 | 0 | 256 | 3 | 6080 (6037–6241) | 178.3 (174.3–193.3) | 21.24 (20.70–21.40) |
+| ------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+|          4096 |      0 |       256 |    3 | 3775 (2617–3825)              | 171.7 (130.2–173.9)           | 1.11 (1.09–1.59)              |
+|         32768 |      0 |       256 |    3 | 6367 (6221–6382)              | 181.2 (157.3–183.0)           | 5.22 (5.19–5.34)              |
+|        128000 |      0 |       256 |    3 | 6080 (6037–6241)              | 178.3 (174.3–193.3)           | 21.24 (20.70–21.40)           |
 
 The first 4,096-token run is the slow end of that row: `prompt_ms` 1565 versus
 1071 and 1085, decode 130.2 tok/s versus 173.9 and 171.7, expert-cache hit
@@ -107,14 +107,14 @@ rate 95.1% versus 97.9% and 98.5%. The later 32K and 128K runs sat around a
 Drafts accepted / offered on the nine timed runs: 150/221, 159/202, 154/230,
 155/222, 143/235, 152/214, 152/224, 165/219, 156/234.
 
-| Needle | Prompt tokens | Wall seconds | Answer |
-| --- | ---: | ---: | --- |
-| 32k depth 10 | 32171 | 24.8 | exact |
-| 32k depth 50 | 32171 | 5.4 | exact |
-| 32k depth 90 | 32172 | 2.9 | exact |
-| 128k depth 10 | 125451 | 63.7 | exact |
-| 128k depth 50 | 125449 | 31.8 | exact |
-| 128k depth 90 | 125449 | 32.4 | exact |
+| Needle        | Prompt tokens | Wall seconds | Answer |
+| ------------- | ------------: | -----------: | ------ |
+| 32k depth 10  |         32171 |         24.8 | exact  |
+| 32k depth 50  |         32171 |          5.4 | exact  |
+| 32k depth 90  |         32172 |          2.9 | exact  |
+| 128k depth 10 |        125451 |         63.7 | exact  |
+| 128k depth 50 |        125449 |         31.8 | exact  |
+| 128k depth 90 |        125449 |         32.4 | exact  |
 
 The needle wall times include prompt read and the short answer. The first 32k
 needle, which followed the 128k speed runs, had an 80.9% expert-cache hit rate.
@@ -137,9 +137,9 @@ The server keeps an 8-token margin and refuses a prompt that cannot also hold
 with MTP.
 
 | Run | Prompt tok/s | Decode tok/s | TTFT seconds | Expert-cache hit | Drafts accepted/offered |
-| ---: | ---: | ---: | ---: | ---: | --- |
-| 1 | 5861 | 127.6 | 45.06 | 0.957 | 147/220 |
-| 2 | 5739 | 156.0 | 46.01 | 0.984 | 148/213 |
+| --: | -----------: | -----------: | -----------: | ---------------: | ----------------------- |
+|   1 |         5861 |        127.6 |        45.06 |            0.957 | 147/220                 |
+|   2 |         5739 |        156.0 |        46.01 |            0.984 | 148/213                 |
 
 `prompt_ms` was 44,685 and 45,629. `decode_ms` was 2,006 and 1,641. PCIe share
 of routed experts was 0.021 and 0.006.
@@ -156,9 +156,9 @@ no drafts. The trailing request received its first token after that and then
 decoded alone.
 
 | Wave | Leading TTFT seconds | Leading decode tok/s | Trailing TTFT seconds | Trailing decode tok/s | Pair wall seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 21.98 | 24.7 | 46.76 | 68.4 | 50.5 |
-| 2 | 21.06 | 24.7 | 45.83 | 70.3 | 49.5 |
+| ---: | -------------------: | -------------------: | --------------------: | --------------------: | ----------------: |
+|    1 |                21.98 |                 24.7 |                 46.76 |                  68.4 |              50.5 |
+|    2 |                21.06 |                 24.7 |                 45.83 |                  70.3 |              49.5 |
 
 Decode tok/s here is 256 generated tokens divided by the client time from the
 first content token to the end of that stream (about 10.4 seconds for the

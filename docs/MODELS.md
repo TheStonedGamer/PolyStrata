@@ -10,13 +10,13 @@ GLM 5.3 Flash, has a page of its own: [GLM.md](GLM.md). Back to the [README](../
 
 ## Pick by RAM
 
-| Your RAM | Take | Why |
-| --- | --- | --- |
-| **32 GB** | **Coder** | it fits 32 GB; best at code, weaker at everything else ([why](#coder)). With a 24 GB card, Q2_0 and IQ2_XS run too ([low-RAM mode](#a-big-graphics-card-and-little-ram)) and are the better pick for general use |
-| **48 GB** | **IQ2_XS** (or Q2_0, the fastest) | the larger sizes do not fit |
-| **64 GB** | **IQ2_XS** (recommended), or IQ3_XXS / IQ3_S | every size fits (IQ3_S with little else open) |
-| **96 GB or more** | **IQ3_S**, or [Unsloth's UD-IQ4_XS or UD-Q4_K_XL](#unsloths-files-ud-iq4_xs-to-q8_0) (~4-bit) | room for the largest sizes |
-| **128-192 GB** | [Unsloth's UD-Q5_K_XL, UD-Q6_K_XL or Q8_0](#unsloths-files-ud-iq4_xs-to-q8_0) | every expert of the 5-8-bit files in RAM |
+| Your RAM          | Take                                                                                          | Why                                                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **32 GB**         | **Coder**                                                                                     | it fits 32 GB; best at code, weaker at everything else ([why](#coder)). With a 24 GB card, Q2_0 and IQ2_XS run too ([low-RAM mode](#a-big-graphics-card-and-little-ram)) and are the better pick for general use |
+| **48 GB**         | **IQ2_XS** (or Q2_0, the fastest)                                                             | the larger sizes do not fit                                                                                                                                                                                      |
+| **64 GB**         | **IQ2_XS** (recommended), or IQ3_XXS / IQ3_S                                                  | every size fits (IQ3_S with little else open)                                                                                                                                                                    |
+| **96 GB or more** | **IQ3_S**, or [Unsloth's UD-IQ4_XS or UD-Q4_K_XL](#unsloths-files-ud-iq4_xs-to-q8_0) (~4-bit) | room for the largest sizes                                                                                                                                                                                       |
+| **128-192 GB**    | [Unsloth's UD-Q5_K_XL, UD-Q6_K_XL or Q8_0](#unsloths-files-ud-iq4_xs-to-q8_0)                 | every expert of the 5-8-bit files in RAM                                                                                                                                                                         |
 
 Not sure? Take **IQ2_XS**. The **Coder** is the one that fits a 32 GB PC, but it keeps only 256 of the 512 experts,
 chosen on code data, so it is weaker outside code and in languages other than English. For general use, or whenever
@@ -26,22 +26,22 @@ your RAM allows, take a full model (Q2_0, IQ2_XS or IQ3_S).
 
 Measured on an RTX 5070 (12 GB), a Ryzen 5 7600 and 64 GB of RAM:
 
-| Size | Writes answers (short chat) | Writes answers (128K context) | Reads your prompt |
-| --- | ---: | ---: | ---: |
-| **Q2_0** | 94 tokens/s | 76 tokens/s | 2,650 tokens/s |
-| **IQ2_XS** | 79 tokens/s | 63 tokens/s | 2,090 tokens/s |
-| **IQ3_XXS** | 62 tokens/s | 49 tokens/s | 1,750 tokens/s |
-| **IQ3_S** | 53 tokens/s | 46 tokens/s | 1,620 tokens/s |
-| **Coder** (IQ1_M) | 55 tokens/s | 43 tokens/s | 2,180 tokens/s |
+| Size              | Writes answers (short chat) | Writes answers (128K context) | Reads your prompt |
+| ----------------- | --------------------------: | ----------------------------: | ----------------: |
+| **Q2_0**          |                 94 tokens/s |                   76 tokens/s |    2,650 tokens/s |
+| **IQ2_XS**        |                 79 tokens/s |                   63 tokens/s |    2,090 tokens/s |
+| **IQ3_XXS**       |                 62 tokens/s |                   49 tokens/s |    1,750 tokens/s |
+| **IQ3_S**         |                 53 tokens/s |                   46 tokens/s |    1,620 tokens/s |
+| **Coder** (IQ1_M) |                 55 tokens/s |                   43 tokens/s |    2,180 tokens/s |
 
 Measured on an AMD RX 9070 XT (16 GB), a Ryzen 9 3900X and 47 GB of RAM (Linux, setup's own install; Q2_0 is
 above setup's RAM estimate for 47 GB and was installed with `--model Q2_0 --yes`):
 
-| Size | Writes answers (short chat) | Writes answers (128K context) | Reads your prompt |
-| --- | ---: | ---: | ---: |
-| **Q2_0** | 60 tokens/s | 48 tokens/s | 1,160 tokens/s |
-| **IQ2_XS** | 52 tokens/s | 36 tokens/s | 1,110 tokens/s |
-| **Coder** (IQ1_M) | 44 tokens/s | 33 tokens/s | 1,420 tokens/s |
+| Size              | Writes answers (short chat) | Writes answers (128K context) | Reads your prompt |
+| ----------------- | --------------------------: | ----------------------------: | ----------------: |
+| **Q2_0**          |                 60 tokens/s |                   48 tokens/s |    1,160 tokens/s |
+| **IQ2_XS**        |                 52 tokens/s |                   36 tokens/s |    1,110 tokens/s |
+| **Coder** (IQ1_M) |                 44 tokens/s |                   33 tokens/s |    1,420 tokens/s |
 
 - **Writes answers** = how fast the reply appears (tokens per second; a token is about ¾ of a word).
 - **Reads your prompt** = how fast it takes in what you send (long documents, code, chat history), measured on a
@@ -59,12 +59,12 @@ in a pull request.
 
 ## The sizes
 
-| Model | RAM+VRAM Requirements | Speed | Quality |
-| --- | ---: | --- | --- |
-| **Q2_0** | 37.6 GB | fastest | good |
-| **IQ2_XS** | 39.2 GB | fast | better (**recommended**) |
-| **IQ3_XXS** | 47.0 GB | slower | great |
-| **IQ3_S** | 54.8 GB | slowest | best: matches the full model on the published tests |
+| Model       | RAM+VRAM Requirements | Speed   | Quality                                             |
+| ----------- | --------------------: | ------- | --------------------------------------------------- |
+| **Q2_0**    |               37.6 GB | fastest | good                                                |
+| **IQ2_XS**  |               39.2 GB | fast    | better (**recommended**)                            |
+| **IQ3_XXS** |               47.0 GB | slower  | great                                               |
+| **IQ3_S**   |               54.8 GB | slowest | best: matches the full model on the published tests |
 
 The download is 66-76 GB for the three smaller sizes ([details](DETAILS.md#which-model)); the first start also
 fetches the MTP draft layer (~6 GB, +1 GB with images).
@@ -76,6 +76,7 @@ your graphics card (the second shard, a 29 GB lookup table, stays on the SSD). S
 the experts + about 10 GB** for Windows and your other programs - the experts are most of shard 1: 34 GB for Q2_0,
 35.5 for IQ2_XS, 43 for IQ3_XXS, 50 for IQ3_S, 23 for the Coder (the dense weights in shard 1 go to the graphics
 card). With 64 GB of RAM every size fits (IQ3_S with little else open); with 48 GB, Q2_0 and IQ2_XS. A bigger graphics card makes it faster, but it doesn't lower the RAM needed
+
 - except in the low-RAM mode below.
 
 ### A big graphics card and little RAM
@@ -129,13 +130,13 @@ every expert in RAM where they and 16 GB more fit (the fastest way); with less R
 the rest from the SSD while it answers (much slower), and for the bigger files it asks first. Images are on by default
 on an NVIDIA card of 16 GB or more (and on AMD with the CPU encoder where the experts fit in RAM).
 
-| Size | Download | Experts | RAM for all of them in RAM | Same top token as Q8_0 | AMD R9700 (32 GB): story / code / 32K prompt |
-| --- | ---: | ---: | ---: | ---: | --- |
-| **UD-IQ4_XS** (setup's first) | 94 GB | 55 GiB | ~72 GB | 88.9% | - |
-| **UD-Q4_K_XL** | 111 GB | 72 GiB | ~88 GB | 93.1% | 63 / 87 tok/s / 1,110-1,320 tok/s |
-| **UD-Q5_K_XL** | 158 GB | 92 GiB | ~108 GB | 94.6% | 57-60 / 82 / 810-1,260 |
-| **UD-Q6_K_XL** | 169 GB | 102 GiB | ~118 GB | 94.6% | 54 / 76 / 1,020 |
-| **Q8_0** | 188 GB | 120 GiB | ~136 GB | 100% (the reference) | 53-57 / 66-74 / 1,230-1,300 |
+| Size                          | Download | Experts | RAM for all of them in RAM | Same top token as Q8_0 | AMD R9700 (32 GB): story / code / 32K prompt |
+| ----------------------------- | -------: | ------: | -------------------------: | ---------------------: | -------------------------------------------- |
+| **UD-IQ4_XS** (setup's first) |    94 GB |  55 GiB |                     ~72 GB |                  88.9% | -                                            |
+| **UD-Q4_K_XL**                |   111 GB |  72 GiB |                     ~88 GB |                  93.1% | 63 / 87 tok/s / 1,110-1,320 tok/s            |
+| **UD-Q5_K_XL**                |   158 GB |  92 GiB |                    ~108 GB |                  94.6% | 57-60 / 82 / 810-1,260                       |
+| **UD-Q6_K_XL**                |   169 GB | 102 GiB |                    ~118 GB |                  94.6% | 54 / 76 / 1,020                              |
+| **Q8_0**                      |   188 GB | 120 GiB |                    ~136 GB |   100% (the reference) | 53-57 / 66-74 / 1,230-1,300                  |
 
 For comparison, IQ3_S on the same card: 75 / 95 tok/s, 87.7% the same top token as Q8_0. The quality numbers, the
 speed bound and NVIDIA/AMD/Intel details: [QUANTS.md](QUANTS.md); the files: [UD-Q4_K_XL](UNSLOTH_Q4.md),

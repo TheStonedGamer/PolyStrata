@@ -52,7 +52,7 @@ authoritative identity for reproduction.
 Run configuration (full JSON: [strata-iq3_s.json](strata-iq3_s.json)):
 
 - Context 1,048,572 tokens via `--max-context 1048576 --rope-scaling yarn
-  --rope-scale 4` (HF card recommends YaRN factor 4 for 1M; native 262,144).
+--rope-scale 4` (HF card recommends YaRN factor 4 for 1M; native 262,144).
 - INT8 KV, `--kv-resident 32768` (32,768 cells per layer resident on GPU).
 - Expert cache `--expert-cache 7500`; the engine auto-fills to 9,804 slots
   (~18.6 GiB VRAM) using the bundled expert profile, no calibration.
@@ -99,12 +99,12 @@ greedy instruct run.
 Medians across the three fresh runs per size (all runs in
 [agent_bench.jsonl](agent_bench.jsonl)):
 
-| Target | Actual prompt_n | Cold prefill tok/s | Decode tok/s (thinking) | Warm repeat |
-|--------|----------------|--------------------|-------------------------|-------------|
-| 4,096 | 4,013 | ~2,485 | ~105 | see note A |
-| 32,768 | 31,376 | ~3,284 | ~102 | 3,319 tok/s equivalent; TTFT 11.7 s |
-| 131,072 | 125,204 | ~3,398 | ~100 | 125,199 tokens reused in 0.36 s; TTFT 0.33 s |
-| 524,288 | 500,558 | ~3,019 | ~94 | 500,553 tokens reused in 36 ms; TTFT 1.2 s |
+| Target  | Actual prompt_n | Cold prefill tok/s | Decode tok/s (thinking) | Warm repeat                                  |
+| ------- | --------------- | ------------------ | ----------------------- | -------------------------------------------- |
+| 4,096   | 4,013           | ~2,485             | ~105                    | see note A                                   |
+| 32,768  | 31,376          | ~3,284             | ~102                    | 3,319 tok/s equivalent; TTFT 11.7 s          |
+| 131,072 | 125,204         | ~3,398             | ~100                    | 125,199 tokens reused in 0.36 s; TTFT 0.33 s |
+| 524,288 | 500,558         | ~3,019             | ~94                     | 500,553 tokens reused in 36 ms; TTFT 1.2 s   |
 
 Instruct-mode greedy decode ran 71–87 tok/s (fewer draft acceptances at
 temperature 0 on this repetitive prompt; small samples, treat as indicative).
@@ -117,12 +117,12 @@ Run with the repository's own `tools/needle_bench.py`, depth 50%, five
 haystack sizes (full results: [needles.json](needles.json)):
 
 | Haystack | Actual prompt tokens | Result | Wall time |
-|----------|---------------------|--------|-----------|
-| 32k | 31,453 | FOUND | 10 s |
-| 128k | 121,793 | FOUND | 117 s |
-| 256k | 249,709 | FOUND | 158 s |
-| 512k | 528,950 | FOUND | 262 s |
-| 1024k | 1,048,265 | FOUND | 526 s |
+| -------- | -------------------- | ------ | --------- |
+| 32k      | 31,453               | FOUND  | 10 s      |
+| 128k     | 121,793              | FOUND  | 117 s     |
+| 256k     | 249,709              | FOUND  | 158 s     |
+| 512k     | 528,950              | FOUND  | 262 s     |
+| 1024k    | 1,048,265            | FOUND  | 526 s     |
 
 **5 of 5 found**, including the full 1,048,265-token prompt. Recall at
 depth 50% only; other depths and needle types were not tested. These runs

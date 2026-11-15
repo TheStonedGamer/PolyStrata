@@ -88,10 +88,10 @@ packs build it.
   with no experts left to the SSD-backed tier:
 
   | Context | GPU expert-cache slots | GPU VRAM for experts | RAM-resident slots | Total (of 24,576) |
-  |---|---:|---:|---:|---:|
-  | 8,192 | 7,982 | 23.30 GiB | 16,594 | 24,576 |
-  | 81,920 | 7,614 | 22.22 GiB | 16,962 | 24,576 |
-  | 139,264 | 7,329 | 21.39 GiB | 17,247 | 24,576 |
+  | ------- | ---------------------: | -------------------: | -----------------: | ----------------: |
+  | 8,192   |                  7,982 |            23.30 GiB |             16,594 |            24,576 |
+  | 81,920  |                  7,614 |            22.22 GiB |             16,962 |            24,576 |
+  | 139,264 |                  7,329 |            21.39 GiB |             17,247 |            24,576 |
 
 - MTP: `--spec 4 --spec-min-p 0.5` (draft depth 4, min-p 0.5); MTP is mandatory
   to start this engine's serve mode.
@@ -159,11 +159,11 @@ and `--native` pointing at the UD-IQ4_XS shard 1:
 server per context limit (8,192 / 81,920 / 139,264). All 24,576 experts were
 resident (GPU cache + RAM budget, no file reads) at every context length:
 
-| Context | GPU expert-cache slots | GPU VRAM for experts | RAM-resident slots | Total |
-|---|---:|---:|---:|---:|
-| 8,192 | 10,434 | 23.52 GiB | 14,142 | 24,576 |
-| 81,920 | 9,957 | 22.43 GiB | 14,619 | 24,576 |
-| 139,264 | 9,585 | 21.60 GiB | 14,991 | 24,576 |
+| Context | GPU expert-cache slots | GPU VRAM for experts | RAM-resident slots |  Total |
+| ------- | ---------------------: | -------------------: | -----------------: | -----: |
+| 8,192   |                 10,434 |            23.52 GiB |             14,142 | 24,576 |
+| 81,920  |                  9,957 |            22.43 GiB |             14,619 | 24,576 |
+| 139,264 |                  9,585 |            21.60 GiB |             14,991 | 24,576 |
 
 Configs: [configs/strata-ud-iq4_xs.json](configs/strata-ud-iq4_xs.json),
 [configs/strata-ud-iq4_xs-64k.json](configs/strata-ud-iq4_xs-64k.json),
@@ -177,10 +177,10 @@ Logs: [logs/strata-ud-iq4_xs.log](logs/strata-ud-iq4_xs.log),
 Model: `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`, subfolder `IQ3_S`, two
 shards, re-downloaded for this submission (the local copy had been deleted):
 
-| File | Bytes | SHA-256 (as downloaded here; not checked against a published manifest) |
-| --- | --- | --- |
-| `Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf` | 54,817,524,224 | `4c1eb2ceb4915e1192f4f386021897bde56a97f40a0bb78bb86465e0f7d2aca3` |
-| `Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf` | 28,800,138,432 | `316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113` |
+| File                                                   | Bytes          | SHA-256 (as downloaded here; not checked against a published manifest) |
+| ------------------------------------------------------ | -------------- | ---------------------------------------------------------------------- |
+| `Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf` | 54,817,524,224 | `4c1eb2ceb4915e1192f4f386021897bde56a97f40a0bb78bb86465e0f7d2aca3`     |
+| `Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf` | 28,800,138,432 | `316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113`     |
 
 Download measured at **104.9 MB/s** in the first two minutes (12.58 GB
 transferred); at that rate the full ~83.6 GB download projected to about
@@ -197,11 +197,11 @@ already a type the engine reads natively, unlike the Unsloth packs' BF16
 hyper-connection tensors). Same MTP draft layer (`mtp/rt`) and the model's own
 `data/expert-profile.bin`; same per-context settings as the two packs above.
 
-| Context | GPU expert-cache slots | GPU VRAM for experts | RAM-resident slots | Total |
-|---|---:|---:|---:|---:|
-| 8,192 | 12,812 | 24.31 GiB | 11,764 | 24,576 |
-| 81,920 | 12,240 | 23.23 GiB | 12,336 | 24,576 |
-| 139,264 | 11,800 | 22.39 GiB | 12,776 | 24,576 |
+| Context | GPU expert-cache slots | GPU VRAM for experts | RAM-resident slots |  Total |
+| ------- | ---------------------: | -------------------: | -----------------: | -----: |
+| 8,192   |                 12,812 |            24.31 GiB |             11,764 | 24,576 |
+| 81,920  |                 12,240 |            23.23 GiB |             12,336 | 24,576 |
+| 139,264 |                 11,800 |            22.39 GiB |             12,776 | 24,576 |
 
 Configs: [configs/strata-iq3_s.json](configs/strata-iq3_s.json),
 [configs/strata-iq3_s-64k.json](configs/strata-iq3_s-64k.json),
@@ -231,10 +231,10 @@ described here so the method is reproducible against an equivalent harness:
   served from another run's prefix cache; run N's prompt text is otherwise
   identical across configs.
 - 1 warm-up request + 3 measured requests for `short` and `codegen`; 1 warm-up
-  + 2 measured for `long64k` and `long128k` (a trimmed long-prompt plan, noted
-  explicitly here rather than silently reported as 3). Every measured request
-  in every configuration hit its output cap (`finish_reason: length`); no
-  request failed or was cancelled.
+  - 2 measured for `long64k` and `long128k` (a trimmed long-prompt plan, noted
+    explicitly here rather than silently reported as 3). Every measured request
+    in every configuration hit its output cap (`finish_reason: length`); no
+    request failed or was cancelled.
 - Requests streamed over the OpenAI-compatible `/v1/chat/completions` endpoint
   with `temperature=0`, `top_k=1` (greedy) and
   `chat_template_kwargs.enable_thinking=false`; `reasoning_chars` was 0 on
@@ -270,19 +270,19 @@ Each cell is the median **[minimum-maximum]** of the measured runs (3 for
 `short`/`codegen`, 2 for `long64k`/`long128k`). Every request hit its output
 cap; no failures.
 
-| Prompt | Prompt tokens (server) | Runs | Prefill tok/s | Decode tok/s | TTFT s |
-|---|---:|---:|---|---|---|
-| short | 2,700 | 3 | 1,149.1 [1,129.1-1,149.6] | 61.5 [61.0-64.59] | 2.35 [2.35-2.39] |
-| codegen | 370 | 3 | 330.4 [321.2-332.1] | 72.43 [72.33-73.77] | 1.12 [1.11-1.15] |
-| long64k | 63,997 | 2 | 2,454.25 [2,451.2-2,457.3] | 72.11 [71.17-73.05] | 26.08 [26.04-26.11] |
-| long128k | 127,999 | 2 | 2,351.35 [2,349.3-2,353.4] | 70.15 [69.9-70.39] | 54.44 [54.39-54.48] |
+| Prompt   | Prompt tokens (server) | Runs | Prefill tok/s              | Decode tok/s        | TTFT s              |
+| -------- | ---------------------: | ---: | -------------------------- | ------------------- | ------------------- |
+| short    |                  2,700 |    3 | 1,149.1 [1,129.1-1,149.6]  | 61.5 [61.0-64.59]   | 2.35 [2.35-2.39]    |
+| codegen  |                    370 |    3 | 330.4 [321.2-332.1]        | 72.43 [72.33-73.77] | 1.12 [1.11-1.15]    |
+| long64k  |                 63,997 |    2 | 2,454.25 [2,451.2-2,457.3] | 72.11 [71.17-73.05] | 26.08 [26.04-26.11] |
+| long128k |                127,999 |    2 | 2,351.35 [2,349.3-2,353.4] | 70.15 [69.9-70.39]  | 54.44 [54.39-54.48] |
 
-| Prompt | VRAM, MiB (peak) | RAM used, GiB (peak) | GPU power, W (mean, median [min-max]) |
-|---|---:|---:|---|
-| short | 31,420 | 101.1 | 140.4 [139.0-144.8] |
-| codegen | 31,422 | 101.4 | 141.9 [139.7-142.9] |
-| long64k | 31,256 | 102.8 | 177.2 [176.5-177.9] |
-| long128k | 31,260 | 104.3 | 184.15 [183.7-184.6] |
+| Prompt   | VRAM, MiB (peak) | RAM used, GiB (peak) | GPU power, W (mean, median [min-max]) |
+| -------- | ---------------: | -------------------: | ------------------------------------- |
+| short    |           31,420 |                101.1 | 140.4 [139.0-144.8]                   |
+| codegen  |           31,422 |                101.4 | 141.9 [139.7-142.9]                   |
+| long64k  |           31,256 |                102.8 | 177.2 [176.5-177.9]                   |
+| long128k |           31,260 |                104.3 | 184.15 [183.7-184.6]                  |
 
 Raw per-run records: [runs/strata-ud-q4_k_xl/](runs/strata-ud-q4_k_xl/) (each
 prompt's `warmup.json`/`run1.json`/`run2.json`/`run3.json`). Aggregates:
@@ -294,19 +294,19 @@ first/coldest request) to 93.6% (short, warmest request).
 
 ### Unsloth UD-IQ4_XS (engine 0.1.31, same engine build as UD-Q4_K_XL above)
 
-| Prompt | Prompt tokens (server) | Runs | Prefill tok/s | Decode tok/s | TTFT s |
-|---|---:|---:|---|---|---|
-| short | 2,700 | 3 | 1,532.9 [1,520.1-1,538.1] | 82.02 [80.62-83.01] | 1.76 [1.75-1.78] |
-| codegen | 370 | 3 | 484.0 [462.0-488.2] | 98.04 [98.01-99.4] | 0.76 [0.76-0.80] |
-| long64k | 63,997 | 2 | 3,052.55 [3,049.8-3,055.3] | 95.78 [92.89-98.66] | 20.97 [20.95-20.98] |
-| long128k | 127,999 | 2 | 2,893.25 [2,890.7-2,895.8] | 91.36 [88.96-93.76] | 44.24 [44.20-44.28] |
+| Prompt   | Prompt tokens (server) | Runs | Prefill tok/s              | Decode tok/s        | TTFT s              |
+| -------- | ---------------------: | ---: | -------------------------- | ------------------- | ------------------- |
+| short    |                  2,700 |    3 | 1,532.9 [1,520.1-1,538.1]  | 82.02 [80.62-83.01] | 1.76 [1.75-1.78]    |
+| codegen  |                    370 |    3 | 484.0 [462.0-488.2]        | 98.04 [98.01-99.4]  | 0.76 [0.76-0.80]    |
+| long64k  |                 63,997 |    2 | 3,052.55 [3,049.8-3,055.3] | 95.78 [92.89-98.66] | 20.97 [20.95-20.98] |
+| long128k |                127,999 |    2 | 2,893.25 [2,890.7-2,895.8] | 91.36 [88.96-93.76] | 44.24 [44.20-44.28] |
 
-| Prompt | VRAM, MiB (peak) | RAM used, GiB (peak) | GPU power, W (mean, median [min-max]) |
-|---|---:|---:|---|
-| short | 31,224 | 84.7 | 154.2 [152.5-159.2] |
-| codegen | 31,224 | 84.9 | 163.4 [158.8-163.5] |
-| long64k | 31,228 | 86.6 | 187.85 [187.0-188.7] |
-| long128k | 31,228 | 88.1 | 191.9 [191.5-192.3] |
+| Prompt   | VRAM, MiB (peak) | RAM used, GiB (peak) | GPU power, W (mean, median [min-max]) |
+| -------- | ---------------: | -------------------: | ------------------------------------- |
+| short    |           31,224 |                 84.7 | 154.2 [152.5-159.2]                   |
+| codegen  |           31,224 |                 84.9 | 163.4 [158.8-163.5]                   |
+| long64k  |           31,228 |                 86.6 | 187.85 [187.0-188.7]                  |
+| long128k |           31,228 |                 88.1 | 191.9 [191.5-192.3]                   |
 
 Decode expert-cache hit rate per request ranged 85.1% (long128k, first/coldest
 request) to 94.9% (long64k, warmest request); 91.7-94.6% on `short`/`codegen`.
@@ -315,19 +315,19 @@ Aggregates: [runs/strata-0131-ud-iq4_xs/summary.json](runs/strata-0131-ud-iq4_xs
 
 ### ISTA-DASLab GSQ-RCO IQ3_S (engine 0.1.31, same engine build as the two packs above)
 
-| Prompt | Prompt tokens (server) | Runs | Prefill tok/s | Decode tok/s | TTFT s |
-|---|---:|---:|---|---|---|
-| short | 2,700 | 3 | 1,855.1 [1,834.3-1,867.4] | 106.29 [105.78-111.21] | 1.46 [1.45-1.47] |
-| codegen | 370 | 3 | 667.4 [666.4-685.5] | 123.81 [121.74-125.45] | 0.55 [0.54-0.56] |
-| long64k | 63,997 | 2 | 3,281.15 [3,279.8-3,282.5] | 120.31 [116.14-124.47] | 19.50 [19.50-19.51] |
-| long128k | 127,999 | 2 | 3,101.85 [3,100.5-3,103.2] | 116.5 [111.82-121.19] | 41.27 [41.25-41.28] |
+| Prompt   | Prompt tokens (server) | Runs | Prefill tok/s              | Decode tok/s           | TTFT s              |
+| -------- | ---------------------: | ---: | -------------------------- | ---------------------- | ------------------- |
+| short    |                  2,700 |    3 | 1,855.1 [1,834.3-1,867.4]  | 106.29 [105.78-111.21] | 1.46 [1.45-1.47]    |
+| codegen  |                    370 |    3 | 667.4 [666.4-685.5]        | 123.81 [121.74-125.45] | 0.55 [0.54-0.56]    |
+| long64k  |                 63,997 |    2 | 3,281.15 [3,279.8-3,282.5] | 120.31 [116.14-124.47] | 19.50 [19.50-19.51] |
+| long128k |                127,999 |    2 | 3,101.85 [3,100.5-3,103.2] | 116.5 [111.82-121.19]  | 41.27 [41.25-41.28] |
 
-| Prompt | VRAM, MiB (peak) | RAM used, GiB (peak) | GPU power, W (mean, median [min-max]) |
-|---|---:|---:|---|
-| short | 31,192 | 74.4 | 181.4 [171.7-182.1] |
-| codegen | 31,192 | 74.8 | 185.4 [183.9-186.3] |
-| long64k | 31,182 | 76.7 | 192.9 [191.6-194.2] |
-| long128k | 31,190 | 78.3 | 194.6 [194.1-195.1] |
+| Prompt   | VRAM, MiB (peak) | RAM used, GiB (peak) | GPU power, W (mean, median [min-max]) |
+| -------- | ---------------: | -------------------: | ------------------------------------- |
+| short    |           31,192 |                 74.4 | 181.4 [171.7-182.1]                   |
+| codegen  |           31,192 |                 74.8 | 185.4 [183.9-186.3]                   |
+| long64k  |           31,182 |                 76.7 | 192.9 [191.6-194.2]                   |
+| long128k |           31,190 |                 78.3 | 194.6 [194.1-195.1]                   |
 
 Decode expert-cache hit rate per request ranged 85.5-89.4% (first/coldest
 request on `short`/`long64k`/`long128k`) to 97.9% (warmest `short` request).
@@ -349,10 +349,10 @@ rather than on the CPU's AVX2 path.
 expert formats, against the same 8,192-context configuration. Tested on
 `short` and `codegen` only (3 measured runs each).
 
-| Prompt | Decode tok/s, default | Decode tok/s, KQ256=1 | Prefill tok/s, default | Prefill tok/s, KQ256=1 |
-|---|---|---|---|---|
-| short | 61.5 [61.0-64.59] | 67.61 [61.58-68.13] | 1,149.1 [1,129.1-1,149.6] | 1,146.3 [1,140.5-1,150.1] |
-| codegen | 72.43 [72.33-73.77] | 71.74 [70.73-75.48] | 330.4 [321.2-332.1] | 329.8 [314.4-337.7] |
+| Prompt  | Decode tok/s, default | Decode tok/s, KQ256=1 | Prefill tok/s, default    | Prefill tok/s, KQ256=1    |
+| ------- | --------------------- | --------------------- | ------------------------- | ------------------------- |
+| short   | 61.5 [61.0-64.59]     | 67.61 [61.58-68.13]   | 1,149.1 [1,129.1-1,149.6] | 1,146.3 [1,140.5-1,150.1] |
+| codegen | 72.43 [72.33-73.77]   | 71.74 [70.73-75.48]   | 330.4 [321.2-332.1]       | 329.8 [314.4-337.7]       |
 
 On `short`, KQ256's median is higher but its range overlaps the default
 range almost entirely (61.58 min vs. 61.0 min without it); on `codegen` the two
@@ -386,12 +386,12 @@ for context:
 card, same prompts, this is the engine normally used in production on this
 machine, MTP and n-gram-in-RAM both off):
 
-| Prompt | Decode tok/s (median [min-max]) | Prefill tok/s | TTFT s |
-|---|---|---|---|
-| short | 34.0 [33.9-34.2] | 533.5 | 5.06 |
-| codegen | 34.0 [33.8-34.1] | 248.0 | 1.49 |
-| long64k | 33.6 [33.4-33.7] | 559.9 | 114.3 |
-| long128k | 33.5 [33.3-33.5] | 545.5 | 234.6 |
+| Prompt   | Decode tok/s (median [min-max]) | Prefill tok/s | TTFT s |
+| -------- | ------------------------------- | ------------- | ------ |
+| short    | 34.0 [33.9-34.2]                | 533.5         | 5.06   |
+| codegen  | 34.0 [33.8-34.1]                | 248.0         | 1.49   |
+| long64k  | 33.6 [33.4-33.7]                | 559.9         | 114.3  |
+| long128k | 33.5 [33.3-33.5]                | 545.5         | 234.6  |
 
 A same-day, same-prompt variant of this engine with MTP (4 draft tokens) and
 the n-gram table pinned in RAM reached 36.8-50.9 tok/s decode and 1.6-4.4x
@@ -405,7 +405,7 @@ summarized, not reproduced in full, here.
 
 - **Needle-in-a-haystack recall, UD-Q4_K_XL only, 139,264-ctx server
   (`configs/strata-ud-q4_k_xl-128k.json`)**: `tools/needle_bench.py --lengths
-  32k,128k --depths 10,50,90` found the planted code word in all 6
+32k,128k --depths 10,50,90` found the planted code word in all 6
   length/depth combinations (3 depths x 2 lengths), 14-52 s per check. Full
   per-check data (prompt tokens, seconds, the exact word and the model's
   answer) is in [needles.json](needles.json). This is recall only (one short
@@ -493,17 +493,17 @@ head. The two numbers are close but not identical - actual is consistently
 0.5-1.9% below the search's prediction, presumably the reserve taken after the
 search picks K:
 
-| Pack | Context | K (CUDA0 layers) | Predicted combined | Actual: CUDA0 slots (VRAM) | Actual: CUDA1 slots (VRAM) | Actual combined |
-|---|---:|---:|---:|---:|---:|---:|
-| UD-Q4_K_XL | 8,192 | 24 | 16,843 (98.9%) | 8,550 (24.97 GiB) | 8,043 (23.47 GiB) | 16,593 (67.5%) |
-| UD-Q4_K_XL | 81,920 | 23 | 16,500 (98.9%) | 8,405 (24.56 GiB) | 7,811 (22.78 GiB) | 16,216 (66.0%) |
-| UD-Q4_K_XL | 139,264 | 24 | 16,219 (98.8%) | 8,237 (24.08 GiB) | 7,680 (22.41 GiB) | 15,917 (64.8%) |
-| UD-IQ4_XS | 8,192 | 25 | 21,797 (99.7%) | 11,139 (25.00 GiB) | 10,428 (23.65 GiB) | 21,567 (87.8%) |
-| UD-IQ4_XS | 81,920 | 25 | 21,349 (99.6%) | 10,914 (24.50 GiB) | 10,164 (23.05 GiB) | 21,078 (85.8%) |
-| UD-IQ4_XS | 139,264 | 25 | 21,002 (99.6%) | 10,740 (24.10 GiB) | 9,965 (22.59 GiB) | 20,705 (84.2%) |
-| IQ3_S | 8,192 | 24 | **24,576 (100.0%)** | 12,288 (22.14 GiB) | 12,170 (24.45 GiB) | 24,458 (99.5%) |
-| IQ3_S | 81,920 | 25 | **24,576 (100.0%)** | 12,800 (23.08 GiB) | 11,776 (23.75 GiB) | **24,576 (100.0%)** |
-| IQ3_S | 139,264 | 25 | **24,576 (100.0%)** | 12,800 (23.08 GiB) | 11,605 (23.40 GiB) | 24,405 (99.3%) |
+| Pack       | Context | K (CUDA0 layers) |  Predicted combined | Actual: CUDA0 slots (VRAM) | Actual: CUDA1 slots (VRAM) |     Actual combined |
+| ---------- | ------: | ---------------: | ------------------: | -------------------------: | -------------------------: | ------------------: |
+| UD-Q4_K_XL |   8,192 |               24 |      16,843 (98.9%) |          8,550 (24.97 GiB) |          8,043 (23.47 GiB) |      16,593 (67.5%) |
+| UD-Q4_K_XL |  81,920 |               23 |      16,500 (98.9%) |          8,405 (24.56 GiB) |          7,811 (22.78 GiB) |      16,216 (66.0%) |
+| UD-Q4_K_XL | 139,264 |               24 |      16,219 (98.8%) |          8,237 (24.08 GiB) |          7,680 (22.41 GiB) |      15,917 (64.8%) |
+| UD-IQ4_XS  |   8,192 |               25 |      21,797 (99.7%) |         11,139 (25.00 GiB) |         10,428 (23.65 GiB) |      21,567 (87.8%) |
+| UD-IQ4_XS  |  81,920 |               25 |      21,349 (99.6%) |         10,914 (24.50 GiB) |         10,164 (23.05 GiB) |      21,078 (85.8%) |
+| UD-IQ4_XS  | 139,264 |               25 |      21,002 (99.6%) |         10,740 (24.10 GiB) |          9,965 (22.59 GiB) |      20,705 (84.2%) |
+| IQ3_S      |   8,192 |               24 | **24,576 (100.0%)** |         12,288 (22.14 GiB) |         12,170 (24.45 GiB) |      24,458 (99.5%) |
+| IQ3_S      |  81,920 |               25 | **24,576 (100.0%)** |         12,800 (23.08 GiB) |         11,776 (23.75 GiB) | **24,576 (100.0%)** |
+| IQ3_S      | 139,264 |               25 | **24,576 (100.0%)** |         12,800 (23.08 GiB) |         11,605 (23.40 GiB) |      24,405 (99.3%) |
 
 Combined-% is of the model's 24,576 total profiled pairs, not of the routed
 mass the predicted-% figures use, so the two percentages in a row are not
@@ -536,21 +536,21 @@ VRAM for context/session/drafter).
 Decode tokens/s, two GPUs vs. the single-GPU figure (Results section above),
 and the speedup:
 
-| Prompt | UD-Q4_K_XL 2 GPU | 1 GPU | x | UD-IQ4_XS 2 GPU | 1 GPU | x | IQ3_S 2 GPU | 1 GPU | x |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| short | 111.54 | 61.5 | 1.81x | 121.69 | 82.02 | 1.48x | 130.18 | 106.29 | 1.22x |
-| codegen | 142.4 | 72.43 | 1.97x | 151.92 | 98.04 | 1.55x | 157.31 | 123.81 | 1.27x |
-| long64k | 134.77 | 72.11 | 1.87x | 149.19 | 95.78 | 1.56x | 159.12 | 120.31 | 1.32x |
-| long128k | 130.15 | 70.15 | 1.86x | 147.81 | 91.36 | 1.62x | 153.51 | 116.5 | 1.32x |
+| Prompt   | UD-Q4_K_XL 2 GPU | 1 GPU |     x | UD-IQ4_XS 2 GPU | 1 GPU |     x | IQ3_S 2 GPU |  1 GPU |     x |
+| -------- | ---------------: | ----: | ----: | --------------: | ----: | ----: | ----------: | -----: | ----: |
+| short    |           111.54 |  61.5 | 1.81x |          121.69 | 82.02 | 1.48x |      130.18 | 106.29 | 1.22x |
+| codegen  |            142.4 | 72.43 | 1.97x |          151.92 | 98.04 | 1.55x |      157.31 | 123.81 | 1.27x |
+| long64k  |           134.77 | 72.11 | 1.87x |          149.19 | 95.78 | 1.56x |      159.12 | 120.31 | 1.32x |
+| long128k |           130.15 | 70.15 | 1.86x |          147.81 | 91.36 | 1.62x |      153.51 |  116.5 | 1.32x |
 
 Prefill tokens/s (TTFT in parentheses), two GPUs vs. one:
 
-| Prompt | UD-Q4_K_XL 2 GPU | 1 GPU | x | UD-IQ4_XS 2 GPU | 1 GPU | x | IQ3_S 2 GPU | 1 GPU | x |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| short | 1,791.0 (1.51s) | 1,149.1 (2.35s) | 1.56x | 2,158.5 (1.25s) | 1,532.9 (1.76s) | 1.41x | 2,229.4 (1.21s) | 1,855.1 (1.46s) | 1.20x |
-| codegen | 607.5 (0.61s) | 330.4 (1.12s) | 1.84x | 952.2 (0.39s) | 484.0 (0.76s) | 1.97x | 996.7 (0.37s) | 667.4 (0.55s) | 1.49x |
-| long64k | 4,920.0 (13.01s) | 2,454.25 (26.08s) | 2.00x | 5,649.75 (11.33s) | 3,052.55 (20.97s) | 1.85x | 5,642.85 (11.34s) | 3,281.15 (19.50s) | 1.72x |
-| long128k | 5,123.85 (24.98s) | 2,351.35 (54.44s) | 2.18x | 5,769.9 (22.18s) | 2,893.25 (44.24s) | 1.99x | 5,757.25 (22.23s) | 3,101.85 (41.27s) | 1.86x |
+| Prompt   |  UD-Q4_K_XL 2 GPU |             1 GPU |     x |   UD-IQ4_XS 2 GPU |             1 GPU |     x |       IQ3_S 2 GPU |             1 GPU |     x |
+| -------- | ----------------: | ----------------: | ----: | ----------------: | ----------------: | ----: | ----------------: | ----------------: | ----: |
+| short    |   1,791.0 (1.51s) |   1,149.1 (2.35s) | 1.56x |   2,158.5 (1.25s) |   1,532.9 (1.76s) | 1.41x |   2,229.4 (1.21s) |   1,855.1 (1.46s) | 1.20x |
+| codegen  |     607.5 (0.61s) |     330.4 (1.12s) | 1.84x |     952.2 (0.39s) |     484.0 (0.76s) | 1.97x |     996.7 (0.37s) |     667.4 (0.55s) | 1.49x |
+| long64k  |  4,920.0 (13.01s) | 2,454.25 (26.08s) | 2.00x | 5,649.75 (11.33s) | 3,052.55 (20.97s) | 1.85x | 5,642.85 (11.34s) | 3,281.15 (19.50s) | 1.72x |
+| long128k | 5,123.85 (24.98s) | 2,351.35 (54.44s) | 2.18x |  5,769.9 (22.18s) | 2,893.25 (44.24s) | 1.99x | 5,757.25 (22.23s) | 3,101.85 (41.27s) | 1.86x |
 
 **The pattern is consistent across all three packs: the bigger/lower-bitwidth
 a pack's expert set relative to one card, the more two cards help.**
@@ -565,17 +565,17 @@ the two, as its single-card cache occupancy (9,585-10,434 of 24,576) does too.
 
 VRAM (peak, MiB) and power (mean W) per card, and peak host RAM:
 
-| Prompt | Pack | CUDA0 (main) VRAM | CUDA1 VRAM | CUDA0 power (active, per-request) | CUDA1 power (session mean, incl. idle gaps)\*\* | Host RAM peak |
-|---|---|---:|---:|---:|---:|---:|
-| short/codegen | UD-Q4_K_XL | 31,130 | 31,324 | 114.1 / 120.2 W | 123.7 W | 125.9-126.0 GiB |
-| long64k | UD-Q4_K_XL | 31,136 | 31,330 | 150.6 W | 159.7 W | 126.5 GiB |
-| long128k | UD-Q4_K_XL | 31,134 | 31,322 | 174.55 W | 171.4 W | 127.2 GiB |
-| short/codegen | IQ3_S | 27,362 | 31,248 | 121.4 / 128.0 W | 137.6 W | 100.6-100.7 GiB |
-| long64k | IQ3_S | 28,840 | 31,138 | 166.35 W | 157.2 W | 101.2 GiB |
-| long128k | IQ3_S | 29,244 | 31,242 | 175.15 W | 168.5 W | 99.8 GiB |
-| short/codegen | UD-IQ4_XS | 31,138 | 31,258 | 122.0 / 129.1 W | 131.4 W | 108.4-108.6 GiB |
-| long64k | UD-IQ4_XS | 31,140 | 31,258 | 159.9 W | 156.9 W | 109.3 GiB |
-| long128k | UD-IQ4_XS | 31,138 | 31,260 | 175.2 W | 167.7 W | 109.7 GiB |
+| Prompt        | Pack       | CUDA0 (main) VRAM | CUDA1 VRAM | CUDA0 power (active, per-request) | CUDA1 power (session mean, incl. idle gaps)\*\* |   Host RAM peak |
+| ------------- | ---------- | ----------------: | ---------: | --------------------------------: | ----------------------------------------------: | --------------: |
+| short/codegen | UD-Q4_K_XL |            31,130 |     31,324 |                   114.1 / 120.2 W |                                         123.7 W | 125.9-126.0 GiB |
+| long64k       | UD-Q4_K_XL |            31,136 |     31,330 |                           150.6 W |                                         159.7 W |       126.5 GiB |
+| long128k      | UD-Q4_K_XL |            31,134 |     31,322 |                          174.55 W |                                         171.4 W |       127.2 GiB |
+| short/codegen | IQ3_S      |            27,362 |     31,248 |                   121.4 / 128.0 W |                                         137.6 W | 100.6-100.7 GiB |
+| long64k       | IQ3_S      |            28,840 |     31,138 |                          166.35 W |                                         157.2 W |       101.2 GiB |
+| long128k      | IQ3_S      |            29,244 |     31,242 |                          175.15 W |                                         168.5 W |        99.8 GiB |
+| short/codegen | UD-IQ4_XS  |            31,138 |     31,258 |                   122.0 / 129.1 W |                                         131.4 W | 108.4-108.6 GiB |
+| long64k       | UD-IQ4_XS  |            31,140 |     31,258 |                           159.9 W |                                         156.9 W |       109.3 GiB |
+| long128k      | UD-IQ4_XS  |            31,138 |     31,260 |                           175.2 W |                                         167.7 W |       109.7 GiB |
 
 \*\* CUDA1 was sampled by a second, independent `nvidia-smi` poll at 1 Hz for
 the whole server lifetime (not per-request like `bench.py`'s own `--gpu`
@@ -609,9 +609,9 @@ source corpus, since one pass tops out near 201K tokens), 1 warm-up + 2 measured
 512-token output cap. Raw runs: [runs-2gpu/strata-0131-2gpu-ud-q4_k_xl/long256k/](runs-2gpu/strata-0131-2gpu-ud-q4_k_xl/long256k/);
 engine log [logs-2gpu/strata-2gpu-ud-q4_k_xl-256k.log](logs-2gpu/strata-2gpu-ud-q4_k_xl-256k.log).
 
-| Prompt | Prompt tokens (server) | Runs | Prefill tok/s | Decode tok/s | TTFT s |
-|---|---:|---:|---|---|---|
-| long256k | 256,011 | 2 | 4,883.8 [4,880.5-4,887.0] | 114.7 [113.32-116.09] | 52.42 [52.39-52.46] |
+| Prompt   | Prompt tokens (server) | Runs | Prefill tok/s             | Decode tok/s          | TTFT s              |
+| -------- | ---------------------: | ---: | ------------------------- | --------------------- | ------------------- |
+| long256k |                256,011 |    2 | 4,883.8 [4,880.5-4,887.0] | 114.7 [113.32-116.09] | 52.42 [52.39-52.46] |
 
 Peak VRAM 31,134 MiB on the main card; host RAM in use 124.7 GiB; decode expert-cache hit 98.0-98.5 %.
 Against the same pack at 128K on two cards (5,124 tok/s prefill, 130.2 tok/s decode, 25.0 s TTFT):
@@ -630,21 +630,21 @@ was not run (time).
 
 Decode tok/s, median, 1 / 2 / 3 GPUs:
 
-| Prompt | UD-Q4_K_XL | UD-IQ4_XS | IQ3_S |
-|---|---|---|---|
-| short | 61.5 / 111.5 / 112.6 | 82.0 / 121.7 / 112.0 | 106.3 / 130.2 / 131.7 |
-| codegen | 72.4 / 142.4 / 137.9 | 98.0 / 151.9 / 145.6 | 123.8 / 157.3 / 151.6 |
-| long64k | 72.1 / 134.8 / 135.8 | 95.8 / 149.2 / 145.7 | 120.3 / 159.1 / 150.8 |
+| Prompt   | UD-Q4_K_XL           | UD-IQ4_XS              | IQ3_S                 |
+| -------- | -------------------- | ---------------------- | --------------------- |
+| short    | 61.5 / 111.5 / 112.6 | 82.0 / 121.7 / 112.0   | 106.3 / 130.2 / 131.7 |
+| codegen  | 72.4 / 142.4 / 137.9 | 98.0 / 151.9 / 145.6   | 123.8 / 157.3 / 151.6 |
+| long64k  | 72.1 / 134.8 / 135.8 | 95.8 / 149.2 / 145.7   | 120.3 / 159.1 / 150.8 |
 | long128k | 70.2 / 130.2 / 131.5 | 91.4 / 147.8 / not run | 116.5 / 153.5 / 144.5 |
 
 Prefill tok/s (TTFT s), three GPUs:
 
-| Prompt | UD-Q4_K_XL | UD-IQ4_XS | IQ3_S |
-|---|---|---|---|
-| short | 1,650 (1.64) | 1,808 (1.49) | 1,894 (1.43) |
-| codegen | 589 (0.63) | 902 (0.41) | 945 (0.39) |
-| long64k | 4,265 (15.0) | 3,635 (17.6) | 2,340 (27.4) |
-| long128k | 4,093 (31.3) | not run | 2,295 (55.8) |
+| Prompt   | UD-Q4_K_XL   | UD-IQ4_XS    | IQ3_S        |
+| -------- | ------------ | ------------ | ------------ |
+| short    | 1,650 (1.64) | 1,808 (1.49) | 1,894 (1.43) |
+| codegen  | 589 (0.63)   | 902 (0.41)   | 945 (0.39)   |
+| long64k  | 4,265 (15.0) | 3,635 (17.6) | 2,340 (27.4) |
+| long128k | 4,093 (31.3) | not run      | 2,295 (55.8) |
 
 Split decisions (`layer split auto`): UD-Q4_K_XL K=22,43 / 21,42 / 20,39 with
 the caches holding 19,839 / 20,051 / 21,400 of 24,576 profiled pairs at 8K / 64K /

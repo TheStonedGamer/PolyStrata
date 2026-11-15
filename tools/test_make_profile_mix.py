@@ -1,7 +1,8 @@
 """Tests for tools/make_profile_mix.py, without a model: synthetic routing traces.
 
-    python -m unittest tools.test_make_profile_mix
+python -m unittest tools.test_make_profile_mix
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -19,7 +20,11 @@ NE = 4
 
 
 def run(args):
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "make_profile_mix.py")] + args, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "make_profile_mix.py")] + args,
+        capture_output=True,
+        text=True,
+    )
     assert r.returncode == 0, r.stderr
     return r.stdout
 
@@ -35,7 +40,7 @@ class MixProfile(unittest.TestCase):
             ranked = MP.read_profile(out, NE)
             # as distributions: (0,1) 0.909, (0,2) 0.091 in the long one; (0,3) 1.0 in the short one -> (0,3) first
             self.assertEqual(ranked[:3], [(0, 3), (0, 1), (0, 2)])
-            self.assertEqual(len(ranked), MP.N_LAYER * NE)           # every pair, once
+            self.assertEqual(len(ranked), MP.N_LAYER * NE)  # every pair, once
             self.assertEqual(len(set(ranked)), len(ranked))
 
     def test_weights(self):

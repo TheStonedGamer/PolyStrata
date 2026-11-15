@@ -7,6 +7,7 @@ harness file as __main__. The key is read from a file and never printed.
 
 usage: run_harness.py KEY_FILE BENCHMARK_PY [benchmark.py arguments ...]
 """
+
 import runpy
 import sys
 import urllib.request

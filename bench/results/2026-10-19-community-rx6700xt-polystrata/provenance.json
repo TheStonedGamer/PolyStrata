@@ -4,9 +4,7 @@
     "source": "local-hip",
     "backend": "hip",
     "version": "0.1.45",
-    "archs": [
-      "gfx1031"
-    ],
+    "archs": ["gfx1031"],
     "vision": "none",
     "lib_dirs": [
       "<experiment>/upstream/.venv/lib/python3.13/site-packages/_rocm_sdk_devel/lib",
@@ -61,9 +59,7 @@
           "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
         }
       ],
-      "missing_at_capture": [
-        "data/packs/qwen36-ud-q3_k_m/expert-profile.txt"
-      ],
+      "missing_at_capture": ["data/packs/qwen36-ud-q3_k_m/expert-profile.txt"],
       "missing_note": "No hash is available for an absent static expert profile. Do not substitute the adapted output profile or infer an initial seed hash."
     },
     {
@@ -129,9 +125,7 @@
           "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
         }
       ],
-      "missing_at_capture": [
-        "data/packs/tiel-ud-q3_k_xl/expert-profile.txt"
-      ],
+      "missing_at_capture": ["data/packs/tiel-ud-q3_k_xl/expert-profile.txt"],
       "missing_note": "No hash is available for an absent static expert profile. Do not substitute the adapted output profile or infer an initial seed hash."
     },
     {
@@ -163,9 +157,7 @@
           "sha256": "680c1dc49f8c7ed3a76006aea67942f6c6359413e03098d02b87de30ef77944a"
         }
       ],
-      "missing_at_capture": [
-        "data/packs/gemma4-ud-q4_k_m/expert-profile.txt"
-      ],
+      "missing_at_capture": ["data/packs/gemma4-ud-q4_k_m/expert-profile.txt"],
       "missing_note": "No hash is available for an absent static expert profile. Do not substitute the adapted output profile or infer an initial seed hash."
     },
     {
@@ -231,9 +223,7 @@
           "sha256": "32db6899e2fe640a025ac47ac09da122d85d56b60a47441fe98750d71ee0a031"
         }
       ],
-      "missing_at_capture": [
-        "data/packs/lfm25-ud-q4_k_xl/expert-profile.txt"
-      ],
+      "missing_at_capture": ["data/packs/lfm25-ud-q4_k_xl/expert-profile.txt"],
       "missing_note": "No hash is available for an absent static expert profile. Do not substitute the adapted output profile or infer an initial seed hash."
     },
     {
@@ -265,9 +255,7 @@
           "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
         }
       ],
-      "missing_at_capture": [
-        "data/packs/qwen36-ud-q4_k_m/expert-profile.txt"
-      ],
+      "missing_at_capture": ["data/packs/qwen36-ud-q4_k_m/expert-profile.txt"],
       "missing_note": "No hash is available for an absent static expert profile. Do not substitute the adapted output profile or infer an initial seed hash."
     },
     {
@@ -299,9 +287,7 @@
           "sha256": "4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4"
         }
       ],
-      "missing_at_capture": [
-        "data/packs/qwen36-ud-q3_k_m/expert-profile.txt"
-      ],
+      "missing_at_capture": ["data/packs/qwen36-ud-q3_k_m/expert-profile.txt"],
       "missing_note": "No hash is available for an absent static expert profile. Do not substitute the adapted output profile or infer an initial seed hash."
     }
   ],

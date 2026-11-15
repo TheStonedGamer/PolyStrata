@@ -14,19 +14,19 @@ de trabalho cuja placa guarda o modelo inteiro.
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB de RAM</th><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 120 GB de RAM</th></tr>
 <tr><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **UD-Q3_K_M** | 94-100 tokens/s | 1,690 tokens/s |
-| **UD-Q2_K_XL** | 123-124 tokens/s | 1,590 tokens/s |
-| **UD-Q4_K_M** | 82-86 tokens/s | 1,560-1,570 tokens/s |
+| Tamanho        | Escreve respostas |        Lê seu prompt |
+| -------------- | ----------------: | -------------------: |
+| **UD-Q3_K_M**  |   94-100 tokens/s |       1,690 tokens/s |
+| **UD-Q2_K_XL** |  123-124 tokens/s |       1,590 tokens/s |
+| **UD-Q4_K_M**  |    82-86 tokens/s | 1,560-1,570 tokens/s |
 
 </td><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **UD-Q3_K_M** | 394-395 tokens/s | 7,800-7,810 tokens/s |
-| **UD-Q2_K_XL** | 450 tokens/s | 7,720-7,740 tokens/s |
-| **UD-Q4_K_M** | 395-396 tokens/s | 8,070-8,080 tokens/s |
+| Tamanho        | Escreve respostas |        Lê seu prompt |
+| -------------- | ----------------: | -------------------: |
+| **UD-Q3_K_M**  |  394-395 tokens/s | 7,800-7,810 tokens/s |
+| **UD-Q2_K_XL** |      450 tokens/s | 7,720-7,740 tokens/s |
+| **UD-Q4_K_M**  |  395-396 tokens/s | 8,070-8,080 tokens/s |
 
 </td></tr>
 </table>
@@ -38,12 +38,12 @@ inglês).
 
 ## Do que você precisa
 
-| | |
-| --- | --- |
+|                    |                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Placa de vídeo** | Uma placa **NVIDIA** GeForce RTX série 20 ou mais nova com **8 GB de VRAM ou mais**. Cerca de 5 GB são ocupados antes do primeiro expert. Ele rodou numa placa de 32 GB, nessa placa limitada a 8 GB e na placa de 8 GB de um notebook. Em uma placa AMD ele também roda, em beta, no Linux e no Windows: o instalador compila o motor no seu PC; testado até agora com Qwen3.6 e Ornith em uma RX 7600. |
-| **RAM** | Cerca de **17, 21 ou 27 GB** ao lado de uma placa de 8 GB para os três tamanhos, pela estimativa do instalador. Uma placa de 24 GB guarda inteiros os dois tamanhos menores. Os três tamanhos rodaram em um notebook com 32 GB. |
-| **Disco** | 13, 17 ou 23 GB para o arquivo do modelo, 1 GB a mais para ler imagens. |
-| **Sistema** | Linux ou Windows 10 / 11, e um driver NVIDIA atual. |
+| **RAM**            | Cerca de **17, 21 ou 27 GB** ao lado de uma placa de 8 GB para os três tamanhos, pela estimativa do instalador. Uma placa de 24 GB guarda inteiros os dois tamanhos menores. Os três tamanhos rodaram em um notebook com 32 GB.                                                                                                                                                                          |
+| **Disco**          | 13, 17 ou 23 GB para o arquivo do modelo, 1 GB a mais para ler imagens.                                                                                                                                                                                                                                                                                                                                  |
+| **Sistema**        | Linux ou Windows 10 / 11, e um driver NVIDIA atual.                                                                                                                                                                                                                                                                                                                                                      |
 
 O instalador cuida de todo o resto, como faz com o GLM 5.3 Flash. No Windows ele baixa o motor já compilado da
 última versão publicada. Num processador sem AVX2, ou numa cópia cujo motor mudou depois dessa versão, ele compila o
@@ -61,11 +61,11 @@ UD-Q4_K_XL (`--family qwen36-strata`, 32 GB de RAM ou mais). Numa RTX 5090 com U
 
 Três tamanhos por enquanto. O instalador escolhe UD-Q3_K_M, ou UD-Q2_K_XL num PC com menos RAM. UD-Q4_K_M é escolhido pelo nome: `--model UD-Q4_K_M`.
 
-| Tamanho | O que é | Download | RAM ao lado de uma placa de 8 GB |
-| --- | --- | ---: | ---: |
-| **UD-Q3_K_M** | o modelo inteiro com experts de 3 bits ([Unsloth](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF)) | 17 GB | cerca de 21 GB |
-| **UD-Q2_K_XL** | o mesmo com experts de 2 e 3 bits: o que pede menos RAM | 13 GB | cerca de 17 GB |
-| **UD-Q4_K_M** | o mesmo com experts de 4 bits | 23 GB | cerca de 27 GB |
+| Tamanho        | O que é                                                                                                     | Download | RAM ao lado de uma placa de 8 GB |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | -------: | -------------------------------: |
+| **UD-Q3_K_M**  | o modelo inteiro com experts de 3 bits ([Unsloth](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF)) |    17 GB |                   cerca de 21 GB |
+| **UD-Q2_K_XL** | o mesmo com experts de 2 e 3 bits: o que pede menos RAM                                                     |    13 GB |                   cerca de 17 GB |
+| **UD-Q4_K_M**  | o mesmo com experts de 4 bits                                                                               |    23 GB |                   cerca de 27 GB |
 
 Uma placa maior guarda mais do modelo e precisa de menos RAM: com UD-Q3_K_M, cerca de 17 GB ao lado de uma placa de 12 GB, 13 GB ao lado de uma de 16 GB e 10 GB quando a placa guarda tudo. São estimativas do instalador. Elas não foram
 conferidas num PC assim.

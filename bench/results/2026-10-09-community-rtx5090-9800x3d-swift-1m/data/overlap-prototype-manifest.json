@@ -120,23 +120,11 @@
   "worker": {
     "key": "qwen3.8-27b-ninfer-awq-gptq-dflash2-262k-nvfp4kv",
     "display_name": "HB · Qwen 27B AWQ+GPTQ · 262K · NVFP4 KV · Vision",
-    "traits": [
-      "high-throughput",
-      "long-context"
-    ],
-    "capabilities": [
-      "coding",
-      "reasoning",
-      "vision"
-    ],
+    "traits": ["high-throughput", "long-context"],
+    "capabilities": ["coding", "reasoning", "vision"],
     "routing_status": "experimental",
-    "preferred_roles": [
-      "implementer"
-    ],
-    "task_horizons": [
-      "medium",
-      "long"
-    ],
+    "preferred_roles": ["implementer"],
+    "task_horizons": ["medium", "long"],
     "architecture": "dense",
     "active_parameters_b": 27,
     "speed_tier": "very-fast",

@@ -7,11 +7,14 @@
                               together -> dict(tokens=[..per req], wall, steady_tok_s, ...)
 Run on the lent box; the box's lock / memory cap wrap the whole python call (see run.sh).
 """
+
 import json, os, queue, subprocess, sys, threading, time
 
 
 def load_prompts(path):
-    return [[int(x) for x in l.strip().split(",") if x] for l in open(path) if l.strip()]
+    return [
+        [int(x) for x in l.strip().split(",") if x] for l in open(path) if l.strip()
+    ]
 
 
 class Eng:
@@ -19,8 +22,15 @@ class Eng:
         e = dict(os.environ)
         e.update(env or {})
         self.logf = open(log, "w") if log else subprocess.DEVNULL
-        self.p = subprocess.Popen([exe, "--serve", *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=self.logf, text=True, bufsize=1, env=e)
+        self.p = subprocess.Popen(
+            [exe, "--serve", *args],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=self.logf,
+            text=True,
+            bufsize=1,
+            env=e,
+        )
         self.q = queue.Queue()
         self.info = {}
         threading.Thread(target=self._pump, daemon=True).start()
@@ -54,7 +64,11 @@ class Eng:
         self.p.stdin.flush()
 
     def solo(self, ids, n, keys="", emb=None):
-        head = ("GENI %d" % n if emb else "GEN %d" % n) + (" " + keys if keys else "") + (" " + emb if emb else "")
+        head = (
+            ("GENI %d" % n if emb else "GEN %d" % n)
+            + (" " + keys if keys else "")
+            + (" " + emb if emb else "")
+        )
         t0 = time.time()
         self.send(head + " " + ",".join(map(str, ids)))
         toks, ttft, pp = [], None, []
@@ -83,10 +97,18 @@ class Eng:
         admitted_at = None
         stamps = []
         for i, r in enumerate(reqs):
-            head = ("BGENI %d %d" if r.get("emb") else "BGEN %d %d") % (r["slot"], r["n"])
+            head = ("BGENI %d %d" if r.get("emb") else "BGEN %d %d") % (
+                r["slot"],
+                r["n"],
+            )
             keys = r.get("keys", "")
-            self.send(head + (" " + keys if keys else "") + (" " + r["emb"] if r.get("emb") else "") + " " +
-                      ",".join(map(str, r["ids"])))
+            self.send(
+                head
+                + (" " + keys if keys else "")
+                + (" " + r["emb"] if r.get("emb") else "")
+                + " "
+                + ",".join(map(str, r["ids"]))
+            )
             while True:
                 l = self.line()
                 if l is None:
@@ -124,9 +146,15 @@ class Eng:
                 raise SystemExit("ERR: " + l)
         t1 = time.time()
         tot = sum(len(t) for t in toks)
-        return {"tokens": toks, "wall": t1 - t0, "admit_s": admitted_at - t0, "admit_stamps": stamps,
-                "tail_tokens": tot - n_at_admit, "tail_s": t1 - admitted_at,
-                "tail_tok_s": (tot - n_at_admit) / max(1e-9, t1 - admitted_at)}
+        return {
+            "tokens": toks,
+            "wall": t1 - t0,
+            "admit_s": admitted_at - t0,
+            "admit_stamps": stamps,
+            "tail_tokens": tot - n_at_admit,
+            "tail_s": t1 - admitted_at,
+            "tail_tok_s": (tot - n_at_admit) / max(1e-9, t1 - admitted_at),
+        }
 
     def close(self):
         try:

@@ -25,21 +25,21 @@ build has no code for it.
 The flag only lowers the floor (CMake and the runtime device check) and replaces two intrinsics Volta lacks. It does not
 select "old" kernels everywhere: which kernel runs is decided per architecture when the engine is built.
 
-| Part of the prompt path | On sm_70 |
-| --- | --- |
-| MoE experts (ggml MMQ) | `dp4a` kernels (Volta has no int8 tensor cores) |
-| Dense projections (dequantized weights) | FP16 tensor-core GEMMs (cuBLAS / CUTLASS `s884`) |
-| BF16 projections (hyper-connection, router, indexer, ...) | converted to FP16 and run on the FP16 tensor cores (#655, #540; `STRATA_BF16_TC=0`: cuBLAS BF16, an FP32 SIMT kernel on Volta) |
-| QSA attention for decode and verify windows (and prompts with `STRATA_PROMPT_ATTN_OLD=1`) | #540's kernel (fewer shuffles, bit-exact; `STRATA_ATTN_PRE75=0`: the one other cards run) |
-| QSA prompt attention, int8 / FP16 / K8V4 KV | `prompt_attn_v70_kernel` on `mma.m8n8k4` (`STRATA_PROMPT_ATTN_OLD=1`: the decode kernel, one query at a time) |
-| QSA prompt attention, Q4_0 KV | the decode kernel |
-| QSA block scores | the warp kernel (the tensor-core scorer needs sm_80) |
+| Part of the prompt path                                                                   | On sm_70                                                                                                                       |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| MoE experts (ggml MMQ)                                                                    | `dp4a` kernels (Volta has no int8 tensor cores)                                                                                |
+| Dense projections (dequantized weights)                                                   | FP16 tensor-core GEMMs (cuBLAS / CUTLASS `s884`)                                                                               |
+| BF16 projections (hyper-connection, router, indexer, ...)                                 | converted to FP16 and run on the FP16 tensor cores (#655, #540; `STRATA_BF16_TC=0`: cuBLAS BF16, an FP32 SIMT kernel on Volta) |
+| QSA attention for decode and verify windows (and prompts with `STRATA_PROMPT_ATTN_OLD=1`) | #540's kernel (fewer shuffles, bit-exact; `STRATA_ATTN_PRE75=0`: the one other cards run)                                      |
+| QSA prompt attention, int8 / FP16 / K8V4 KV                                               | `prompt_attn_v70_kernel` on `mma.m8n8k4` (`STRATA_PROMPT_ATTN_OLD=1`: the decode kernel, one query at a time)                  |
+| QSA prompt attention, Q4_0 KV                                                             | the decode kernel                                                                                                              |
+| QSA block scores                                                                          | the warp kernel (the tensor-core scorer needs sm_80)                                                                           |
 
-| Part of a decode / verify window | On sm_70 |
-| --- | --- |
-| Routed experts in VRAM | gfx906's expert mode 8: the codebook grid and the group's activations in shared memory, SwiGLU fused (`STRATA_EXP_MODE=0`: the CUDA layout other cards run) |
-| Dense 2-4 column GEMVs and the head | the interleaved `native_mmvq_il` with a Volta rows table (`STRATA_MMVQ_IL=0`: `native_mmvq`) |
-| Hyper-connection read, up projection | gfx906's latency-hidden up kernel (`STRATA_GR_FAST=0`: the plain one) |
+| Part of a decode / verify window     | On sm_70                                                                                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routed experts in VRAM               | gfx906's expert mode 8: the codebook grid and the group's activations in shared memory, SwiGLU fused (`STRATA_EXP_MODE=0`: the CUDA layout other cards run) |
+| Dense 2-4 column GEMVs and the head  | the interleaved `native_mmvq_il` with a Volta rows table (`STRATA_MMVQ_IL=0`: `native_mmvq`)                                                                |
+| Hyper-connection read, up projection | gfx906's latency-hidden up kernel (`STRATA_GR_FAST=0`: the plain one)                                                                                       |
 
 All three are bitwise the kernels they replace; on a V100-SXM2 they take a verify window's GPU work from 22.8 to 21.2 ms
 ([bench/results/2026-10-07-v100-decode-kernels](../bench/results/2026-10-07-v100-decode-kernels/README.md)).
@@ -50,10 +50,10 @@ One V100-PCIE-32GB, i9-7960X, Unsloth `UD-IQ4_XS` (not a setup model), int8 KV, 
 with and without the Volta attention kernel (`STRATA_PROMPT_ATTN_OLD=1`):
 
 | Prompt tokens | old attention path | `prompt_attn_v70_kernel` |
-| --- | ---: | ---: |
-| 7,194 | 1,010 | 1,164 |
-| 28,650 | 1,063 | 1,251 |
-| 114,338 | 973 | 1,123 |
+| ------------- | -----------------: | -----------------------: |
+| 7,194         |              1,010 |                    1,164 |
+| 28,650        |              1,063 |                    1,251 |
+| 114,338       |                973 |                    1,123 |
 
 Decode was 38-51 tok/s in every run and is not affected. The profile, the parity numbers, the needle test and the limits are in
 [bench/results/2026-10-03-v100-prompt-attn](../bench/results/2026-10-03-v100-prompt-attn/README.md).

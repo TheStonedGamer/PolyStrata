@@ -6,6 +6,7 @@ path. The picture is rendered with Pillow (no downloaded assets), sent the way a
 OpenAI-compatible client sends one (an `image_url` with a `data:` URL), and the answer is
 compared with the code that was drawn.
 """
+
 import argparse
 import base64
 import io
@@ -16,14 +17,18 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 CODE = "K7QX-4291"
-QUESTION = ("Read the code printed in the image and reply with that code only, "
-            "exactly as written, with no other words.")
+QUESTION = (
+    "Read the code printed in the image and reply with that code only, "
+    "exactly as written, with no other words."
+)
 
 
 def render() -> Image.Image:
     """A code word in black on white, big enough to be unambiguous at the encoder's 300 tokens."""
     image = Image.new("RGB", (900, 260), "white")
-    ImageDraw.Draw(image).text((40, 60), CODE, fill="black", font=ImageFont.load_default(size=110))
+    ImageDraw.Draw(image).text(
+        (40, 60), CODE, fill="black", font=ImageFont.load_default(size=110)
+    )
     return image
 
 
@@ -40,27 +45,42 @@ def main():
     image.save(buffer, format="PNG")
     data_url = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
-    body = json.dumps({
-        "model": "strata",
-        "messages": [{"role": "user", "content": [
-            {"type": "text", "text": QUESTION},
-            {"type": "image_url", "image_url": {"url": data_url}},
-        ]}],
-        "temperature": 0,
-        "reasoning_effort": "none",
-        "max_tokens": 64,
-    }).encode()
+    body = json.dumps(
+        {
+            "model": "strata",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": QUESTION},
+                        {"type": "image_url", "image_url": {"url": data_url}},
+                    ],
+                }
+            ],
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 64,
+        }
+    ).encode()
 
-    request = urllib.request.Request(args.url + "/v1/chat/completions", data=body,
-                                     headers={"Content-Type": "application/json"})
+    request = urllib.request.Request(
+        args.url + "/v1/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json"},
+    )
     with urllib.request.urlopen(request, timeout=900) as response:
         payload = json.load(response)
     answer = payload["choices"][0]["message"]["content"].strip()
     with urllib.request.urlopen(args.url + "/metrics", timeout=30) as response:
         engine = json.load(response)["requests"][0]
 
-    result = {"expected": CODE, "answer": answer, "found": CODE in answer,
-              "usage": payload.get("usage"), "engine": engine}
+    result = {
+        "expected": CODE,
+        "answer": answer,
+        "found": CODE in answer,
+        "usage": payload.get("usage"),
+        "engine": engine,
+    }
     (args.out / "image-check.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 

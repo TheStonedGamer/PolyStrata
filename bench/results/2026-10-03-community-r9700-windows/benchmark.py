@@ -65,7 +65,9 @@ def code_filler(chars: int, seed: int) -> str:
     return "".join(out)[:chars]
 
 
-def build_prompt(target_tokens: int, seed: int, chars_per_token: float, needle_depth: int | None) -> str:
+def build_prompt(
+    target_tokens: int, seed: int, chars_per_token: float, needle_depth: int | None
+) -> str:
     """Assemble one benchmark request: instruction + nonce + filler (+ needle)."""
     filler_chars = max(2000, int(target_tokens * chars_per_token))
     body = code_filler(filler_chars, seed)
@@ -80,14 +82,20 @@ def build_prompt(target_tokens: int, seed: int, chars_per_token: float, needle_d
         # move the cut to the next newline so the file stays syntactically plausible
         cut = body.find("\n", cut)
         cut = len(body) if cut < 0 else cut
-        body = body[:cut] + f'\nVAULT_CODE = "{NEEDLE}"  # keep this exact value\n' + body[cut:]
+        body = (
+            body[:cut]
+            + f'\nVAULT_CODE = "{NEEDLE}"  # keep this exact value\n'
+            + body[cut:]
+        )
         head = (
             f"You are reviewing a Python file. The file starts with the marker NONCE {nonce}.\n"
             f"Answer the question about the file at the end, using only what the file says.\n\n"
             f"# NONCE {nonce}\n"
         )
-        tail = "\n\nQuestion: what is the exact value assigned to VAULT_CODE in this file? " \
-               "Answer with the value only, nothing else.\n"
+        tail = (
+            "\n\nQuestion: what is the exact value assigned to VAULT_CODE in this file? "
+            "Answer with the value only, nothing else.\n"
+        )
     else:
         tail = "\n\nAnswer in English, three short paragraphs.\n"
     return head + body + tail
@@ -134,7 +142,9 @@ class EngineLog:
 def post_chat(url: str, payload: dict, timeout: int):
     """POST /v1/chat/completions. Returns (ttft_s, total_s, text, reasoning, usage, finish_reason)."""
     body = json.dumps(payload).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        url, data=body, headers={"Content-Type": "application/json"}
+    )
     started = time.time()
     ttft = None
     text_parts: list[str] = []
@@ -162,7 +172,9 @@ def post_chat(url: str, payload: dict, timeout: int):
                         finish = choice["finish_reason"]
                     delta = choice.get("delta") or {}
                     piece = delta.get("content") or ""
-                    think = delta.get("reasoning_content") or delta.get("reasoning") or ""
+                    think = (
+                        delta.get("reasoning_content") or delta.get("reasoning") or ""
+                    )
                     if think:
                         reasoning_parts.append(think)
                     if piece:
@@ -199,7 +211,9 @@ def detect_model(url: str) -> str:
 
 
 # ----------------------------------------------------------------------------- measurement
-def one_request(url: str, model: str, prompt: str, cap: int, log: EngineLog, timeout: int) -> dict:
+def one_request(
+    url: str, model: str, prompt: str, cap: int, log: EngineLog, timeout: int
+) -> dict:
     base = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -221,7 +235,9 @@ def one_request(url: str, model: str, prompt: str, cap: int, log: EngineLog, tim
     last_error = None
     for idx, payload in enumerate(variants):
         try:
-            ttft, total, text, reasoning, usage, finish = post_chat(url, payload, timeout)
+            ttft, total, text, reasoning, usage, finish = post_chat(
+                url, payload, timeout
+            )
             row.update(
                 ok=True,
                 payload_variant=idx,
@@ -258,30 +274,60 @@ def one_request(url: str, model: str, prompt: str, cap: int, log: EngineLog, tim
         if server_tokens is None:
             row["pairing_ok"] = None
         else:
-            row["pairing_ok"] = abs(int(server_tokens) - int(stats["engine_prompt_tokens"])) <= 1
+            row["pairing_ok"] = (
+                abs(int(server_tokens) - int(stats["engine_prompt_tokens"])) <= 1
+            )
             if not row["pairing_ok"]:
-                row["pairing_note"] = (f"server reported {server_tokens} prompt tokens, the engine log line "
-                                       f"has {stats['engine_prompt_tokens']} - the log line may belong to another request")
+                row["pairing_note"] = (
+                    f"server reported {server_tokens} prompt tokens, the engine log line "
+                    f"has {stats['engine_prompt_tokens']} - the log line may belong to another request"
+                )
     return row
 
 
 def summarise(rows: list[dict]) -> str:
-    cols = ["target", "actual prompt tok", "reused", "new read", "prefill tok/s", "read s",
-            "gen tok", "decode tok/s", "thinking off", "answer len", "finish", "TTFT s", "total s"]
+    cols = [
+        "target",
+        "actual prompt tok",
+        "reused",
+        "new read",
+        "prefill tok/s",
+        "read s",
+        "gen tok",
+        "decode tok/s",
+        "thinking off",
+        "answer len",
+        "finish",
+        "TTFT s",
+        "total s",
+    ]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for r in rows:
         if not r.get("ok"):
-            lines.append("| " + " | ".join([str(r.get("target"))] +
-                                           [f"FAILED: {str(r.get('error'))[:60]}"] +
-                                           [""] * (len(cols) - 2)) + " |")
+            lines.append(
+                "| "
+                + " | ".join(
+                    [str(r.get("target"))]
+                    + [f"FAILED: {str(r.get('error'))[:60]}"]
+                    + [""] * (len(cols) - 2)
+                )
+                + " |"
+            )
             continue
         vals = [
-            r.get("target"), r.get("engine_prompt_tokens", "?"), r.get("reused_tokens", "?"),
-            r.get("new_prompt_tokens", "?"), r.get("read_tok_s", "?"),
+            r.get("target"),
+            r.get("engine_prompt_tokens", "?"),
+            r.get("reused_tokens", "?"),
+            r.get("new_prompt_tokens", "?"),
+            r.get("read_tok_s", "?"),
             f"{(r.get('read_ms') or 0) / 1000:.1f}",
-            r.get("generated_tokens", "?"), r.get("decode_tok_s", "?"),
-            r.get("thinking_off"), r.get("answer_len"), r.get("finish_reason"),
-            r.get("ttft_s"), r.get("total_s"),
+            r.get("generated_tokens", "?"),
+            r.get("decode_tok_s", "?"),
+            r.get("thinking_off"),
+            r.get("answer_len"),
+            r.get("finish_reason"),
+            r.get("ttft_s"),
+            r.get("total_s"),
         ]
         lines.append("| " + " | ".join(str(v) for v in vals) + " |")
     groups: dict[int, list[float]] = {}
@@ -290,12 +336,20 @@ def summarise(rows: list[dict]) -> str:
             groups.setdefault(r.get("target"), []).append(r["read_tok_s"])
     lines.append("")
     for target, vals in sorted(groups.items()):
-        dec = [r["decode_tok_s"] for r in rows if r.get("ok") and r.get("target") == target and r.get("decode_tok_s")]
+        dec = [
+            r["decode_tok_s"]
+            for r in rows
+            if r.get("ok") and r.get("target") == target and r.get("decode_tok_s")
+        ]
         lines.append(
             f"* {target} prompt tokens: prefill median {statistics.median(vals):.1f} tok/s "
             f"(range {min(vals):.1f}-{max(vals):.1f}, n={len(vals)})"
-            + (f"; decode median {statistics.median(dec):.1f} tok/s "
-               f"(range {min(dec):.1f}-{max(dec):.1f})" if dec else "")
+            + (
+                f"; decode median {statistics.median(dec):.1f} tok/s "
+                f"(range {min(dec):.1f}-{max(dec):.1f})"
+                if dec
+                else ""
+            )
         )
     return "\n".join(lines)
 
@@ -303,16 +357,26 @@ def summarise(rows: list[dict]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8080/v1/chat/completions")
-    ap.add_argument("--log", default=r"D:\AI\Strata\Strata-main\Strata-main\strata-iq2_xs.log")
+    ap.add_argument(
+        "--log", default=r"D:\AI\Strata\Strata-main\Strata-main\strata-iq2_xs.log"
+    )
     ap.add_argument("--lengths", default="4096,32768,128000")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--needle-lengths", default="32768,128000")
     ap.add_argument("--needle-depths", default="10,50,90")
     ap.add_argument("--cap", type=int, default=256)
     ap.add_argument("--timeout", type=int, default=1800)
-    ap.add_argument("--wait-ready", type=int, default=0,
-                    help="poll /v1/models until the engine answers, up to this many seconds")
-    ap.add_argument("--tag", default="", help="suffix for the output files (bench-output-<tag>.json)")
+    ap.add_argument(
+        "--wait-ready",
+        type=int,
+        default=0,
+        help="poll /v1/models until the engine answers, up to this many seconds",
+    )
+    ap.add_argument(
+        "--tag",
+        default="",
+        help="suffix for the output files (bench-output-<tag>.json)",
+    )
     ap.add_argument("--skip-needles", action="store_true")
     ap.add_argument("--model", default=None)
     args = ap.parse_args()
@@ -358,25 +422,41 @@ def main() -> int:
 
     # --- calibration: one small request to learn characters-per-token -----------
     print("\n[calibration] 8,000-char request ...", flush=True)
-    cal_prompt = ("You are reviewing a Python file.\n\n# NONCE 0001\n"
-                  + code_filler(8000, 1) + "\n\nAnswer in one short paragraph.\n")
+    cal_prompt = (
+        "You are reviewing a Python file.\n\n# NONCE 0001\n"
+        + code_filler(8000, 1)
+        + "\n\nAnswer in one short paragraph.\n"
+    )
     cal = one_request(args.url, model, cal_prompt, 64, log, args.timeout)
     chars = 8000
     if cal.get("ok") and cal.get("engine_prompt_tokens"):
         # prompt tokens includes the instruction wrapper (~40 tok)
-        ratio = (cal["engine_prompt_tokens"] - 40) / chars   # tokens per character
-        ratio = min(1.5, max(0.15, ratio))                   # sane bounds
+        ratio = (cal["engine_prompt_tokens"] - 40) / chars  # tokens per character
+        ratio = min(1.5, max(0.15, ratio))  # sane bounds
         chars_per_token = 1.0 / ratio
-        print(f"[calibration] {cal['engine_prompt_tokens']} prompt tokens for {chars} chars "
-              f"-> {chars_per_token:.3f} chars/token", flush=True)
+        print(
+            f"[calibration] {cal['engine_prompt_tokens']} prompt tokens for {chars} chars "
+            f"-> {chars_per_token:.3f} chars/token",
+            flush=True,
+        )
     else:
         chars_per_token = 4.0
         results["notes"].append("calibration failed; assumed 4.0 chars/token")
-        print(f"[calibration] FAILED ({cal.get('error')}); assuming 4.0 chars/token", flush=True)
+        print(
+            f"[calibration] FAILED ({cal.get('error')}); assuming 4.0 chars/token",
+            flush=True,
+        )
     results["calibration"] = {k: v for k, v in cal.items() if k != "text"}
     results["chars_per_token"] = chars_per_token
     print("warming up (one 2,000-token request) ...", flush=True)
-    warm = one_request(args.url, model, build_prompt(2000, 7, chars_per_token, None), 32, log, args.timeout)
+    warm = one_request(
+        args.url,
+        model,
+        build_prompt(2000, 7, chars_per_token, None),
+        32,
+        log,
+        args.timeout,
+    )
     results["warmup"] = {k: v for k, v in warm.items() if k != "text"}
 
     # --- speed runs ------------------------------------------------------------
@@ -385,16 +465,22 @@ def main() -> int:
         for rep in range(1, args.reps + 1):
             seed += 1
             prompt = build_prompt(target, seed, chars_per_token, None)
-            print(f"[speed] target {target} rep {rep}/{args.reps} "
-                  f"({len(prompt):,} chars) ...", flush=True)
+            print(
+                f"[speed] target {target} rep {rep}/{args.reps} "
+                f"({len(prompt):,} chars) ...",
+                flush=True,
+            )
             row = one_request(args.url, model, prompt, args.cap, log, args.timeout)
             row.update(target=target, rep=rep, chars=len(prompt))
             row.pop("text", None)
             results["speed"].append(row)
             if row.get("ok"):
-                print(f"        -> prompt {row.get('engine_prompt_tokens')} tok, "
-                      f"reused {row.get('reused_tokens')}, prefill {row.get('read_tok_s')} tok/s, "
-                      f"decode {row.get('decode_tok_s')} tok/s, TTFT {row.get('ttft_s')} s", flush=True)
+                print(
+                    f"        -> prompt {row.get('engine_prompt_tokens')} tok, "
+                    f"reused {row.get('reused_tokens')}, prefill {row.get('read_tok_s')} tok/s, "
+                    f"decode {row.get('decode_tok_s')} tok/s, TTFT {row.get('ttft_s')} s",
+                    flush=True,
+                )
             else:
                 print(f"        -> FAILED: {row.get('error')}", flush=True)
 
@@ -406,12 +492,19 @@ def main() -> int:
                 prompt = build_prompt(target, seed, chars_per_token, depth)
                 print(f"[needle] target {target} depth {depth}% ...", flush=True)
                 row = one_request(args.url, model, prompt, 32, log, args.timeout)
-                found = NEEDLE in ((row.get("text") or "") + (row.get("reasoning_text") or ""))
-                row.update(target=target, depth=depth, needle_found=found, chars=len(prompt))
+                found = NEEDLE in (
+                    (row.get("text") or "") + (row.get("reasoning_text") or "")
+                )
+                row.update(
+                    target=target, depth=depth, needle_found=found, chars=len(prompt)
+                )
                 results["needles"].append(row)
-                print(f"        -> needle {'FOUND' if found else 'MISSED'}; "
-                      f"prompt {row.get('engine_prompt_tokens')} tok, "
-                      f"prefill {row.get('read_tok_s')} tok/s", flush=True)
+                print(
+                    f"        -> needle {'FOUND' if found else 'MISSED'}; "
+                    f"prompt {row.get('engine_prompt_tokens')} tok, "
+                    f"prefill {row.get('read_tok_s')} tok/s",
+                    flush=True,
+                )
 
     results["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
     results["tag"] = args.tag
@@ -432,7 +525,8 @@ def main() -> int:
         f"started {results['started']}, finished {results['finished']}\n"
         f"server {args.url}, model id `{model}`, output cap {args.cap} tokens, "
         f"{args.reps} reps per length\n\n## Speed\n\n{table}\n"
-        + ("\n".join(needle_lines) if results["needles"] else "") + "\n"
+        + ("\n".join(needle_lines) if results["needles"] else "")
+        + "\n"
     )
     (HERE / f"bench-output{suffix}.md").write_text(report, encoding="utf-8")
     (HERE / f"bench-output{suffix}.txt").write_text(report, encoding="utf-8")

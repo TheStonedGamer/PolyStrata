@@ -4,6 +4,7 @@ install removing a stale strata_kq library.
 
     python -m unittest tools.test_setup_menu
 """
+
 from __future__ import annotations
 
 import sys
@@ -20,9 +21,28 @@ import setup  # noqa: E402
 class FamilyOrder(unittest.TestCase):
     def test_the_menu_order_on_nvidia(self):
         fams = setup.menu_families(False) + list(setup.OWN_PATH_FAMILIES)
-        self.assertEqual(fams, ["qwen", "swift", "coder", "unsloth", "nvfp4", "glm", "deepseek", "lfm25", "flint",
-                                "kolibri", "qwen36", "clover", "ornith", "gemma4", "tiel", "minicpmv", "ornith122",
-                                "qwen36-strata"])
+        self.assertEqual(
+            fams,
+            [
+                "qwen",
+                "swift",
+                "coder",
+                "unsloth",
+                "nvfp4",
+                "glm",
+                "deepseek",
+                "lfm25",
+                "flint",
+                "kolibri",
+                "qwen36",
+                "clover",
+                "ornith",
+                "gemma4",
+                "tiel",
+                "minicpmv",
+                "qwen36-strata",
+            ],
+        )
 
     def test_the_default_stays_the_first_family(self):
         self.assertEqual(setup.menu_families(False)[0], "qwen")
@@ -31,9 +51,29 @@ class FamilyOrder(unittest.TestCase):
     def test_nvfp4_is_not_listed_on_amd_and_intel(self):
         fams = setup.menu_families(True)
         self.assertNotIn("nvfp4", fams)
-        self.assertEqual(fams, ["qwen", "swift", "coder", "unsloth", "glm", "deepseek", "lfm25", "flint", "kolibri",
-                                "qwen36", "clover", "ornith", "gemma4", "tiel", "minicpmv", "ornith122"])
-        self.assertIn("nvfp4", setup.FAMILIES)             # --family nvfp4 still exists, and says why not
+        self.assertEqual(
+            fams,
+            [
+                "qwen",
+                "swift",
+                "coder",
+                "unsloth",
+                "glm",
+                "deepseek",
+                "lfm25",
+                "flint",
+                "kolibri",
+                "qwen36",
+                "clover",
+                "ornith",
+                "gemma4",
+                "tiel",
+                "minicpmv",
+            ],
+        )
+        self.assertIn(
+            "nvfp4", setup.FAMILIES
+        )  # --family nvfp4 still exists, and says why not
 
     def test_the_unsloth_line_names_the_alternative_on_amd_and_intel(self):
         self.assertIn("UD-IQ4_XS", setup.family_menu_note("unsloth", True, None))
@@ -52,19 +92,28 @@ class Nvfp4Note(unittest.TestCase):
             self.assertIn("runs, but UD-IQ4_XS is faster on this card", line, arch)
             self.assertNotIn("native FP4", line)
 
-    def test_an_avx2_cpu_is_told_its_rows_but_not_refused(self):      # #2347
-        line = setup.family_menu_note("nvfp4", False, {"arch": 120}, avx2=True, avx512=False)
+    def test_an_avx2_cpu_is_told_its_rows_but_not_refused(self):  # #2347
+        line = setup.family_menu_note(
+            "nvfp4", False, {"arch": 120}, avx2=True, avx512=False
+        )
         self.assertIn("no AVX-512", line)
         self.assertIn("AVX2", line)
-        self.assertIn("native FP4 on this card", line)               # the card part is unchanged
+        self.assertIn("native FP4 on this card", line)  # the card part is unchanged
         self.assertTrue(setup.nvfp4_cpu_note(True, False))
 
     def test_an_avx512_cpu_and_a_cpu_without_avx2_get_no_cpu_note(self):
         self.assertEqual(setup.nvfp4_cpu_note(True, True), "")
-        self.assertEqual(setup.nvfp4_cpu_note(False, False), "")     # the older-CPU build says its own piece
+        self.assertEqual(
+            setup.nvfp4_cpu_note(False, False), ""
+        )  # the older-CPU build says its own piece
         line512 = setup.family_menu_note("nvfp4", False, {"arch": 120})
         self.assertNotIn("AVX", line512)
-        self.assertEqual(line512, setup.family_menu_note("nvfp4", False, {"arch": 120}, avx2=True, avx512=True))
+        self.assertEqual(
+            line512,
+            setup.family_menu_note(
+                "nvfp4", False, {"arch": 120}, avx2=True, avx512=True
+            ),
+        )
 
     def test_the_line_gives_the_download_and_the_ram_need(self):
         line = setup.family_menu_note("nvfp4", False, {"arch": 120})
@@ -75,8 +124,12 @@ class Nvfp4Note(unittest.TestCase):
 
 class UnslothSizes(unittest.TestCase):
     def test_the_sizes_in_menu_order(self):
-        names = [m for m in setup.MODELS if "unsloth" in setup.MODELS[m].get("families", ())]
-        self.assertEqual(names, ["UD-IQ4_XS", "UD-Q4_K_XL", "UD-Q5_K_XL", "UD-Q6_K_XL", "Q8_0"])
+        names = [
+            m for m in setup.MODELS if "unsloth" in setup.MODELS[m].get("families", ())
+        ]
+        self.assertEqual(
+            names, ["UD-IQ4_XS", "UD-Q4_K_XL", "UD-Q5_K_XL", "UD-Q6_K_XL", "Q8_0"]
+        )
 
     def test_nothing_is_experimental_and_images_are_on(self):
         for m in ("UD-IQ4_XS", "UD-Q4_K_XL", "UD-Q5_K_XL", "UD-Q6_K_XL", "Q8_0"):
@@ -99,19 +152,29 @@ class RecommendedSizes(unittest.TestCase):
     """0.1.44 (owner): IQ3_S, UD-Q4_K_XL and UD-IQ4_XS are the recommended sizes; recommend, never force."""
 
     def names(self, family):
-        return [m for m in setup.MODELS if family in setup.MODELS[m].get("families", ("qwen", "swift"))]
+        return [
+            m
+            for m in setup.MODELS
+            if family in setup.MODELS[m].get("families", ("qwen", "swift"))
+        ]
 
     def test_qwen_and_swift_default_to_iq3_s_when_it_fits(self):
         for fam in ("qwen", "swift"):
             n = self.names(fam)
             self.assertIn("IQ3_S", n)
             self.assertEqual(setup.recommended_size(fam, n, 63.7), "IQ3_S")
-            self.assertEqual(setup.recommended_size(fam, n, 191.0), "IQ3_S")      # not the largest: IQ3_S stays the pick
-            self.assertEqual([m for m in n if setup.size_tag(fam, m)], ["IQ3_S"])  # the others are choices, unmarked
+            self.assertEqual(
+                setup.recommended_size(fam, n, 191.0), "IQ3_S"
+            )  # not the largest: IQ3_S stays the pick
+            self.assertEqual(
+                [m for m in n if setup.size_tag(fam, m)], ["IQ3_S"]
+            )  # the others are choices, unmarked
 
     def test_without_the_ram_the_largest_that_fits_and_iq3_s_stays_marked(self):
         n = self.names("qwen")
-        self.assertEqual(setup.recommended_size("qwen", n, 61.0), "IQ3_XXS")      # IQ3_S needs 62 GB
+        self.assertEqual(
+            setup.recommended_size("qwen", n, 61.0), "IQ3_XXS"
+        )  # IQ3_S needs 62 GB
         self.assertEqual(setup.recommended_size("qwen", n, 50.0), "IQ2_XS")
         self.assertEqual(setup.size_tag("qwen", "IQ3_S"), " (recommended)")
 
@@ -135,16 +198,27 @@ class UnslothDefaultEnv(unittest.TestCase):
         f = setup.unsloth_default_env
         for m in ("UD-IQ4_XS", "UD-Q4_K_XL", "UD-Q5_K_XL", "UD-Q6_K_XL"):
             self.assertEqual(f("unsloth", m, False, True)["STRATA_HC_Q8"], "1", m)
-            self.assertNotIn("STRATA_HC_Q8", f("unsloth", m, True, True), m)          # not on AMD
+            self.assertNotIn(
+                "STRATA_HC_Q8", f("unsloth", m, True, True), m
+            )  # not on AMD
         self.assertNotIn("STRATA_HC_Q8", f("unsloth", "Q8_0", False, True))
 
     def test_tail_skip_off_only_when_every_expert_is_in_ram(self):
         f = setup.unsloth_default_env
-        self.assertEqual(f("unsloth", "UD-Q4_K_XL", False, False)["STRATA_ROUTE_TAIL_SKIP"], "0")
-        self.assertNotIn("STRATA_ROUTE_TAIL_SKIP", f("unsloth", "UD-Q4_K_XL", False, True))   # budget mode keeps the skip
+        self.assertEqual(
+            f("unsloth", "UD-Q4_K_XL", False, False)["STRATA_ROUTE_TAIL_SKIP"], "0"
+        )
+        self.assertNotIn(
+            "STRATA_ROUTE_TAIL_SKIP", f("unsloth", "UD-Q4_K_XL", False, True)
+        )  # budget mode keeps the skip
 
     def test_other_families_are_untouched(self):
-        for fam, m in (("qwen", "IQ3_S"), ("swift", "Q2_0"), ("coder", "IQ1_M"), ("nvfp4", "NVFP4")):
+        for fam, m in (
+            ("qwen", "IQ3_S"),
+            ("swift", "Q2_0"),
+            ("coder", "IQ1_M"),
+            ("nvfp4", "NVFP4"),
+        ):
             self.assertEqual(setup.unsloth_default_env(fam, m, False, False), {}, fam)
 
 
@@ -154,7 +228,12 @@ class EnginePlaceholders(unittest.TestCase):
         self.assertEqual(setup.MIN_ENGINE, (0, 1, 45))
         for m in ("UD-Q5_K_XL", "UD-Q6_K_XL", "NVFP4", "NVFP4-NVIDIA"):
             self.assertEqual(setup.MODELS[m]["engine"], (0, 1, 44), m)
-        self.assertIn("0.1.45", (ROOT / "CMakeLists.txt").read_text(encoding="utf-8").split("project(strata VERSION", 1)[1][:12])
+        self.assertIn(
+            "0.1.45",
+            (ROOT / "CMakeLists.txt")
+            .read_text(encoding="utf-8")
+            .split("project(strata VERSION", 1)[1][:12],
+        )
 
 
 class KqLibrary(unittest.TestCase):
@@ -169,7 +248,9 @@ class KqLibrary(unittest.TestCase):
             setup.install_unpacked(tmp, eng)
             self.assertEqual((eng / setup.EXE).read_bytes(), b"new")
             self.assertFalse((eng / setup.KQ_LIB).exists())
-            self.assertEqual((eng / setup.PREVIOUS_ENGINE / setup.KQ_LIB).read_bytes(), b"old kq")   # a rollback gets it back
+            self.assertEqual(
+                (eng / setup.PREVIOUS_ENGINE / setup.KQ_LIB).read_bytes(), b"old kq"
+            )  # a rollback gets it back
 
     def test_a_zip_with_strata_kq_replaces_it(self):
         with tempfile.TemporaryDirectory() as d:
@@ -193,16 +274,21 @@ class ImageEncoderDefault(unittest.TestCase):
         self.assertEqual(f("yes", {"vram_gb": 15.9}), "cpu")
         self.assertEqual(f("yes", {"vram_gb": 24.0}), "gpu")
         self.assertEqual(f("yes", {"vram_gb": 32.0}), "gpu")
-        self.assertEqual(f("yes", {}), "gpu")                    # unknown VRAM: the old default
+        self.assertEqual(f("yes", {}), "gpu")  # unknown VRAM: the old default
         self.assertEqual(f("cpu", {"vram_gb": 32.0}), "cpu")
         self.assertEqual(f("none", {"vram_gb": 16.0}), "none")
 
     def test_gpu_asked_is_kept_with_a_note(self):
         import contextlib, io
+
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertEqual(setup.flash_vision_encoder("gpu", {"vram_gb": 16.0}), "gpu")
-            self.assertEqual(setup.flash_vision_encoder("gpu", {"vram_gb": 32.0}), "gpu")
+            self.assertEqual(
+                setup.flash_vision_encoder("gpu", {"vram_gb": 16.0}), "gpu"
+            )
+            self.assertEqual(
+                setup.flash_vision_encoder("gpu", {"vram_gb": 32.0}), "gpu"
+            )
         self.assertEqual(out.getvalue().count("kept as you chose"), 1)
         self.assertIn("#2406", out.getvalue())
 

@@ -18,13 +18,13 @@ without them, decode +2% and prompts +3-5%.
   `da8335c9bc230a8b0e3e43b21dedfb3cfc2456f3ecfecfaa49db40096f08bac5`): hipBLASLt 1.4.1 (`cd957402`, version number
   100401), HIP runtime 71460850.
 - Engine 0.1.40.2 (`e8ca9af`), built by hand: `-DSTRATA_ENABLE_HIP=ON -DSTRATA_PREFILL_MMQ=ON
-  -DSTRATA_PARITY_PROMPT_ATTN=ON -DCMAKE_HIP_ARCHITECTURES=gfx1150` with GCC 14.2 (the steps of
+-DSTRATA_PARITY_PROMPT_ATTN=ON -DCMAKE_HIP_ARCHITECTURES=gfx1150` with GCC 14.2 (the steps of
   [STRIX_HALO.md](../../../docs/STRIX_HALO.md) with the architecture changed). ctest: 58 of 61 pass; the other three are
   `hip_prefill_hcd_exact_parity` and `hip_prefill_hipblaslt_gemm` (skipped without a table) and `ple_parity` (needs
   `bench/micro` data). `iq_parity` by hand: all 10 formats ok.
 - Model: Qwen3.8-Flash-Next GSQ-RCO IQ3_XXS (ISTA-DASLab, revision `ed59f920`), a native pack with `experts.bin`.
   Server config: [strata-gfx1150.json](strata-gfx1150.json). All 24,576 experts are in the GTT pool (`--mmap-experts
-  --expert-cache 24576`, 39.97 GiB), `--prefill auto` (8,192-token chunks, a 96-slot ring), `--spec 4 --spec-min-p 0.5`
+--expert-cache 24576`, 39.97 GiB), `--prefill auto` (8,192-token chunks, a 96-slot ring), `--spec 4 --spec-min-p 0.5`
   with the MTP draft layer, `--max-context 65536 --kv int8`, `--conversation-cache-mib 12288`, `--vision`.
 
 ## Calibrating the table
@@ -61,12 +61,12 @@ then one fresh document prompt each of about 1K, 3.6K and 7K tokens (a random no
 - `table`: the table, no switches
 - `table+switches`: the table and the 17 switches
 
-| Prompt | hipblas+switches | table | table+switches |
-|---|---:|---:|---:|
-| 987 tokens | 99.1 tok/s | 152.4 | 153.1 |
-| 3,562 tokens | 123.9 | 205.6 | 216.0 |
-| 7,010 tokens | 130.5 | 219.4 | 225.8 |
-| decode, short chat (256 tokens) | 15.3-15.4 tok/s | 14.9-15.0 | 15.2-15.3 |
+| Prompt                          | hipblas+switches |     table | table+switches |
+| ------------------------------- | ---------------: | --------: | -------------: |
+| 987 tokens                      |       99.1 tok/s |     152.4 |          153.1 |
+| 3,562 tokens                    |            123.9 |     205.6 |          216.0 |
+| 7,010 tokens                    |            130.5 |     219.4 |          225.8 |
+| decode, short chat (256 tokens) |  15.3-15.4 tok/s | 14.9-15.0 |      15.2-15.3 |
 
 Medians of the three rounds. Each round on its own gave the same order. A 13,969-token prompt (two chunks) read in 107.7 s
 (130 tok/s) without the table and 61.5 s (227 tok/s) with it and the switches (64.6 s without the switches).
@@ -98,15 +98,15 @@ table picks others, 539-555 for the bf16 rows).
 One run each, each switch added alone to table+switches (prompts of about 1K / 3.6K / 7K tokens; that configuration read
 153 / 217 / 230 tok/s in the same session):
 
-| Switch | Prompt tok/s |
-|---|---|
-| `STRATA_HIP_WMMA=1` | 160 / 250 / 277 (+20% at 7K) |
-| `STRATA_PF_FUSED=1` | 155 / 257 / 255 |
-| `STRATA_PF_GEMM=1` | 166 / 243 / 262 |
-| `STRATA_PA_FAST=1`, `STRATA_SELECT_WMMA=1`, `STRATA_HC_UPMIX=1` | unchanged |
-| `STRATA_HC_Q8=1` | 146 / 219 / 224 |
-| `STRATA_PREFILL_CPU_SHARE=auto` | unchanged (153 / 217 / 230) |
-| `--no-prefill-borrow` | 162 / 195 / 190 |
+| Switch                                                          | Prompt tok/s                 |
+| --------------------------------------------------------------- | ---------------------------- |
+| `STRATA_HIP_WMMA=1`                                             | 160 / 250 / 277 (+20% at 7K) |
+| `STRATA_PF_FUSED=1`                                             | 155 / 257 / 255              |
+| `STRATA_PF_GEMM=1`                                              | 166 / 243 / 262              |
+| `STRATA_PA_FAST=1`, `STRATA_SELECT_WMMA=1`, `STRATA_HC_UPMIX=1` | unchanged                    |
+| `STRATA_HC_Q8=1`                                                | 146 / 219 / 224              |
+| `STRATA_PREFILL_CPU_SHARE=auto`                                 | unchanged (153 / 217 / 230)  |
+| `--no-prefill-borrow`                                           | 162 / 195 / 190              |
 
 Decode did not move with any of them. All seven of STRIX_HALO.md section 5 together, on 0.1.40.1 without the table, read
 83 tok/s at 3.6K where the exact switches alone read 124. These change bits and no KL was measured here.

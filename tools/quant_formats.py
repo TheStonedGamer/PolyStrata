@@ -8,6 +8,7 @@
 Prints, per role (routed gate / up / down, shared expert, attention, SSM, hyper-connections, indexer, PLE, embedding,
 head): the formats and the layers each one covers, and the bytes; then the routed experts layer by layer.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -23,12 +24,19 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gguf_reader as G  # noqa: E402
 
 ROLES = [
-    ("routed gate", r"ffn_gate_exps"), ("routed up", r"ffn_up_exps"), ("routed down", r"ffn_down_exps"),
-    ("shared expert", r"ffn_(gate|up|down)_shexp\.weight"), ("router", r"ffn_gate_inp"),
-    ("attention", r"attn_(q|k|v|qkv|gate|output)\.weight"), ("SSM", r"ssm_(alpha|beta|out)\.weight"),
-    ("hyper-connections", r"hc_(attn|ffn)_(up|down|inject)\.weight"), ("indexer", r"indexer\.(q|k)_proj"),
-    ("PLE key/value", r"ple_(key|value)\.weight"), ("PLE table", r"^per_layer_token_embd"),
-    ("token embedding", r"^token_embd"), ("output head", r"^output(_hc_(up|down))?\.weight"),
+    ("routed gate", r"ffn_gate_exps"),
+    ("routed up", r"ffn_up_exps"),
+    ("routed down", r"ffn_down_exps"),
+    ("shared expert", r"ffn_(gate|up|down)_shexp\.weight"),
+    ("router", r"ffn_gate_inp"),
+    ("attention", r"attn_(q|k|v|qkv|gate|output)\.weight"),
+    ("SSM", r"ssm_(alpha|beta|out)\.weight"),
+    ("hyper-connections", r"hc_(attn|ffn)_(up|down|inject)\.weight"),
+    ("indexer", r"indexer\.(q|k)_proj"),
+    ("PLE key/value", r"ple_(key|value)\.weight"),
+    ("PLE table", r"^per_layer_token_embd"),
+    ("token embedding", r"^token_embd"),
+    ("output head", r"^output(_hc_(up|down))?\.weight"),
 ]
 
 
@@ -43,7 +51,9 @@ class RangeFile(io.RawIOBase):
     def _fill(self, need_to: int) -> None:
         while self.buf_at + len(self.buf) < need_to:
             start = self.buf_at + len(self.buf)
-            req = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{start + self.CHUNK - 1}"})
+            req = urllib.request.Request(
+                self.url, headers={"Range": f"bytes={start}-{start + self.CHUNK - 1}"}
+            )
             data = urllib.request.urlopen(req, timeout=120).read()
             if not data:
                 raise EOFError(self.url)
@@ -52,7 +62,7 @@ class RangeFile(io.RawIOBase):
     def read(self, n: int = -1) -> bytes:
         self._fill(self.pos + n)
         off = self.pos - self.buf_at
-        out = self.buf[off:off + n]
+        out = self.buf[off : off + n]
         self.pos += len(out)
         return out
 
@@ -68,7 +78,11 @@ class Header(G.GGUFFile):
 
 
 def hf_headers(repo: str, rev: str, d: str) -> list[Header]:
-    tree = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}/tree/{rev}/{d}", timeout=60))
+    tree = json.load(
+        urllib.request.urlopen(
+            f"https://huggingface.co/api/models/{repo}/tree/{rev}/{d}", timeout=60
+        )
+    )
     out = []
     for e in sorted(tree, key=lambda e: e["path"]):
         if e["type"] == "file" and e["path"].endswith(".gguf"):
@@ -98,7 +112,9 @@ def summarize(heads: list[Header]) -> dict:
             layer = int(m.group(1)) if m else -1
             for role, pat in ROLES:
                 if re.search(pat, t.name):
-                    r = roles.setdefault(role, {}).setdefault(t.type_name, {"layers": set(), "bytes": 0, "n": 0})
+                    r = roles.setdefault(role, {}).setdefault(
+                        t.type_name, {"layers": set(), "bytes": 0, "n": 0}
+                    )
                     r["layers"].add(layer)
                     r["bytes"] += t.expected_bytes() or 0
                     r["n"] += 1
@@ -109,13 +125,29 @@ def summarize(heads: list[Header]) -> dict:
 
 
 def render(name: str, s: dict) -> str:
-    lines = [f"### {name}", "", "| Role | Format | Layers | Tensors | GiB |", "|---|---|---|---:|---:|"]
+    lines = [
+        f"### {name}",
+        "",
+        "| Role | Format | Layers | Tensors | GiB |",
+        "|---|---|---|---:|---:|",
+    ]
     for role, _ in ROLES:
-        for ty, r in sorted(s["roles"].get(role, {}).items(), key=lambda kv: -kv[1]["bytes"]):
-            lay = "-" if r["layers"] == {-1} else ranges([x for x in r["layers"] if x >= 0])
-            lines.append(f"| {role} | {ty} | {lay} | {r['n']} | {r['bytes'] / 2**30:.2f} |")
-    exp = sum(r["bytes"] for role in ("routed gate", "routed up", "routed down")
-              for r in s["roles"].get(role, {}).values())
+        for ty, r in sorted(
+            s["roles"].get(role, {}).items(), key=lambda kv: -kv[1]["bytes"]
+        ):
+            lay = (
+                "-"
+                if r["layers"] == {-1}
+                else ranges([x for x in r["layers"] if x >= 0])
+            )
+            lines.append(
+                f"| {role} | {ty} | {lay} | {r['n']} | {r['bytes'] / 2**30:.2f} |"
+            )
+    exp = sum(
+        r["bytes"]
+        for role in ("routed gate", "routed up", "routed down")
+        for r in s["roles"].get(role, {}).values()
+    )
     lines += ["", f"Routed experts: {exp / 2**30:.1f} GiB.", ""]
     combos: dict[tuple, list[int]] = {}
     for layer, d in s["per_layer"].items():
@@ -143,9 +175,16 @@ def main() -> int:
     s = summarize(heads)
     sys.stdout.write(render(name, s))
     if a.json:
-        js = {"roles": {r: {t: {"layers": sorted(v["layers"]), "bytes": v["bytes"], "n": v["n"]}
-                            for t, v in d.items()} for r, d in s["roles"].items()},
-              "per_layer": {str(k): v for k, v in sorted(s["per_layer"].items())}}
+        js = {
+            "roles": {
+                r: {
+                    t: {"layers": sorted(v["layers"]), "bytes": v["bytes"], "n": v["n"]}
+                    for t, v in d.items()
+                }
+                for r, d in s["roles"].items()
+            },
+            "per_layer": {str(k): v for k, v in sorted(s["per_layer"].items())},
+        }
         pathlib.Path(a.json).write_text(json.dumps(js, indent=1))
     return 0
 

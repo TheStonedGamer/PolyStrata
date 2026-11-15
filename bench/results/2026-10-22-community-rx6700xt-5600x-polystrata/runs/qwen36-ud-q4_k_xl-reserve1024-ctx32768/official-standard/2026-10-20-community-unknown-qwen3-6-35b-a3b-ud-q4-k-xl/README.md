@@ -31,12 +31,12 @@ Run by `python tools/strata_bench.py` against the HTTP API of a PolyStrata serve
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| short chat | 46 (43-51) | 0 | 100 (100-100) | 9 | not measured | 79.7 (71.1-87.8) | 0.31 (0.30-0.32) |
-| 4K prompt, fresh | 4019 (4019-4019) | 0 (0-0) | 24 cap | 3 | 1053.1 (1051.1-1053.1) | not measured | 3.82 (3.82-3.83) |
-| 16K prompt, fresh | 16058 (16058-16058) | 0 (0-0) | 24 cap | 3 | 999.7 (998.0-999.9) | not measured | 16.07 (16.07-16.10) |
-| agent session, follow-up turns | 15125 (15122-15152) at the last turn | see below | up to 64 | 3 | see below | 76.5 (65.5-82.6) | 4.25 (2.38-5.30) |
+| Configuration                  |                 Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ------------------------------ | -----------------------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| short chat                     |                           46 (43-51) |             0 |    100 (100-100) |    9 | not measured                  | 79.7 (71.1-87.8)              | 0.31 (0.30-0.32)              |
+| 4K prompt, fresh               |                     4019 (4019-4019) |       0 (0-0) |           24 cap |    3 | 1053.1 (1051.1-1053.1)        | not measured                  | 3.82 (3.82-3.83)              |
+| 16K prompt, fresh              |                  16058 (16058-16058) |       0 (0-0) |           24 cap |    3 | 999.7 (998.0-999.9)           | not measured                  | 16.07 (16.07-16.10)           |
+| agent session, follow-up turns | 15125 (15122-15152) at the last turn |     see below |         up to 64 |    3 | see below                     | 76.5 (65.5-82.6)              | 4.25 (2.38-5.30)              |
 
 Ranges are the lowest and highest of the runs; `Runs` counts requests that returned a token.
 
@@ -45,13 +45,13 @@ Ranges are the lowest and highest of the runs; `Runs` counts requests that retur
 Cache hit over the follow-up turns: 68.8 % (68.7-68.8); earlier-turn tokens read again per session: 237 (234-264) (earlier turns that the cache did not hold; the 14314 (14314-14314) new tokens of the files are read once); first turn (nothing cached) first token: 1.11 s (1.11-1.14).
 
 | Turn (run 1) | Prompt tokens | Reused | Read | Prompt tok/s | First token (s) | Decode tok/s |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 609 | 0 | 609 | 537.4 | 1.136 | 93.9 |
-| 1 | 4185 | 602 | 3583 | 857.6 | 4.184 | 79.6 |
-| 2 | 5819 | 4178 | 1641 | 691.2 | 2.379 | 82.6 |
-| 3 | 9244 | 5812 | 3432 | 687.5 | 4.999 | 74.9 |
-| 4 | 12196 | 9237 | 2959 | 699.1 | 4.24 | 74.7 |
-| 5 | 15125 | 12189 | 2936 | 557.7 | 5.271 | 74.0 |
+| -----------: | ------------: | -----: | ---: | -----------: | --------------: | -----------: |
+|            0 |           609 |      0 |  609 |        537.4 |           1.136 |         93.9 |
+|            1 |          4185 |    602 | 3583 |        857.6 |           4.184 |         79.6 |
+|            2 |          5819 |   4178 | 1641 |        691.2 |           2.379 |         82.6 |
+|            3 |          9244 |   5812 | 3432 |        687.5 |           4.999 |         74.9 |
+|            4 |         12196 |   9237 | 2959 |        699.1 |            4.24 |         74.7 |
+|            5 |         15125 |  12189 | 2936 |        557.7 |           5.271 |         74.0 |
 
 Per-request data: `results.json`. Engine log lines from the start: `engine-log-excerpt.txt` (when this run started the server).
 

@@ -97,11 +97,11 @@ timings, usage, and response text), per-run `tokens-*-raw.json` and
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (min-max) | Decode tok/s median (min-max) | TTFT s median (min-max) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| IQ3_XXS, 2 GPUs, 4,096-token prompt | 4,096 | 0 | 256 | 3 | 808 (785-810) | 77.5 (66.7-77.9) | 5.11 (5.10-5.27) |
-| IQ3_XXS, 2 GPUs, 32,768-token prompt | 32,768 | 0 | 256 | 3 | 1,931 (1,928-1,931) | 72.7 (70.9-73.5) | 17.09 (17.09-17.11) |
-| IQ3_XXS, 2 GPUs, 128,000-token prompt | 128,000 | 0 | 256 | 3 | 2,199 (2,197-2,200) | 72.4 (72.1-75.8) | 58.67 (58.56-58.69) |
+| Configuration                         | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (min-max) | Decode tok/s median (min-max) | TTFT s median (min-max) |
+| ------------------------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------- |
+| IQ3_XXS, 2 GPUs, 4,096-token prompt   |                4,096 |             0 |              256 |    3 | 808 (785-810)                 | 77.5 (66.7-77.9)              | 5.11 (5.10-5.27)        |
+| IQ3_XXS, 2 GPUs, 32,768-token prompt  |               32,768 |             0 |              256 |    3 | 1,931 (1,928-1,931)           | 72.7 (70.9-73.5)              | 17.09 (17.09-17.11)     |
+| IQ3_XXS, 2 GPUs, 128,000-token prompt |              128,000 |             0 |              256 |    3 | 2,199 (2,197-2,200)           | 72.4 (72.1-75.8)              | 58.67 (58.56-58.69)     |
 
 Total client-side request time (median): 8.4 s at 4K, 20.6 s at 32K, 62.1 s at
 128K. Speculative drafts were accepted on every measured 128K run (for example

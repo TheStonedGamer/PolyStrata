@@ -90,11 +90,11 @@ rows one binary ran both arms and only `STRATA_EXCHANGE_ROTATE` differs; in the
 second the off arm is the build before this change (the third row's binary also
 carried extra timers).
 
-| Run | Rotation off | Rotation on |
-|---|---|---|
-| One 8K prompt, the same 1,500 forced tokens (`--spec-follow`), blocking tier, decode tok/s | 163.4, 165.1, 163.1, 161.6, 162.6 | 187.4, 188.7, 185.8, 184.9 |
-| `--serve`, 23 coding-agent turns (`tools/agent_turns_bench.py`'s turns, greedy, up to 400 new tokens), blocking tier, tok/s over all turns, three interleaved rounds | 147.8, 159.2, 158.4 | 175.2, 184.9, 172.8 |
-| The same turns with `--adapt-async 1`, one binary, two interleaved rounds | 166.0, 170.1 | 185.6, 182.5 |
+| Run                                                                                                                                                                  | Rotation off                      | Rotation on                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------- |
+| One 8K prompt, the same 1,500 forced tokens (`--spec-follow`), blocking tier, decode tok/s                                                                           | 163.4, 165.1, 163.1, 161.6, 162.6 | 187.4, 188.7, 185.8, 184.9 |
+| `--serve`, 23 coding-agent turns (`tools/agent_turns_bench.py`'s turns, greedy, up to 400 new tokens), blocking tier, tok/s over all turns, three interleaved rounds | 147.8, 159.2, 158.4               | 175.2, 184.9, 172.8        |
+| The same turns with `--adapt-async 1`, one binary, two interleaved rounds                                                                                            | 166.0, 170.1                      | 185.6, 182.5               |
 
 In the first row, two runs of each arm that sized the expert cache alike (10,681
 slots) wrote the same `--window-hashes` file for all 434 windows: the same
@@ -169,10 +169,10 @@ resident RAM exchanges. Q2 can fit entirely on this 96GB GPU; this is a storage
 path comparison, not the fastest full-GPU configuration. It does not change
 the project's presets or enable resident mode for existing users.
 
-| Rotation | Decode tokens/s | Resident exchanges | Avoided host-copy payload | Output IDs |
-|---|---:|---:|---:|---|
-| `0` | 104.90 | 3,802 | 0 bytes | 1,024, identical |
-| `1` | 113.44 | 3,802 | 5,255,884,800 bytes | 1,024, identical |
+| Rotation | Decode tokens/s | Resident exchanges | Avoided host-copy payload | Output IDs       |
+| -------- | --------------: | -----------------: | ------------------------: | ---------------- |
+| `0`      |          104.90 |              3,802 |                   0 bytes | 1,024, identical |
+| `1`      |          113.44 |              3,802 |       5,255,884,800 bytes | 1,024, identical |
 
 Decode rates exclude startup and prefill. The observed throughput change was
 +8.1% in this one pair; repeated timing or a general speedup is not established.

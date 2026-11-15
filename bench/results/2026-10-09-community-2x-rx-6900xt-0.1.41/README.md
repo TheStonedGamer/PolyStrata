@@ -65,19 +65,19 @@ projection.
 reorders layer-split cards by SIMDs x clock), `layer_split: auto`. The split landed at **layers 0-24 on the first card
 and 25-47 on the second in every arm** (6,176 + 4,829 expert slots).
 
-| arm | tree | environment | prompt lengths |
-| --- | --- | --- | --- |
-| `single-stock` | stock | none (one card, PCI 0f; GFXOFF default) | 4K, 32K, 128K |
-| `single-sw` | stock | `STRATA_HIP_PROMPT_F16=1 STRATA_SH_STREAM=1` | 4K, 32K, 128K |
-| `single-prs` | PRs | the production environment (as `split-prs-kc` below, without kernel-copy) | 4K, 32K, 128K |
-| `helper-stock` | stock | `STRATA_HIP_ADAPT_KERNEL_COPY=1`; the other card as expert helper (`--expert-cache-device1 auto --remote-expert-opt`, probed PCIe share 0.39) | 4K, 32K, 128K |
-| `helper-sw` | stock | the two switches + kernel-copy, helper as above | 4K, 32K, 128K |
-| `helper-prs` | PRs | the production environment + kernel-copy, helper as above | 4K, 32K, 128K |
-| `split-stock` | stock | none | 4K, 32K (128K left out: at the GFXOFF default a stock split stalled on its first 128K request in the 0.1.40.1 report, #884) |
-| `split-stock-kc` | stock | `STRATA_HIP_ADAPT_KERNEL_COPY=1` | 4K, 32K, 128K |
-| `split-sw-kc` | stock | `STRATA_HIP_PROMPT_F16=1 STRATA_SH_STREAM=1 STRATA_HIP_ADAPT_KERNEL_COPY=1` | 4K, 32K, 128K |
-| `split-prs-kc` | PRs | the three above + `STRATA_ROCBLAS_TUNING=/work/prs/tools/hip STRATA_TUNING_CACHE=~/.cache/strata STRATA_SELECT_SGEMM=1 STRATA_SELECT_SGEMM_VERBOSE=1 STRATA_IO_THREADS=128 STRATA_PREFILL_CPU_SHARE=auto` (this machine's production environment) | 4K, 32K, 128K |
-| `split-prs-kc-dec` | PRs | as `split-prs-kc`, with `--spec 3 --spec-min-p 0.7 --pipeline-windows 2` | 4K, 32K, 128K |
+| arm                | tree  | environment                                                                                                                                                                                                                                       | prompt lengths                                                                                                              |
+| ------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `single-stock`     | stock | none (one card, PCI 0f; GFXOFF default)                                                                                                                                                                                                           | 4K, 32K, 128K                                                                                                               |
+| `single-sw`        | stock | `STRATA_HIP_PROMPT_F16=1 STRATA_SH_STREAM=1`                                                                                                                                                                                                      | 4K, 32K, 128K                                                                                                               |
+| `single-prs`       | PRs   | the production environment (as `split-prs-kc` below, without kernel-copy)                                                                                                                                                                         | 4K, 32K, 128K                                                                                                               |
+| `helper-stock`     | stock | `STRATA_HIP_ADAPT_KERNEL_COPY=1`; the other card as expert helper (`--expert-cache-device1 auto --remote-expert-opt`, probed PCIe share 0.39)                                                                                                     | 4K, 32K, 128K                                                                                                               |
+| `helper-sw`        | stock | the two switches + kernel-copy, helper as above                                                                                                                                                                                                   | 4K, 32K, 128K                                                                                                               |
+| `helper-prs`       | PRs   | the production environment + kernel-copy, helper as above                                                                                                                                                                                         | 4K, 32K, 128K                                                                                                               |
+| `split-stock`      | stock | none                                                                                                                                                                                                                                              | 4K, 32K (128K left out: at the GFXOFF default a stock split stalled on its first 128K request in the 0.1.40.1 report, #884) |
+| `split-stock-kc`   | stock | `STRATA_HIP_ADAPT_KERNEL_COPY=1`                                                                                                                                                                                                                  | 4K, 32K, 128K                                                                                                               |
+| `split-sw-kc`      | stock | `STRATA_HIP_PROMPT_F16=1 STRATA_SH_STREAM=1 STRATA_HIP_ADAPT_KERNEL_COPY=1`                                                                                                                                                                       | 4K, 32K, 128K                                                                                                               |
+| `split-prs-kc`     | PRs   | the three above + `STRATA_ROCBLAS_TUNING=/work/prs/tools/hip STRATA_TUNING_CACHE=~/.cache/strata STRATA_SELECT_SGEMM=1 STRATA_SELECT_SGEMM_VERBOSE=1 STRATA_IO_THREADS=128 STRATA_PREFILL_CPU_SHARE=auto` (this machine's production environment) | 4K, 32K, 128K                                                                                                               |
+| `split-prs-kc-dec` | PRs   | as `split-prs-kc`, with `--spec 3 --spec-min-p 0.7 --pipeline-windows 2`                                                                                                                                                                          | 4K, 32K, 128K                                                                                                               |
 
 The engine's log confirms each switch (`engine.log` was kept locally; the lines are quoted in `BUILD.txt`'s folder):
 `STRATA_HIP_PROMPT_F16=1: the prompt's 16-bit GEMMs run FP16 in and out` once per card, `prefill gemm: rocBLAS tuning
@@ -112,50 +112,50 @@ stalled.
 
 ### One card (PCI 0f), GFXOFF default
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 472.9 [471.8-474.0] | 45.6 [42.5-48.7] | 8.70 [8.68-8.72] | 14.30 [13.90-14.71] |
-| stock | 32,768 | 502.1 [502.0-502.2] | 48.0 [46.6-49.4] | 65.32 [65.30-65.33] | 70.62 [70.46-70.79] |
-| stock | 128,000 | 486.3 [486.3-486.3] | 46.6 [45.3-47.9] | 263.29 [263.29-263.30] | 268.76 [268.61-268.92] |
-| switches | 4,096 | 849.9 [827.3-872.5] | 49.0 [46.2-51.8] | 4.86 [4.73-4.98] | 10.07 [9.64-10.49] |
-| switches | 32,768 | 1,102.4 [1,100.8-1,103.9] | 51.6 [49.0-54.1] | 29.77 [29.73-29.81] | 34.72 [34.43-35.01] |
-| switches | 128,000 | 1,026.9 [1,026.6-1,027.2] | 49.3 [45.6-53.0] | 124.74 [124.71-124.78] | 129.93 [129.58-130.29] |
-| PRs + ggml | 4,096 | 976.2 [958.7-993.7] | 49.0 [46.7-51.2] | 4.23 [4.15-4.31] | 9.44 [9.12-9.76] |
-| PRs + ggml | 32,768 | 1,173.6 [1,171.9-1,175.3] | 50.9 [48.8-53.0] | 27.97 [27.93-28.01] | 32.98 [32.81-33.14] |
-| PRs + ggml | 128,000 | 1,146.6 [1,146.2-1,147.0] | 49.8 [49.8-49.9] | 111.73 [111.69-111.77] | 116.83 [116.79-116.87] |
+|            | Prompt tokens |              Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ---------- | ------------: | ------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock      |         4,096 |       472.9 [471.8-474.0] | 45.6 [42.5-48.7] |       8.70 [8.68-8.72] |    14.30 [13.90-14.71] |
+| stock      |        32,768 |       502.1 [502.0-502.2] | 48.0 [46.6-49.4] |    65.32 [65.30-65.33] |    70.62 [70.46-70.79] |
+| stock      |       128,000 |       486.3 [486.3-486.3] | 46.6 [45.3-47.9] | 263.29 [263.29-263.30] | 268.76 [268.61-268.92] |
+| switches   |         4,096 |       849.9 [827.3-872.5] | 49.0 [46.2-51.8] |       4.86 [4.73-4.98] |     10.07 [9.64-10.49] |
+| switches   |        32,768 | 1,102.4 [1,100.8-1,103.9] | 51.6 [49.0-54.1] |    29.77 [29.73-29.81] |    34.72 [34.43-35.01] |
+| switches   |       128,000 | 1,026.9 [1,026.6-1,027.2] | 49.3 [45.6-53.0] | 124.74 [124.71-124.78] | 129.93 [129.58-130.29] |
+| PRs + ggml |         4,096 |       976.2 [958.7-993.7] | 49.0 [46.7-51.2] |       4.23 [4.15-4.31] |       9.44 [9.12-9.76] |
+| PRs + ggml |        32,768 | 1,173.6 [1,171.9-1,175.3] | 50.9 [48.8-53.0] |    27.97 [27.93-28.01] |    32.98 [32.81-33.14] |
+| PRs + ggml |       128,000 | 1,146.6 [1,146.2-1,147.0] | 49.8 [49.8-49.9] | 111.73 [111.69-111.77] | 116.83 [116.79-116.87] |
 
 ### One card with the other as expert helper, `STRATA_HIP_ADAPT_KERNEL_COPY=1`
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock + kernel-copy | 4,096 | 477.5 [473.7-481.2] | 67.7 [62.8-72.6] | 8.61 [8.54-8.68] | 12.38 [12.04-12.73] |
-| stock + kernel-copy | 32,768 | 503.2 [503.1-503.4] | 66.5 [66.4-66.5] | 65.16 [65.14-65.17] | 68.98 [68.97-69.00] |
-| stock + kernel-copy | 128,000 | 486.8 [486.7-486.9] | 65.2 [60.5-69.9] | 263.03 [262.97-263.09] | 266.96 [266.73-267.18] |
-| switches + kernel-copy | 4,096 | 858.6 [834.6-882.5] | 69.0 [63.8-74.2] | 4.80 [4.67-4.94] | 8.51 [8.09-8.93] |
-| switches + kernel-copy | 32,768 | 1,103.5 [1,102.4-1,104.6] | 74.9 [70.6-79.1] | 29.74 [29.71-29.77] | 33.14 [32.92-33.37] |
-| switches + kernel-copy | 128,000 | 1,027.9 [1,027.7-1,028.1] | 70.7 [70.5-70.9] | 124.61 [124.59-124.63] | 128.21 [128.20-128.22] |
-| PRs + ggml + kernel-copy | 4,096 | 986.3 [964.0-1,008.6] | 72.5 [67.5-77.5] | 4.18 [4.09-4.28] | 7.71 [7.37-8.05] |
-| PRs + ggml + kernel-copy | 32,768 | 1,172.5 [1,171.9-1,173.1] | 75.2 [70.5-79.8] | 27.99 [27.97-28.00] | 31.38 [31.16-31.61] |
-| PRs + ggml + kernel-copy | 128,000 | 1,147.2 [1,146.7-1,147.7] | 75.1 [74.9-75.3] | 111.66 [111.61-111.71] | 115.05 [115.00-115.09] |
+|                          | Prompt tokens |              Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------------------ | ------------: | ------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock + kernel-copy      |         4,096 |       477.5 [473.7-481.2] | 67.7 [62.8-72.6] |       8.61 [8.54-8.68] |    12.38 [12.04-12.73] |
+| stock + kernel-copy      |        32,768 |       503.2 [503.1-503.4] | 66.5 [66.4-66.5] |    65.16 [65.14-65.17] |    68.98 [68.97-69.00] |
+| stock + kernel-copy      |       128,000 |       486.8 [486.7-486.9] | 65.2 [60.5-69.9] | 263.03 [262.97-263.09] | 266.96 [266.73-267.18] |
+| switches + kernel-copy   |         4,096 |       858.6 [834.6-882.5] | 69.0 [63.8-74.2] |       4.80 [4.67-4.94] |       8.51 [8.09-8.93] |
+| switches + kernel-copy   |        32,768 | 1,103.5 [1,102.4-1,104.6] | 74.9 [70.6-79.1] |    29.74 [29.71-29.77] |    33.14 [32.92-33.37] |
+| switches + kernel-copy   |       128,000 | 1,027.9 [1,027.7-1,028.1] | 70.7 [70.5-70.9] | 124.61 [124.59-124.63] | 128.21 [128.20-128.22] |
+| PRs + ggml + kernel-copy |         4,096 |     986.3 [964.0-1,008.6] | 72.5 [67.5-77.5] |       4.18 [4.09-4.28] |       7.71 [7.37-8.05] |
+| PRs + ggml + kernel-copy |        32,768 | 1,172.5 [1,171.9-1,173.1] | 75.2 [70.5-79.8] |    27.99 [27.97-28.00] |    31.38 [31.16-31.61] |
+| PRs + ggml + kernel-copy |       128,000 | 1,147.2 [1,146.7-1,147.7] | 75.1 [74.9-75.3] | 111.66 [111.61-111.71] | 115.05 [115.00-115.09] |
 
 ### Layer split across both cards
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 463.9 [460.3-467.6] | 62.6 [62.4-62.7] | 8.86 [8.79-8.93] | 12.93 [12.85-13.00] |
-| stock | 32,768 | 766.8 [763.1-770.6] | 65.0 [61.8-68.3] | 42.78 [42.57-42.99] | 46.70 [46.68-46.71] |
-| stock + kernel-copy | 4,096 | 461.4 [457.1-465.7] | 61.5 [60.4-62.6] | 8.91 [8.82-8.99] | 13.04 [12.89-13.20] |
-| stock + kernel-copy | 32,768 | 767.0 [766.5-767.5] | 65.1 [62.0-68.3] | 42.77 [42.74-42.80] | 46.68 [46.52-46.84] |
-| stock + kernel-copy | 128,000 | 869.4 [868.1-870.6] | 60.8 [59.7-61.9] | 147.32 [147.11-147.54] | 151.51 [151.22-151.80] |
-| switches + kernel-copy | 4,096 | 831.9 [807.6-856.2] | 69.2 [67.8-70.6] | 4.96 [4.81-5.10] | 8.63 [8.41-8.85] |
-| switches + kernel-copy | 32,768 | 1,618.6 [1,617.4-1,619.9] | 74.6 [72.0-77.3] | 20.29 [20.27-20.30] | 23.70 [23.56-23.83] |
-| switches + kernel-copy | 128,000 | 1,822.8 [1,822.3-1,823.4] | 67.5 [66.0-68.9] | 70.31 [70.28-70.33] | 74.08 [73.98-74.19] |
-| PRs + ggml | 4,096 | 968.3 [945.6-991.1] | 64.7 [62.0-67.4] | 4.26 [4.16-4.36] | 8.20 [7.94-8.46] |
-| PRs + ggml | 32,768 | 1,714.4 [1,712.5-1,716.2] | 68.8 [68.5-69.1] | 19.15 [19.13-19.17] | 22.85 [22.85-22.86] |
-| PRs + ggml | 128,000 | 2,028.7 [2,025.5-2,032.0] | 68.3 [63.2-73.3] | 63.18 [63.08-63.28] | 66.93 [66.55-67.30] |
-| PRs + ggml, spec 3 / 0.7, pipeline-windows 2 | 4,096 | 968.2 [945.9-990.6] | 77.2 [74.6-79.8] | 4.26 [4.16-4.36] | 7.56 [7.35-7.77] |
-| PRs + ggml, spec 3 / 0.7, pipeline-windows 2 | 32,768 | 1,707.5 [1,706.4-1,708.5] | 82.3 [81.1-83.5] | 19.23 [19.22-19.24] | 22.32 [22.26-22.38] |
-| PRs + ggml, spec 3 / 0.7, pipeline-windows 2 | 128,000 | 2,040.8 [2,034.9-2,046.7] | 75.7 [73.2-78.1] | 62.81 [62.62-62.99] | 66.17 [66.10-66.24] |
+|                                              | Prompt tokens |              Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| -------------------------------------------- | ------------: | ------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock                                        |         4,096 |       463.9 [460.3-467.6] | 62.6 [62.4-62.7] |       8.86 [8.79-8.93] |    12.93 [12.85-13.00] |
+| stock                                        |        32,768 |       766.8 [763.1-770.6] | 65.0 [61.8-68.3] |    42.78 [42.57-42.99] |    46.70 [46.68-46.71] |
+| stock + kernel-copy                          |         4,096 |       461.4 [457.1-465.7] | 61.5 [60.4-62.6] |       8.91 [8.82-8.99] |    13.04 [12.89-13.20] |
+| stock + kernel-copy                          |        32,768 |       767.0 [766.5-767.5] | 65.1 [62.0-68.3] |    42.77 [42.74-42.80] |    46.68 [46.52-46.84] |
+| stock + kernel-copy                          |       128,000 |       869.4 [868.1-870.6] | 60.8 [59.7-61.9] | 147.32 [147.11-147.54] | 151.51 [151.22-151.80] |
+| switches + kernel-copy                       |         4,096 |       831.9 [807.6-856.2] | 69.2 [67.8-70.6] |       4.96 [4.81-5.10] |       8.63 [8.41-8.85] |
+| switches + kernel-copy                       |        32,768 | 1,618.6 [1,617.4-1,619.9] | 74.6 [72.0-77.3] |    20.29 [20.27-20.30] |    23.70 [23.56-23.83] |
+| switches + kernel-copy                       |       128,000 | 1,822.8 [1,822.3-1,823.4] | 67.5 [66.0-68.9] |    70.31 [70.28-70.33] |    74.08 [73.98-74.19] |
+| PRs + ggml                                   |         4,096 |       968.3 [945.6-991.1] | 64.7 [62.0-67.4] |       4.26 [4.16-4.36] |       8.20 [7.94-8.46] |
+| PRs + ggml                                   |        32,768 | 1,714.4 [1,712.5-1,716.2] | 68.8 [68.5-69.1] |    19.15 [19.13-19.17] |    22.85 [22.85-22.86] |
+| PRs + ggml                                   |       128,000 | 2,028.7 [2,025.5-2,032.0] | 68.3 [63.2-73.3] |    63.18 [63.08-63.28] |    66.93 [66.55-67.30] |
+| PRs + ggml, spec 3 / 0.7, pipeline-windows 2 |         4,096 |       968.2 [945.9-990.6] | 77.2 [74.6-79.8] |       4.26 [4.16-4.36] |       7.56 [7.35-7.77] |
+| PRs + ggml, spec 3 / 0.7, pipeline-windows 2 |        32,768 | 1,707.5 [1,706.4-1,708.5] | 82.3 [81.1-83.5] |    19.23 [19.22-19.24] |    22.32 [22.26-22.38] |
+| PRs + ggml, spec 3 / 0.7, pipeline-windows 2 |       128,000 | 2,040.8 [2,034.9-2,046.7] | 75.7 [73.2-78.1] |    62.81 [62.62-62.99] |    66.17 [66.10-66.24] |
 
 What the table shows:
 

@@ -5,6 +5,7 @@ llama.cpp CPU: the noise floor the strata-q36ref comparison is judged against).
 Per prompt: greedy tokens equal up to the answer's end (llama.cpp's first <|im_end|> in run A), the first divergence's
 top-1/top-2 margins, and the layer outputs' median and max ||a-b||/||b|| over the positions before the divergence.
 """
+
 from __future__ import annotations
 
 import sys
@@ -44,22 +45,38 @@ def main() -> int:
             same += 1
         la = np.fromfile(da / f"{tag}.{ka}.logits", dtype=np.float32).reshape(-1, 4)
         lb = np.fromfile(db / f"{tag}.{kb}.logits", dtype=np.float32).reshape(-1, 4)
-        A = np.fromfile(da / f"{tag}.{ka}.layers", dtype=np.float32).reshape(-1, N_LAYER, N_EMBD)
-        B = np.fromfile(db / f"{tag}.{kb}.layers", dtype=np.float32).reshape(-1, N_LAYER, N_EMBD)
+        A = np.fromfile(da / f"{tag}.{ka}.layers", dtype=np.float32).reshape(
+            -1, N_LAYER, N_EMBD
+        )
+        B = np.fromfile(db / f"{tag}.{kb}.layers", dtype=np.float32).reshape(
+            -1, N_LAYER, N_EMBD
+        )
         npos = min(len(A), len(B), prompt_len(da, tag) + same)
         nb = np.linalg.norm(B[:npos], axis=2)
         na = np.linalg.norm(A[:npos], axis=2)
-        err = np.where((nb > 0) & (na > 0), np.linalg.norm(A[:npos] - B[:npos], axis=2) / np.maximum(nb, 1e-30), np.nan)
+        err = np.where(
+            (nb > 0) & (na > 0),
+            np.linalg.norm(A[:npos] - B[:npos], axis=2) / np.maximum(nb, 1e-30),
+            np.nan,
+        )
         div = ""
         if same < upto:
-            div = (f"; step {same}: A {int(la[same, 0])} (margin {la[same, 1] - la[same, 3]:.3f}) vs B {int(lb[same, 0])} "
-                   f"(margin {lb[same, 1] - lb[same, 3]:.3f})")
+            div = (
+                f"; step {same}: A {int(la[same, 0])} (margin {la[same, 1] - la[same, 3]:.3f}) vs B {int(lb[same, 0])} "
+                f"(margin {lb[same, 1] - lb[same, 3]:.3f})"
+            )
         per_layer = np.nanmedian(err, axis=0)
         rows.append((same == upto, np.nanmedian(err), np.nanmax(err)))
-        print(f"{tag}: {same}/{upto} equal; layer err median {np.nanmedian(err):.4f} max {np.nanmax(err):.4f}; "
-              f"median by layer 0/10/20/30/39: " + " ".join(f"{per_layer[i]:.4f}" for i in (0, 10, 20, 30, 39)) + div)
-    print(f"answers identical: {sum(r[0] for r in rows)} of {len(rows)}; layer err median of medians "
-          f"{np.median([r[1] for r in rows]):.4f}, worst max {max(r[2] for r in rows):.4f}")
+        print(
+            f"{tag}: {same}/{upto} equal; layer err median {np.nanmedian(err):.4f} max {np.nanmax(err):.4f}; "
+            f"median by layer 0/10/20/30/39: "
+            + " ".join(f"{per_layer[i]:.4f}" for i in (0, 10, 20, 30, 39))
+            + div
+        )
+    print(
+        f"answers identical: {sum(r[0] for r in rows)} of {len(rows)}; layer err median of medians "
+        f"{np.median([r[1] for r in rows]):.4f}, worst max {max(r[2] for r in rows):.4f}"
+    )
     return 0
 
 

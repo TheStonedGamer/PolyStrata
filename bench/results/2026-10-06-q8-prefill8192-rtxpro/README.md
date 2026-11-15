@@ -12,15 +12,15 @@ configurations keep FP16 KV, MTP T4, ngram off, the same weights and pack,
 `--no-prefill-borrow`, and the same adaptation settings. No engine code was
 changed or optimization history imported into this branch.
 
-| Actual input | Starting prefill | 8192 prefill | Prefill speedup | Total request, starting -> 8192 |
-|---|---:|---:|---:|---:|
-| 32,768 tokens | 52.87 s | **7.90 s** | **6.70x** | 59.71 -> **14.85 s** |
-| 131,072 tokens | 213.18 s | **31.98 s** | **6.67x** | 220.25 -> **39.13 s** |
+| Actual input   | Starting prefill | 8192 prefill | Prefill speedup | Total request, starting -> 8192 |
+| -------------- | ---------------: | -----------: | --------------: | ------------------------------: |
+| 32,768 tokens  |          52.87 s |   **7.90 s** |       **6.70x** |            59.71 -> **14.85 s** |
+| 131,072 tokens |         213.18 s |  **31.98 s** |       **6.67x** |           220.25 -> **39.13 s** |
 
 | Actual input | Starting input tok/s | 8192 input tok/s | Starting output tok/s | 8192 output tok/s | Effective output tok/s, starting -> 8192 |
-|---|---:|---:|---:|---:|---:|
-| 32,768 | 619.8 | **4149.8** | 149.8 | 147.3 | 17.15 -> **68.98** |
-| 131,072 | 614.9 | **4098.9** | 145.1 | 143.5 | 4.65 -> **26.18** |
+| ------------ | -------------------: | ---------------: | --------------------: | ----------------: | ---------------------------------------: |
+| 32,768       |                619.8 |       **4149.8** |                 149.8 |             147.3 |                       17.15 -> **68.98** |
+| 131,072      |                614.9 |       **4098.9** |                 145.1 |             143.5 |                        4.65 -> **26.18** |
 
 Every request generated **1,024 tokens**. Total request time includes prefill
 and excludes loading. Effective throughput is output count divided by engine

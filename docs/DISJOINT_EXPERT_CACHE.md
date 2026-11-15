@@ -36,10 +36,10 @@ change (#854) for `holds`.
 
 Same binary and helper capacity, six complete JSON tasks per arm:
 
-| 32K cached request | Original | Ownership guard |
-| --- | ---: | ---: |
-| Generation | 81.5 tokens/s | 94.1 tokens/s |
-| Complete request | 12.997 s | 11.417 s |
+| 32K cached request |      Original | Ownership guard |
+| ------------------ | ------------: | --------------: |
+| Generation         | 81.5 tokens/s |   94.1 tokens/s |
+| Complete request   |      12.997 s |        11.417 s |
 
 Generation improved by 15.5%; request time fell by 12.2%.
 The tasks returned complete 100-record arrays and correct source facts.

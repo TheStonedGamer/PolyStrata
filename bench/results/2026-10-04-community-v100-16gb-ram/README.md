@@ -44,11 +44,11 @@ time are measured at the client, through llama-swap, with the model already load
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| Coder IQ1_M, V100 only | 4,096 | 0 | 256 | 3 | 1,233 (1,232–1,234) | 69.3 (67.2–77.1) | 3.35 (3.35–3.36) |
-| Coder IQ1_M, V100 only | 32,768 | 0 | 256 | 3 | 1,580 (1,580–1,581) | 68.6 (64.6–69.0) | 20.80 (20.80–20.81) |
-| Coder IQ1_M, V100 only | 128,000 | 0 | 256 | 3 | 1,394 (1,393–1,395) | 67.1 (65.5–71.6) | 92.01 (91.93–92.06) |
+| Configuration          | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ---------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| Coder IQ1_M, V100 only |                4,096 |             0 |              256 |    3 | 1,233 (1,232–1,234)           | 69.3 (67.2–77.1)              | 3.35 (3.35–3.36)              |
+| Coder IQ1_M, V100 only |               32,768 |             0 |              256 |    3 | 1,580 (1,580–1,581)           | 68.6 (64.6–69.0)              | 20.80 (20.80–20.81)           |
+| Coder IQ1_M, V100 only |              128,000 |             0 |              256 |    3 | 1,394 (1,393–1,395)           | 67.1 (65.5–71.6)              | 92.01 (91.93–92.06)           |
 
 - Total request time (client): 7.0 s, 24.5 s and 95.8 s (medians).
 - GPU expert-cache hit rate 0.997–0.999; **0.0 MB read from the model files** in every run; PCIe share 0.0 (engine log).

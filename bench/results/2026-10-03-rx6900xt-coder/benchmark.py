@@ -4,6 +4,7 @@
 Run against an already-started local server. This script does not install or start
 Strata, clear server state, or contact any host other than the configured URL.
 """
+
 import argparse
 import hashlib
 import json
@@ -25,7 +26,11 @@ ENGINE_LINE = re.compile(
 
 
 def json_request(url, payload=None, headers=None, timeout=30):
-    data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    data = (
+        None
+        if payload is None
+        else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    )
     request = urllib.request.Request(url, data=data, headers=headers or {})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
@@ -52,23 +57,34 @@ def read_log_from(path, offset):
 
 
 def request_body(content, maximum=256):
-    return {"model": "strata", "messages": [{"role": "user", "content": content}],
-            "temperature": 0, "reasoning_effort": "none", "max_tokens": maximum,
-            "stream": True, "stream_options": {"include_usage": True}}
+    return {
+        "model": "strata",
+        "messages": [{"role": "user", "content": content}],
+        "temperature": 0,
+        "reasoning_effort": "none",
+        "max_tokens": maximum,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
 
 
 def short_prompt(run_id):
-    return (f"Benchmark nonce: {run_id}. Write a complete Python module for a robust in-memory task queue. "
-            "Include typed dataclasses, validation, stable priority ordering, enqueue/dequeue/peek/remove operations, "
-            "clear exceptions, and a detailed unittest suite with edge cases. Explain behavior in docstrings and "
-            "comments. Output the complete code only; make it production-quality and detailed.")
+    return (
+        f"Benchmark nonce: {run_id}. Write a complete Python module for a robust in-memory task queue. "
+        "Include typed dataclasses, validation, stable priority ordering, enqueue/dequeue/peek/remove operations, "
+        "clear exceptions, and a detailed unittest suite with edge cases. Explain behavior in docstrings and "
+        "comments. Output the complete code only; make it production-quality and detailed."
+    )
 
 
 def sized_prompt(target_tokens, run_id, count_tokens):
     """Build a deterministic code-review prompt at the target rendered length."""
-    prefix = (f"Benchmark nonce: {run_id}. Treat this as an independent request.\n"
-              "Review this synthetic Python module and explain its behavior, edge cases, tests, and complexity.\n")
+    prefix = (
+        f"Benchmark nonce: {run_id}. Treat this as an independent request.\n"
+        "Review this synthetic Python module and explain its behavior, edge cases, tests, and complexity.\n"
+    )
     suffix = "\n\nGive a concise code review with concrete observations.\n"
+
     def build(lines):
         filler = "".join(
             f"def transform_{i:05d}(value: int, offset: int = {i}) -> int:\n"
@@ -108,27 +124,50 @@ def summarize(values):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default=DEFAULT_URL, help="Strata base URL (default: %(default)s)")
-    parser.add_argument("--cases", default=DEFAULT_CASES, help="comma-separated subset of short,4k,32k")
-    parser.add_argument("--runs", type=int, default=3, help="measured runs per case (default: %(default)s)")
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent,
-                        help="directory for raw.jsonl, summary.json, and log snippets")
-    parser.add_argument("--log", type=Path, help="optional Strata engine log to capture per-run appended lines")
-    parser.add_argument("--api-key", default="", help="API key, if the local server requires one")
+    parser.add_argument(
+        "--url", default=DEFAULT_URL, help="Strata base URL (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--cases", default=DEFAULT_CASES, help="comma-separated subset of short,4k,32k"
+    )
+    parser.add_argument(
+        "--runs",
+        type=int,
+        default=3,
+        help="measured runs per case (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path(__file__).resolve().parent,
+        help="directory for raw.jsonl, summary.json, and log snippets",
+    )
+    parser.add_argument(
+        "--log",
+        type=Path,
+        help="optional Strata engine log to capture per-run appended lines",
+    )
+    parser.add_argument(
+        "--api-key", default="", help="API key, if the local server requires one"
+    )
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be at least 1")
     cases = [name.strip().lower() for name in args.cases.split(",") if name.strip()]
     unknown = sorted(set(cases) - {"short", "4k", "32k"})
     if not cases or unknown:
-        parser.error("--cases must be a non-empty comma-separated subset of short,4k,32k")
+        parser.error(
+            "--cases must be a non-empty comma-separated subset of short,4k,32k"
+        )
     args.out.mkdir(parents=True, exist_ok=True)
     base = args.url.rstrip("/")
     headers = auth_headers(args.api_key, content_type=True)
     get_headers = auth_headers(args.api_key)
 
     initial = json_request(base + "/health", headers=get_headers)
-    (args.out / "initial-health.json").write_text(json.dumps(initial, indent=2) + "\n", encoding="utf-8")
+    (args.out / "initial-health.json").write_text(
+        json.dumps(initial, indent=2) + "\n", encoding="utf-8"
+    )
     records = []
     warmup_records = []
     raw_path = args.out / "raw.jsonl"
@@ -155,7 +194,9 @@ def main():
         finish_reason = None
         stream_error = None
         usage = None
-        request = urllib.request.Request(base + "/v1/chat/completions", data=wire, headers=headers)
+        request = urllib.request.Request(
+            base + "/v1/chat/completions", data=wire, headers=headers
+        )
         try:
             with urllib.request.urlopen(request, timeout=1800) as response:
                 for line in response:
@@ -198,17 +239,32 @@ def main():
         for line in log_lines:
             match = ENGINE_LINE.search(line)
             if match:
-                parsed_log.append({key: (float(value) if "." in value else int(value))
-                                   for key, value in match.groupdict().items()})
-        stream_timings = next((chunk["timings"] for chunk in reversed(chunks) if chunk.get("timings")), None)
+                parsed_log.append(
+                    {
+                        key: (float(value) if "." in value else int(value))
+                        for key, value in match.groupdict().items()
+                    }
+                )
+        stream_timings = next(
+            (chunk["timings"] for chunk in reversed(chunks) if chunk.get("timings")),
+            None,
+        )
         if engine:
-            fresh = max(0, (engine.get("prompt_tokens") or 0) - (engine.get("reused") or 0))
+            fresh = max(
+                0, (engine.get("prompt_tokens") or 0) - (engine.get("reused") or 0)
+            )
             engine_timings = {
-                "prompt_tokens": engine.get("prompt_tokens"), "fresh_prompt_tokens": fresh,
-                "reused_tokens": engine.get("reused"), "prompt_ms": engine.get("prompt_ms"),
-                "prefill_tok_s": (fresh / (engine["prompt_ms"] / 1000)
-                                  if engine.get("prompt_ms") else None),
-                "generated_tokens": engine.get("engine_generated"), "decode_ms": engine.get("decode_ms"),
+                "prompt_tokens": engine.get("prompt_tokens"),
+                "fresh_prompt_tokens": fresh,
+                "reused_tokens": engine.get("reused"),
+                "prompt_ms": engine.get("prompt_ms"),
+                "prefill_tok_s": (
+                    fresh / (engine["prompt_ms"] / 1000)
+                    if engine.get("prompt_ms")
+                    else None
+                ),
+                "generated_tokens": engine.get("engine_generated"),
+                "decode_ms": engine.get("decode_ms"),
                 "decode_tok_s": engine.get("decode_tok_s"),
                 "drafts_offered": engine.get("drafts_offered"),
                 "drafts_accepted": engine.get("drafts_accepted"),
@@ -216,24 +272,37 @@ def main():
         else:
             engine_timings = None
         row = {
-            "label": label, "warmup": warmup, "target_prompt_tokens": expected_prompt_tokens,
+            "label": label,
+            "warmup": warmup,
+            "target_prompt_tokens": expected_prompt_tokens,
             "request_sha256": hashlib.sha256(wire).hexdigest(),
             "request_body": payload,
-            "client_ttft_s": first_text_at, "client_total_latency_s": elapsed,
-            "finish_reason": finish_reason, "usage": usage, "engine": engine,
-            "metrics_before": metrics_before, "metrics_after": metrics,
+            "client_ttft_s": first_text_at,
+            "client_total_latency_s": elapsed,
+            "finish_reason": finish_reason,
+            "usage": usage,
+            "engine": engine,
+            "metrics_before": metrics_before,
+            "metrics_after": metrics,
             "engine_timings": stream_timings or engine_timings,
             "prefix_reused_tokens": (engine or {}).get("reused"),
-            "api_cached_tokens": ((usage or {}).get("prompt_tokens_details") or {}).get("cached_tokens"),
-            "output_text": "".join(text_parts), "reasoning_text": "".join(reasoning_parts),
-            "raw_stream_chunks": chunks, "stream_error": stream_error,
-            "metrics_error": metric_error, "engine_log_lines": log_lines[-30:],
+            "api_cached_tokens": ((usage or {}).get("prompt_tokens_details") or {}).get(
+                "cached_tokens"
+            ),
+            "output_text": "".join(text_parts),
+            "reasoning_text": "".join(reasoning_parts),
+            "raw_stream_chunks": chunks,
+            "stream_error": stream_error,
+            "metrics_error": metric_error,
+            "engine_log_lines": log_lines[-30:],
             "parsed_engine_log_timings": parsed_log,
         }
         if warmup:
             warmup_records.append(row)
             (args.out / "warmup.json").write_text(
-                json.dumps(warmup_records, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                json.dumps(warmup_records, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
         else:
             records.append(row)
             with raw_path.open("a", encoding="utf-8") as stream:
@@ -241,11 +310,23 @@ def main():
             if args.log:
                 safe_label = re.sub(r"[^A-Za-z0-9_.-]", "_", label)
                 (args.out / f"{safe_label}.log-snippet.txt").write_text(
-                    "\n".join(log_lines) + ("\n" if log_lines else ""), encoding="utf-8")
-        print(json.dumps({"run": label, "ttft_s": first_text_at, "total_s": elapsed,
-                          "prompt_tokens": (engine or {}).get("prompt_tokens"),
-                          "reused": (engine or {}).get("reused"), "engine_timings": row["engine_timings"],
-                          "error": stream_error}, ensure_ascii=False), flush=True)
+                    "\n".join(log_lines) + ("\n" if log_lines else ""), encoding="utf-8"
+                )
+        print(
+            json.dumps(
+                {
+                    "run": label,
+                    "ttft_s": first_text_at,
+                    "total_s": elapsed,
+                    "prompt_tokens": (engine or {}).get("prompt_tokens"),
+                    "reused": (engine or {}).get("reused"),
+                    "engine_timings": row["engine_timings"],
+                    "error": stream_error,
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
         if stream_error:
             raise RuntimeError(f"{label} failed: {stream_error}")
         if not text_parts:
@@ -253,10 +334,16 @@ def main():
         return row
 
     # Separate warm-up from the measured sample set.
-    perform("warmup", "Benchmark warm-up: explain in detail how a Python heap maintains priority order.",
-            maximum=256, warmup=True)
-    (args.out / "warmup.json").write_text(json.dumps(warmup_records, indent=2, ensure_ascii=False) + "\n",
-                                            encoding="utf-8")
+    perform(
+        "warmup",
+        "Benchmark warm-up: explain in detail how a Python heap maintains priority order.",
+        maximum=256,
+        warmup=True,
+    )
+    (args.out / "warmup.json").write_text(
+        json.dumps(warmup_records, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     for case in cases:
         for run in range(1, args.runs + 1):
             nonce = f"rx6900xt-coder-{case}-trial-{run}"
@@ -265,21 +352,32 @@ def main():
                 label = f"short-run-{run}"
             else:
                 target = 4096 if case == "4k" else 32768
+
                 def count_tokens(text):
-                    result = json_request(base + "/v1/messages/count_tokens",
-                                          {"model": "strata", "messages": [{"role": "user", "content": text}]},
-                                          headers=headers, timeout=180)
+                    result = json_request(
+                        base + "/v1/messages/count_tokens",
+                        {
+                            "model": "strata",
+                            "messages": [{"role": "user", "content": text}],
+                        },
+                        headers=headers,
+                        timeout=180,
+                    )
                     return int(result["input_tokens"])
+
                 content, maximum = sized_prompt(target, nonce, count_tokens), 256
                 expected_tokens = count_tokens(content)
                 label = f"{case}-run-{run}"
             if case == "short":
                 expected_tokens = None
-            perform(label, content, maximum=maximum, expected_prompt_tokens=expected_tokens)
+            perform(
+                label, content, maximum=maximum, expected_prompt_tokens=expected_tokens
+            )
 
     grouped = {}
     for case in cases:
         subset = [row for row in records if row["label"].startswith(case + "-")]
+
         def metric(row, key):
             engine = row.get("engine") or {}
             if key == "prompt_tok_s":
@@ -291,26 +389,47 @@ def main():
                 ms = engine.get("decode_ms")
                 return n / (ms / 1000) if ms else None
             return row.get(key)
+
         grouped[case] = {
             "runs": len(subset),
-            "prompt_tokens": summarize([(r.get("engine") or {}).get("prompt_tokens") for r in subset]),
-            "prefix_reused_tokens": summarize([r.get("prefix_reused_tokens") for r in subset]),
-            "completion_tokens": summarize([(r.get("usage") or {}).get("completion_tokens") for r in subset]),
+            "prompt_tokens": summarize(
+                [(r.get("engine") or {}).get("prompt_tokens") for r in subset]
+            ),
+            "prefix_reused_tokens": summarize(
+                [r.get("prefix_reused_tokens") for r in subset]
+            ),
+            "completion_tokens": summarize(
+                [(r.get("usage") or {}).get("completion_tokens") for r in subset]
+            ),
             "client_ttft_s": summarize([metric(r, "client_ttft_s") for r in subset]),
-            "client_total_latency_s": summarize([metric(r, "client_total_latency_s") for r in subset]),
+            "client_total_latency_s": summarize(
+                [metric(r, "client_total_latency_s") for r in subset]
+            ),
             "prompt_tok_s": summarize([metric(r, "prompt_tok_s") for r in subset]),
             "decode_tok_s": summarize([metric(r, "decode_tok_s") for r in subset]),
             "finish_reasons": [r.get("finish_reason") for r in subset],
         }
-    summary = {"url": base, "cases": cases, "runs_per_case": args.runs,
-               "request_settings": {"max_tokens": 256, "temperature": 0, "reasoning_effort": "none",
-                                    "stream": True, "warmup_excluded": True},
-               "cache_note": "No server cache-clear API is used. Every measured prompt starts with a unique nonce; "
-                             "actual prefix reuse is taken from before/after engine history and API usage. The target "
-                             "size uses /v1/messages/count_tokens; completion usage is also retained for the actual "
-                             "OpenAI request.",
-               "case_results": grouped, "raw_jsonl": str(raw_path)}
-    (args.out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    summary = {
+        "url": base,
+        "cases": cases,
+        "runs_per_case": args.runs,
+        "request_settings": {
+            "max_tokens": 256,
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "stream": True,
+            "warmup_excluded": True,
+        },
+        "cache_note": "No server cache-clear API is used. Every measured prompt starts with a unique nonce; "
+        "actual prefix reuse is taken from before/after engine history and API usage. The target "
+        "size uses /v1/messages/count_tokens; completion usage is also retained for the actual "
+        "OpenAI request.",
+        "case_results": grouped,
+        "raw_jsonl": str(raw_path),
+    }
+    (args.out / "summary.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 

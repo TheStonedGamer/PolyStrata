@@ -72,11 +72,11 @@ arch defaults (`arch_default_env("gfx1103")` stays empty, checked by `arch_defau
 greedy tokens, 3 of 3 pairs), with the greedy token ids unchanged. They are the gfx1151 table less
 `STRATA_HCD_EXACT` (which needs hipBLASLt solutions 1176 / 1177; the gfx1103 table picks others).
 
-| Switch | What it does |
-|---|---|
-| `STRATA_GDN_HEAD`, `STRATA_GDN_PP=2`, `STRATA_GDN_CONVL2`, `STRATA_GDN_NOY`, `STRATA_CVEC_FUSE` | the prompt's gated-delta-net recurrence and the steered layer's fused write |
-| `STRATA_PF_PAD` | padded GEMM row strides (acts with `STRATA_PF_GEMM`; inert without it) |
-| `STRATA_Q8_PACKED`, `STRATA_Q6_PACKED`, `STRATA_MMVF_ROWS`, `STRATA_ATTN_LANECELL` | decode layouts and kernels (packed Q8_0 / Q6_K weights, 4-row BF16 GEMV, one-cell-per-thread attention scores) |
+| Switch                                                                                                                        | What it does                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STRATA_GDN_HEAD`, `STRATA_GDN_PP=2`, `STRATA_GDN_CONVL2`, `STRATA_GDN_NOY`, `STRATA_CVEC_FUSE`                               | the prompt's gated-delta-net recurrence and the steered layer's fused write                                                                                                                           |
+| `STRATA_PF_PAD`                                                                                                               | padded GEMM row strides (acts with `STRATA_PF_GEMM`; inert without it)                                                                                                                                |
+| `STRATA_Q8_PACKED`, `STRATA_Q6_PACKED`, `STRATA_MMVF_ROWS`, `STRATA_ATTN_LANECELL`                                            | decode layouts and kernels (packed Q8_0 / Q6_K weights, 4-row BF16 GEMV, one-cell-per-thread attention scores)                                                                                        |
 | `STRATA_EXPERT_V2`, `STRATA_TSUM`, `STRATA_LFUSE`, `STRATA_GDN_SPLIT`, `STRATA_QFUSE`, `STRATA_PLE_BATCH`, `STRATA_SH_STREAM` | grouped decode experts, butterfly warp sums, fewer launches, the GDN step over four blocks per head, producer-written activation images, batched PLE projections, the shared expert on its own stream |
 
 ## 5. Opt-in switches (they change bits)
@@ -106,12 +106,12 @@ results folder.
 bench/bench_vs_llama.py, 256 tokens out, temperature 0 and 0.7, interleaved; each cell one round (medians need
 more rounds - treat these as one-machine samples):
 
-| arm | cell | prompt tok/s | decode tok/s | TTFT s |
-| --- | --- | ---: | ---: | ---: |
-| plain (no table, no opt-ins) | 4K | 90 | 13.1 | 44.9 |
-| plain (no table, no opt-ins) | 32K | 90 | 13.1 | 351 |
-| table + all opt-ins | 4K | 277 | 13.9 | 14.6 |
-| table + WMMA set | 32K | 272 | 14.3 | 118 |
+| arm                          | cell | prompt tok/s | decode tok/s | TTFT s |
+| ---------------------------- | ---- | -----------: | -----------: | -----: |
+| plain (no table, no opt-ins) | 4K   |           90 |         13.1 |   44.9 |
+| plain (no table, no opt-ins) | 32K  |           90 |         13.1 |    351 |
+| table + all opt-ins          | 4K   |          277 |         13.9 |   14.6 |
+| table + WMMA set             | 32K  |          272 |         14.3 |    118 |
 
 A context ladder on the shipping configuration (131K context, `--spec 2 --lookup-chain 4`) with fresh prompts from
 this checkout's own documentation, 128 greedy tokens each: prefill holds ~310 tok/s to 32K (276.7 at 4K, 314.3 /

@@ -13,10 +13,7 @@
     "serving": 1,
     "requested": 1
   },
-  "dialects": [
-    "/v1/chat/completions",
-    "/v1/messages"
-  ],
+  "dialects": ["/v1/chat/completions", "/v1/messages"],
   "vision": {
     "enabled": true,
     "available": true,

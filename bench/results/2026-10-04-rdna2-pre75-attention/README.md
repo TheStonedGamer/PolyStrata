@@ -15,9 +15,9 @@ without that switch.
   5600X, 128 GB DDR4-3200.
 - Ubuntu 26.04, kernel 7.0.0-38-generic, ROCm 10.0.0 (HIP 7.15.26333, rocBLAS 5.6).
 - Engine: `origin/main` at `6f32ec0` (0.1.39) with this change (`a649e42`), `-DSTRATA_ENABLE_HIP=ON
-  -DCMAKE_HIP_ARCHITECTURES=gfx1030 -DSTRATA_PREFILL_MMQ=ON` (as setup builds it).
+-DCMAKE_HIP_ARCHITECTURES=gfx1030 -DSTRATA_PREFILL_MMQ=ON` (as setup builds it).
 - Model: Qwen3.8-Flash-Next GSQ-RCO IQ3_S (2 shards, `--native`), MTP draft layer on, `--kv int8 --kv-resident 32768
-  --max-context 131072 --expert-cache auto`; [strata-1gpu.json](strata-1gpu.json) (`/m` the model directory, `/work`
+--max-context 131072 --expert-cache auto`; [strata-1gpu.json](strata-1gpu.json) (`/m` the model directory, `/work`
   the build). Not one of setup's models.
 
 ## Why: the score loop on gfx1030
@@ -25,14 +25,14 @@ without that switch.
 Compiler output for the INT8-KV kernels (`-Rpass-analysis=kernel-resource-usage` for registers and occupancy; the
 assembly for the instruction counts):
 
-| kernel | VGPRs | waves / SIMD | `ds_bpermute` per warp and 8 cells (score loop) |
-| --- | ---: | ---: | ---: |
-| default | 40 | 16 | 480 |
-| pre75, NC 1 | 101 | 9 | 128 |
-| pre75, NC 2 (CUDA's value) | 142 | 7 | 128 |
-| pre75, NC 4 | 149 | 6 | 128 |
-| pre75, NC 8 | 144 | 7 | 128 |
-| **pre75, NC 8 + DPP (this change)** | 148 | 6 | **0** |
+| kernel                              | VGPRs | waves / SIMD | `ds_bpermute` per warp and 8 cells (score loop) |
+| ----------------------------------- | ----: | -----------: | ----------------------------------------------: |
+| default                             |    40 |           16 |                                             480 |
+| pre75, NC 1                         |   101 |            9 |                                             128 |
+| pre75, NC 2 (CUDA's value)          |   142 |            7 |                                             128 |
+| pre75, NC 4                         |   149 |            6 |                                             128 |
+| pre75, NC 8                         |   144 |            7 |                                             128 |
+| **pre75, NC 8 + DPP (this change)** |   148 |            6 |                                           **0** |
 
 LDS per block is 15.5 KB and does not limit occupancy. The DPP variant's kernel has 103 LDS instructions where the NC 8
 variant has 257 (static counts); its 154 `ds_bpermute` are gone. ROCm 10.0's hipcc does not turn an xor shuffle into
@@ -46,11 +46,11 @@ Cold server per run; three chats whose first message is 9,427 / 34,659 / 105,811
 sources, read by the batched prompt path; the server's own line `strata serve: prompt N tokens = 0 reused + N read in T
 ms`. One run per arm (the two are the exactness runs below):
 
-| prompt tokens | default kernel (`STRATA_ATTN_PRE75=0`) | this change | gain | read time |
-| ---: | ---: | ---: | ---: | ---: |
-| 9,427 | 440.7 tok/s | 459.1 tok/s | +4.2% | 21.4 s -> 20.5 s |
-| 34,659 | 466.9 tok/s | 493.6 tok/s | +5.7% | 74.2 s -> 70.2 s |
-| 105,811 | 460.4 tok/s | 488.3 tok/s | +6.1% | 229.8 s -> 216.7 s |
+| prompt tokens | default kernel (`STRATA_ATTN_PRE75=0`) | this change |  gain |          read time |
+| ------------: | -------------------------------------: | ----------: | ----: | -----------------: |
+|         9,427 |                            440.7 tok/s | 459.1 tok/s | +4.2% |   21.4 s -> 20.5 s |
+|        34,659 |                            466.9 tok/s | 493.6 tok/s | +5.7% |   74.2 s -> 70.2 s |
+|       105,811 |                            460.4 tok/s | 488.3 tok/s | +6.1% | 229.8 s -> 216.7 s |
 
 Attention is a small share of the prompt on this card while the 16-bit GEMMs run rocBLAS's slow fallback kernels (#835
 changes that); the gain grows with the prompt because the attention's share does.
@@ -63,13 +63,13 @@ tell apart. These runs are a test build of `6f32ec0` + #835 with the variants se
 chats, cold server per run, one run per row except NC 2 (two runs, 778.9 / 981.1 / 998.0 and 779.0 / 981.6 / 996.9 tok/s,
 within 0.2%):
 
-| attention kernel | 9,427 | 34,659 | 105,811 |
-| --- | ---: | ---: | ---: |
-| default | 746 | 917 | 928 |
-| pre75, NC 1 | 763 (+2.3%) | 950 (+3.6%) | 960 (+3.4%) |
-| pre75, NC 2 | 779 (+4.4%) | 982 (+7.0%) | 997 (+7.5%) |
-| pre75, NC 4 | 787 (+5.5%) | 997 (+8.7%) | 1,008 (+8.6%) |
-| pre75, NC 8 | 792 (+6.2%) | 1,006 (+9.7%) | 1,025 (+10.5%) |
+| attention kernel      |           9,427 |             34,659 |            105,811 |
+| --------------------- | --------------: | -----------------: | -----------------: |
+| default               |             746 |                917 |                928 |
+| pre75, NC 1           |     763 (+2.3%) |        950 (+3.6%) |        960 (+3.4%) |
+| pre75, NC 2           |     779 (+4.4%) |        982 (+7.0%) |        997 (+7.5%) |
+| pre75, NC 4           |     787 (+5.5%) |        997 (+8.7%) |      1,008 (+8.6%) |
+| pre75, NC 8           |     792 (+6.2%) |      1,006 (+9.7%) |     1,025 (+10.5%) |
 | **pre75, NC 8 + DPP** | **801 (+7.4%)** | **1,022 (+11.4%)** | **1,041 (+12.2%)** |
 
 Every step up in NC was faster although occupancy went down from NC 1 (9 to 6-7 waves per SIMD): on this card the q reads
@@ -95,12 +95,12 @@ The verify window runs the same attention kernel over its few rows. Measured on 
 greedy, 256-token cap (the answers stopped at 128-145 tokens) to a 2,267-token prompt and three of 3,906-4,919 tokens,
 `STRATA_DECODE_TIMING=1`, two rounds alternating the arms with a fresh server each:
 
-| prompt tokens | default kernel, ms / window (round 1 / 2) | this change | difference |
-| ---: | ---: | ---: | ---: |
-| 2,267 | 56.00 / 56.08 | 55.68 / 55.63 | -0.4 ms (-0.7%) |
-| 4,380 | 42.14 / 42.19 | 41.88 / 41.89 | -0.3 ms (-0.7%) |
-| 4,919 | 42.61 / 42.39 | 42.03 / 41.95 | -0.5 ms (-1.2%) |
-| 3,906 | 44.17 / 44.21 | 43.59 / 43.67 | -0.6 ms (-1.3%) |
+| prompt tokens | default kernel, ms / window (round 1 / 2) |   this change |      difference |
+| ------------: | ----------------------------------------: | ------------: | --------------: |
+|         2,267 |                             56.00 / 56.08 | 55.68 / 55.63 | -0.4 ms (-0.7%) |
+|         4,380 |                             42.14 / 42.19 | 41.88 / 41.89 | -0.3 ms (-0.7%) |
+|         4,919 |                             42.61 / 42.39 | 42.03 / 41.95 | -0.5 ms (-1.2%) |
+|         3,906 |                             44.17 / 44.21 | 43.59 / 43.67 | -0.6 ms (-1.3%) |
 
 The window is 0.3-0.6 ms shorter with this change in both rounds, where the two rounds of one arm differ by at most
 0.2 ms; decode 43-53 tok/s against 43-56. The greedy answers took the same number of verify windows in 7 of the 8

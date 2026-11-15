@@ -1,6 +1,7 @@
 # Community benchmark on 4x Tesla P100 16 GB (Pascal, sm_60)
 
 Measured on 2026-10-06 by apollo-mg. This is the experimental CUDA 12 engine on Pascal, which docs/OLDER_GPUS.md lists as "not measured" for the P100.
+
 - **Model and setup:** the installer's configuration for the GSQ-RCO IQ3_XXS model across all four cards.
 - **What was measured:** short, ~4.4K and ~36.4K token prompts.
 - **Main limitation:** a single machine with the GPU clocks pinned at 1063 MHz, and the engine built with CUDA 12.4, not the 12.8 / 12.9 you test with.
@@ -65,12 +66,12 @@ engine args (from strata-iq3_xxs.json):
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| reasoning-v1 (short) | 301-307 | 0 | 256 | 6 | 94.0 (92.9-94.7) | 33.5 (32.0-35.3) | 3.30 (3.27-3.34) |
-| code-v1 (short) | 239-242 | 0 | 256 | 3 | 86.1 (86.0-88.9) | 32.6 (32.2-33.2) | 2.83 (2.75-2.86) |
-| Strata docs, ~4.4K | 4441 | 0 | 256 | 3 | 239.4 (222.3-240.8) | 29.0 (27.5-29.4) | 18.63 (18.52-20.07) |
-| Strata docs, ~36.4K | 36356-36359 | 0 | 233-256 | 3 | 593.5 (583.5-594.9) | 28.0 (27.6-29.4) | 61.59 (61.38-62.58) |
+| Configuration        | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| -------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| reasoning-v1 (short) |              301-307 |             0 |              256 |    6 | 94.0 (92.9-94.7)              | 33.5 (32.0-35.3)              | 3.30 (3.27-3.34)              |
+| code-v1 (short)      |              239-242 |             0 |              256 |    3 | 86.1 (86.0-88.9)              | 32.6 (32.2-33.2)              | 2.83 (2.75-2.86)              |
+| Strata docs, ~4.4K   |                 4441 |             0 |              256 |    3 | 239.4 (222.3-240.8)           | 29.0 (27.5-29.4)              | 18.63 (18.52-20.07)           |
+| Strata docs, ~36.4K  |          36356-36359 |             0 |          233-256 |    3 | 593.5 (583.5-594.9)           | 28.0 (27.6-29.4)              | 61.59 (61.38-62.58)           |
 
 - **MTP drafts accepted / drafted:**
   - short reasoning 167-174 / 215-240;

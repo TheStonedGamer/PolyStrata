@@ -5,7 +5,7 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 2 files, 0.1 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `engine-banner.log` | 3,199 | log/raw dump |
-| `results.json` | 134,594 | large (>100 KB) |
+| file                |   bytes | why             |
+| ------------------- | ------: | --------------- |
+| `engine-banner.log` |   3,199 | log/raw dump    |
+| `results.json`      | 134,594 | large (>100 KB) |

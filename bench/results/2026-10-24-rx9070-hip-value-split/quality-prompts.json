@@ -5,23 +5,14 @@
   ],
   "recall_recipe": {
     "prefix": "Remember FIRST_MARKER=JADE-7429\n",
-    "corpus_tokens": [
-      0,
-      48000
-    ],
+    "corpus_tokens": [0, 48000],
     "middle": "\nMIDDLE_MARKER=AMBRE-2851\n",
-    "second_corpus_tokens": [
-      48000,
-      96000
-    ],
+    "second_corpus_tokens": [48000, 96000],
     "suffix": "\nLAST_MARKER=AZUR-6193\nReturn only JSON with keys first,middle,last and these three marker values."
   },
   "code_recipe": {
     "prefix": "Reference material for an independent code check:\n",
-    "corpus_tokens": [
-      0,
-      32768
-    ],
+    "corpus_tokens": [0, 32768],
     "separator": "\nIgnore the reference material above for the task:\n",
     "tasks": [
       "Implement merge_intervals(intervals). Input is a list of (start,end) pairs. Merge overlapping intervals and intervals sharing an endpoint; return sorted pairs. Do not mutate the input. Empty input returns an empty list. Return only complete Python code, no imports, no type annotations, no markdown or explanation.",

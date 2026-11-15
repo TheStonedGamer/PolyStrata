@@ -4,6 +4,7 @@ requirements file, and an existing install left as it is.  Mocked network - noth
 
     python -m unittest tools.test_setup_pins
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -53,10 +54,14 @@ def quiet(fn, *args, **kw):
 class HuggingFacePins(unittest.TestCase):
     def test_every_model_url_is_pinned(self):
         for name, fam in setup.FAMILIES.items():
-            if fam.get("ready"):                       # ready-made packs: pinned per file (test_ready_packs_pinned)
+            if fam.get(
+                "ready"
+            ):  # ready-made packs: pinned per file (test_ready_packs_pinned)
                 continue
             for key in ("hf", "mmproj_hf"):
-                if key == "mmproj_hf" and "mmproj" not in fam:   # GLM 5.3 Flash: no image encoder
+                if (
+                    key == "mmproj_hf" and "mmproj" not in fam
+                ):  # GLM 5.3 Flash: no image encoder
                     continue
                 with self.subTest(family=name, key=key):
                     self.assertRegex(fam[key], SHA)
@@ -79,13 +84,19 @@ class HuggingFacePins(unittest.TestCase):
             p = setup.ready_paths(m, setup.Path("M"))
             self.assertEqual(sorted(p), ["dense", "embd", "pack", "ple"])
             self.assertEqual(p["pack"].name, "pack")
-            self.assertIn("experts.bin", t["files"] and [x.split("/")[-1] for x in t["files"]])
+            self.assertIn(
+                "experts.bin", t["files"] and [x.split("/")[-1] for x in t["files"]]
+            )
 
     def test_unpinned(self):
         url = setup.FAMILIES["swift"]["hf"] + "x.gguf"
-        self.assertEqual(setup.hf_unpinned(url),
-                         "https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/main/x.gguf")
-        self.assertEqual(setup.hf_unpinned("https://example.com/a/b"), "https://example.com/a/b")
+        self.assertEqual(
+            setup.hf_unpinned(url),
+            "https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/main/x.gguf",
+        )
+        self.assertEqual(
+            setup.hf_unpinned("https://example.com/a/b"), "https://example.com/a/b"
+        )
 
     def test_a_gone_revision_downloads_the_current_file(self):
         seen = []
@@ -97,10 +108,15 @@ class HuggingFacePins(unittest.TestCase):
             return Response(b"model bytes", status=200)
 
         # the pinned Hugging Face path itself (setup's --source huggingface; auto may pick ModelScope)
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(setup.urllib.request, "urlopen", urlopen), \
-                mock.patch.dict(setup.os.environ, {"STRATA_SOURCE": "huggingface"}):
+        with (
+            tempfile.TemporaryDirectory() as d,
+            mock.patch.object(setup.urllib.request, "urlopen", urlopen),
+            mock.patch.dict(setup.os.environ, {"STRATA_SOURCE": "huggingface"}),
+        ):
             dst = Path(d) / "m.gguf"
-            _, out = quiet(setup.download, setup.FAMILIES["qwen"]["mmproj_hf"] + "m.gguf", dst)
+            _, out = quiet(
+                setup.download, setup.FAMILIES["qwen"]["mmproj_hf"] + "m.gguf", dst
+            )
             self.assertEqual(dst.read_bytes(), b"model bytes")
         self.assertIn("not at the pinned revision any more", out)
         self.assertEqual([m for m, _ in seen], ["HEAD", "HEAD", "GET"])
@@ -115,10 +131,15 @@ class HuggingFacePins(unittest.TestCase):
             seen.append((req.get_method(), req.headers.get("Range")))
             if req.get_method() == "HEAD":
                 return Response(b"model bytes")
-            raise urllib.error.HTTPError(req.full_url, 416, "Range Not Satisfiable", {}, None)
+            raise urllib.error.HTTPError(
+                req.full_url, 416, "Range Not Satisfiable", {}, None
+            )
 
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(setup.urllib.request, "urlopen", urlopen), \
-                mock.patch.object(setup.time, "sleep", lambda s: None):
+        with (
+            tempfile.TemporaryDirectory() as d,
+            mock.patch.object(setup.urllib.request, "urlopen", urlopen),
+            mock.patch.object(setup.time, "sleep", lambda s: None),
+        ):
             dst = Path(d) / "m.gguf"
             dst.with_name("m.gguf.part").write_bytes(b"model bytes")
             quiet(setup.download, "https://example.com/m.gguf", dst)
@@ -128,6 +149,7 @@ class HuggingFacePins(unittest.TestCase):
 
     def test_mtp_fetch_is_pinned_and_falls_back(self):
         import mtp_fetch
+
         self.assertRegex(mtp_fetch.REPO, SHA)
         self.assertIn(mtp_fetch.REVISION, mtp_fetch.REPO)
         pinned = mtp_fetch.REPO
@@ -136,9 +158,14 @@ class HuggingFacePins(unittest.TestCase):
             raise not_found(req.full_url)
 
         try:
-            with mock.patch.object(mtp_fetch.urllib.request, "urlopen", urlopen), \
-                    contextlib.redirect_stderr(io.StringIO()) as err:
-                self.assertEqual(mtp_fetch.resolve_repo(), "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/main/")
+            with (
+                mock.patch.object(mtp_fetch.urllib.request, "urlopen", urlopen),
+                contextlib.redirect_stderr(io.StringIO()) as err,
+            ):
+                self.assertEqual(
+                    mtp_fetch.resolve_repo(),
+                    "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/main/",
+                )
             self.assertIn("pinned revision", err.getvalue())
         finally:
             mtp_fetch.REPO = pinned
@@ -148,25 +175,47 @@ class HuggingFacePins(unittest.TestCase):
         repo = "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
         with mock.patch.dict(setup.os.environ, {}, clear=False):
             setup.os.environ.pop("HF_ENDPOINT", None)
-            self.assertEqual(setup.hf(repo), f"https://huggingface.co/{repo}/resolve/{setup.HF_REVISIONS[repo]}/")
-            for value in ("https://hf-mirror.com", "https://hf-mirror.com/", " https://hf-mirror.com/ "):
+            self.assertEqual(
+                setup.hf(repo),
+                f"https://huggingface.co/{repo}/resolve/{setup.HF_REVISIONS[repo]}/",
+            )
+            for value in (
+                "https://hf-mirror.com",
+                "https://hf-mirror.com/",
+                " https://hf-mirror.com/ ",
+            ):
                 setup.os.environ["HF_ENDPOINT"] = value
                 url = setup.hf(repo)
-                self.assertEqual(url, f"https://hf-mirror.com/{repo}/resolve/{setup.HF_REVISIONS[repo]}/")
+                self.assertEqual(
+                    url,
+                    f"https://hf-mirror.com/{repo}/resolve/{setup.HF_REVISIONS[repo]}/",
+                )
                 self.assertRegex(url, SHA)
-                self.assertEqual(setup.hf_unpinned(url + "x.gguf"), f"https://hf-mirror.com/{repo}/resolve/main/x.gguf")
+                self.assertEqual(
+                    setup.hf_unpinned(url + "x.gguf"),
+                    f"https://hf-mirror.com/{repo}/resolve/main/x.gguf",
+                )
             setup.os.environ["HF_ENDPOINT"] = ""
             self.assertEqual(setup.hf_endpoint(), "https://huggingface.co")
 
     def test_mtp_fetch_honours_hf_endpoint(self):
         import importlib
         import mtp_fetch
+
         try:
-            with mock.patch.dict(mtp_fetch.os.environ, {"HF_ENDPOINT": "https://hf-mirror.com/"}):
+            with mock.patch.dict(
+                mtp_fetch.os.environ, {"HF_ENDPOINT": "https://hf-mirror.com/"}
+            ):
                 importlib.reload(mtp_fetch)
-                self.assertTrue(mtp_fetch.REPO.startswith("https://hf-mirror.com/Qwen/Qwen3.8-Flash-Next/resolve/"))
+                self.assertTrue(
+                    mtp_fetch.REPO.startswith(
+                        "https://hf-mirror.com/Qwen/Qwen3.8-Flash-Next/resolve/"
+                    )
+                )
                 self.assertRegex(mtp_fetch.REPO, SHA)
-                self.assertTrue(mtp_fetch.pinned())                 # the tensors' SHA-256 checks still apply
+                self.assertTrue(
+                    mtp_fetch.pinned()
+                )  # the tensors' SHA-256 checks still apply
         finally:
             importlib.reload(mtp_fetch)
         self.assertTrue(mtp_fetch.REPO.startswith("https://huggingface.co/"))
@@ -174,14 +223,21 @@ class HuggingFacePins(unittest.TestCase):
     def test_step5_names_the_folder(self):
         # #495: where setup expects the model files, and how to give it files downloaded by hand
         from test_setup_golden import PROFILES, install
+
         ram, found = PROFILES["96GB-1x16GB"]
-        with mock.patch.dict(setup.os.environ, {"HF_ENDPOINT": "https://hf-mirror.com"}):
-            code, out, cfg, _ = install(ram, found, ["--family", "qwen", "--model", "IQ3_XXS", "--no-start"])
+        with mock.patch.dict(
+            setup.os.environ, {"HF_ENDPOINT": "https://hf-mirror.com"}
+        ):
+            code, out, cfg, _ = install(
+                ram, found, ["--family", "qwen", "--model", "IQ3_XXS", "--no-start"]
+            )
         self.assertEqual(code, 0)
         text = out.replace("\\", "/")
         self.assertRegex(text, r"The model files go in .*/models/IQ3_XXS")
-        self.assertIn("put them here with their original names (Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-                      text)
+        self.assertIn(
+            "put them here with their original names (Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+            text,
+        )
         self.assertIn("--gguf-dir", text)
         self.assertIn("Downloading from https://hf-mirror.com (HF_ENDPOINT)", text)
 
@@ -191,8 +247,10 @@ class Engine(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "engine").mkdir()
-        self.patches = [mock.patch.object(setup, "ROOT", self.root),
-                        mock.patch.object(setup, "source_version", lambda: "0.1.31")]
+        self.patches = [
+            mock.patch.object(setup, "ROOT", self.root),
+            mock.patch.object(setup, "source_version", lambda: "0.1.31"),
+        ]
         for p in self.patches:
             p.start()
 
@@ -207,8 +265,14 @@ class Engine(unittest.TestCase):
             if wrote is not None:
                 wrote.append(Path(dst))
             with zipfile.ZipFile(dst, "w") as z:
-                z.writestr("BUILD.json", json.dumps({"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [89]}))
+                z.writestr(
+                    "BUILD.json",
+                    json.dumps(
+                        {"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [89]}
+                    ),
+                )
                 z.writestr(setup.EXE, b"engine")
+
         return download
 
     def fake_digest(self, wrote):
@@ -219,9 +283,11 @@ class Engine(unittest.TestCase):
         tests are about WHICH release and WHICH asset are chosen, not about the bytes; what happens when
         the hash is wrong has its own file (tools/test_setup_engine_hash.py).
         """
+
         def digest(asset, base):
             data = Path(wrote[-1]).read_bytes()
             return len(data), hashlib.sha256(data).hexdigest()
+
         return digest
 
     def run_get(self, published):
@@ -233,16 +299,28 @@ class Engine(unittest.TestCase):
                 raise not_found(req.full_url)
             return Response()
 
-        with mock.patch.object(setup.urllib.request, "urlopen", urlopen), \
-                mock.patch.object(setup, "download", self.fake_download(got, wrote)), \
-                mock.patch.object(setup, "engine_digest", self.fake_digest(wrote)):
-            eng, out = quiet(setup.get_prebuilt, setup.PREBUILT_URL, {"arch": 89}, "gpu")
+        with (
+            mock.patch.object(setup.urllib.request, "urlopen", urlopen),
+            mock.patch.object(setup, "download", self.fake_download(got, wrote)),
+            mock.patch.object(setup, "engine_digest", self.fake_digest(wrote)),
+        ):
+            eng, out = quiet(
+                setup.get_prebuilt, setup.PREBUILT_URL, {"arch": 89}, "gpu"
+            )
         return eng, out, heads, got
 
     def test_bases(self):
-        self.assertEqual(setup.prebuilt_bases(setup.PREBUILT_URL),
-                         ["https://github.com/Niko1221/Strata/releases/download/v0.1.31/", setup.PREBUILT_URL])
-        self.assertEqual(setup.prebuilt_bases("https://mirror.example/x"), ["https://mirror.example/x/"])
+        self.assertEqual(
+            setup.prebuilt_bases(setup.PREBUILT_URL),
+            [
+                "https://github.com/Niko1221/Strata/releases/download/v0.1.31/",
+                setup.PREBUILT_URL,
+            ],
+        )
+        self.assertEqual(
+            setup.prebuilt_bases("https://mirror.example/x"),
+            ["https://mirror.example/x/"],
+        )
 
     def test_the_checkout_s_release_first(self):
         tag = "https://github.com/Niko1221/Strata/releases/download/v0.1.31/"
@@ -260,8 +338,10 @@ class Engine(unittest.TestCase):
     def test_a_refused_archive_is_not_kept(self):
         """PR #324: a refused archive (too old, or no code for the GPU) kept its zip and .done mark, and every later
         run reused it ("already downloaded") instead of the published one."""
-        for meta in ({"version": "0.1.0", "archs": [89]},
-                     {"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [120]}):
+        for meta in (
+            {"version": "0.1.0", "archs": [89]},
+            {"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [120]},
+        ):
             with self.subTest(meta=meta):
                 wrote = []
 
@@ -272,10 +352,18 @@ class Engine(unittest.TestCase):
                         z.writestr(setup.EXE, b"engine")
                     setup.mark(dst)
 
-                with mock.patch.object(setup.urllib.request, "urlopen", lambda req, timeout=None: Response()), \
-                        mock.patch.object(setup, "download", download), \
-                        mock.patch.object(setup, "engine_digest", self.fake_digest(wrote)):
-                    eng, _ = quiet(setup.get_prebuilt, setup.PREBUILT_URL, {"arch": 89}, "gpu")
+                with (
+                    mock.patch.object(
+                        setup.urllib.request,
+                        "urlopen",
+                        lambda req, timeout=None: Response(),
+                    ),
+                    mock.patch.object(setup, "download", download),
+                    mock.patch.object(setup, "engine_digest", self.fake_digest(wrote)),
+                ):
+                    eng, _ = quiet(
+                        setup.get_prebuilt, setup.PREBUILT_URL, {"arch": 89}, "gpu"
+                    )
                 self.assertIsNone(eng)
                 z = self.root / "engine" / setup.PREBUILT_ASSET
                 self.assertFalse(z.exists())
@@ -284,28 +372,38 @@ class Engine(unittest.TestCase):
     def test_an_archive_that_does_not_unpack_is_not_kept(self):
         """#397, for an archive that does not unpack (not a zip, or a damaged one): it kept its zip and .done mark,
         so every later run failed on it, even after the right one was published."""
-        with tempfile.TemporaryDirectory() as folder:  # a --prebuilt folder, through the real download()
+        with (
+            tempfile.TemporaryDirectory() as folder
+        ):  # a --prebuilt folder, through the real download()
             asset = Path(folder) / setup.PREBUILT_ASSET
             asset.write_bytes(b"<html>not a zip</html>")
             with self.assertRaises(zipfile.BadZipFile):
                 quiet(setup.get_prebuilt, folder, {"arch": 89}, "gpu")
             with zipfile.ZipFile(asset, "w") as z:
-                z.writestr("BUILD.json", json.dumps({"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [89]}))
+                z.writestr(
+                    "BUILD.json",
+                    json.dumps(
+                        {"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [89]}
+                    ),
+                )
                 z.writestr(setup.EXE, b"engine")
             eng, _ = quiet(setup.get_prebuilt, folder, {"arch": 89}, "gpu")
         self.assertEqual(eng, self.root / "engine")
         self.assertEqual((self.root / "engine" / setup.EXE).read_bytes(), b"engine")
 
     def test_an_installed_engine_is_kept(self):
-        (self.root / "engine" / "BUILD.json").write_text(json.dumps(
-            {"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [89]}))
+        (self.root / "engine" / "BUILD.json").write_text(
+            json.dumps({"version": ".".join(map(str, setup.MIN_ENGINE)), "archs": [89]})
+        )
         (self.root / "engine" / setup.EXE).write_bytes(b"old")
 
         def urlopen(req, timeout=None):
             raise AssertionError("asked the network for an installed engine")
 
         with mock.patch.object(setup.urllib.request, "urlopen", urlopen):
-            eng, out = quiet(setup.get_prebuilt, setup.PREBUILT_URL, {"arch": 89}, "gpu")
+            eng, out = quiet(
+                setup.get_prebuilt, setup.PREBUILT_URL, {"arch": 89}, "gpu"
+            )
         self.assertEqual(eng, self.root / "engine")
         self.assertEqual((self.root / "engine" / setup.EXE).read_bytes(), b"old")
 
@@ -318,7 +416,9 @@ class Requirements(unittest.TestCase):
             self.assertIn(p, names)
         for x in lines:
             self.assertIn("==", x, x)
-        self.assertEqual(setup.req_name('numpy==2.5.3; python_version >= "3.12"'), "numpy")
+        self.assertEqual(
+            setup.req_name('numpy==2.5.3; python_version >= "3.12"'), "numpy"
+        )
         self.assertEqual(setup.req_name("charset_normalizer==3"), "charset-normalizer")
 
     def pip(self, stamp, packages, installed=()):
@@ -326,26 +426,39 @@ class Requirements(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             if stamp is not None:
                 (Path(d) / ".strata-pip.json").write_text(json.dumps(stamp))
-            with mock.patch.object(setup.sys, "prefix", d), \
-                    mock.patch.object(setup, "run", lambda cmd, **kw: ran.append(cmd)), \
-                    mock.patch.object(setup, "_installed", lambda name: name in installed):
+            with (
+                mock.patch.object(setup.sys, "prefix", d),
+                mock.patch.object(setup, "run", lambda cmd, **kw: ran.append(cmd)),
+                mock.patch.object(setup, "_installed", lambda name: name in installed),
+            ):
                 quiet(setup.pip_install, packages, "the packages")
-            after = json.loads((Path(d) / ".strata-pip.json").read_text()) if ran else stamp
-        return [c for cmd in ran for c in cmd if "==" in c or c in setup.PY_PACKAGES], after
+            after = (
+                json.loads((Path(d) / ".strata-pip.json").read_text()) if ran else stamp
+            )
+        return [
+            c for cmd in ran for c in cmd if "==" in c or c in setup.PY_PACKAGES
+        ], after
 
     def test_fresh_install_gets_every_pin(self):
         lines = setup.requirement_lines()
         ran, stamp = self.pip(None, lines)
         self.assertEqual(ran, lines)
         self.assertEqual(sorted(stamp), sorted(lines))
-        self.assertEqual(self.pip(stamp, lines)[0], [])                       # the second run: nothing
+        self.assertEqual(self.pip(stamp, lines)[0], [])  # the second run: nothing
 
     def test_an_install_from_before_the_pins_is_left_alone(self):
         lines = setup.requirement_lines()
         legacy = sorted(setup.PY_PACKAGES) + ["nvidia-cublas==13.0.2.14"]
-        deps = {"markupsafe", "certifi", "charset-normalizer", "idna", "urllib3", "colorama"}
+        deps = {
+            "markupsafe",
+            "certifi",
+            "charset-normalizer",
+            "idna",
+            "urllib3",
+            "colorama",
+        }
         self.assertEqual(self.pip(legacy, lines, installed=deps)[0], [])
-        missing = [p for p in legacy if p != "psutil"]                         # an older list without psutil
+        missing = [p for p in legacy if p != "psutil"]  # an older list without psutil
         ran, _ = self.pip(missing, lines, installed=deps)
         self.assertEqual(ran, ["psutil==7.2.2"])
 

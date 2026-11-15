@@ -4,6 +4,7 @@ GPU, no downloads, nothing written outside a temp folder.
 
     python -m unittest tools.test_setup_update
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -25,19 +26,30 @@ class Update(unittest.TestCase):
         rt = d / "mtp" / "rt"
         rt.mkdir(parents=True)
         p = d / "strata-iq3_s.json"
-        p.write_text(json.dumps({"model_name": "Qwen IQ3_S", "exe": str(d / "engine" / setup.EXE),
-                                 "args": ["--native", "x", "--mtp", str(rt)], **extra}), encoding="utf-8")
+        p.write_text(
+            json.dumps(
+                {
+                    "model_name": "Qwen IQ3_S",
+                    "exe": str(d / "engine" / setup.EXE),
+                    "args": ["--native", "x", "--mtp", str(rt)],
+                    **extra,
+                }
+            ),
+            encoding="utf-8",
+        )
         return p
 
     def run_update(self, have, argv=()):
         a = mock.Mock(**{"build": False, "prebuilt": "URL", **dict(argv)})
         out = io.StringIO()
-        with mock.patch.object(setup, "pip_install") as pip, \
-                mock.patch.object(setup, "update_installed_engine") as eng, \
-                mock.patch.object(setup, "refresh_draft_vocab") as dv, \
-                mock.patch.object(setup, "start") as start, \
-                mock.patch("subprocess.call") as call, \
-                contextlib.redirect_stdout(out):
+        with (
+            mock.patch.object(setup, "pip_install") as pip,
+            mock.patch.object(setup, "update_installed_engine") as eng,
+            mock.patch.object(setup, "refresh_draft_vocab") as dv,
+            mock.patch.object(setup, "start") as start,
+            mock.patch("subprocess.call") as call,
+            contextlib.redirect_stdout(out),
+        ):
             rc = setup.update_install(have, a)
         return rc, pip, eng, dv, start, call, out.getvalue()
 
@@ -49,7 +61,7 @@ class Update(unittest.TestCase):
         pip.assert_called_once()
         eng.assert_called_once_with("URL")
         dv.assert_called_once()
-        self.assertEqual(dv.call_args[0][1], "en")                 # the model's own subset is kept
+        self.assertEqual(dv.call_args[0][1], "en")  # the model's own subset is kept
         start.assert_not_called()
         call.assert_not_called()
         self.assertIn("PolyStrata is updated", out)
@@ -76,12 +88,15 @@ class Update(unittest.TestCase):
             other = Path(d) / "strata-notes.json"
             other.write_text(json.dumps({"note": "mine"}), encoding="utf-8")
             broken = Path(d) / "strata-cut.json"
-            broken.write_text("{\"args\": [", encoding="utf-8")
+            broken.write_text('{"args": [', encoding="utf-8")
             rc, pip, eng, dv, start, call, out = self.run_update([other, broken, p])
         self.assertEqual(rc, 0, out)
-        self.assertIn('skipped strata-notes.json (no "exe" or "args"): it is not a PolyStrata model config', out)
+        self.assertIn(
+            'skipped strata-notes.json (no "exe" or "args"): it is not a PolyStrata model config',
+            out,
+        )
         self.assertIn("skipped strata-cut.json (not valid JSON)", out)
-        dv.assert_called_once()                                     # the real model is still refreshed
+        dv.assert_called_once()  # the real model is still refreshed
         self.assertIn("Qwen IQ3_S: up to date", out)
         self.assertIn("PolyStrata is updated", out)
 
@@ -89,18 +104,23 @@ class Update(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = self.config(Path(d))
             (Path(d) / "strata-notes.json").write_text("{}", encoding="utf-8")
-            with mock.patch.object(setup, "ROOT", Path(d)), contextlib.redirect_stdout(io.StringIO()):
+            with (
+                mock.patch.object(setup, "ROOT", Path(d)),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
                 self.assertEqual(setup.installed_configs(), [p])
 
     def test_main_update_never_starts(self):
         with tempfile.TemporaryDirectory() as d:
             p = self.config(Path(d))
-            with mock.patch.object(sys, "argv", ["setup.py", "--update"]), \
-                    mock.patch.object(setup, "data_folder", return_value=(Path(d), [])), \
-                    mock.patch.object(setup, "installed_configs", return_value=[p]), \
-                    mock.patch.object(setup, "update_install", return_value=0) as up, \
-                    mock.patch.object(setup, "start") as start, \
-                    contextlib.redirect_stdout(io.StringIO()):
+            with (
+                mock.patch.object(sys, "argv", ["setup.py", "--update"]),
+                mock.patch.object(setup, "data_folder", return_value=(Path(d), [])),
+                mock.patch.object(setup, "installed_configs", return_value=[p]),
+                mock.patch.object(setup, "update_install", return_value=0) as up,
+                mock.patch.object(setup, "start") as start,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
                 self.assertEqual(setup.main(), 0)
         up.assert_called_once()
         start.assert_not_called()
@@ -110,15 +130,40 @@ class SettingsLine(unittest.TestCase):
     """#564: a start prints the settings it uses (the engine options without the model's paths, and the server's
     fields), so a change made by hand to strata-<model>.json shows without reading the log."""
 
-    CFG = {"exe": "x", "host": "0.0.0.0", "port": 8081, "api_key": "secret", "gpu": [0, 1], "fit_max_tokens": True,
-           "args": ["--native", "E:\\PolyStrata\\packs\\iq3_s", "--mtp", "/s/mtp/rt", "m.gguf", "--kv", "int8",
-                    "--kv-resident", "32768", "--spec-min-p", "0.5", "--vram-reserve-mib", "2048", "--mmap-experts",
-                    "--prefill", "auto"]}
+    CFG = {
+        "exe": "x",
+        "host": "0.0.0.0",
+        "port": 8081,
+        "api_key": "secret",
+        "gpu": [0, 1],
+        "fit_max_tokens": True,
+        "args": [
+            "--native",
+            "E:\\PolyStrata\\packs\\iq3_s",
+            "--mtp",
+            "/s/mtp/rt",
+            "m.gguf",
+            "--kv",
+            "int8",
+            "--kv-resident",
+            "32768",
+            "--spec-min-p",
+            "0.5",
+            "--vram-reserve-mib",
+            "2048",
+            "--mmap-experts",
+            "--prefill",
+            "auto",
+        ],
+    }
 
     def test_summary(self):
         s = setup.settings_summary(self.CFG)
-        self.assertEqual(s, "--kv int8 --kv-resident 32768 --spec-min-p 0.5 --vram-reserve-mib 2048 --mmap-experts "
-                            "--prefill auto; server 0.0.0.0:8081, api key set, gpu 0,1, fit_max_tokens true")
+        self.assertEqual(
+            s,
+            "--kv int8 --kv-resident 32768 --spec-min-p 0.5 --vram-reserve-mib 2048 --mmap-experts "
+            "--prefill auto; server 0.0.0.0:8081, api key set, gpu 0,1, fit_max_tokens true",
+        )
         self.assertNotIn("secret", s)
         self.assertIn("127.0.0.1:9000", setup.settings_summary({"args": []}, 9000))
 
@@ -127,17 +172,24 @@ class SettingsLine(unittest.TestCase):
             exe = Path(d) / "strata.exe"
             exe.write_bytes(b"")
             p = Path(d) / "strata-iq3_s.json"
-            args = [x for x in self.CFG["args"] if x != "m.gguf"]           # no model file here
-            p.write_text(json.dumps({**self.CFG, "exe": str(exe), "gpu": 0, "args": args}), encoding="utf-8")
+            args = [x for x in self.CFG["args"] if x != "m.gguf"]  # no model file here
+            p.write_text(
+                json.dumps({**self.CFG, "exe": str(exe), "gpu": 0, "args": args}),
+                encoding="utf-8",
+            )
             out = io.StringIO()
-            with mock.patch.object(setup, "gpus", lambda: []), \
-                    mock.patch.object(setup, "refresh_draft_vocab"), \
-                    mock.patch.object(setup, "is_wsl", lambda: False), \
-                    mock.patch.object(setup.subprocess, "call", return_value=0), \
-                    contextlib.redirect_stdout(out):
+            with (
+                mock.patch.object(setup, "gpus", lambda: []),
+                mock.patch.object(setup, "refresh_draft_vocab"),
+                mock.patch.object(setup, "is_wsl", lambda: False),
+                mock.patch.object(setup.subprocess, "call", return_value=0),
+                contextlib.redirect_stdout(out),
+            ):
                 setup.start(p, None, open_browser=False, yes=True)
         text = " ".join(out.getvalue().split())
-        self.assertIn("Settings (strata-iq3_s.json): --kv int8 --kv-resident 32768", text)
+        self.assertIn(
+            "Settings (strata-iq3_s.json): --kv int8 --kv-resident 32768", text
+        )
         self.assertIn("--vram-reserve-mib 2048", text)
 
 
@@ -148,25 +200,39 @@ class TailSkip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             eng = Path(d) / "engine-poly"
             eng.mkdir()
-            (eng / "BUILD.json").write_text(json.dumps({"version": version}), encoding="utf-8")
+            (eng / "BUILD.json").write_text(
+                json.dumps({"version": version}), encoding="utf-8"
+            )
             p = Path(d) / "strata-x.json"
-            cfg = {"model_name": name, "exe": str(eng / setup.POLY_EXE), "args": ["--model", "m.gguf", *args]}
+            cfg = {
+                "model_name": name,
+                "exe": str(eng / setup.POLY_EXE),
+                "args": ["--model", "m.gguf", *args],
+            }
             p.write_text(json.dumps(cfg), encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
                 setup.poly_tail_skip(cfg, p)
             return json.loads(p.read_text(encoding="utf-8"))["args"]
 
     def test_qwen36_gets_it(self):
-        self.assertEqual(self.upgraded("qwen3.6-35b-a3b-ud-q2_k_xl", "0.1.42")[-2:], ["--tail-skip", "6"])
+        self.assertEqual(
+            self.upgraded("qwen3.6-35b-a3b-ud-q2_k_xl", "0.1.42")[-2:],
+            ["--tail-skip", "6"],
+        )
 
     def test_an_older_engine_or_another_family_does_not(self):
-        for name, version in (("qwen3.6-35b-a3b-ud-q3_k_m", "0.1.41"), ("ornith-1.5-35b-a3b-apex-i-compact", "0.1.42"),
-                              ("gemma-4-26b-a4b-ud-q3_k_m", "0.1.42")):
+        for name, version in (
+            ("qwen3.6-35b-a3b-ud-q3_k_m", "0.1.41"),
+            ("ornith-1.5-35b-a3b-apex-i-compact", "0.1.42"),
+            ("gemma-4-26b-a4b-ud-q3_k_m", "0.1.42"),
+        ):
             with self.subTest(name=name, version=version):
                 self.assertNotIn("--tail-skip", self.upgraded(name, version))
 
     def test_a_value_the_user_set_stays(self):
-        args = self.upgraded("qwen3.6-35b-a3b-ud-q3_k_m", "0.1.42", ["--tail-skip", "0"])
+        args = self.upgraded(
+            "qwen3.6-35b-a3b-ud-q3_k_m", "0.1.42", ["--tail-skip", "0"]
+        )
         self.assertEqual(args.count("--tail-skip"), 1)
         self.assertEqual(args[-1], "0")
 
@@ -181,8 +247,11 @@ class KvWhole(unittest.TestCase):
             meta = {"version": "0.1.42", **({"backend": backend} if backend else {})}
             (eng / "BUILD.json").write_text(json.dumps(meta), encoding="utf-8")
             p = Path(d) / "strata-x.json"
-            cfg = {"model_name": "qwen3.6-35b-a3b-ud-q2_k_xl", "exe": str(eng / setup.POLY_EXE),
-                   "args": ["--model", "m.gguf", *args]}
+            cfg = {
+                "model_name": "qwen3.6-35b-a3b-ud-q2_k_xl",
+                "exe": str(eng / setup.POLY_EXE),
+                "args": ["--model", "m.gguf", *args],
+            }
             p.write_text(json.dumps(cfg), encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
                 setup.poly_kv_whole(cfg, p)
@@ -199,7 +268,10 @@ class KvWhole(unittest.TestCase):
 
     def test_no_build_stamp_is_left_alone(self):
         with tempfile.TemporaryDirectory() as d:
-            cfg = {"exe": str(Path(d) / "engine-poly" / setup.POLY_EXE), "args": ["--model", "m.gguf"]}
+            cfg = {
+                "exe": str(Path(d) / "engine-poly" / setup.POLY_EXE),
+                "args": ["--model", "m.gguf"],
+            }
             setup.poly_kv_whole(cfg)
         self.assertNotIn("--kv-whole", cfg["args"])
 

@@ -18,15 +18,22 @@ import strata_tokenizer as ST  # noqa: E402
 
 TEMPLATE_TOKENS = 12
 ASK = "\n\nSummarize the material above: what it is, its main parts, and how they fit together."
-PLAN = [("cold-first-request", 32768, False), ("warmup-short", 4096, False), ("warmup-long", 32768, False)]
+PLAN = [
+    ("cold-first-request", 32768, False),
+    ("warmup-short", 4096, False),
+    ("warmup-long", 32768, False),
+]
 PLAN += [(f"{t}-run{i}", t, True) for t in (4096, 32768, 128000) for i in (1, 2, 3)]
 
 vocab = json.loads((tok_dir / "vocab.json").read_text(encoding="utf-8"))
 tokens = [None] * len(vocab)
 for t, i in vocab.items():
     tokens[i] = t
-tk = ST.Tokenizer(tokens, (tok_dir / "merges.txt").read_text(encoding="utf-8").split("\n"),
-                  json.loads((tok_dir / "token_type.json").read_text()))
+tk = ST.Tokenizer(
+    tokens,
+    (tok_dir / "merges.txt").read_text(encoding="utf-8").split("\n"),
+    json.loads((tok_dir / "token_type.json").read_text()),
+)
 text = needle_bench.haystack(1_000_000)
 
 for n, (label, target, counted) in enumerate(PLAN):
@@ -35,15 +42,26 @@ for n, (label, target, counted) in enumerate(PLAN):
     goal = target - TEMPLATE_TOKENS
 
     def count(c: int) -> int:
-        return len(tk.encode(head + text[offset:offset + c] + ASK))
+        return len(tk.encode(head + text[offset : offset + c] + ASK))
 
     lo, hi = 0, len(text) - offset
-    while lo < hi:                      # largest slice whose prompt is <= goal tokens
+    while lo < hi:  # largest slice whose prompt is <= goal tokens
         mid = (lo + hi + 1) // 2
         if count(mid) <= goal:
             lo = mid
         else:
             hi = mid - 1
-    content = head + text[offset:offset + lo] + ASK
-    print(json.dumps({"label": label, "target": target, "counted": counted, "offset": offset,
-                      "content_tokens": len(tk.encode(content)), "content": content}), flush=True)
+    content = head + text[offset : offset + lo] + ASK
+    print(
+        json.dumps(
+            {
+                "label": label,
+                "target": target,
+                "counted": counted,
+                "offset": offset,
+                "content_tokens": len(tk.encode(content)),
+                "content": content,
+            }
+        ),
+        flush=True,
+    )

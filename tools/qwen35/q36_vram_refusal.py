@@ -7,6 +7,7 @@ every configuration the check only reports that they started.  The engine is sto
 
   python q36_vram_refusal.py --exe build/strata-q36 --model Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
 """
+
 import argparse, subprocess, sys, threading, time
 
 CONFIGS = [
@@ -21,8 +22,14 @@ RAW = ("cudaMalloc", "hipMalloc", "out of memory")
 
 
 def run(exe, model, extra, timeout):
-    p = subprocess.Popen([exe, "--serve", "--model", model, *extra], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                         stderr=subprocess.PIPE, text=True, bufsize=1)
+    p = subprocess.Popen(
+        [exe, "--serve", "--model", model, *extra],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        bufsize=1,
+    )
     err = []
     t = threading.Thread(target=lambda: err.extend(p.stderr), daemon=True)
     t.start()
@@ -49,7 +56,7 @@ def main():
     a = ap.parse_args()
     ok = True
     for extra in CONFIGS:
-        time.sleep(5)   # the previous engine's VRAM is back
+        time.sleep(5)  # the previous engine's VRAM is back
         ready, rc, err = run(a.exe, a.model, extra, a.timeout)
         if ready:
             print("START  %-62s ready" % " ".join(extra))
@@ -61,8 +68,15 @@ def main():
         if not good:
             for l in err.splitlines()[-6:]:
                 print("    | " + l[:240])
-        print("%s %-62s exit %s: %s" % ("REFUSE" if good else "FAIL  ", " ".join(extra), rc,
-                                        (clear or raw or err.splitlines()[-1:] or ["(no output)"])[0][:260]))
+        print(
+            "%s %-62s exit %s: %s"
+            % (
+                "REFUSE" if good else "FAIL  ",
+                " ".join(extra),
+                rc,
+                (clear or raw or err.splitlines()[-1:] or ["(no output)"])[0][:260],
+            )
+        )
     print("GATE", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

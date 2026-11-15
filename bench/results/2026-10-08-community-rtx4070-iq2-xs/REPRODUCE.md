@@ -58,13 +58,13 @@ setup from the pinned ISTA-DASLab repository revision. Its `iq_pack.py` can
 generate `packs/iq2_xs` including `experts.bin`; the source's
 `mtp_fetch.py`, `mtp_pack.py`, `mtp_rt.py` prepare `mtp/rt`.
 
-**Important:** This setup produces a *candidate*, not an attested byte-for-byte
+**Important:** This setup produces a _candidate_, not an attested byte-for-byte
 replica of the measurement. Verify every SHA-256 in `provenance.json`; on
 mismatch, inspect toolchain/pack provenance rather than claiming an exact run.
 The historical binary's Windows compiler, CUDA toolkit and build flags were
 not captured sufficiently to promise identical executable bytes.
 
-## 3. Prepare a *local* expert profile and prompt
+## 3. Prepare a _local_ expert profile and prompt
 
 The original benchmark used `--expert-profile profiles/learned-heart.bin`.
 **This is a Strata expert-cache profile, not an external trained model that
@@ -92,7 +92,7 @@ create your own profile:
 You may also start with the repository's unlearned
 `data/expert-profile.bin` to establish a baseline, without any learning.
 The original **SHA-256 of `learned-heart.bin` remains in provenance.json for
-historical identification**, but publishing the original file is *not*
+historical identification**, but publishing the original file is _not_
 necessary for an independent performance experiment.
 
 **Do not publish the private original prompt.** Instead use your own text
@@ -154,13 +154,13 @@ Files remain local and logs may contain private token IDs.
 
 **Historical data remain unchanged.** The public report accurately states
 that the historical main run used its own profile and medical-topic prompt
-(28,912 input tokens). Reproducing the *method* requires neither exact file.
+(28,912 input tokens). Reproducing the _method_ requires neither exact file.
 The historical 48.23 tok/s median should be treated as a reference, not an
 exact equality target for a different workload.
 
 ## 5. Comparison rule
 
-Compare *accepted decode tok/s*, using the `decode ... tok/s` line emitted
+Compare _accepted decode tok/s_, using the `decode ... tok/s` line emitted
 by this exact engine; do not combine prompt processing time or speculative
 proposals into the denominator. Use the per-run data and report the number of
 valid samples, median and range. Any early termination, nonzero exit or output

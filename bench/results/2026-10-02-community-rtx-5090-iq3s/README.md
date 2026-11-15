@@ -38,12 +38,12 @@ Per-run data: [`runs.json`](runs.json), [`needles.json`](needles.json); raw stdo
 
 ## Results
 
-| Prompt | prompt tok/s (median, range) | decode tok/s (median, range) | TTFT s (client, incl. queue) | draft accept | expert cache hit | KV in VRAM |
-| ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 1,024 | 961 (876–973) | 136.2 (127.0–150.6) | 4.19 | 76% | 92–97% | 99.6% |
-| 4,096 | 2,473 (2,319–2,480) | 141.8 (139.1–145.6) | 1.6 | 76% | 95–97% | 99.3% |
-| 32,768 | 4,168 (4,051–4,286) | 142.2 (137.5–146.7) | 12.67 | 77% | 98% | 97.0% |
-| 131,072 | 4,450 (4,360–4,593) | 127.2 (117.9–129.0) | 42.31 | 75% | 94–98% | 94–95% |
+|  Prompt | prompt tok/s (median, range) | decode tok/s (median, range) | TTFT s (client, incl. queue) | draft accept | expert cache hit | KV in VRAM |
+| ------: | ---------------------------- | ---------------------------- | ---------------------------: | -----------: | ---------------: | ---------: |
+|   1,024 | 961 (876–973)                | 136.2 (127.0–150.6)          |                         4.19 |          76% |           92–97% |      99.6% |
+|   4,096 | 2,473 (2,319–2,480)          | 141.8 (139.1–145.6)          |                          1.6 |          76% |           95–97% |      99.3% |
+|  32,768 | 4,168 (4,051–4,286)          | 142.2 (137.5–146.7)          |                        12.67 |          77% |              98% |      97.0% |
+| 131,072 | 4,450 (4,360–4,593)          | 127.2 (117.9–129.0)          |                        42.31 |          75% |           94–98% |     94–95% |
 
 Needle recall: **9 of 9 found** — 32k (30,839–30,840 tokens), 128k (124,019–124,021),
 256k (**261,669–261,670 tokens**, the edge of the 262,144 window) at depths 10/50/90.
@@ -78,12 +78,12 @@ of 2,465 (4.69 GiB). Same script, same machine, same session; per-run data: [`ru
 stdout `bench-prefill32k.out` (the baseline per-run JSON was overwritten by this run; its per-run
 lines are in `bench.out`).
 
-| Prompt | prompt tok/s before → after | decode tok/s before → after |
-| ---: | --- | --- |
-| 1,024 | 961 → 999 | 136.2 → 144.4 |
-| 4,096 | 2,473 → 2,439 | 141.8 → 148.6 |
-| 32,768 | 4,168 → **5,045 (+21%)** | 142.2 → 142.2 |
-| 131,072 | 4,450 → **6,004 (+35%)** | 127.2 → 125.4 |
+|  Prompt | prompt tok/s before → after | decode tok/s before → after |
+| ------: | --------------------------- | --------------------------- |
+|   1,024 | 961 → 999                   | 136.2 → 144.4               |
+|   4,096 | 2,473 → 2,439               | 141.8 → 148.6               |
+|  32,768 | 4,168 → **5,045 (+21%)**    | 142.2 → 142.2               |
+| 131,072 | 4,450 → **6,004 (+35%)**    | 127.2 → 125.4               |
 
 A real session re-prefill of 138,132 tokens ran at **5,719 tok/s** right after the restart. Decode
 is unchanged (within noise); no WDDM stalls appeared (min free VRAM during the sweep: 485 MiB).
@@ -104,13 +104,13 @@ re-reads the whole conversation at prompt speed. Our production config runs
 measures what that buys — two ~65k-token document conversations interleaved (A1, B1, A2, B2, A3),
 greedy, 128 output tokens, fresh text window per run:
 
-| Request | Prompt tokens | Reused | Fresh read | Wall time |
-| --- | ---: | ---: | ---: | ---: |
-| A1 doc A, first turn | 66,209 | 0 | 66,209 | 12.63 s |
-| B1 doc B, first turn | 64,946 | 0 | 64,946 | 11.69 s |
-| A2 follow-up on A | 66,258 | 66,202 | 56 | **1.17 s** |
-| B2 follow-up on B | 64,994 | 64,939 | 55 | **1.03 s** |
-| A3 follow-up on A again | 66,310 | 66,251 | 59 | **0.61 s** |
+| Request                 | Prompt tokens | Reused | Fresh read |  Wall time |
+| ----------------------- | ------------: | -----: | ---------: | ---------: |
+| A1 doc A, first turn    |        66,209 |      0 |     66,209 |    12.63 s |
+| B1 doc B, first turn    |        64,946 |      0 |     64,946 |    11.69 s |
+| A2 follow-up on A       |        66,258 | 66,202 |         56 | **1.17 s** |
+| B2 follow-up on B       |        64,994 | 64,939 |         55 | **1.03 s** |
+| A3 follow-up on A again |        66,310 | 66,251 |         59 | **0.61 s** |
 
 The engine's own lines: `restored 66,251 tokens (checkpoint) in 82.4 ms`; the live Claude Code
 session (160,978 tokens at the time) restored in **185.9 ms**; and after an LRU eviction the partial

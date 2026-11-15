@@ -16,14 +16,14 @@ Set PolyStrata up as usual first (`./setup.sh --no-start ...`), then point llama
 setup writes (`run-<model>.sh`) fixes the port at 8080, so call `serve/server.py` with llama-swap's port instead:
 
 ```yaml
-healthCheckTimeout: 300            # PolyStrata takes ~1.5-2 min to load; give it room
+healthCheckTimeout: 300 # PolyStrata takes ~1.5-2 min to load; give it room
 
 models:
   strata:
     cmd: >-
       sh -c 'cd /path/to/PolyStrata && exec .venv/bin/python serve/server.py
       --engine strata --config strata-coder-iq1_m.json --port ${PORT}'
-    env: ["STRATA_ALLOWED_HOSTS=my-server"]     # the host name your clients use -- see below
+    env: ["STRATA_ALLOWED_HOSTS=my-server"] # the host name your clients use -- see below
     checkEndpoint: /health
     ttl: 1800
 ```

@@ -5,6 +5,7 @@ helps a restart of the SAME model.  On a host that then starts a different, larg
 NUMA node holds the old model's cache) some owners prefer the pages back at once.  Off by default.  Only this server's own
 model files are advised, and only after the engine process has ended (its mappings are gone, so the pages can go).
 """
+
 from __future__ import annotations
 
 import os
@@ -13,7 +14,9 @@ from pathlib import Path
 
 def enabled(env=None) -> bool:
     env = os.environ if env is None else env
-    return os.name != "nt" and env.get("STRATA_DROP_CACHE_ON_EXIT", "").strip().lower() in ("1", "true", "yes", "on")
+    return os.name != "nt" and env.get(
+        "STRATA_DROP_CACHE_ON_EXIT", ""
+    ).strip().lower() in ("1", "true", "yes", "on")
 
 
 def model_files(paths) -> list[str]:
@@ -66,5 +69,8 @@ def drop_after_exit(engine, env=None, advise=None) -> int:
     wanted = {"--native", "--pack", "--mmproj", "--model"}
     paths = [v for k, v in zip(args, args[1:]) if k in wanted]
     n = drop(paths or [getattr(engine, "model_path", None)], advise)
-    print(f"[strata] STRATA_DROP_CACHE_ON_EXIT: released the page cache of {n} model files", flush=True)
+    print(
+        f"[strata] STRATA_DROP_CACHE_ON_EXIT: released the page cache of {n} model files",
+        flush=True,
+    )
     return n

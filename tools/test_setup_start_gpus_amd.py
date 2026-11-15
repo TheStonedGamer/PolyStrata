@@ -3,6 +3,7 @@ setup lists them) instead of failing for want of an NVIDIA GPU.
 
     python -m unittest tools.test_setup_start_gpus_amd -v
 """
+
 import sys
 import unittest
 from pathlib import Path
@@ -18,8 +19,11 @@ def amd(index, arch="gfx1201"):
 
 class StartGpusAmd(unittest.TestCase):
     def run_start_gpus(self, text, cards, nvidia=()):
-        with mock.patch.object(setup, "WIN", False), mock.patch.object(setup, "gpus", return_value=list(nvidia)), \
-                mock.patch.object(setup, "amd_gpus", return_value=cards):
+        with (
+            mock.patch.object(setup, "WIN", False),
+            mock.patch.object(setup, "gpus", return_value=list(nvidia)),
+            mock.patch.object(setup, "amd_gpus", return_value=cards),
+        ):
             return setup.start_gpus(text)
 
     def test_amd_numbers_are_taken_as_setup_lists_them(self):
@@ -30,7 +34,9 @@ class StartGpusAmd(unittest.TestCase):
 
     def test_a_card_that_cannot_be_used_is_named(self):
         with self.assertRaises(SystemExit):
-            self.run_start_gpus("1,0", [amd(0), amd(1, "gfx1012")])   # RX 5500 series: not supported
+            self.run_start_gpus(
+                "1,0", [amd(0), amd(1, "gfx1012")]
+            )  # RX 5500 series: not supported
 
     def test_nothing_named_is_none(self):
         self.assertIsNone(self.run_start_gpus("", [amd(0)]))

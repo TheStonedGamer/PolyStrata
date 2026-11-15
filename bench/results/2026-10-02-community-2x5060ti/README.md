@@ -71,10 +71,10 @@ The script is [`speed_bench.py`](speed_bench.py) (`python speed_bench.py <code f
 ### Results
 
 | Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT s median (range) | Total s median (range) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| short | 104 | 0 | 256 | 3 | 55.6 (53.0–56.3) | 62.9 (60.2–68.9) | 1.89 (1.87–1.99) | 5.94 (5.56–6.21) |
-| long-cold | 20,905–20,913 | 0 | 256 | 3 | 1,108 (1,097–1,109) | 56.4 (56.0–58.1) | 19.10 (19.09–19.27) | 23.61 (23.49–23.82) |
-| long-reuse | 20,891–20,899 | 16,384 | 256 | 3 | 574 (566–576) | 56.8 (52.0–59.8) | 8.05 (8.02–8.17) | 12.51 (12.31–13.07) |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------- | --------------------------- | --------------------- | ---------------------- |
+| short         |                  104 |             0 |              256 |    3 | 55.6 (53.0–56.3)            | 62.9 (60.2–68.9)            | 1.89 (1.87–1.99)      | 5.94 (5.56–6.21)       |
+| long-cold     |        20,905–20,913 |             0 |              256 |    3 | 1,108 (1,097–1,109)         | 56.4 (56.0–58.1)            | 19.10 (19.09–19.27)   | 23.61 (23.49–23.82)    |
+| long-reuse    |        20,891–20,899 |        16,384 |              256 |    3 | 574 (566–576)               | 56.8 (52.0–59.8)            | 8.05 (8.02–8.17)      | 12.51 (12.31–13.07)    |
 
 - MTP drafts accepted: 61–79% per run.
 - Decode expert-cache hit rate: 89–96%.
@@ -99,10 +99,10 @@ offset in MSI Afterburner on both RTX 5060 Ti. Memory ran at 15,302 MHz, against
 method: 3 runs per condition after a warm-up, 256-token cap.
 
 | Configuration | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT s median (range) | Total s median (range) | Drafts accepted |
-| --- | --- | --- | --- | --- | ---: |
-| short | 55.0 (54.2–55.7) | 68.2 (65.7–68.2) | 1.94 (1.82–1.95) | 5.68 (5.67–5.70) | 71% (stock 66%) |
-| long-cold | 1,125 (1,116–1,125) | 61.8 (59.5–62.1) | 18.76 (18.72–18.91) | 23.01 (22.84–23.04) | 74% (stock 70%) |
-| long-reuse | 581 (578–582) | 61.1 (59.7–64.1) | 7.98 (7.95–7.99) | 12.16 (11.96–12.21) | 80% (stock 71%) |
+| ------------- | --------------------------- | --------------------------- | --------------------- | ---------------------- | --------------: |
+| short         | 55.0 (54.2–55.7)            | 68.2 (65.7–68.2)            | 1.94 (1.82–1.95)      | 5.68 (5.67–5.70)       | 71% (stock 66%) |
+| long-cold     | 1,125 (1,116–1,125)         | 61.8 (59.5–62.1)            | 18.76 (18.72–18.91)   | 23.01 (22.84–23.04)    | 74% (stock 70%) |
+| long-reuse    | 581 (578–582)               | 61.1 (59.7–64.1)            | 7.98 (7.95–7.99)      | 12.16 (11.96–12.21)    | 80% (stock 71%) |
 
 - **Decode:** 8–10% faster than stock.
 - **Prompt reading:** within about 2%, so not limited by VRAM speed.
@@ -132,13 +132,13 @@ implementation scores 54/55.
 
 ### Local models (same machine)
 
-| Setup | Engine | Hidden tests | Time to done | Output tokens | End-to-end tok/s |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Flash-Next IQ3_S, effort `medium` | Strata 0.1.32, 2× 5060 Ti | 55/55 | 797 s | 38.8K | 49 |
-| Flash-Next IQ3_S, effort `xhigh` | Strata 0.1.32, 2× 5060 Ti | 55/55 | 872 s | 42.4K | 49 |
-| Flash-Next IQ3_S, effort `low` | Strata 0.1.32, 2× 5060 Ti | 54/55, unfinished (see below) | ~1,770 s | 41.5K delivered | 52 |
-| Qwen3.8-27B UD-Q6_K + MTP, effort `low` | llama.cpp, tensor split on 2× 5060 Ti | 55/55 | 1,785 s | 69.6K | 44 |
-| Qwen3.8-27B UD-Q6_K + MTP, effort `xhigh` | llama.cpp, tensor split on 2× 5060 Ti | 55/55 | 1,824 s | 64.3K | 42 |
+| Setup                                     | Engine                                |                  Hidden tests | Time to done |   Output tokens | End-to-end tok/s |
+| ----------------------------------------- | ------------------------------------- | ----------------------------: | -----------: | --------------: | ---------------: |
+| Flash-Next IQ3_S, effort `medium`         | Strata 0.1.32, 2× 5060 Ti             |                         55/55 |        797 s |           38.8K |               49 |
+| Flash-Next IQ3_S, effort `xhigh`          | Strata 0.1.32, 2× 5060 Ti             |                         55/55 |        872 s |           42.4K |               49 |
+| Flash-Next IQ3_S, effort `low`            | Strata 0.1.32, 2× 5060 Ti             | 54/55, unfinished (see below) |     ~1,770 s | 41.5K delivered |               52 |
+| Qwen3.8-27B UD-Q6_K + MTP, effort `low`   | llama.cpp, tensor split on 2× 5060 Ti |                         55/55 |      1,785 s |           69.6K |               44 |
+| Qwen3.8-27B UD-Q6_K + MTP, effort `xhigh` | llama.cpp, tensor split on 2× 5060 Ti |                         55/55 |      1,824 s |           64.3K |               42 |
 
 On this task, Flash-Next on Strata finished in about half the time of the dense 27B
 at Q6, on about 40% fewer output tokens, with the same score. At `low`, Flash did not
@@ -160,12 +160,12 @@ different hardware, with their own tool sets. They are here only so readers can
 place the local results. They are not Strata measurements and not a fair speed
 comparison.
 
-| Model | Harness | Hidden tests | Time to done | Output tokens |
-| --- | --- | ---: | ---: | ---: |
-| gpt-6-luna, CLI default effort | GitHub Copilot CLI | 55/55 | 108 s | ~4.3K (visible only) |
-| qwen-3.8-27b on Cerebras (paid tier) | same agent loop as the local runs | 55/55 | ~211 s (one manual resume after hitting the output cap) | 167K |
-| gpt-6-luna, effort `xhigh` | Codex CLI | 53/55 | 447 s | 23.5K |
-| claude-haiku-4-5 | Claude Code (headless) | 44/55 | 452 s | 44.7K |
+| Model                                | Harness                           | Hidden tests |                                            Time to done |        Output tokens |
+| ------------------------------------ | --------------------------------- | -----------: | ------------------------------------------------------: | -------------------: |
+| gpt-6-luna, CLI default effort       | GitHub Copilot CLI                |        55/55 |                                                   108 s | ~4.3K (visible only) |
+| qwen-3.8-27b on Cerebras (paid tier) | same agent loop as the local runs |        55/55 | ~211 s (one manual resume after hitting the output cap) |                 167K |
+| gpt-6-luna, effort `xhigh`           | Codex CLI                         |        53/55 |                                                   447 s |                23.5K |
+| claude-haiku-4-5                     | Claude Code (headless)            |        44/55 |                                                   452 s |                44.7K |
 
 The paid models finished about 2–7× sooner. The local setups matched or beat them on
 the score: every finished local run scored 55/55.

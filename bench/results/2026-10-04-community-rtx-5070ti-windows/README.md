@@ -65,12 +65,12 @@ greedy, 256-token cap. Numbers are the engine's own `prompt N tokens = … read 
 (… tok/s), 256 generated in Y ms (… tok/s)` lines. Raw lines: [battery.json](battery.json);
 the harness that issued the requests: [battery.ps1](battery.ps1).
 
-| prompt tokens | prefill tok/s (3 runs) | median | decode tok/s (3 runs) | median | drafts accepted |
-|---|---|---|---|---|---|
-| 5,213–5,217 | 3012 / 3022 / 3001 | **3,012** | 74.4 / 76.5 / 75.8 | **75.8** | 92–112 of 115–148 |
-| 41,411–41,413 | 3487 / 3486 / 3490 | **3,487** | 73.8 / 74.7 / 83.3 | **74.7** | 98–105 of 135–140 |
-| 131,186–131,188 | 3526 / 3521 / 3523 | **3,523** | 81.0 / 83.1 / 82.8 | **82.8** | 91–113 of 126–153 |
-| 164,055–164,058 | 3443 / 3442 / 3442 | **3,442** | 82.3 / 69.6 / 79.6 | **79.6** | 86–103 of 117–132 |
+| prompt tokens   | prefill tok/s (3 runs) | median    | decode tok/s (3 runs) | median   | drafts accepted   |
+| --------------- | ---------------------- | --------- | --------------------- | -------- | ----------------- |
+| 5,213–5,217     | 3012 / 3022 / 3001     | **3,012** | 74.4 / 76.5 / 75.8    | **75.8** | 92–112 of 115–148 |
+| 41,411–41,413   | 3487 / 3486 / 3490     | **3,487** | 73.8 / 74.7 / 83.3    | **74.7** | 98–105 of 135–140 |
+| 131,186–131,188 | 3526 / 3521 / 3523     | **3,523** | 81.0 / 83.1 / 82.8    | **82.8** | 91–113 of 126–153 |
+| 164,055–164,058 | 3443 / 3442 / 3442     | **3,442** | 82.3 / 69.6 / 79.6    | **79.6** | 86–103 of 117–132 |
 
 Prefill is stable to ±0.2% run-to-run. Decode spreads a few percent with foreign load
 and draft acceptance; the filler prompts used here accept ~69–85% of MTP drafts, while
@@ -88,33 +88,33 @@ drift).
 
 ### Engine versions (same config, alternating boots)
 
-| step | prefill | decode | note |
-|---|---|---|---|
-| 0.1.35 → 0.1.36 | ~0% | +4.4% @104K, +7.5% @130K | the sm_90+ cluster decode kernels; turning them off returns to 0.1.35 exactly |
-| 0.1.36 → 0.1.37 | 0% | 0% | update for fixes, not speed |
-| 0.1.37 → 0.1.38 | +45–62% (24K: 2295→3341) | ~0% | the prompt-path rewrite (Q4_0 K/V tensor cores, DeltaNet, PLE) |
-| 0.1.38 → 0.1.39 | ~0% | +4.5% short, +6.2% after 130K | ABBA vs a 0.1.38 build that already carried PR #603's wide top-k patched in, so the delta is 0.1.39's other changes (#603 itself shipped upstream in 0.1.39) |
+| step            | prefill                  | decode                        | note                                                                                                                                                         |
+| --------------- | ------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0.1.35 → 0.1.36 | ~0%                      | +4.4% @104K, +7.5% @130K      | the sm_90+ cluster decode kernels; turning them off returns to 0.1.35 exactly                                                                                |
+| 0.1.36 → 0.1.37 | 0%                       | 0%                            | update for fixes, not speed                                                                                                                                  |
+| 0.1.37 → 0.1.38 | +45–62% (24K: 2295→3341) | ~0%                           | the prompt-path rewrite (Q4_0 K/V tensor cores, DeltaNet, PLE)                                                                                               |
+| 0.1.38 → 0.1.39 | ~0%                      | +4.5% short, +6.2% after 130K | ABBA vs a 0.1.38 build that already carried PR #603's wide top-k patched in, so the delta is 0.1.39's other changes (#603 itself shipped upstream in 0.1.39) |
 
 ### Env and flag levers (kept on this box)
 
-| lever | effect | method |
-|---|---|---|
-| `STRATA_PF_FUSED=1` | prefill +5.5% @104K (0.1.36), +7.8% @24K (0.1.38, n=6/arm 2×ABAB) | alternating boots |
-| `STRATA_PF_FUSED_TILE=128` | +1.5–2.2% over the auto tile at ~24K prompts | alternating boots |
-| `STRATA_GR_DOWN_MAX4=1` | decode +2.8% short, +3.5% after 130K (couplets +3.6/+4.4) | 8-boot ABBA |
-| `--pcie-frac 0.35` | on 0.1.38: 94.7 vs 90.6 at 0.20, 92.0 at 0.50, 86.3 at 0.75 (tok/s after 130K); on 0.1.39 the 0.35–0.65 range is indistinguishable and 0.20 is still bad | within-boot `strata_tune` sweep, re-checked on 0.1.39 |
-| prefill cap `auto:32768` | bisection picks 20,224 here; +0.5% vs cap 16,384 at 104K/130K; plain `auto` (8,192) is ~4–5% slower there | ABBA |
-| the three env levers together, on 0.1.39 | prefill @130K +6.9%, decode after 130K +8.1%, short decode +2.6% vs all off (every couplet positive) | 8-leg ABBA, 2026-10-04 |
+| lever                                    | effect                                                                                                                                                   | method                                                |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `STRATA_PF_FUSED=1`                      | prefill +5.5% @104K (0.1.36), +7.8% @24K (0.1.38, n=6/arm 2×ABAB)                                                                                        | alternating boots                                     |
+| `STRATA_PF_FUSED_TILE=128`               | +1.5–2.2% over the auto tile at ~24K prompts                                                                                                             | alternating boots                                     |
+| `STRATA_GR_DOWN_MAX4=1`                  | decode +2.8% short, +3.5% after 130K (couplets +3.6/+4.4)                                                                                                | 8-boot ABBA                                           |
+| `--pcie-frac 0.35`                       | on 0.1.38: 94.7 vs 90.6 at 0.20, 92.0 at 0.50, 86.3 at 0.75 (tok/s after 130K); on 0.1.39 the 0.35–0.65 range is indistinguishable and 0.20 is still bad | within-boot `strata_tune` sweep, re-checked on 0.1.39 |
+| prefill cap `auto:32768`                 | bisection picks 20,224 here; +0.5% vs cap 16,384 at 104K/130K; plain `auto` (8,192) is ~4–5% slower there                                                | ABBA                                                  |
+| the three env levers together, on 0.1.39 | prefill @130K +6.9%, decode after 130K +8.1%, short decode +2.6% vs all off (every couplet positive)                                                     | 8-leg ABBA, 2026-10-04                                |
 
 ### Measured and rejected
 
-| lever | result | why it stays off |
-|---|---|---|
-| `STRATA_ADAPT_NOWAIT=1` | +0.6% = noise (clean ABBA couplets −1.8/−0.1/+2.0/+2.0) | trades the #463 determinism fix for nothing |
-| `IQ_PREFETCH=8192` | −0.7% (3/4 couplets negative) | shipped 2,048 default stays |
-| `--pcie-mode dma` / `direct` | 84.0 / 77.7 vs kernel (auto) ~90.3 tok/s | ABCCBA; dma balloons the CPU-row wait, direct slows the grouped span |
+| lever                                                                                     | result                                                         | why it stays off                                                             |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `STRATA_ADAPT_NOWAIT=1`                                                                   | +0.6% = noise (clean ABBA couplets −1.8/−0.1/+2.0/+2.0)        | trades the #463 determinism fix for nothing                                  |
+| `IQ_PREFETCH=8192`                                                                        | −0.7% (3/4 couplets negative)                                  | shipped 2,048 default stays                                                  |
+| `--pcie-mode dma` / `direct`                                                              | 84.0 / 77.7 vs kernel (auto) ~90.3 tok/s                       | ABCCBA; dma balloons the CPU-row wait, direct slows the grouped span         |
 | a stage-overlap patch (fork staging copy onto the copy stream inside the captured window) | mechanism verified (waitB 4.29→0.08 ms) but wall +0.6% = noise | decode here is paced by host-side work; the concurrent copy contends for SMs |
-| router-lookahead predictive prefetch (probe build) | recall 27–34%, precision ~8% on the fetch set | best case hides ~28% of the PCIe wait for ~12x wasted bandwidth; closed |
+| router-lookahead predictive prefetch (probe build)                                        | recall 27–34%, precision ~8% on the fetch set                  | best case hides ~28% of the PCIe wait for ~12x wasted bandwidth; closed      |
 
 ### Equal-chunk prefill splitting (the PR #693 idea, rebased variant)
 

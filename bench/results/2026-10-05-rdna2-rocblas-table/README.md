@@ -23,10 +23,10 @@ a shape in place of rocBLAS's choice (`STRATA_ROCBLAS_TUNING`; docs/AMD_HIP.md, 
   rocBLAS 5.1's default kernel for the shape above is as slow (8.1 ms at n = 799, measured too); its solution indices
   differ, so it would need its own table.
 - Model: Qwen3.8-Flash-Next GSQ-RCO IQ3_S (2 shards, `--native`), MTP draft, `--kv int8 --kv-resident 32768
-  --max-context 131072 --expert-cache auto --prefill auto --spec 4 --spec-min-p 0.5 --adapt-every 100000` (the last the
+--max-context 131072 --expert-cache auto --prefill auto --spec 4 --spec-min-p 0.5 --adapt-every 100000` (the last the
   #884 workaround; it does not touch the prompt path).
 - Engine: `6f32ec0` (0.1.39) + #835 + this change, `-DSTRATA_ENABLE_HIP=ON -DCMAKE_HIP_ARCHITECTURES=gfx1030
-  -DSTRATA_PREFILL_MMQ=ON`. #849 is not in this build, so the `qsa attn` phase is the slow pre-#849 kernel here (the same
+-DSTRATA_PREFILL_MMQ=ON`. #849 is not in this build, so the `qsa attn` phase is the slow pre-#849 kernel here (the same
   in both arms).
 
 ## Table
@@ -51,16 +51,16 @@ prompt, and the on arm's gains repeated within 100 ms.
 
 ## Results
 
-| prompt tokens (read) | arm | GPU timeline ms | gdn | hc read | wait copy | answer |
-| ---: | --- | ---: | ---: | ---: | ---: | --- |
-| 806 (799) | default | 3,329 | 443 | 270 | 1,376 | Estimated |
-| 806 (799) | **table** | **2,985** | 177 | 77 | 1,384 | Estimated |
-| 502 (495) | default | 2,477 | 365 | 81 | 1,077 | Incomplete |
-| 502 (495) | **table** | **2,139** | 146 | 52 | 1,075 | Incomplete |
-| 1,115 (1,108) | default | 3,391 | 598 | 158 | 1,144 | Incomplete |
-| 1,115 (1,108) | table | 3,395 | 201 | 99 | 1,637 | Incomplete |
-| 8,881 (8,874) | default | 11,978 | 1,346 | 1,200 | 1,683 | Strata |
-| 8,881 (8,874) | **table** | **11,459** | 1,128 | 898 | 1,670 | Strata |
+| prompt tokens (read) | arm       | GPU timeline ms |   gdn | hc read | wait copy | answer     |
+| -------------------: | --------- | --------------: | ----: | ------: | --------: | ---------- |
+|            806 (799) | default   |           3,329 |   443 |     270 |     1,376 | Estimated  |
+|            806 (799) | **table** |       **2,985** |   177 |      77 |     1,384 | Estimated  |
+|            502 (495) | default   |           2,477 |   365 |      81 |     1,077 | Incomplete |
+|            502 (495) | **table** |       **2,139** |   146 |      52 |     1,075 | Incomplete |
+|        1,115 (1,108) | default   |           3,391 |   598 |     158 |     1,144 | Incomplete |
+|        1,115 (1,108) | table     |           3,395 |   201 |      99 |     1,637 | Incomplete |
+|        8,881 (8,874) | default   |          11,978 | 1,346 |   1,200 |     1,683 | Strata     |
+|        8,881 (8,874) | **table** |      **11,459** | 1,128 |     898 |     1,670 | Strata     |
 
 - 799 tokens: -10.3%; 495 tokens: -13.6%; 8,874 tokens: -4.3% (the 682-token tail chunk's projections, and `hc read`
   at both chunks).

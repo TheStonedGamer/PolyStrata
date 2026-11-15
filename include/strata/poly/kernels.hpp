@@ -172,24 +172,12 @@ void idx_select(const float* score, int score_stride, int32_t* sel, int sel_stri
 
 /// out = silu(min(gate, limit)) * clamp(up, -limit, limit).
 void swiglu_clamp(const float* gate, const float* up, float* out, int n, float limit, void* stream);
-/// The global scales of NVFP4 routed experts converted from NVIDIA's checkpoints (the GGUF's ffn_gate_exps.scale
-/// and ffn_up_exps.scale, one an expert), on the card.  Row r of an activation is expert ids[r]'s, or e[r]'s when
-/// ids is null: its gate values are multiplied by gate[that expert] and its up values by up[it] first.
-struct ExpertScales {
-    const float* gate = nullptr;   ///< null: none (1)
-    const float* up = nullptr;     ///< null: none (1)
-    const int32_t* ids = nullptr;
-    int32_t e[32] = {};
-};
 /// swiglu_clamp for rows that each hold n gate values and then n up values; out has n values a row.
-void swiglu_clamp_rows(const float* gate_up, float* out, int n, int rows, float limit, void* stream,
-                       const ExpertScales* scales = nullptr);
+void swiglu_clamp_rows(const float* gate_up, float* out, int n, int rows, float limit, void* stream);
 /// out = gelu(gate) * up, with the tanh form of GELU that ggml's CUDA backend computes.
 void geglu(const float* gate, const float* up, float* out, int n, void* stream);
 /// geglu for rows that each hold n gate values and then n up values; out has n values a row.
-void geglu_rows(const float* gate_up, float* out, int n, int rows, void* stream, const ExpertScales* scales = nullptr);
-/// w[r] *= scale[ids[r]] for `rows` weights: the down scales of ExpertScales' experts, on their routing weights.
-void expert_weights(float* w, const float* scale, const int32_t* ids, int rows, void* stream);
+void geglu_rows(const float* gate_up, float* out, int n, int rows, void* stream);
 /// The routing of `rows` tokens from their router scores (n_expert a token, times in_scale), as an architecture's
 /// route() does it on the host: probabilities by `gate` (0 softmax, 1 sigmoid, 2 sqrt(softplus), 3 sigmoid with the
 /// pick on the bare scores), the n_used largest of the probabilities plus `bias` (null: none), the lower expert
@@ -218,6 +206,9 @@ struct ScaledRows {
 void add_scaled(const ScaledRows& rows, int count, int n, void* stream);
 /// acc[row] += b for each of the rows of n values.
 void add_bias(const float* b, float* acc, int n, int rows, void* stream);
+/// acc[idx[t]] += src[t * n] for t in [0, rows): a picture's deepstack rows added to the residual at the places the
+/// call has them.  idx is `rows` numbers on the card, in the order the call's rows have them.
+void deepstack_add(const float* src, float* acc, const int32_t* idx, int n, int rows, void* stream);
 
 // ---- attention over a key and value cache (qwen35moe, gemma4), and the gated delta net with one decay a head
 
@@ -267,7 +258,7 @@ struct Kvq8 {
 void attend(const float* q, const uint16_t* kcache, const uint16_t* vcache, int64_t pos, int rows, float* score,
             int chunk, float* out, int dim, int n_head, int kv_heads, float scale, void* stream, int window = 0,
             int ring = 0, bool whole = false, const long long* at = nullptr, int room = 0, size_t score_floats = 0,
-            Kvq8 kq8 = {}, Kvq8 vq8 = {}, const float* sinks = nullptr, size_t part_floats = 0);
+            Kvq8 kq8 = {}, Kvq8 vq8 = {}, const float* sinks = nullptr);
 /// The floats of score that attend()'s blocks of rows take for calls of up to chunk tokens attending up to max_rows
 /// rows (score_floats): with that much a model's every call takes them.
 size_t attend_split_floats(int chunk, int n_head, int max_rows, int dim);

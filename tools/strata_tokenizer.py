@@ -13,6 +13,7 @@ produces plausible token ids.  `decode(encode(s)) == s` is the check that sees t
 the byte layer is lossless.  It is asserted over a corpus chosen to hit the boundaries: multi-byte UTF-8,
 emoji (4-byte), combining marks, whitespace runs, and C0 control bytes.
 """
+
 from __future__ import annotations
 
 import bisect
@@ -23,6 +24,7 @@ import threading
 
 import regex
 
+
 # ------------------------------------------------------------------ byte <-> unicode (GPT-2 byte-level BPE)
 def bytes_to_unicode() -> dict[int, str]:
     """The GPT-2 byte encoder: 256 bytes -> 256 printable characters, reversibly.
@@ -31,7 +33,7 @@ def bytes_to_unicode() -> dict[int, str]:
     controls and the high range that would be invisible) are shifted into 256+n so that no byte is
     unprintable.  The shift is the whole trick and getting its ORDER wrong is invisible in the output ids.
     """
-    bs = (list(range(0x21, 0x7F)) + list(range(0xA1, 0xAD)) + list(range(0xAE, 0x100)))
+    bs = list(range(0x21, 0x7F)) + list(range(0xA1, 0xAD)) + list(range(0xAE, 0x100))
     cs = bs[:]
     n = 0
     for b in range(256):
@@ -130,17 +132,35 @@ QWEN2_PATTERN = (
     r"|\s+"
 )
 
-PRE_PATTERNS = {"glm4": GLM4_PATTERN, "glm5": GLM4_PATTERN,   # every other name: QWEN35_PATTERN, as before
-                "gemma4": GEMMA4_PATTERN, "lfm2": GLM4_PATTERN, "kolibri1": QWEN2_PATTERN}
-PRE_SEQUENCES = {"joyai-llm": DEEPSEEK3_SEQUENCE, "deepseek-v3": DEEPSEEK3_SEQUENCE, "flint": FLINT_SEQUENCE}
+PRE_PATTERNS = {
+    "glm4": GLM4_PATTERN,
+    "glm5": GLM4_PATTERN,  # every other name: QWEN35_PATTERN, as before
+    "gemma4": GEMMA4_PATTERN,
+    "lfm2": GLM4_PATTERN,
+    "kolibri1": QWEN2_PATTERN,
+}
+PRE_SEQUENCES = {
+    "joyai-llm": DEEPSEEK3_SEQUENCE,
+    "deepseek-v3": DEEPSEEK3_SEQUENCE,
+    "flint": FLINT_SEQUENCE,
+}
 IGNORE_MERGES = ("glm4", "glm5", "lfm2")
-RAW = ("gemma4",)                      # vocabularies of UTF-8 pieces
-MODELS = {"gpt2": None, "gemma4": "gemma4"}   # tokenizer.ggml.model -> the pre-tokenizer it implies, if any
+RAW = ("gemma4",)  # vocabularies of UTF-8 pieces
+MODELS = {
+    "gpt2": None,
+    "gemma4": "gemma4",
+}  # tokenizer.ggml.model -> the pre-tokenizer it implies, if any
 
 
 class Tokenizer:
-    def __init__(self, tokens: list[str], merges: list[str], token_types: list[int] | None = None,
-                 pre: str = "qwen35", special_ids: dict[str, int] | None = None):
+    def __init__(
+        self,
+        tokens: list[str],
+        merges: list[str],
+        token_types: list[int] | None = None,
+        pre: str = "qwen35",
+        special_ids: dict[str, int] | None = None,
+    ):
         self.tokens = tokens
         self.pre = pre
         self.raw = pre in RAW
@@ -148,8 +168,10 @@ class Tokenizer:
         self.special_ids = special_ids or {}
         self.ids = {t: i for i, t in enumerate(tokens)}
         if len(self.ids) != len(tokens):
-            raise ValueError("vocabulary has duplicate tokens: %d entries, %d unique"
-                             % (len(tokens), len(self.ids)))
+            raise ValueError(
+                "vocabulary has duplicate tokens: %d entries, %d unique"
+                % (len(tokens), len(self.ids))
+            )
         # Merge rules as (left, right) -> rank.  A merge list that is not a total order over its pairs, or one
         # naming a token that is not in the vocabulary, would make BPE silently produce different ids than the
         # model was trained with, so both are checked here rather than discovered as a bad answer later.
@@ -160,13 +182,21 @@ class Tokenizer:
                 raise ValueError("merge %d is not a pair: %r" % (i, m))
             # (a UTF-8 vocabulary's merges pass through pieces it does not keep, as llama.cpp accepts)
             if not self.raw and (parts[0] not in self.ids or parts[1] not in self.ids):
-                raise ValueError("merge %d names a token outside the vocabulary: %r" % (i, m))
+                raise ValueError(
+                    "merge %d names a token outside the vocabulary: %r" % (i, m)
+                )
             self.ranks[(parts[0], parts[1])] = i
         self.pre_sequence = PRE_SEQUENCES.get(pre)
-        self.pre_pattern = self.pre_sequence[-1] if self.pre_sequence else PRE_PATTERNS.get(pre, QWEN35_PATTERN)
+        self.pre_pattern = (
+            self.pre_sequence[-1]
+            if self.pre_sequence
+            else PRE_PATTERNS.get(pre, QWEN35_PATTERN)
+        )
         self.ignore_merges = pre in IGNORE_MERGES
         self._re = regex.compile(self.pre_pattern)
-        self._seq = [regex.compile(x) for x in self.pre_sequence] if self.pre_sequence else None
+        self._seq = (
+            [regex.compile(x) for x in self.pre_sequence] if self.pre_sequence else None
+        )
 
         # The literals matched directly instead of being run through BPE.  GGUF token types: 3 = CONTROL,
         # 4 = USER_DEFINED.  The two classes behave DIFFERENTLY and llama.cpp's own tokenizer settled which:
@@ -185,8 +215,16 @@ class Tokenizer:
             for i, ty in enumerate(token_types):
                 if ty in (3, 4):
                     self.special_tokens[tokens[i]] = i
-        always = [t for t, i in self.special_tokens.items() if token_types and token_types[i] == 4]
-        self.control_tokens = [t for t, i in self.special_tokens.items() if token_types and token_types[i] == 3]
+        always = [
+            t
+            for t, i in self.special_tokens.items()
+            if token_types and token_types[i] == 4
+        ]
+        self.control_tokens = [
+            t
+            for t, i in self.special_tokens.items()
+            if token_types and token_types[i] == 3
+        ]
         # Longest literal first, or `<|im_end|>` could match a shorter prefix of itself.  `regex.escape` so a
         # token containing regex metacharacters (several do: `<|`, `[`, `(`) is matched literally.
         self._always_re = self._alt(always)
@@ -202,26 +240,40 @@ class Tokenizer:
     def _alt(literals: list[str]):
         if not literals:
             return None
-        return regex.compile("|".join(regex.escape(s) for s in sorted(literals, key=len, reverse=True)))
+        return regex.compile(
+            "|".join(regex.escape(s) for s in sorted(literals, key=len, reverse=True))
+        )
 
     # -------------------------------------------------------------- constructors
     @classmethod
     def from_gguf(cls, path) -> "Tokenizer":
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
         from gguf_reader import GGUFFile
+
         md = GGUFFile(pathlib.Path(path)).metadata
         need = ["tokenizer.ggml.tokens", "tokenizer.ggml.merges"]
         missing = [k for k in need if k not in md]
         if missing:
-            raise ValueError("GGUF is missing %s; it does not carry a tokenizer" % ", ".join(missing))
+            raise ValueError(
+                "GGUF is missing %s; it does not carry a tokenizer" % ", ".join(missing)
+            )
         model = md.get("tokenizer.ggml.model")
         if model not in MODELS:
-            raise ValueError("expected a BPE tokenizer (model 'gpt2' or 'gemma4'), got %r" % model)
-        special = {k: int(md[k]) for k in md
-                   if k.startswith("tokenizer.ggml.") and k.endswith("_token_id")}
-        return cls(list(md["tokenizer.ggml.tokens"]), list(md["tokenizer.ggml.merges"]),
-                   list(md.get("tokenizer.ggml.token_type") or []) or None,
-                   MODELS[model] or md.get("tokenizer.ggml.pre", "qwen35"), special)
+            raise ValueError(
+                "expected a BPE tokenizer (model 'gpt2' or 'gemma4'), got %r" % model
+            )
+        special = {
+            k: int(md[k])
+            for k in md
+            if k.startswith("tokenizer.ggml.") and k.endswith("_token_id")
+        }
+        return cls(
+            list(md["tokenizer.ggml.tokens"]),
+            list(md["tokenizer.ggml.merges"]),
+            list(md.get("tokenizer.ggml.token_type") or []) or None,
+            MODELS[model] or md.get("tokenizer.ggml.pre", "qwen35"),
+            special,
+        )
 
     @classmethod
     def from_dir(cls, path) -> "Tokenizer":
@@ -232,13 +284,25 @@ class Tokenizer:
         for t, i in vocab.items():
             tokens[i] = t
         # a vocabulary whose pieces can hold a newline keeps its merges as JSON
-        merges = json.loads((path / "merges.json").read_text(encoding="utf-8")) if (path / "merges.json").exists() \
+        merges = (
+            json.loads((path / "merges.json").read_text(encoding="utf-8"))
+            if (path / "merges.json").exists()
             else (path / "merges.txt").read_text(encoding="utf-8").split("\n")
+        )
         types = json.loads((path / "token_type.json").read_text())
         # the pre-tokenizer's name and the GGUF's special ids (a directory from before they mattered has neither)
-        meta = json.loads((path / "tokenizer.json").read_text(encoding="utf-8")) \
-            if (path / "tokenizer.json").exists() else {}
-        return cls(tokens, merges, types, pre=meta.get("pre", "qwen35"), special_ids=meta.get("special_ids"))
+        meta = (
+            json.loads((path / "tokenizer.json").read_text(encoding="utf-8"))
+            if (path / "tokenizer.json").exists()
+            else {}
+        )
+        return cls(
+            tokens,
+            merges,
+            types,
+            pre=meta.get("pre", "qwen35"),
+            special_ids=meta.get("special_ids"),
+        )
 
     # -------------------------------------------------------------- the algorithm
     def _bpe(self, word: str) -> list[str]:
@@ -267,10 +331,10 @@ class Tokenizer:
                     best, best_rank = i, r
             if best is None:
                 break
-            parts[best:best + 2] = [parts[best] + parts[best + 1]]
+            parts[best : best + 2] = [parts[best] + parts[best + 1]]
         return parts
 
-    HEAP_MIN = 64       # words up to this many symbols keep the scan above, unchanged
+    HEAP_MIN = 64  # words up to this many symbols keep the scan above, unchanged
 
     def _bpe_heap(self, word: str) -> list[str]:
         """_bpe's result in O(n log n): the symbols as a linked list, every adjacent pair with a rank in a heap
@@ -279,6 +343,7 @@ class Tokenizer:
         in the word, which only its left neighbour's merge can change - so a popped pair whose two symbols are
         no longer the ones it was pushed with is stale and skipped."""
         import heapq
+
         parts = list(word)
         n = len(parts)
         nxt = list(range(1, n)) + [-1]
@@ -294,9 +359,9 @@ class Tokenizer:
             r, i, left, right = heapq.heappop(heap)
             j = nxt[i]
             if parts[i] != left or j < 0 or parts[j] != right:
-                continue                                # stale: one of its symbols has merged since
+                continue  # stale: one of its symbols has merged since
             parts[i] = left + right
-            parts[j] = None                             # j is gone: i takes its place in the list
+            parts[j] = None  # j is gone: i takes its place in the list
             k = nxt[j]
             nxt[i] = k
             if k >= 0:
@@ -311,7 +376,7 @@ class Tokenizer:
                     heapq.heappush(heap, (r2, p, parts[p], parts[i]))
         return [s for s in parts if s is not None]
 
-    PIECE_CACHE_MAX = 200_000    # pre-tokenizer pieces remembered (an agent resends its whole history every turn)
+    PIECE_CACHE_MAX = 200_000  # pre-tokenizer pieces remembered (an agent resends its whole history every turn)
 
     def _encode_raw(self, text: str) -> list[int]:
         """_encode_plain for a vocabulary of UTF-8 pieces (see GEMMA4_PATTERN).  A piece here is a line, and a
@@ -330,8 +395,11 @@ class Tokenizer:
                         if i is not None:
                             got.append(i)
                         else:
-                            got.extend(self.ids[b] for b in ("<0x%02X>" % x for x in tok.encode("utf-8"))
-                                       if b in self.ids)
+                            got.extend(
+                                self.ids[b]
+                                for b in ("<0x%02X>" % x for x in tok.encode("utf-8"))
+                                if b in self.ids
+                            )
                 if len(cache) < self.PIECE_CACHE_MAX:
                     cache[piece] = got
             out.extend(got)
@@ -349,7 +417,7 @@ class Tokenizer:
                 at = 0
                 for m in pat.finditer(piece):
                     if m.start() > at:
-                        out.append(piece[at:m.start()])
+                        out.append(piece[at : m.start()])
                     if m.end() > m.start():
                         out.append(m.group())
                     at = m.end()
@@ -376,14 +444,18 @@ class Tokenizer:
                     for tok in self._bpe(mapped):
                         i = self.ids.get(tok)
                         if i is None:
-                            raise KeyError("BPE produced a token outside the vocabulary: %r" % tok)
+                            raise KeyError(
+                                "BPE produced a token outside the vocabulary: %r" % tok
+                            )
                         got.append(i)
                 if len(cache) < self.PIECE_CACHE_MAX:
                     cache[piece] = got
             out.extend(got)
         return out
 
-    def _encode_matching(self, text: str, pat, plain=(), marks: list | None = None) -> list[int]:
+    def _encode_matching(
+        self, text: str, pat, plain=(), marks: list | None = None
+    ) -> list[int]:
         """Encode `text`, emitting any literal `pat` matches as single tokens and BPE-ing the rest.
 
         The split happens on the RAW text, before the byte mapping, because a special token's string is a
@@ -435,12 +507,18 @@ class Tokenizer:
         `plain`: (start, end) spans of `text` that are ordinary text even where they spell a literal - a
         `</think>` quoted in a message (#537) - and are tokenized with the text around them.
         """
-        return self._encode_matching(text, self._special_re if parse_special else self._always_re, plain)
+        return self._encode_matching(
+            text, self._special_re if parse_special else self._always_re, plain
+        )
 
-    def encode_marked(self, text: str, parse_special: bool = False, plain=()) -> tuple[list[int], list[tuple[int, int]]]:
+    def encode_marked(
+        self, text: str, parse_special: bool = False, plain=()
+    ) -> tuple[list[int], list[tuple[int, int]]]:
         """encode() and its resume points: (end offset in `text`, ids so far) after every special-token match."""
         marks: list[tuple[int, int]] = []
-        return self._encode_matching(text, self._special_re if parse_special else self._always_re, plain, marks), marks
+        return self._encode_matching(
+            text, self._special_re if parse_special else self._always_re, plain, marks
+        ), marks
 
     def token_bytes(self, i: int) -> bytes:
         """The raw bytes of one token (a multi-byte character can be split across tokens)."""
@@ -448,11 +526,22 @@ class Tokenizer:
         b = cache.get(i)
         if b is None:
             if i < 0 or i >= len(self.tokens):
-                raise IndexError("token id %d is outside the vocabulary (%d)" % (i, len(self.tokens)))
+                raise IndexError(
+                    "token id %d is outside the vocabulary (%d)" % (i, len(self.tokens))
+                )
             if self.raw:
                 t = self.tokens[i]
-                byte = self.token_types and self.token_types[i] == 6 and len(t) == 6 and t.startswith("<0x")
-                b = cache[i] = bytes([int(t[3:5], 16)]) if byte else t.replace(SPACE, " ").encode("utf-8")
+                byte = (
+                    self.token_types
+                    and self.token_types[i] == 6
+                    and len(t) == 6
+                    and t.startswith("<0x")
+                )
+                b = cache[i] = (
+                    bytes([int(t[3:5], 16)])
+                    if byte
+                    else t.replace(SPACE, " ").encode("utf-8")
+                )
                 return b
             if self.token_types and self.token_types[i] in (3, 4):
                 # a CONTROL or USER_DEFINED token is its text, as llama.cpp gives it: DeepSeek V4's
@@ -463,7 +552,10 @@ class Tokenizer:
             for ch in self.tokens[i]:
                 v = UNICODE_TO_BYTE.get(ch)
                 if v is None:
-                    raise KeyError("token %d contains a character outside the byte alphabet: %r" % (i, ch))
+                    raise KeyError(
+                        "token %d contains a character outside the byte alphabet: %r"
+                        % (i, ch)
+                    )
                 raw.append(v)
             b = cache[i] = bytes(raw)
         return b
@@ -477,14 +569,14 @@ def common_prefix_len(a: str, b: str) -> int:
     """Length of the longest common prefix, by slices (C speed) rather than a loop over characters."""
     n = min(len(a), len(b))
     lo, step = 0, 4096
-    while lo < n:                                       # whole chunks first, doubling
+    while lo < n:  # whole chunks first, doubling
         hi = min(n, lo + step)
         if a[lo:hi] != b[lo:hi]:
             break
         lo, step = hi, min(step * 2, 1 << 20)
     else:
         return n
-    while hi - lo > 1:                                  # the first difference is in [lo, hi): bisect it
+    while hi - lo > 1:  # the first difference is in [lo, hi): bisect it
         mid = (lo + hi) // 2
         if a[lo:mid] == b[lo:mid]:
             lo = mid
@@ -496,8 +588,10 @@ def common_prefix_len(a: str, b: str) -> int:
 def plain_agree_until(a, b, limit: int) -> int:
     """The first position below `limit` where the `plain` spans (#537) of two texts differ - a position inside a
     span in one and not in the other - or `limit`.  Spans are (start, end), sorted and disjoint."""
+
     def clip(spans):
         return [(x, min(y, limit)) for x, y in spans if x < limit and y > x]
+
     ca, cb = clip(a), clip(b)
     for (xa, ya), (xb, yb) in zip(ca, cb):
         if (xa, ya) != (xb, yb):
@@ -537,17 +631,19 @@ class PromptEncoder:
         # (text, plain spans, ids, mark ends, mark counts)
         self.entries: list[tuple[str, tuple, list[int], list[int], list[int]]] = []
         self.lock = threading.Lock()
-        self.last_reused = 0                            # characters taken from an earlier prompt (for tests)
+        self.last_reused = 0  # characters taken from an earlier prompt (for tests)
 
     def encode(self, text: str, plain=(), store: bool = True) -> list[int]:
         plain = tuple(sorted(plain))
         with self.lock:
-            entries = self.entries                      # replaced, never changed in place
+            entries = self.entries  # replaced, never changed in place
         margin = self.tok.max_special_len - 1
         src, cut_k = None, -1
         for e in entries:
             same = plain_agree_until(e[1], plain, common_prefix_len(e[0], text))
-            k = bisect.bisect_right(e[3], same - margin) - 1   # the last boundary c with c <= same - margin
+            k = (
+                bisect.bisect_right(e[3], same - margin) - 1
+            )  # the last boundary c with c <= same - margin
             if k >= 0 and (src is None or e[3][k] > src[3][cut_k]):
                 src, cut_k = e, k
         if src is None:
@@ -557,10 +653,12 @@ class PromptEncoder:
         else:
             c, n = src[3][cut_k], src[4][cut_k]
             rest = tuple((max(x - c, 0), y - c) for x, y in plain if y > c)
-            tail, marks = self.tok.encode_marked(text[c:], parse_special=True, plain=rest)
+            tail, marks = self.tok.encode_marked(
+                text[c:], parse_special=True, plain=rest
+            )
             ids = src[2][:n] + tail
-            ends = src[3][:cut_k + 1] + [c + m[0] for m in marks]
-            counts = src[4][:cut_k + 1] + [n + m[1] for m in marks]
+            ends = src[3][: cut_k + 1] + [c + m[0] for m in marks]
+            counts = src[4][: cut_k + 1] + [n + m[1] for m in marks]
             self.last_reused = c
         if not store:
             return ids
@@ -568,7 +666,9 @@ class PromptEncoder:
         # prompts one conversation: only the entry whose text is mostly reused is replaced
         old = src if src is not None and 2 * src[3][cut_k] > len(src[0]) else None
         with self.lock:
-            self.entries = [(text, plain, ids, ends, counts)] + [e for e in self.entries if e is not old][:self.keep - 1]
+            self.entries = [(text, plain, ids, ends, counts)] + [
+                e for e in self.entries if e is not old
+            ][: self.keep - 1]
         return list(ids)
 
     def forget(self, ids: list[int]) -> None:
@@ -594,57 +694,87 @@ def extract(gguf_path, out_dir) -> dict:
         # declared `pre` type, and a C++ port that re-derived it would be free to get `\p{M}` wrong again.
         "pre_pattern": tk.pre_pattern,
         "pre_sequence": list(tk.pre_sequence) if tk.pre_sequence else None,
-        "pre_pattern_source": "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_GEMMA4)" if tk.raw
-                              else "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_DEEPSEEK3_LLM)"
-                              if tk.pre_sequence
-                              else "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_CHATGLM4)" if tk.ignore_merges
-                              else "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_QWEN2)"
-                              if tk.pre_pattern == QWEN2_PATTERN
-                              else ".ref/llama.cpp src/llama-vocab.cpp L396 (LLAMA_VOCAB_PRE_TYPE_QWEN35)",
+        "pre_pattern_source": "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_GEMMA4)"
+        if tk.raw
+        else "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_DEEPSEEK3_LLM)"
+        if tk.pre_sequence
+        else "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_CHATGLM4)"
+        if tk.ignore_merges
+        else "llama.cpp src/llama-vocab.cpp (LLAMA_VOCAB_PRE_TYPE_QWEN2)"
+        if tk.pre_pattern == QWEN2_PATTERN
+        else ".ref/llama.cpp src/llama-vocab.cpp L396 (LLAMA_VOCAB_PRE_TYPE_QWEN35)",
         "ignore_merges": tk.ignore_merges,
     }
-    merges =["%s %s" % k for k, _ in sorted(tk.ranks.items(), key=lambda kv: kv[1])]
-    if tk.raw:      # its pieces can hold a newline, which a line a merge cannot
-        (out / "merges.json").write_text(json.dumps(merges, ensure_ascii=False), encoding="utf-8")
+    merges = ["%s %s" % k for k, _ in sorted(tk.ranks.items(), key=lambda kv: kv[1])]
+    if tk.raw:  # its pieces can hold a newline, which a line a merge cannot
+        (out / "merges.json").write_text(
+            json.dumps(merges, ensure_ascii=False), encoding="utf-8"
+        )
     else:
         (out / "merges.txt").write_text("\n".join(merges), encoding="utf-8")
     (out / "token_type.json").write_text(json.dumps(tk.token_types), encoding="utf-8")
-    (out / "tokenizer.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "tokenizer.json").write_text(
+        json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     # the model's own chat template: fine-tunes change it (Swift 1.5 differs from Qwen3.8-Flash-Next's)
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     from gguf_reader import GGUFFile
+
     tpl = GGUFFile(pathlib.Path(gguf_path)).metadata.get("tokenizer.chat_template")
     if tpl:
         (out / "chat_template.jinja").write_text(tpl, encoding="utf-8", newline="\n")
     # last: setup and iq_pack.py take vocab.json as the sign that the folder is complete, so an extraction that
     # stops part way is run again instead of leaving a tokenizer without its merges
-    (out / "vocab.json").write_text(json.dumps(tk.ids, ensure_ascii=False), encoding="utf-8")
+    (out / "vocab.json").write_text(
+        json.dumps(tk.ids, ensure_ascii=False), encoding="utf-8"
+    )
     return cfg
 
 
 def main() -> int:
     import argparse
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--gguf", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--check", action="store_true", help="round-trip a corpus and report")
+    ap.add_argument(
+        "--check", action="store_true", help="round-trip a corpus and report"
+    )
     args = ap.parse_args()
     cfg = extract(args.gguf, args.out)
-    print("tokenizer/: vocab %d, merges %d, pre %s, specials %s"
-          % (cfg["vocab_size"], cfg["n_merges"], cfg["pre"], cfg["special_ids"]))
+    print(
+        "tokenizer/: vocab %d, merges %d, pre %s, specials %s"
+        % (cfg["vocab_size"], cfg["n_merges"], cfg["pre"], cfg["special_ids"])
+    )
     if args.check:
         tk = Tokenizer.from_gguf(args.gguf)
-        corpus = ["", "Hello, world!", "  leading and trailing  ", "a\n\n\nb",
-                  "def f(x):\n\treturn x  # comment\n", "\u4f60\u597d\uff0c\u4e16\u754c", "\u0645\u0631\u062d\u0628\u0627",
-                  "\U0001f600\U0001f680\U0001f1fa\U0001f1f8", "e\u0301\u0301 combining", "\x00\x01\x7f control",
-                  "\u00a0non-breaking\u00a0space", "1234567890", "MixedCASE_and-dashes", "\r\n\r\n", "\u2028\u2029",
-                  "x" * 5000]
+        corpus = [
+            "",
+            "Hello, world!",
+            "  leading and trailing  ",
+            "a\n\n\nb",
+            "def f(x):\n\treturn x  # comment\n",
+            "\u4f60\u597d\uff0c\u4e16\u754c",
+            "\u0645\u0631\u062d\u0628\u0627",
+            "\U0001f600\U0001f680\U0001f1fa\U0001f1f8",
+            "e\u0301\u0301 combining",
+            "\x00\x01\x7f control",
+            "\u00a0non-breaking\u00a0space",
+            "1234567890",
+            "MixedCASE_and-dashes",
+            "\r\n\r\n",
+            "\u2028\u2029",
+            "x" * 5000,
+        ]
         bad = 0
         for s in corpus:
             ids = tk.encode(s)
             back = tk.decode(ids)
             if back != s:
-                print("  *** ROUND TRIP FAILED *** %r -> %d ids -> %r" % (s[:40], len(ids), back[:40]))
+                print(
+                    "  *** ROUND TRIP FAILED *** %r -> %d ids -> %r"
+                    % (s[:40], len(ids), back[:40])
+                )
                 bad += 1
         print("round trip: %d strings, %d failed" % (len(corpus), bad))
         return 0 if bad == 0 else 1

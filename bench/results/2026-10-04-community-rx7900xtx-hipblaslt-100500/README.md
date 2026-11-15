@@ -70,11 +70,11 @@ flagged and excluded if either phase fell below 40% of the arm's best observed r
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prefill tok/s median (range) | Decode tok/s median (range) | TTFT |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| nightly 10.2 + gfx1100-100500 table | 131071 | 0 | 256 | 3 | **1687.0** (1679.6–1694.0) | 62.26 (62.19–62.41) | n/a |
-| nightly 10.2, no table (parent's r10 condition) | 131071 | 0 | 256 | 3 | 926.1 (917.4–926.2) | 60.69 (55.24–61.02) | n/a |
-| sanity: nightly 10.2 + table, 1k prompt | 1023 | 0 | 256 | 1 | 645.8 (single cell) | 69.38 (single cell) | n/a |
+| Configuration                                   | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prefill tok/s median (range) | Decode tok/s median (range) | TTFT |
+| ----------------------------------------------- | -------------------: | ------------: | ---------------: | ---: | ---------------------------- | --------------------------- | ---- |
+| nightly 10.2 + gfx1100-100500 table             |               131071 |             0 |              256 |    3 | **1687.0** (1679.6–1694.0)   | 62.26 (62.19–62.41)         | n/a  |
+| nightly 10.2, no table (parent's r10 condition) |               131071 |             0 |              256 |    3 | 926.1 (917.4–926.2)          | 60.69 (55.24–61.02)         | n/a  |
+| sanity: nightly 10.2 + table, 1k prompt         |                 1023 |             0 |              256 |    1 | 645.8 (single cell)          | 69.38 (single cell)         | n/a  |
 
 - **The table recovers +82% 128K prefill on the same binary and library** (1687 vs 926
   median). The no-table arm reproduces the parent comparison's confounded r10 cell (921

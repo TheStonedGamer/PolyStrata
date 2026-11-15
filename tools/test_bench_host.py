@@ -1,7 +1,8 @@
 """Tests for the server address tools/strata_bench.py polls, without starting one.
 
-    python -m unittest tools.test_bench_host
+python -m unittest tools.test_bench_host
 """
+
 from __future__ import annotations
 
 import sys
@@ -17,7 +18,9 @@ class ServerBase(unittest.TestCase):
     def test_uses_the_configured_host(self):
         # The readiness poll was hardcoded to 127.0.0.1 while the server was started on the config's
         # host, so a LAN bind left BENCH saying "still loading" until it was killed (#2330).
-        self.assertEqual(SB.server_base("192.168.1.10", 8080), "http://192.168.1.10:8080")
+        self.assertEqual(
+            SB.server_base("192.168.1.10", 8080), "http://192.168.1.10:8080"
+        )
 
     def test_defaults_to_loopback_without_a_host(self):
         self.assertEqual(SB.server_base("", 9000), "http://127.0.0.1:9000")

@@ -4,12 +4,12 @@ RTX 5070 12 GB, Ryzen 5 7600, 64 GB DDR5-5200, Windows 10. Engine 0.1.15 + PR #5
 file), the settings setup writes (`--prefill auto`, 8-bit KV above 4K, KV streaming from 64K, MTP, greedy, 256 tokens),
 `data/expert-profile-coder.bin`, the same code-agent prompts as `2026-09-28-speed-0114`.
 
-| | 1K | 4K | 32K | 64K | 128K | 262K |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Prompt, tokens/s | 599 | 1,152 | 1,298 | 1,350 | 1,266 | 1,034 |
-| Output, tokens/s | 53.3 | 50.6 | 53.3 | 50.8 | 44.0 | 42.8 |
+|                  |    1K |    4K |   32K |   64K |  128K |  262K |
+| ---------------- | ----: | ----: | ----: | ----: | ----: | ----: |
+| Prompt, tokens/s |   599 | 1,152 | 1,298 | 1,350 | 1,266 | 1,034 |
+| Output, tokens/s |  53.3 |  50.6 |  53.3 |  50.8 |  44.0 |  42.8 |
 | Draft acceptance | 0.720 | 0.707 | 0.785 | 0.696 | 0.619 | 0.684 |
-| Experts in VRAM | 2,570 | 2,615 | 2,418 | 2,382 | 2,326 | 2,208 |
+| Experts in VRAM  | 2,570 | 2,615 | 2,418 | 2,382 | 2,326 | 2,208 |
 
 Every run in [`matrix.json`](matrix.json). The 128K and 262K answers were read: coherent (they list and discuss the
 files of the prompt).
@@ -17,7 +17,7 @@ files of the prompt).
 ## Why it is fast
 
 The kept experts are stored like IQ3_S's (IQ2_S / IQ3_XXS / IQ3_S / IQ4_XS gate and up, IQ4_NL / Q2_0 down; "IQ1_M" is
-the release's name for 1.89 bits per *original* parameter), so a token costs about what IQ3_S costs where the expert is
+the release's name for 1.89 bits per _original_ parameter), so a token costs about what IQ3_S costs where the expert is
 on the CPU. But there are half as many experts: the 23 GB of them pin completely (`cudaHostRegister` of the whole
 arena), a 12 GB card holds ~20% of them instead of ~10%, and the prompt path streams half as many.
 

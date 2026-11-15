@@ -8,18 +8,18 @@ These are measurements of this installed stack, not a universal ranking of the m
 
 ## Hardware and software
 
-| Component | Tested setup |
-| --- | --- |
-| GPU | AMD Radeon RX 9060 XT, 16 GB VRAM, gfx1200; one discrete GPU used |
-| CPU | AMD Ryzen 7 9800X3D, 8 cores / 16 threads |
-| RAM | 64 GB installed, approximately 61.66 GiB usable by Windows; DDR5-6000 |
-| Operating system | Windows 11 Home 25H2, build 26200.9457 |
-| Display driver | 32.0.31041.1004 |
-| Engine | Prebuilt Strata 0.1.40.3, windows-x64, HIP backend |
-| Packaged runtime | BUILD.json records ROCm `10.2.0a20260930`, hipBLASLt version `100500` |
-| Wrapper checkout | `d5ea7133741e67743c0e886bb426c0ce8d69cf6c` |
-| Client stack | OpenCode 1.18.34 in Ubuntu 24.04 WSL; OpenChamber 1.24.2 frontend |
-| Independent test runner | Node.js v24.21.0 in WSL |
+| Component               | Tested setup                                                          |
+| ----------------------- | --------------------------------------------------------------------- |
+| GPU                     | AMD Radeon RX 9060 XT, 16 GB VRAM, gfx1200; one discrete GPU used     |
+| CPU                     | AMD Ryzen 7 9800X3D, 8 cores / 16 threads                             |
+| RAM                     | 64 GB installed, approximately 61.66 GiB usable by Windows; DDR5-6000 |
+| Operating system        | Windows 11 Home 25H2, build 26200.9457                                |
+| Display driver          | 32.0.31041.1004                                                       |
+| Engine                  | Prebuilt Strata 0.1.40.3, windows-x64, HIP backend                    |
+| Packaged runtime        | BUILD.json records ROCm `10.2.0a20260930`, hipBLASLt version `100500` |
+| Wrapper checkout        | `d5ea7133741e67743c0e886bb426c0ce8d69cf6c`                            |
+| Client stack            | OpenCode 1.18.34 in Ubuntu 24.04 WSL; OpenChamber 1.24.2 frontend     |
+| Independent test runner | Node.js v24.21.0 in WSL                                               |
 
 The engine's exact compiled source commit is not recorded; the wrapper checkout is **not** presented as the binary's build commit. Storage model, negotiated PCIe link, GPU power limits, temperature, and detailed CPU-worker defaults were not recorded. This was not an isolated benchmark workstation: browser, client services, WSL, and normal background applications were present.
 
@@ -29,10 +29,10 @@ This uses native Windows HIP, **not** Vulkan inference or an engine running in W
 
 Both models came from [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF).
 
-| Quant | GGUF filename | Bytes |
-| --- | --- | ---: |
-| IQ2_XS | Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf | 39,225,954,592 |
-| IQ2_XS | Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf | 28,800,138,432 |
+| Quant   | GGUF filename                                          |          Bytes |
+| ------- | ------------------------------------------------------ | -------------: |
+| IQ2_XS  | Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf  | 39,225,954,592 |
+| IQ2_XS  | Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf  | 28,800,138,432 |
 | IQ3_XXS | Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf | 47,039,860,096 |
 | IQ3_XXS | Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf | 28,800,138,432 |
 
@@ -73,12 +73,12 @@ Context limit was 122,880 for all four arms. Each arm started a fresh engine, fo
 
 Actual input lengths were 8,019 and 28,180 tokens. Completion lengths ranged from 111 to 120 tokens. Entries show median wall seconds with min–max in parentheses; throughput columns are median engine tokens/second. Each row has three repetitions per prompt size.
 
-| Prefill | 8K wall seconds | 8K prompt / decode tok/s | 28K wall seconds | 28K prompt / decode tok/s |
-| ---: | ---: | ---: | ---: | ---: |
-| 2,048 | 25.400 (25.281–25.765) | 346.3 / 53.2 | 83.355 (82.183–84.013) | 347.0 / 57.9 |
-| 4,096 | 15.703 (15.682–15.772) | 593.3 / 52.7 | 49.558 (49.393–50.104) | 593.1 / 57.0 |
-| 8,192 | 11.212 (11.111–11.423) | 879.4 / 56.3 | 37.008 (36.915–37.021) | 807.4 / 57.6 |
-| 16,384 | 11.384 (11.189–11.428) | 876.3 / 55.3 | 36.778 (36.757–37.087) | 811.2 / 57.8 |
+| Prefill |        8K wall seconds | 8K prompt / decode tok/s |       28K wall seconds | 28K prompt / decode tok/s |
+| ------: | ---------------------: | -----------------------: | ---------------------: | ------------------------: |
+|   2,048 | 25.400 (25.281–25.765) |             346.3 / 53.2 | 83.355 (82.183–84.013) |              347.0 / 57.9 |
+|   4,096 | 15.703 (15.682–15.772) |             593.3 / 52.7 | 49.558 (49.393–50.104) |              593.1 / 57.0 |
+|   8,192 | 11.212 (11.111–11.423) |             879.4 / 56.3 | 37.008 (36.915–37.021) |              807.4 / 57.6 |
+|  16,384 | 11.384 (11.189–11.428) |             876.3 / 55.3 | 36.778 (36.757–37.087) |              811.2 / 57.8 |
 
 All 24 measured recall answers contained the correct three values, but **0/24 were strict plain JSON** because they used Markdown fences. Minimum available RAM per arm was 9.17, 9.03, 8.76, and 9.02 GiB respectively.
 
@@ -92,22 +92,22 @@ Both quants were tested the same day with context 32,768, prefill 8,192, INT8 KV
 
 Three synthetic TypeScript tasks were repeated three times each per model. The fixtures require an interval-merge repair, an order-summary refactor, and a three-file reservation-workflow repair. The Build agent was limited to 12 steps and at most two repair rounds, with only the named source files editable and only the acceptance-test command allowed. Tests, instructions, and client config were checked for changes, and tests were also run independently after completion. The test totals below count repetitions: **81 checks across the three fixtures, repeated three times = 243**, not 243 distinct tests.
 
-| Measurement | IQ2_XS | IQ3_XXS |
-| --- | ---: | ---: |
-| Tasks passed | 9/9 | 9/9 |
-| Acceptance checks across repetitions | 243/243 | 243/243 |
-| Overall median task seconds | 99.988 | 136.321 |
-| Overall task range, seconds | 55.463–145.326 | 81.012–166.632 |
-| Weighted engine decode tok/s | 49.61 | 42.52 |
-| Minimum host available RAM, GiB | 8.92 | 3.11 |
-| Peak adapter dedicated counter, GiB | 14.88 | 15.04 |
-| Peak adapter shared counter, GiB | 34.16 | 41.12 |
+| Measurement                          |         IQ2_XS |        IQ3_XXS |
+| ------------------------------------ | -------------: | -------------: |
+| Tasks passed                         |            9/9 |            9/9 |
+| Acceptance checks across repetitions |        243/243 |        243/243 |
+| Overall median task seconds          |         99.988 |        136.321 |
+| Overall task range, seconds          | 55.463–145.326 | 81.012–166.632 |
+| Weighted engine decode tok/s         |          49.61 |          42.52 |
+| Minimum host available RAM, GiB      |           8.92 |           3.11 |
+| Peak adapter dedicated counter, GiB  |          14.88 |          15.04 |
+| Peak adapter shared counter, GiB     |          34.16 |          41.12 |
 
-| Task | IQ2 median seconds (min–max) | IQ3 median seconds (min–max) |
-| --- | ---: | ---: |
-| Merge windows | 60.368 (55.463–99.988) | 109.951 (81.012–136.321) |
-| Refactor orders | 93.343 (91.803–120.835) | 119.482 (104.944–137.212) |
-| Reservation workflow | 143.302 (125.702–145.326) | 158.644 (151.560–166.632) |
+| Task                 | IQ2 median seconds (min–max) | IQ3 median seconds (min–max) |
+| -------------------- | ---------------------------: | ---------------------------: |
+| Merge windows        |       60.368 (55.463–99.988) |     109.951 (81.012–136.321) |
+| Refactor orders      |      93.343 (91.803–120.835) |    119.482 (104.944–137.212) |
+| Reservation workflow |    143.302 (125.702–145.326) |    158.644 (151.560–166.632) |
 
 IQ2's overall median task time was about 27% lower and weighted decode speed about 17% higher, with approximately 5.8 GiB more minimum RAM headroom. Both solved these limited tests; this does not establish equal general reasoning or production-code quality. Engine totals can include client helper requests and reasoning, so weighted decode is `sum(output tokens) / sum(decode seconds)`, not a pure single-request model benchmark. This is **not** a comparison against the older dense Qwen 27B llama.cpp setup.
 
@@ -117,15 +117,15 @@ All 18 trial records are in [coding-per-run.json](data/coding-per-run.json). Syn
 
 The selected IQ2 profile used context **122,880**, resident KV 32,768, and prefill 8,192. One recall request contained **113,501 input tokens** and generated 119 tokens, with no prefix reuse. Three fixed markers near the start, middle, and end were recovered correctly.
 
-| Single near-limit recall | Measurement |
-| --- | ---: |
-| Wall time | 146.629 s |
-| First streamed token, including reasoning | 144.157 s |
-| First answer content | 145.537 s |
-| Engine prompt processing | 789.9 tok/s; 143.696 s |
-| Engine generation | 46.9 tok/s; 2.539 s |
-| MTP draft offered / accepted | 98 / 85 |
-| Minimum available RAM | 9.49 GiB |
+| Single near-limit recall                  |            Measurement |
+| ----------------------------------------- | ---------------------: |
+| Wall time                                 |              146.629 s |
+| First streamed token, including reasoning |              144.157 s |
+| First answer content                      |              145.537 s |
+| Engine prompt processing                  | 789.9 tok/s; 143.696 s |
+| Engine generation                         |    46.9 tok/s; 2.539 s |
+| MTP draft offered / accepted              |                98 / 85 |
+| Minimum available RAM                     |               9.49 GiB |
 
 The answer was semantically correct but Markdown-fenced, hence failed strict JSON formatting. Input plus an 8,192-token reserve fits the configured context arithmetically; this request actually used a 1,024-token cap and generated only 119. It did **not** test an 8K answer at the limit, complex long-context reasoning, or multi-file coding with 120K history. This was one run, not a distribution.
 

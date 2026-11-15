@@ -46,13 +46,13 @@ also marks one stalled request).
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Decode tok/s median and range |
-| --- | ---: | ---: | ---: | ---: | --- |
-| ROCm 7.1.1, warm (requests 4–9) | ~61 | not recorded per run | 200 | 6 | 80.4, 78.8–81.6 |
-| ROCm 7.1.1, request 1 (cold-warm-up) | ~61 | 0 | 200 | 1 | 59.3 |
-| ROCm 10.2 nightly, warm (requests 6–10) | ~61 | not recorded per run | 200 | 5 | 88.4, 83.8–88.9 |
-| ROCm 10.2 nightly, request 1 (cold restart) | ~61 | 0 | 200 | 1 | 58.6 |
-| → toolchain delta at warm steady state | | | | | **+10.0% (88.4 vs 80.4)** |
+| Configuration                               | Actual prompt tokens |        Reused tokens | Generated tokens | Runs | Decode tok/s median and range |
+| ------------------------------------------- | -------------------: | -------------------: | ---------------: | ---: | ----------------------------- |
+| ROCm 7.1.1, warm (requests 4–9)             |                  ~61 | not recorded per run |              200 |    6 | 80.4, 78.8–81.6               |
+| ROCm 7.1.1, request 1 (cold-warm-up)        |                  ~61 |                    0 |              200 |    1 | 59.3                          |
+| ROCm 10.2 nightly, warm (requests 6–10)     |                  ~61 | not recorded per run |              200 |    5 | 88.4, 83.8–88.9               |
+| ROCm 10.2 nightly, request 1 (cold restart) |                  ~61 |                    0 |              200 |    1 | 58.6                          |
+| → toolchain delta at warm steady state      |                      |                      |                  |      | **+10.0% (88.4 vs 80.4)**     |
 
 Secondary, 128K-context one-shot (131071 prompt tokens, 256 generated, one run each — reported for
 completeness, not a median): decode 62.0 (ROCm 7.1.1) vs 61.0 (nightly) tok/s — decode is O(1) in

@@ -18,7 +18,12 @@ Before: send this request without a bias. The measured response was **Hello**.
 ```json
 {
   "model": "bias-validation",
-  "messages": [{"role": "user", "content": "Reply with one English greeting, one word only."}],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with one English greeting, one word only."
+    }
+  ],
   "max_tokens": 8,
   "temperature": 0,
   "reasoning_effort": "none"
@@ -30,11 +35,16 @@ After: add only `logit_bias`. The measured response was **Hi** (token 12675).
 ```json
 {
   "model": "bias-validation",
-  "messages": [{"role": "user", "content": "Reply with one English greeting, one word only."}],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with one English greeting, one word only."
+    }
+  ],
   "max_tokens": 8,
   "temperature": 0,
   "reasoning_effort": "none",
-  "logit_bias": {"9419": -100}
+  "logit_bias": { "9419": -100 }
 }
 ```
 

@@ -31,13 +31,13 @@ Run by `python tools/strata_bench.py --clients 2 --long` against the HTTP API of
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| short chat | 39 (36-45) | 0 | 100 (100-100) | 9 | not measured | 80.5 (71.2-89.3) | 0.21 (0.20-0.22) |
-| 4K prompt, fresh | 4126 (4126-4126) | 0 (0-0) | 24 cap | 3 | 1571.6 (1528.6-1585.4) | not measured | 2.64 (2.62-2.72) |
-| 16K prompt, fresh | 16490 (16490-16490) | 0 (0-0) | 24 cap | 3 | 1490.1 (1469.5-1495.3) | not measured | 11.10 (11.06-11.25) |
-| 32K prompt, fresh | 32875 (32875-32875) | 0 (0-0) | 24 cap | 3 | 1120.6 (1113.9-1121.7) | not measured | 29.39 (29.36-29.56) |
-| agent session, follow-up turns | 14457 (14442-14472) at the last turn | see below | up to 64 | 2 | see below | 72.2 (56.6-84.7) | 2.76 (1.94-3.17) |
+| Configuration                  |                 Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ------------------------------ | -----------------------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| short chat                     |                           39 (36-45) |             0 |    100 (100-100) |    9 | not measured                  | 80.5 (71.2-89.3)              | 0.21 (0.20-0.22)              |
+| 4K prompt, fresh               |                     4126 (4126-4126) |       0 (0-0) |           24 cap |    3 | 1571.6 (1528.6-1585.4)        | not measured                  | 2.64 (2.62-2.72)              |
+| 16K prompt, fresh              |                  16490 (16490-16490) |       0 (0-0) |           24 cap |    3 | 1490.1 (1469.5-1495.3)        | not measured                  | 11.10 (11.06-11.25)           |
+| 32K prompt, fresh              |                  32875 (32875-32875) |       0 (0-0) |           24 cap |    3 | 1120.6 (1113.9-1121.7)        | not measured                  | 29.39 (29.36-29.56)           |
+| agent session, follow-up turns | 14457 (14442-14472) at the last turn |     see below |         up to 64 |    2 | see below                     | 72.2 (56.6-84.7)              | 2.76 (1.94-3.17)              |
 
 Ranges are the lowest and highest of the runs; `Runs` counts requests that returned a token.
 
@@ -46,7 +46,7 @@ Ranges are the lowest and highest of the runs; `Runs` counts requests that retur
 Cache hit over the follow-up turns: 67.8 % (67.8-67.9); earlier-turn tokens read again per session: 311 (0-334) (earlier turns that the cache did not hold; the 13760 (0-13767) new tokens of the files are read once); first turn (nothing cached) first token: 0.66 s (0.64-0.68).
 
 | Turn (run 1) | Prompt tokens | Reused | Read | Prompt tok/s | First token (s) | Decode tok/s |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| -----------: | ------------: | -----: | ---: | -----------: | --------------: | -----------: |
 
 ### Concurrency: 2 clients
 

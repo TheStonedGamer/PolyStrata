@@ -19,6 +19,7 @@ This checks exactly that claim.
 
 Run: python tools/canonical_xcheck.py [--tensors 4] [--gguf PATH]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,15 +39,18 @@ sys.path.insert(0, REPO)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "ref"))
 
-import gguf_reader as G                                    # noqa: E402
-from gguf_writer import dequantize_q2_0                    # noqa: E402
-from load import _dequant_flat                             # noqa: E402
+import gguf_reader as G  # noqa: E402
+from gguf_writer import dequantize_q2_0  # noqa: E402
+from load import _dequant_flat  # noqa: E402
 
 # default: $STRATA_SHARD1, else the development layout (<PolyStrata>/Q2_0 beside <PolyStrata>/Public/Engine)
-SHARD1 = os.environ.get("STRATA_SHARD1") or os.path.join(os.path.dirname(os.path.dirname(REPO)), "Q2_0",
-                                                          "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf")
+SHARD1 = os.environ.get("STRATA_SHARD1") or os.path.join(
+    os.path.dirname(os.path.dirname(REPO)),
+    "Q2_0",
+    "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+)
 
-QK = 64          # Q2_0 block: 64 elements
+QK = 64  # Q2_0 block: 64 elements
 BLOCK_BYTES = 18  # 2-byte fp16 scale + 16 bytes of 2-bit codes
 
 
@@ -54,6 +58,7 @@ BLOCK_BYTES = 18  # 2-byte fp16 scale + 16 bytes of 2-bit codes
 #
 # Each mapping is (encode, decode, block_bytes, block_elems).  The DECODE is transcribed from
 # `ggml-quants.c` expression by expression - the plan's rule, and the thing that decides P1.T3.
+
 
 def to_s8_q8_0(raw: bytes):
     """`Q8_0` -> S8: codes + an fp16 scale per 32 elements, `codebook` the affine `code - 128`.
@@ -72,14 +77,18 @@ def to_s8_q8_0(raw: bytes):
     # `.reshape(-1)` matters: the fp16 view of an (n,2) byte column is (n,1), and a decode doing
     # `scales[:, None]` then broadcasts it to (n,1,1) - silently producing n TIMES too many elements instead
     # of raising.  All the encoders return 1-D scales for that reason.
-    scales = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
+    scales = (
+        np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
+    )
     codes = np.ascontiguousarray(a[:, 2:34]).view(np.int8).astype(np.int16) + 128
     return codes.astype(np.uint8), scales
 
 
 def from_s8_q8_0(parts):
     codes, scales = parts
-    v = (codes.astype(np.int32) - 128).astype(np.float32)      # the +128 is undone inside the integer
+    v = (codes.astype(np.int32) - 128).astype(
+        np.float32
+    )  # the +128 is undone inside the integer
     return (v * scales[:, None]).reshape(-1)
 
 
@@ -96,17 +105,19 @@ def to_s4_q4_0(raw: bytes):
     """
     n = len(raw) // 18
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 18)
-    scales = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    qs = np.ascontiguousarray(a[:, 2:18])                      # (n, 16)
+    scales = (
+        np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
+    )
+    qs = np.ascontiguousarray(a[:, 2:18])  # (n, 16)
     codes = np.empty((n, 32), dtype=np.uint8)
-    codes[:, 0:16] = qs & 0x0F                                 # low nibbles -> first half
-    codes[:, 16:32] = qs >> 4                                  # high nibbles -> second half
+    codes[:, 0:16] = qs & 0x0F  # low nibbles -> first half
+    codes[:, 16:32] = qs >> 4  # high nibbles -> second half
     return codes, scales
 
 
 def from_s4_q4_0(parts):
     codes, scales = parts
-    v = (codes.astype(np.int32) - 8).astype(np.float32)        # the -8 is inside the integer
+    v = (codes.astype(np.int32) - 8).astype(np.float32)  # the -8 is inside the integer
     return (v * scales[:, None]).reshape(-1)
 
 
@@ -120,8 +131,10 @@ def get_scale_min_k4(scales, j):
     """
     if j < 4:
         return int(scales[j]) & 63, int(scales[j + 4]) & 63
-    return ((int(scales[j + 4]) & 0xF) | ((int(scales[j - 4]) >> 6) << 4),
-            (int(scales[j + 4]) >> 4) | ((int(scales[j]) >> 6) << 4))
+    return (
+        (int(scales[j + 4]) & 0xF) | ((int(scales[j - 4]) >> 6) << 4),
+        (int(scales[j + 4]) >> 4) | ((int(scales[j]) >> 6) << 4),
+    )
 
 
 def to_s4_q4_k(raw: bytes):
@@ -141,23 +154,29 @@ def to_s4_q4_k(raw: bytes):
     n = len(raw) // 144
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 144)
     d = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    dmin = np.ascontiguousarray(a[:, 2:4]).view(np.float16).astype(np.float32).reshape(-1)
-    scb = a[:, 4:16]                                   # (n, 12) the packed 6-bit scales and mins
-    qs = a[:, 16:144]                                  # (n, 128)
+    dmin = (
+        np.ascontiguousarray(a[:, 2:4]).view(np.float16).astype(np.float32).reshape(-1)
+    )
+    scb = a[:, 4:16]  # (n, 12) the packed 6-bit scales and mins
+    qs = a[:, 16:144]  # (n, 128)
 
     scales = np.empty((n, 8), dtype=np.float32)
     offsets = np.empty((n, 8), dtype=np.float32)
     for g in range(8):
-        sc = np.array([get_scale_min_k4(scb[i], g)[0] for i in range(n)], dtype=np.float32)
-        m = np.array([get_scale_min_k4(scb[i], g)[1] for i in range(n)], dtype=np.float32)
-        scales[:, g] = d * sc                          # f32 product of the same two factors ggml uses
-        offsets[:, g] = -(dmin * m)                    # negation is exact, so adding it is bit-identical
+        sc = np.array(
+            [get_scale_min_k4(scb[i], g)[0] for i in range(n)], dtype=np.float32
+        )
+        m = np.array(
+            [get_scale_min_k4(scb[i], g)[1] for i in range(n)], dtype=np.float32
+        )
+        scales[:, g] = d * sc  # f32 product of the same two factors ggml uses
+        offsets[:, g] = -(dmin * m)  # negation is exact, so adding it is bit-identical
 
     codes = np.empty((n, 256), dtype=np.uint8)
     for j in range(4):
-        blk = qs[:, j * 32:(j + 1) * 32]
-        codes[:, j * 64:j * 64 + 32] = blk & 0x0F      # group is+0: LOW nibbles
-        codes[:, j * 64 + 32:j * 64 + 64] = blk >> 4   # group is+1: HIGH nibbles
+        blk = qs[:, j * 32 : (j + 1) * 32]
+        codes[:, j * 64 : j * 64 + 32] = blk & 0x0F  # group is+0: LOW nibbles
+        codes[:, j * 64 + 32 : j * 64 + 64] = blk >> 4  # group is+1: HIGH nibbles
     return codes, scales, offsets
 
 
@@ -225,23 +244,30 @@ def to_s4_q3_k(raw: bytes):
     """
     n = len(raw) // 110
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 110)
-    hmask = a[:, 0:32]                                     # hmask[QK_K/8]
-    qs = a[:, 32:96]                                       # qs[QK_K/4]
-    sb = a[:, 96:108]                                      # scales[12]
-    d = np.ascontiguousarray(a[:, 108:110]).view(np.float16).astype(np.float32).reshape(-1)
+    hmask = a[:, 0:32]  # hmask[QK_K/8]
+    qs = a[:, 32:96]  # qs[QK_K/4]
+    sb = a[:, 96:108]  # scales[12]
+    d = (
+        np.ascontiguousarray(a[:, 108:110])
+        .view(np.float16)
+        .astype(np.float32)
+        .reshape(-1)
+    )
 
     sc6 = unpack_q3_k_scales(sb)
-    scales = d[:, None] * (sc6 - 32).astype(np.float32)    # integer bias, then ONE f32 multiply
+    scales = d[:, None] * (sc6 - 32).astype(
+        np.float32
+    )  # integer bias, then ONE f32 multiply
     codes = np.empty((n, 256), dtype=np.uint8)
     for half in range(2):
         for j in range(4):
             for sub in range(2):
                 g = 8 * half + 2 * j + sub
                 base = half * 32 + sub * 16
-                c2 = (qs[:, base:base + 16] >> (2 * j)) & 0x03
+                c2 = (qs[:, base : base + 16] >> (2 * j)) & 0x03
                 # `m` does NOT reset between halves: it is `1 << (4*half + j)`, not `1 << j`.
-                m = (hmask[:, sub * 16:sub * 16 + 16] >> (4 * half + j)) & 0x01
-                codes[:, g * 16:(g + 1) * 16] = c2 + 4 * m
+                m = (hmask[:, sub * 16 : sub * 16 + 16] >> (4 * half + j)) & 0x01
+                codes[:, g * 16 : (g + 1) * 16] = c2 + 4 * m
     return codes, scales
 
 
@@ -257,8 +283,10 @@ def from_s4_q3_k(parts):
 # expressed as a bias on the code.  It is a 16-entry table lookup, and the canonical decode has to say so.
 # Checked against two independent files before use, because a codebook is exactly the kind of constant that
 # has silent variants: ggml-cpu/llamafile/sgemm.cpp L1361 and ggml-opencl/kernels/mul_mv_iq4_nl_f32.cl L30.
-KV_IQ4NL = np.array([-127, -104, -83, -65, -49, -35, -22, -10,
-                        1,   13,  25,  38,  53,  69,  89, 113], dtype=np.float32)
+KV_IQ4NL = np.array(
+    [-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113],
+    dtype=np.float32,
+)
 
 
 def to_s4_iq4_nl(raw: bytes):
@@ -275,8 +303,10 @@ def to_s4_iq4_nl(raw: bytes):
     """
     n = len(raw) // 18
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 18)
-    scales = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    qs = np.ascontiguousarray(a[:, 2:18])                  # (n, 16) = QK4_NL/2
+    scales = (
+        np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
+    )
+    qs = np.ascontiguousarray(a[:, 2:18])  # (n, 16) = QK4_NL/2
     codes = np.empty((n, 32), dtype=np.uint8)
     codes[:, 0:16] = qs & 0x0F
     codes[:, 16:32] = qs >> 4
@@ -309,20 +339,28 @@ def to_s4_iq4_xs(raw: bytes):
     n = len(raw) // 136
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 136)
     d = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    sh = np.ascontiguousarray(a[:, 2:4]).view(np.uint16).astype(np.int32).reshape(-1)   # uint16 scales_h
-    sl = a[:, 4:8].astype(np.int32)                          # scales_l[QK_K/64] = 4 bytes
-    qs = a[:, 8:136]                                         # qs[QK_K/2] = 128 bytes
+    sh = (
+        np.ascontiguousarray(a[:, 2:4]).view(np.uint16).astype(np.int32).reshape(-1)
+    )  # uint16 scales_h
+    sl = a[:, 4:8].astype(np.int32)  # scales_l[QK_K/64] = 4 bytes
+    qs = a[:, 8:136]  # qs[QK_K/2] = 128 bytes
 
     ls = np.empty((n, 8), dtype=np.int32)
     for ib in range(8):
-        ls[:, ib] = ((sl[:, ib // 2] >> (4 * (ib % 2))) & 0xF) | (((sh >> (2 * ib)) & 3) << 4)
-    scales = d[:, None] * (ls - 32).astype(np.float32)       # integer bias, then ONE f32 multiply
+        ls[:, ib] = ((sl[:, ib // 2] >> (4 * (ib % 2))) & 0xF) | (
+            ((sh >> (2 * ib)) & 3) << 4
+        )
+    scales = d[:, None] * (ls - 32).astype(
+        np.float32
+    )  # integer bias, then ONE f32 multiply
 
     codes = np.empty((n, 256), dtype=np.uint8)
     for ib in range(8):
-        blk = qs[:, ib * 16:(ib + 1) * 16]
-        codes[:, ib * 32:ib * 32 + 16] = blk & 0x0F          # low nibbles -> first 16 of the group
-        codes[:, ib * 32 + 16:ib * 32 + 32] = blk >> 4        # high nibbles -> second 16
+        blk = qs[:, ib * 16 : (ib + 1) * 16]
+        codes[:, ib * 32 : ib * 32 + 16] = (
+            blk & 0x0F
+        )  # low nibbles -> first 16 of the group
+        codes[:, ib * 32 + 16 : ib * 32 + 32] = blk >> 4  # high nibbles -> second 16
     return codes, scales
 
 
@@ -349,21 +387,27 @@ def to_s8_q5_0(raw: bytes):
     """
     n = len(raw) // 22
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 22)
-    scales = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    qh = np.ascontiguousarray(a[:, 2:6]).view("<u4").reshape(-1)       # little-endian native read
-    qs = a[:, 6:22]                                                    # (n, 16)
+    scales = (
+        np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
+    )
+    qh = (
+        np.ascontiguousarray(a[:, 2:6]).view("<u4").reshape(-1)
+    )  # little-endian native read
+    qs = a[:, 6:22]  # (n, 16)
     j = np.arange(16)
     xh0 = (((qh[:, None] >> j[None, :]) & 1) << 4).astype(np.uint8)
     xh1 = (((qh[:, None] >> (j[None, :] + 16)) & 1) << 4).astype(np.uint8)
     codes = np.empty((n, 32), dtype=np.uint8)
-    codes[:, 0:16] = (qs & 0x0F) | xh0                                 # low nibbles -> first half
-    codes[:, 16:32] = (qs >> 4) | xh1                                  # high nibbles -> second half
+    codes[:, 0:16] = (qs & 0x0F) | xh0  # low nibbles -> first half
+    codes[:, 16:32] = (qs >> 4) | xh1  # high nibbles -> second half
     return codes, scales
 
 
 def from_s8_q5_0(parts):
     codes, scales = parts
-    v = (codes.astype(np.int32) - 16).astype(np.float32)               # the -16 is inside the integer
+    v = (codes.astype(np.int32) - 16).astype(
+        np.float32
+    )  # the -16 is inside the integer
     return (v * scales[:, None]).reshape(-1)
 
 
@@ -389,27 +433,33 @@ def to_s8_q5_k(raw: bytes):
     n = len(raw) // 176
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 176)
     d = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    dmin = np.ascontiguousarray(a[:, 2:4]).view(np.float16).astype(np.float32).reshape(-1)
-    scb = a[:, 4:16]                                   # scales[K_SCALE_SIZE] - the same packed 6-bit pairs
-    qh = a[:, 16:48]                                   # qh[QK_K/8]
-    qs = a[:, 48:176]                                  # qs[QK_K/2]
+    dmin = (
+        np.ascontiguousarray(a[:, 2:4]).view(np.float16).astype(np.float32).reshape(-1)
+    )
+    scb = a[:, 4:16]  # scales[K_SCALE_SIZE] - the same packed 6-bit pairs
+    qh = a[:, 16:48]  # qh[QK_K/8]
+    qs = a[:, 48:176]  # qs[QK_K/2]
 
     scales = np.empty((n, 8), dtype=np.float32)
     offsets = np.empty((n, 8), dtype=np.float32)
     for g in range(8):
-        sc = np.array([get_scale_min_k4(scb[i], g)[0] for i in range(n)], dtype=np.float32)
-        m = np.array([get_scale_min_k4(scb[i], g)[1] for i in range(n)], dtype=np.float32)
+        sc = np.array(
+            [get_scale_min_k4(scb[i], g)[0] for i in range(n)], dtype=np.float32
+        )
+        m = np.array(
+            [get_scale_min_k4(scb[i], g)[1] for i in range(n)], dtype=np.float32
+        )
         scales[:, g] = d * sc
         offsets[:, g] = -(dmin * m)
 
     codes = np.empty((n, 256), dtype=np.uint8)
     for j in range(4):
-        blk = qs[:, j * 32:(j + 1) * 32]
+        blk = qs[:, j * 32 : (j + 1) * 32]
         u1, u2 = 1 << (2 * j), 2 << (2 * j)
         lo = (blk & 0x0F) + np.where(qh & u1, 16, 0).astype(np.uint8)
         hi = (blk >> 4) + np.where(qh & u2, 16, 0).astype(np.uint8)
-        codes[:, j * 64:j * 64 + 32] = lo              # group is+0: LOW nibbles
-        codes[:, j * 64 + 32:j * 64 + 64] = hi         # group is+1: HIGH nibbles
+        codes[:, j * 64 : j * 64 + 32] = lo  # group is+0: LOW nibbles
+        codes[:, j * 64 + 32 : j * 64 + 64] = hi  # group is+1: HIGH nibbles
     return codes, scales, offsets
 
 
@@ -447,23 +497,32 @@ def to_s8_q6_K(raw: bytes):
     """
     n = len(raw) // 210
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, 210)
-    ql = a[:, 0:128]                                   # ql[QK_K/2]
-    qh = a[:, 128:192]                                 # qh[QK_K/4]
-    sc = a[:, 192:208].view(np.int8)                   # scales[QK_K/16], SIGNED
-    d = np.ascontiguousarray(a[:, 208:210]).view(np.float16).astype(np.float32).reshape(-1)
+    ql = a[:, 0:128]  # ql[QK_K/2]
+    qh = a[:, 128:192]  # qh[QK_K/4]
+    sc = a[:, 192:208].view(np.int8)  # scales[QK_K/16], SIGNED
+    d = (
+        np.ascontiguousarray(a[:, 208:210])
+        .view(np.float16)
+        .astype(np.float32)
+        .reshape(-1)
+    )
 
-    scales = d[:, None] * sc.astype(np.float32)        # `d * sc` first, the leftmost multiply
+    scales = d[:, None] * sc.astype(np.float32)  # `d * sc` first, the leftmost multiply
 
     codes = np.empty((n, 256), dtype=np.uint8)
     for half in range(2):
-        qlb = ql[:, half * 64:(half + 1) * 64]
-        qhb = qh[:, half * 32:(half + 1) * 32]
+        qlb = ql[:, half * 64 : (half + 1) * 64]
+        qhb = qh[:, half * 32 : (half + 1) * 32]
         # (nibble source, qh bit offset) for quads 1..4; nibble 0..31 then 32..63, low then high
-        quads = [(qlb[:, 0:32] & 0x0F, 0), (qlb[:, 32:64] & 0x0F, 2),
-                 (qlb[:, 0:32] >> 4, 4), (qlb[:, 32:64] >> 4, 6)]
+        quads = [
+            (qlb[:, 0:32] & 0x0F, 0),
+            (qlb[:, 32:64] & 0x0F, 2),
+            (qlb[:, 0:32] >> 4, 4),
+            (qlb[:, 32:64] >> 4, 6),
+        ]
         for qidx, (nib, sh) in enumerate(quads):
             seg = nib | (((qhb >> sh) & 0x03) << 4)
-            codes[:, half * 128 + qidx * 32: half * 128 + qidx * 32 + 32] = seg
+            codes[:, half * 128 + qidx * 32 : half * 128 + qidx * 32 + 32] = seg
     return codes, scales
 
 
@@ -473,7 +532,7 @@ def from_s8_q6_K(parts):
     return (v.reshape(-1, 16, 16) * scales[:, :, None]).reshape(-1)
 
 
-MAPPINGS_HEADER = None   # the registry is built after the functions, at the end of the mappings section
+MAPPINGS_HEADER = None  # the registry is built after the functions, at the end of the mappings section
 
 
 # ---------------------------------------------------------------- the float types (P-forms)
@@ -521,7 +580,10 @@ def from_p16_f16(parts):
 #   code_bias   the integer subtracted from the code BEFORE the multiply
 #   has_offset  whether the decode adds a per-group offset after the multiply
 Mapping = collections.namedtuple(
-    "Mapping", "enc dec block_bytes block_elems group_elems form codebook code_bias has_offset")
+    "Mapping",
+    "enc dec block_bytes block_elems group_elems form codebook code_bias has_offset",
+)
+
 
 def to_s2(raw: bytes):
     """Canonicalise `Q2_0` to S2: codes and scales in SEPARATE PLANES, values unchanged.
@@ -539,8 +601,10 @@ def to_s2(raw: bytes):
     """
     n = len(raw) // BLOCK_BYTES
     a = np.frombuffer(raw, dtype=np.uint8).reshape(n, BLOCK_BYTES)
-    scales = np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
-    qb = a[:, 2:BLOCK_BYTES]                                  # (n, 16) packed 2-bit codes
+    scales = (
+        np.ascontiguousarray(a[:, 0:2]).view(np.float16).astype(np.float32).reshape(-1)
+    )
+    qb = a[:, 2:BLOCK_BYTES]  # (n, 16) packed 2-bit codes
     codes = np.empty((n, QK), dtype=np.uint8)
     for t in range(4):
         codes[:, t::4] = (qb >> (2 * t)) & 0x03
@@ -561,19 +625,23 @@ def from_s2(parts):
 # The registry lives AFTER the functions it names.  It has to: a module-level dict referencing `to_s2`
 # before `to_s2` exists raises NameError at import, which is a mistake worth not repeating.
 MAPPINGS = {
-    "Q2_0":   Mapping(to_s2,         from_s2,         18,  64,  64, "S2",  None,     -1, False),
-    "Q3_K":   Mapping(to_s4_q3_k,    from_s4_q3_k,    110, 256, 16, "S4",  None,     -4, False),
-    "Q4_0":   Mapping(to_s4_q4_0,    from_s4_q4_0,    18,  32,  32, "S4",  None,     -8, False),
-    "Q4_K":   Mapping(to_s4_q4_k,    from_s4_q4_k,    144, 256, 32, "S4",  None,      0, True),
-    "Q5_0":   Mapping(to_s8_q5_0,    from_s8_q5_0,    22,  32,  32, "S8",  None,    -16, False),
-    "Q5_K":   Mapping(to_s8_q5_k,    from_s8_q5_k,    176, 256, 32, "S8",  None,      0, True),
-    "Q6_K":   Mapping(to_s8_q6_K,    from_s8_q6_K,    210, 256, 16, "S8",  None,    -32, False),
-    "Q8_0":   Mapping(to_s8_q8_0,    from_s8_q8_0,    34,  32,  32, "S8",  None,   -128, False),
-    "IQ4_NL": Mapping(to_s4_iq4_nl,  from_s4_iq4_nl,  18,  32,  32, "S4",  "IQ4NL",   0, False),
-    "IQ4_XS": Mapping(to_s4_iq4_xs,  from_s4_iq4_xs,  136, 256, 32, "S4",  "IQ4NL",   0, False),
-    "F32":    Mapping(to_p32_f32,    from_p32_f32,     4,   1,   1, "P32", None,      0, False),
-    "BF16":   Mapping(to_p32_bf16,   from_p32_bf16,    2,   1,   1, "P32", None,      0, False),
-    "F16":    Mapping(to_p16_f16,    from_p16_f16,     2,   1,   1, "P16", None,      0, False),
+    "Q2_0": Mapping(to_s2, from_s2, 18, 64, 64, "S2", None, -1, False),
+    "Q3_K": Mapping(to_s4_q3_k, from_s4_q3_k, 110, 256, 16, "S4", None, -4, False),
+    "Q4_0": Mapping(to_s4_q4_0, from_s4_q4_0, 18, 32, 32, "S4", None, -8, False),
+    "Q4_K": Mapping(to_s4_q4_k, from_s4_q4_k, 144, 256, 32, "S4", None, 0, True),
+    "Q5_0": Mapping(to_s8_q5_0, from_s8_q5_0, 22, 32, 32, "S8", None, -16, False),
+    "Q5_K": Mapping(to_s8_q5_k, from_s8_q5_k, 176, 256, 32, "S8", None, 0, True),
+    "Q6_K": Mapping(to_s8_q6_K, from_s8_q6_K, 210, 256, 16, "S8", None, -32, False),
+    "Q8_0": Mapping(to_s8_q8_0, from_s8_q8_0, 34, 32, 32, "S8", None, -128, False),
+    "IQ4_NL": Mapping(
+        to_s4_iq4_nl, from_s4_iq4_nl, 18, 32, 32, "S4", "IQ4NL", 0, False
+    ),
+    "IQ4_XS": Mapping(
+        to_s4_iq4_xs, from_s4_iq4_xs, 136, 256, 32, "S4", "IQ4NL", 0, False
+    ),
+    "F32": Mapping(to_p32_f32, from_p32_f32, 4, 1, 1, "P32", None, 0, False),
+    "BF16": Mapping(to_p32_bf16, from_p32_bf16, 2, 1, 1, "P32", None, 0, False),
+    "F16": Mapping(to_p16_f16, from_p16_f16, 2, 1, 1, "P16", None, 0, False),
 }
 
 
@@ -588,6 +656,7 @@ def reference_values(tname: str, raw: bytes):
     buf = np.frombuffer(raw, dtype=np.uint8)
     if tname in ("F32", "F16", "BF16"):
         from gguf import quants, GGMLQuantizationType as Q
+
         return np.asarray(quants.dequantize(buf, Q[tname]), dtype=np.float32)
     return np.asarray(_dequant_flat(tname, buf), dtype=np.float32)
 
@@ -600,8 +669,11 @@ def reference_name(tname: str) -> str:
     the decoder and the canonicaliser share.  Q2_0 is the only `project` row and it is 31.64 GiB of the
     artifact, so the distinction matters and is therefore never left implicit.
     """
-    return "project (Q2_0 decoder) - SELF-CONSISTENCY, oracle-backed by dequant_xcheck" \
-        if tname == "Q2_0" else "gguf-py"
+    return (
+        "project (Q2_0 decoder) - SELF-CONSISTENCY, oracle-backed by dequant_xcheck"
+        if tname == "Q2_0"
+        else "gguf-py"
+    )
 
 
 def open_shard(path):
@@ -638,7 +710,9 @@ def run_full(args) -> int:
     f = G.GGUFFile(pathlib.Path(args.gguf))
     head, filelen = open_shard(args.gguf)
     data_off = data_section_offset(f, filelen)
-    print("shard %s: %d tensors, data at byte %d" % (args.gguf, len(f.tensors), data_off))
+    print(
+        "shard %s: %d tensors, data at byte %d" % (args.gguf, len(f.tensors), data_off)
+    )
 
     by_type = collections.defaultdict(list)
     want = {s.strip() for s in args.types.split(",")}
@@ -652,11 +726,15 @@ def run_full(args) -> int:
         if idx % sn == si:
             by_type[t.type_name].append(t)
     if sn > 1:
-        print("split %d/%d: %d of %d tensors in this process"
-              % (si, sn, sum(len(v) for v in by_type.values()), len(f.tensors)))
+        print(
+            "split %d/%d: %d of %d tensors in this process"
+            % (si, sn, sum(len(v) for v in by_type.values()), len(f.tensors))
+        )
     for tn in sorted(by_type):
         if tn not in MAPPINGS:
-            print("  %-8s %5d tensors  NO MAPPING - not covered" % (tn, len(by_type[tn])))
+            print(
+                "  %-8s %5d tensors  NO MAPPING - not covered" % (tn, len(by_type[tn]))
+            )
         elif tn not in want:
             print("  %-8s %5d tensors  EXCLUDED by --types" % (tn, len(by_type[tn])))
 
@@ -666,13 +744,16 @@ def run_full(args) -> int:
         if tname not in MAPPINGS or tname not in want:
             continue
         m = MAPPINGS[tname]
-        nblocks_sec = max(1, args.chunk // m.block_bytes)          # WHOLE blocks per chunk
+        nblocks_sec = max(1, args.chunk // m.block_bytes)  # WHOLE blocks per chunk
         n_t = n_b = n_bad = 0
         t0 = time.time()
         seen = collections.Counter()
         for t in by_type[tname]:
             if t.elements % m.block_elems:
-                print("  %-34s %d elements not a multiple of %d - SKIPPED" % (t.name, t.elements, m.block_elems))
+                print(
+                    "  %-34s %d elements not a multiple of %d - SKIPPED"
+                    % (t.name, t.elements, m.block_elems)
+                )
                 ok = False
                 continue
             nb = t.elements // m.block_elems
@@ -680,15 +761,21 @@ def run_full(args) -> int:
             first_bad = None
             for s in range(0, nb, nblocks_sec):
                 cnt = min(nblocks_sec, nb - s)
-                raw = head[base + s * m.block_bytes: base + (s + cnt) * m.block_bytes]
+                raw = head[base + s * m.block_bytes : base + (s + cnt) * m.block_bytes]
                 if len(raw) != cnt * m.block_bytes:
-                    print("  %-34s SHORT READ at block %d - instrument error" % (t.name, s))
+                    print(
+                        "  %-34s SHORT READ at block %d - instrument error"
+                        % (t.name, s)
+                    )
                     ok = False
                     break
                 ref = reference_values(tname, raw)
                 got = m.dec(m.enc(raw))
                 if ref.shape != got.shape:
-                    print("  %-34s SHAPE %s vs %s - instrument error" % (t.name, ref.shape, got.shape))
+                    print(
+                        "  %-34s SHAPE %s vs %s - instrument error"
+                        % (t.name, ref.shape, got.shape)
+                    )
                     ok = False
                     break
                 ne = np.nonzero(ref != got)[0]
@@ -703,19 +790,36 @@ def run_full(args) -> int:
                     seen["code_lo=%d" % int(codes.min())] += 1
             n_t += 1
             if first_bad is not None:
-                print("  %-34s FIRST MISMATCH at block %d element %d" % (t.name, first_bad[0], first_bad[1]))
+                print(
+                    "  %-34s FIRST MISMATCH at block %d element %d"
+                    % (t.name, first_bad[0], first_bad[1])
+                )
                 ok = False
         dt = time.time() - t0
         total_t += n_t
         total_b += n_b
         total_bad += n_bad
-        print("  %-8s %5d tensors %9d blocks  %s  %6.1fs  ref=%s"
-              % (tname, n_t, n_b, "BIT-EXACT" if not n_bad else "*** %d BAD ***" % n_bad, dt,
-                 reference_name(tname)))
+        print(
+            "  %-8s %5d tensors %9d blocks  %s  %6.1fs  ref=%s"
+            % (
+                tname,
+                n_t,
+                n_b,
+                "BIT-EXACT" if not n_bad else "*** %d BAD ***" % n_bad,
+                dt,
+                reference_name(tname),
+            )
+        )
         if args.branches and seen:
-            print("           branch reach: %s" % "  ".join("%s x%d" % kv for kv in sorted(seen.items())))
+            print(
+                "           branch reach: %s"
+                % "  ".join("%s x%d" % kv for kv in sorted(seen.items()))
+            )
     print()
-    print("P1.T3 full: %d tensors, %d blocks, %d mismatched elements" % (total_t, total_b, total_bad))
+    print(
+        "P1.T3 full: %d tensors, %d blocks, %d mismatched elements"
+        % (total_t, total_b, total_bad)
+    )
     print("tools/canonical_xcheck.py --full " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
@@ -723,18 +827,31 @@ def run_full(args) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--gguf", default=SHARD1)
-    ap.add_argument("--types", default=",".join(MAPPINGS),
-                    help="source types to test, one mapping each; default is every mapped type")
+    ap.add_argument(
+        "--types",
+        default=",".join(MAPPINGS),
+        help="source types to test, one mapping each; default is every mapped type",
+    )
     ap.add_argument("--tensors", type=int, default=2, help="tensors per type")
     ap.add_argument("--blocks", type=int, default=2048, help="blocks per tensor")
-    ap.add_argument("--full", action="store_true",
-                    help="P1.T3 over every block of every tensor (overrides --tensors/--blocks)")
-    ap.add_argument("--chunk", type=int, default=64 << 20, help="bytes of source per streaming step")
-    ap.add_argument("--branches", action="store_true", help="report code range reached per type")
-    ap.add_argument("--split", default="0/1",
-                    help="I/N: process only tensors whose index %% N == I, so N processes can share the "
-                         "work.  Q2_0's reference is a pure-Python loop at ~1.7 MB/s and Q2_0 is 34 GB of "
-                         "the shard, so the full run is single-core-bound and worth splitting.")
+    ap.add_argument(
+        "--full",
+        action="store_true",
+        help="P1.T3 over every block of every tensor (overrides --tensors/--blocks)",
+    )
+    ap.add_argument(
+        "--chunk", type=int, default=64 << 20, help="bytes of source per streaming step"
+    )
+    ap.add_argument(
+        "--branches", action="store_true", help="report code range reached per type"
+    )
+    ap.add_argument(
+        "--split",
+        default="0/1",
+        help="I/N: process only tensors whose index %% N == I, so N processes can share the "
+        "work.  Q2_0's reference is a pure-Python loop at ~1.7 MB/s and Q2_0 is 34 GB of "
+        "the shard, so the full run is single-core-bound and worth splitting.",
+    )
     args = ap.parse_args()
     if args.full:
         return run_full(args)
@@ -756,41 +873,75 @@ def main() -> int:
         tensors = [t for t in f.tensors if t.type_name == tname]
         covered += len(tensors)
         print()
-        print("--- %s -> %s  codebook=%s bias=%d offset=%s  group=%d  (%d tensors in the shard) ---"
-              % (tname, m.form, m.codebook or "affine", m.code_bias, m.has_offset,
-                 m.group_elems, len(tensors)))
+        print(
+            "--- %s -> %s  codebook=%s bias=%d offset=%s  group=%d  (%d tensors in the shard) ---"
+            % (
+                tname,
+                m.form,
+                m.codebook or "affine",
+                m.code_bias,
+                m.has_offset,
+                m.group_elems,
+                len(tensors),
+            )
+        )
         for t in tensors[: args.tensors]:
             if t.elements % m.block_elems:
-                print("  %-34s %d elements is not a whole number of %d-element blocks - SKIPPED"
-                      % (t.name, t.elements, m.block_elems))
+                print(
+                    "  %-34s %d elements is not a whole number of %d-element blocks - SKIPPED"
+                    % (t.name, t.elements, m.block_elems)
+                )
                 continue
             want = min(args.blocks, t.elements // m.block_elems) * m.block_bytes
             byte_off = data_off + t.offset
-            raw = head[byte_off: byte_off + want]
+            raw = head[byte_off : byte_off + want]
             if len(raw) < want:
-                print("  %-34s SHORT READ (%d of %d) - instrument error" % (t.name, len(raw), want))
+                print(
+                    "  %-34s SHORT READ (%d of %d) - instrument error"
+                    % (t.name, len(raw), want)
+                )
                 ok = False
                 continue
             ref = reference_values(tname, raw)
             parts = m.enc(raw)
             got = m.dec(parts)
             if ref.shape != got.shape:
-                print("  %-34s SHAPE %s ref vs %s got - instrument error" % (t.name, ref.shape, got.shape))
+                print(
+                    "  %-34s SHAPE %s ref vs %s got - instrument error"
+                    % (t.name, ref.shape, got.shape)
+                )
                 ok = False
                 continue
             same = np.array_equal(ref, got)
             d = np.abs(ref.astype(np.float64) - got.astype(np.float64))
-            print("  %-34s %6d blocks  %s   max|d| %.3e"
-                  % (t.name, want // m.block_bytes, "BIT-EXACT" if same else "*** MISMATCH ***", d.max()))
+            print(
+                "  %-34s %6d blocks  %s   max|d| %.3e"
+                % (
+                    t.name,
+                    want // m.block_bytes,
+                    "BIT-EXACT" if same else "*** MISMATCH ***",
+                    d.max(),
+                )
+            )
             if not same:
                 bad = np.nonzero(ref != got)[0]
-                print("      first differing element %d: ref %r got %r" % (bad[0], ref[bad[0]], got[bad[0]]))
+                print(
+                    "      first differing element %d: ref %r got %r"
+                    % (bad[0], ref[bad[0]], got[bad[0]])
+                )
                 ok = False
-            if m.block_elems <= 256:      # a value set is informative for a quantized block, noise for f32
+            if (
+                m.block_elems <= 256
+            ):  # a value set is informative for a quantized block, noise for f32
                 vals = np.unique(got[: m.block_elems])
-                print("      first block's value set: %s" % np.array2string(vals, precision=6))
+                print(
+                    "      first block's value set: %s"
+                    % np.array2string(vals, precision=6)
+                )
     print()
-    print("mapped types cover %d of %d tensors in this shard" % (covered, len(f.tensors)))
+    print(
+        "mapped types cover %d of %d tensors in this shard" % (covered, len(f.tensors))
+    )
     print("tools/canonical_xcheck.py " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

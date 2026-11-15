@@ -98,16 +98,16 @@ included in any timing.
 
 Server setting: `default` = the launch command above; `f16` = the same with
 **`STRATA_HIP_PROMPT_F16=1`** in the environment (the engine suggests it on gfx1031:
-*"reads long prompts about 2x faster here"*).
+_"reads long prompts about 2x faster here"_).
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| default, short | 556 | 0 | 256 | 3 | 50.4 (37.5–57.8) | 19.3 (16.5–22.8) | 11.0 (9.6–14.8) |
-| default, ~2K | 2,309 | 0 | 256 | 3 | 59.6 (53.3–61.7) | 9.1 (8.6–13.7) | 38.7 (37.4–43.3) |
-| default, ~8K | 8,726 | 0 | 256 | 3 | 92.2 (89.7–95.6) | 14.7 (14.1–14.7) | 94.6 (91.3–97.2) |
-| f16, short | 558 | 0 | 256 | 3 | 64.9 (38.9–66.0) | 26.5 (24.1–26.7) | 8.6 (8.5–14.3) |
-| f16, ~2K | 2,311 | 0 | 256 | 3 | 63.0 (52.5–64.3) | 14.5 (13.2–14.9) | 36.7 (35.9–44.1) |
-| f16, ~8K | 8,727 | 0 | 256 | 3 | 113.5 (105.9–120.2) | 14.1 (13.8–14.3) | 76.9 (72.6–82.4) |
+| Configuration  | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| -------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| default, short |                  556 |             0 |              256 |    3 | 50.4 (37.5–57.8)              | 19.3 (16.5–22.8)              | 11.0 (9.6–14.8)               |
+| default, ~2K   |                2,309 |             0 |              256 |    3 | 59.6 (53.3–61.7)              | 9.1 (8.6–13.7)                | 38.7 (37.4–43.3)              |
+| default, ~8K   |                8,726 |             0 |              256 |    3 | 92.2 (89.7–95.6)              | 14.7 (14.1–14.7)              | 94.6 (91.3–97.2)              |
+| f16, short     |                  558 |             0 |              256 |    3 | 64.9 (38.9–66.0)              | 26.5 (24.1–26.7)              | 8.6 (8.5–14.3)                |
+| f16, ~2K       |                2,311 |             0 |              256 |    3 | 63.0 (52.5–64.3)              | 14.5 (13.2–14.9)              | 36.7 (35.9–44.1)              |
+| f16, ~8K       |                8,727 |             0 |              256 |    3 | 113.5 (105.9–120.2)           | 14.1 (13.8–14.3)              | 76.9 (72.6–82.4)              |
 
 Per-run data: `data/strata-bench-default.json`, `data/strata-bench-default8k.json`,
 `data/strata-bench-f16.json` (every run's full `timings` object, wall time and answer head),
@@ -121,20 +121,20 @@ on this machine" rather than reading the ordering.
 
 ### ⭐ `STRATA_HIP_PROMPT_F16=1`: +6 % to +29 % here, against +69 % to +101 % on gfx1030
 
-| Prompt tokens | default prompt tok/s | f16 prompt tok/s | change |
-| ---: | ---: | ---: | --- |
-| 556 | 50.4 | 64.9 | **+29 %** |
-| 2,309 | 59.6 | 63.0 | +6 % |
-| 8,726 | 92.2 | 113.5 | **+23 %** |
+| Prompt tokens | default prompt tok/s | f16 prompt tok/s | change    |
+| ------------: | -------------------: | ---------------: | --------- |
+|           556 |                 50.4 |             64.9 | **+29 %** |
+|         2,309 |                 59.6 |             63.0 | +6 %      |
+|         8,726 |                 92.2 |            113.5 | **+23 %** |
 
 TTFT falls by the same factor (94.6 → 76.9 s at 8K). This is the same switch as
 [`bench/results/2026-10-04-rdna2-fp16-prompt`](../2026-10-04-rdna2-fp16-prompt/README.md) (RX 6900 XT,
 gfx1030), and the two results do not agree — that is the interesting part:
 
-| Rig | 9–9.5K prompt, old path → FP16 |
-| --- | --- |
-| 2x RX 6900 XT 16 GB, **128 GB RAM**, IQ3_S fits in RAM | 439 → 744 tok/s (**+69 %**) |
-| RX 6800M 12 GB, **32 GB RAM**, Q2_0 does **not** fit (16.77 GiB resident, the rest streamed) | 92 → 114 tok/s (**+23 %**) |
+| Rig                                                                                          | 9–9.5K prompt, old path → FP16 |
+| -------------------------------------------------------------------------------------------- | ------------------------------ |
+| 2x RX 6900 XT 16 GB, **128 GB RAM**, IQ3_S fits in RAM                                       | 439 → 744 tok/s (**+69 %**)    |
+| RX 6800M 12 GB, **32 GB RAM**, Q2_0 does **not** fit (16.77 GiB resident, the rest streamed) | 92 → 114 tok/s (**+23 %**)     |
 
 The likely reason: on this machine prefill is not bound by the prompt GEMM. The experts do not fit in
 RAM, so a long prompt also drives a lot of expert streaming from the GGUF and AVX-2 CPU kernels, and
@@ -149,7 +149,7 @@ as unchanged, with the explanation that decode does not use these GEMMs at all �
 is run-to-run spread, and this report does not claim a decode gain. The decode column should be read as
 "about 10–25 tok/s on this machine".
 
-**A caveat, stated plainly:** the flag is documented as *"not bit-identical to the default"*. The
+**A caveat, stated plainly:** the flag is documented as _"not bit-identical to the default"_. The
 recall checks below were run in the **default** setting only, so the `f16` rows above have no
 correctness check behind them — they are speed measurements of a configuration that is known to
 round differently. Anyone turning it on should re-run their own accuracy checks.
@@ -158,10 +158,10 @@ round differently. Anyone turning it on should re-run their own accuracy checks.
 
 **Recall — 6/6 correct** (default setting, needle `XYLOPHONE-7742`):
 
-| Context | Depth | Prompt tokens | Found |
-| ---: | ---: | ---: | --- |
-| ~2K | 25 % / 50 % / 75 % | 2,311 / 2,311 / 2,310 | yes, yes, yes |
-| ~8K | 25 % / 50 % / 75 % | 8,727 / 8,727 / 8,726 | yes, yes, yes |
+| Context |              Depth |         Prompt tokens | Found         |
+| ------: | -----------------: | --------------------: | ------------- |
+|     ~2K | 25 % / 50 % / 75 % | 2,311 / 2,311 / 2,310 | yes, yes, yes |
+|     ~8K | 25 % / 50 % / 75 % | 8,727 / 8,727 / 8,726 | yes, yes, yes |
 
 All six answers were exactly `XYLOPHONE-7742`. The three ~2K checks were the first requests after an
 engine restart and show the cold-cache effect (11.3 / 14.1 / 33.5 prompt tok/s), which is why the

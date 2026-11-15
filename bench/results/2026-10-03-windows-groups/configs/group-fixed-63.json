@@ -32,9 +32,7 @@
   "tokenizer": "C:\\Dev\\Strata-data\\packs\\coder-iq1_m\\tokenizer",
   "model_name": "qwen3.8-flash-next-coder-iq1_m",
   "log": "C:\\Dev\\Strata\\logs\\group-benchmark\\group-fixed-63.log",
-  "lib_dirs": [
-    "C:\\Dev\\Strata\\engine\\rocm\\bin"
-  ],
+  "lib_dirs": ["C:\\Dev\\Strata\\engine\\rocm\\bin"],
   "port": 8085,
   "backend": "hip",
   "host": "127.0.0.1"

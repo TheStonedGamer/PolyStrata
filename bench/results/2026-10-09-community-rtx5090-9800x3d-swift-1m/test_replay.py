@@ -1,4 +1,5 @@
 """Tiny stdlib loopback fixtures; these never contact an inference server."""
+
 import gzip
 import hashlib
 import http.server
@@ -71,7 +72,11 @@ class ReplayTests(unittest.TestCase):
                     chunks = [b'data: {"error":{"message":"fixture API error"}}\n\n']
                 else:
                     prompt = 1001 if behavior == "wrong-prompt" else 1000
-                    reuse = 900 if request["messages"][0]["content"] == "disk-continuation" else 0
+                    reuse = (
+                        900
+                        if request["messages"][0]["content"] == "disk-continuation"
+                        else 0
+                    )
                     if request["messages"][0]["content"].startswith("decode"):
                         reuse = 999
                     if behavior == "reused":
@@ -79,17 +84,69 @@ class ReplayTests(unittest.TestCase):
                     generated = request["max_tokens"]
                     if behavior == "short":
                         generated -= 1
-                    finish = "stop" if request["messages"][0]["content"].startswith("disk") else "length"
+                    finish = (
+                        "stop"
+                        if request["messages"][0]["content"].startswith("disk")
+                        else "length"
+                    )
                     values = [
                         {"choices": [{"delta": {"role": "assistant"}}]},
-                        {"choices": [{"delta": {"reasoning_content": "actual reasoning"}}]},
+                        {
+                            "choices": [
+                                {"delta": {"reasoning_content": "actual reasoning"}}
+                            ]
+                        },
                         {"choices": [{"delta": {"content": "2 + 2 = 5"}}]},
-                        {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "call1", "type": "function", "function": {"name": "calculate", "arguments": "{\"x\":"}}]}}]},
-                        {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": "5}"}}]}, "finish_reason": finish}],
-                         "usage": {"prompt_tokens": prompt, "completion_tokens": generated},
-                         "timings": {"cache_n": reuse, "prompt_n": prompt - reuse, "prompt_ms": 200, "predicted_n": generated, "predicted_ms": 400}},
+                        {
+                            "choices": [
+                                {
+                                    "delta": {
+                                        "tool_calls": [
+                                            {
+                                                "index": 0,
+                                                "id": "call1",
+                                                "type": "function",
+                                                "function": {
+                                                    "name": "calculate",
+                                                    "arguments": '{"x":',
+                                                },
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "choices": [
+                                {
+                                    "delta": {
+                                        "tool_calls": [
+                                            {
+                                                "index": 0,
+                                                "function": {"arguments": "5}"},
+                                            }
+                                        ]
+                                    },
+                                    "finish_reason": finish,
+                                }
+                            ],
+                            "usage": {
+                                "prompt_tokens": prompt,
+                                "completion_tokens": generated,
+                            },
+                            "timings": {
+                                "cache_n": reuse,
+                                "prompt_n": prompt - reuse,
+                                "prompt_ms": 200,
+                                "predicted_n": generated,
+                                "predicted_ms": 400,
+                            },
+                        },
                     ]
-                    chunks = [("data: " + json.dumps(value) + "\r\n\r\n").encode() for value in values]
+                    chunks = [
+                        ("data: " + json.dumps(value) + "\r\n\r\n").encode()
+                        for value in values
+                    ]
                     if behavior != "missing-done":
                         chunks.append(b"data: [DONE]\n\n")
                 try:
@@ -111,26 +168,54 @@ class ReplayTests(unittest.TestCase):
         self.temp.cleanup()
 
     def entry(self, ident, role="measured", suite="confirmation", round=0):
-        request = {"model": "unchanged-fixture-name", "stream": True,
-                   "max_tokens": 64 if role == "warmup" else 512,
-                   "messages": [{"role": "user", "content": ident}]}
+        request = {
+            "model": "unchanged-fixture-name",
+            "stream": True,
+            "max_tokens": 64 if role == "warmup" else 512,
+            "messages": [{"role": "user", "content": ident}],
+        }
         if suite == "disk":
             request["max_tokens"] = 256
         body = json.dumps(request, separators=(",", ":")).encode()
         path = "requests/" + ident + ".json.gz"
         (self.root / path).write_bytes(gzip.compress(body, mtime=0))
-        return {"id": ident, "suite": suite, "role": role, "depth": 1000, "round": round,
-                "path": path, "request_sha256": hashlib.sha256(body).hexdigest(),
-                "expected_prompt_tokens": 1000}, body
+        return {
+            "id": ident,
+            "suite": suite,
+            "role": role,
+            "depth": 1000,
+            "round": round,
+            "path": path,
+            "request_sha256": hashlib.sha256(body).hexdigest(),
+            "expected_prompt_tokens": 1000,
+        }, body
 
     def run_helper(self, entries, *args):
-        (self.root / "requests/index.json").write_text(json.dumps({"requests": entries}))
+        (self.root / "requests/index.json").write_text(
+            json.dumps({"requests": entries})
+        )
         out = self.root / ("out-" + str(len(list(self.root.glob("out-*")))))
         env = dict(os.environ, STRATA_BENCHMARK_API_KEY="fixture-secret-do-not-record")
-        proc = subprocess.run([sys.executable, str(self.root / "replay.py"), "--url", self.url,
-                               "--suite", "confirmation", "--out", str(out), *args],
-                              capture_output=True, text=True, env=env, timeout=15)
-        self.assertTrue((out / "run.json").exists(), "Replay must record run.json: " + proc.stderr)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(self.root / "replay.py"),
+                "--url",
+                self.url,
+                "--suite",
+                "confirmation",
+                "--out",
+                str(out),
+                *args,
+            ],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=15,
+        )
+        self.assertTrue(
+            (out / "run.json").exists(), "Replay must record run.json: " + proc.stderr
+        )
         return proc, out, json.loads((out / "run.json").read_text())
 
     def test_frozen_order_and_actual_output(self):
@@ -139,7 +224,9 @@ class ReplayTests(unittest.TestCase):
         ignored, _ = self.entry("other-round", round=1)
         proc, out, run = self.run_helper([measured, ignored, warm], "--round", "0")
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
-        self.assertEqual([body for _, body in self.received], [warm_body, measured_body])
+        self.assertEqual(
+            [body for _, body in self.received], [warm_body, measured_body]
+        )
         row = run["results"][1]
         self.assertEqual(row["content"], "2 + 2 = 5")
         self.assertEqual(row["reasoning_content"], "actual reasoning")
@@ -149,8 +236,12 @@ class ReplayTests(unittest.TestCase):
         self.assertIsNotNone(row["client_ttft_s"])
         self.assertEqual(len(row["harness_sha256"]), 64)
         self.assertTrue(row["eligible"])
-        self.assertTrue(any(b"[DONE]" in path.read_bytes() for path in out.rglob("*.sse")))
-        self.assertEqual(self.headers[0]["Authorization"], "Bearer fixture-secret-do-not-record")
+        self.assertTrue(
+            any(b"[DONE]" in path.read_bytes() for path in out.rglob("*.sse"))
+        )
+        self.assertEqual(
+            self.headers[0]["Authorization"], "Bearer fixture-secret-do-not-record"
+        )
         self.assertNotIn("fixture-secret-do-not-record", (out / "run.json").read_text())
 
     def test_stream_failures_recorded(self):
@@ -186,22 +277,38 @@ class ReplayTests(unittest.TestCase):
 
     def test_disk_phase_and_native_slot_actions(self):
         initial, _ = self.entry("disk-initial", role="initial", suite="disk")
-        continuation, body = self.entry("disk-continuation", role="continuation", suite="disk")
+        continuation, body = self.entry(
+            "disk-continuation", role="continuation", suite="disk"
+        )
         continuation["previous_prefix_tokens"] = 900
-        proc, _, run = self.run_helper([initial, continuation], "--suite", "disk", "--disk-phase", "continuation", "--depth", "1000")
+        proc, _, run = self.run_helper(
+            [initial, continuation],
+            "--suite",
+            "disk",
+            "--disk-phase",
+            "continuation",
+            "--depth",
+            "1000",
+        )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertEqual(self.received[0][1], body)
         self.assertEqual(run["results"][0]["previous_prefix_reuse_fraction"], 1)
         for action in ("save", "restore"):
-            proc, _, run = self.run_helper([], "--slot-action", action, "--slot-filename", "orchestrator.bin")
+            proc, _, run = self.run_helper(
+                [], "--slot-action", action, "--slot-filename", "orchestrator.bin"
+            )
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             self.assertEqual(self.received[-1][0], "/slots/0?action=" + action)
-            self.assertEqual(json.loads(self.received[-1][1]), {"filename": "orchestrator.bin"})
+            self.assertEqual(
+                json.loads(self.received[-1][1]), {"filename": "orchestrator.bin"}
+            )
             self.assertEqual(run["slot_action"]["response"]["n_saved"], 1000)
             self.assertGreaterEqual(run["slot_action"]["client_total_s"], 0)
 
     def test_unsafe_slot_basename_never_sends(self):
-        proc, _, run = self.run_helper([], "--slot-action", "save", "--slot-filename", "../oops.bin")
+        proc, _, run = self.run_helper(
+            [], "--slot-action", "save", "--slot-filename", "../oops.bin"
+        )
         self.assertEqual(proc.returncode, 1)
         self.assertEqual(self.received, [])
         self.assertIn("basename", run["error"])
@@ -211,7 +318,9 @@ class ReplayTests(unittest.TestCase):
         measured0, body1 = self.entry("decode-measured0", suite="decode")
         warm1, _ = self.entry("decode-warm1", role="warmup", suite="decode", round=1)
         measured1, _ = self.entry("decode-measured1", suite="decode", round=1)
-        proc, _, run = self.run_helper([warm0, measured0, warm1, measured1], "--suite", "decode", "--round", "0")
+        proc, _, run = self.run_helper(
+            [warm0, measured0, warm1, measured1], "--suite", "decode", "--round", "0"
+        )
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertEqual([body for _, body in self.received], [body0, body1])
         self.assertTrue(run["results"][1]["eligible"])

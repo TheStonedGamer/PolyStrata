@@ -4,6 +4,7 @@ no network, no pip.
 
     python -m unittest tools.test_poly_prebuilt
 """
+
 from __future__ import annotations
 
 import json
@@ -26,8 +27,18 @@ def release(folder: Path, src=SRC, archs=(75, 80, 86, 89, 120)) -> None:
     with zipfile.ZipFile(folder / setup.POLY_ASSET.format(src=src), "w") as f:
         f.writestr(setup.POLY_EXE, "new engine")
         f.writestr(setup.VEXE, "new encoder")
-        f.writestr("BUILD.json", json.dumps({"source": "release", "archs": list(archs), "cuda": "13.0", "src": src,
-                                             "vision_src": src}))
+        f.writestr(
+            "BUILD.json",
+            json.dumps(
+                {
+                    "source": "release",
+                    "archs": list(archs),
+                    "cuda": "13.0",
+                    "src": src,
+                    "vision_src": src,
+                }
+            ),
+        )
 
 
 class PolyPrebuilt(unittest.TestCase):
@@ -38,11 +49,14 @@ class PolyPrebuilt(unittest.TestCase):
         self.root.mkdir()
         self.rel.mkdir()
         self.eng = self.root / setup.ENGINE_POLY_DIR
-        for p in (mock.patch.object(setup, "ROOT", self.root), mock.patch.object(setup, "WIN", True),
-                  mock.patch.object(setup, "POLY_PREBUILT_URL", str(self.rel)),
-                  mock.patch.object(setup, "source_hash", lambda parts: SRC),
-                  mock.patch.object(setup, "cpu_info", lambda: ("an AVX2 CPU", True, False)),
-                  mock.patch.object(setup, "pip_cuda_libs", lambda toolkit=13: None)):
+        for p in (
+            mock.patch.object(setup, "ROOT", self.root),
+            mock.patch.object(setup, "WIN", True),
+            mock.patch.object(setup, "POLY_PREBUILT_URL", str(self.rel)),
+            mock.patch.object(setup, "source_hash", lambda parts: SRC),
+            mock.patch.object(setup, "cpu_info", lambda: ("an AVX2 CPU", True, False)),
+            mock.patch.object(setup, "pip_cuda_libs", lambda toolkit=13: None),
+        ):
             p.start()
             self.addCleanup(p.stop)
         self.addCleanup(self.tmp.cleanup)
@@ -52,8 +66,13 @@ class PolyPrebuilt(unittest.TestCase):
         self.assertTrue(setup.get_poly_prebuilt(GPU))
         self.assertEqual((self.eng / setup.POLY_EXE).read_text(), "new engine")
         self.assertEqual((self.eng / setup.VEXE).read_text(), "new encoder")
-        self.assertEqual(json.loads((self.eng / "BUILD.json").read_text())["source"], "release")
-        self.assertEqual(sorted(p.name for p in self.eng.iterdir()), sorted(["BUILD.json", setup.POLY_EXE, setup.VEXE]))
+        self.assertEqual(
+            json.loads((self.eng / "BUILD.json").read_text())["source"], "release"
+        )
+        self.assertEqual(
+            sorted(p.name for p in self.eng.iterdir()),
+            sorted(["BUILD.json", setup.POLY_EXE, setup.VEXE]),
+        )
 
     def test_none_for_another_source(self):
         release(self.rel, src="fedcba9876543210")
@@ -71,7 +90,9 @@ class PolyPrebuilt(unittest.TestCase):
 
     def test_none_for_a_cpu_without_avx2(self):
         release(self.rel)
-        with mock.patch.object(setup, "cpu_info", lambda: ("an older CPU", False, False)):
+        with mock.patch.object(
+            setup, "cpu_info", lambda: ("an older CPU", False, False)
+        ):
             self.assertFalse(setup.get_poly_prebuilt(GPU))
 
     def test_a_failed_pip_leaves_the_engine_there(self):
@@ -89,22 +110,34 @@ class PolyPrebuilt(unittest.TestCase):
         cfg = {"exe": str(self.eng / setup.POLY_EXE), "args": []}
         for source, want in (("local", "compiled here"), ("release", "new engine")):
             (self.eng / setup.POLY_EXE).write_text("compiled here")
-            (self.eng / "BUILD.json").write_text(json.dumps({"source": source, "archs": [89], "src": "older"}))
-            with mock.patch.object(setup, "gpu_info", lambda i=None: GPU), \
-                    mock.patch.object(setup, "build_engine_poly", lambda *a: self.eng), \
-                    mock.patch.object(setup, "get_llama_cpp", lambda: None):
+            (self.eng / "BUILD.json").write_text(
+                json.dumps({"source": source, "archs": [89], "src": "older"})
+            )
+            with (
+                mock.patch.object(setup, "gpu_info", lambda i=None: GPU),
+                mock.patch.object(setup, "build_engine_poly", lambda *a: self.eng),
+                mock.patch.object(setup, "get_llama_cpp", lambda: None),
+            ):
                 setup.update_poly_engine(dict(cfg))
             self.assertEqual((self.eng / setup.POLY_EXE).read_text(), want, source)
 
-    def test_an_update_without_a_release_of_its_source_keeps_the_ready_made_engine(self):
+    def test_an_update_without_a_release_of_its_source_keeps_the_ready_made_engine(
+        self,
+    ):
         release(self.rel, src="fedcba9876543210")
         self.eng.mkdir()
         (self.eng / setup.POLY_EXE).write_text("ready-made")
-        (self.eng / "BUILD.json").write_text(json.dumps({"source": "release", "archs": [89], "src": "older"}))
+        (self.eng / "BUILD.json").write_text(
+            json.dumps({"source": "release", "archs": [89], "src": "older"})
+        )
         build = mock.Mock()
-        with mock.patch.object(setup, "gpu_info", lambda i=None: GPU), \
-                mock.patch.object(setup, "build_engine_poly", build):
-            setup.update_poly_engine({"exe": str(self.eng / setup.POLY_EXE), "args": []})
+        with (
+            mock.patch.object(setup, "gpu_info", lambda i=None: GPU),
+            mock.patch.object(setup, "build_engine_poly", build),
+        ):
+            setup.update_poly_engine(
+                {"exe": str(self.eng / setup.POLY_EXE), "args": []}
+            )
         build.assert_not_called()
         self.assertEqual((self.eng / setup.POLY_EXE).read_text(), "ready-made")
 
@@ -112,15 +145,20 @@ class PolyPrebuilt(unittest.TestCase):
         release(self.rel)
         self.eng.mkdir()
         (self.eng / setup.POLY_EXE).write_text("ready-made")
-        (self.eng / "BUILD.json").write_text(json.dumps({"source": "release", "archs": [89], "src": SRC,
-                                                         "vision_src": "older"}))
+        (self.eng / "BUILD.json").write_text(
+            json.dumps(
+                {"source": "release", "archs": [89], "src": SRC, "vision_src": "older"}
+            )
+        )
         self.assertTrue(setup.get_poly_prebuilt(GPU))
         self.assertEqual((self.eng / setup.VEXE).read_text(), "new encoder")
 
     def test_an_engine_of_this_source_is_kept(self):
         self.eng.mkdir()
         (self.eng / setup.POLY_EXE).write_text("compiled here")
-        (self.eng / "BUILD.json").write_text(json.dumps({"source": "local", "archs": [89], "src": SRC}))
+        (self.eng / "BUILD.json").write_text(
+            json.dumps({"source": "local", "archs": [89], "src": SRC})
+        )
         release(self.rel)
         self.assertTrue(setup.get_poly_prebuilt(GPU))
         self.assertEqual((self.eng / setup.POLY_EXE).read_text(), "compiled here")
@@ -131,7 +169,9 @@ class PolyPrebuilt(unittest.TestCase):
         meta = json.loads((self.eng / "BUILD.json").read_text())
         meta["src"] = "a source it was not built from"
         (self.eng / "BUILD.json").write_text(json.dumps(meta))
-        with mock.patch.object(setup, "install_build_tools", side_effect=RuntimeError("compiles")) as tools:
+        with mock.patch.object(
+            setup, "install_build_tools", side_effect=RuntimeError("compiles")
+        ) as tools:
             with self.assertRaises(RuntimeError):
                 setup.build_engine_poly(GPU, True, None)
         self.assertEqual(tools.call_args[0][0]["archs"], [89])
@@ -144,10 +184,20 @@ class PolyPrebuilt(unittest.TestCase):
             made.setdefault(target, defs)
             out = bdir / "bin" if target == "strata-vision" else bdir
             out.mkdir(parents=True, exist_ok=True)
-            (out / (setup.VEXE if target == "strata-vision" else setup.POLY_EXE)).write_text(f"{target} {toolkit}")
-        with mock.patch.object(setup, "install_build_tools", lambda g, yes: (str(self.root / "nvcc"), None)), \
-                mock.patch.object(setup, "cmake_build", cmake), mock.patch.object(setup, "cuda_lib_dirs", lambda t: []), \
-                mock.patch.object(setup, "source_version", lambda: "0.1.42"):
+            (
+                out / (setup.VEXE if target == "strata-vision" else setup.POLY_EXE)
+            ).write_text(f"{target} {toolkit}")
+
+        with (
+            mock.patch.object(
+                setup,
+                "install_build_tools",
+                lambda g, yes: (str(self.root / "nvcc"), None),
+            ),
+            mock.patch.object(setup, "cmake_build", cmake),
+            mock.patch.object(setup, "cuda_lib_dirs", lambda t: []),
+            mock.patch.object(setup, "source_version", lambda: "0.1.42"),
+        ):
             setup.build_engine_poly(gpu, True, None, vision, toolkit)
         return made
 
@@ -158,7 +208,9 @@ class PolyPrebuilt(unittest.TestCase):
         self.assertEqual(sorted(made), ["strata-poly", "strata-vision"])
         self.assertNotIn("-DSTRATA_EXPERIMENTAL_SM60=ON", made["strata-poly"])
         meta = json.loads((self.eng / "BUILD.json").read_text())
-        self.assertEqual((meta["toolkit"], meta["archs"], meta["source"]), (12, [89], "local"))
+        self.assertEqual(
+            (meta["toolkit"], meta["archs"], meta["source"]), (12, [89], "local")
+        )
         # the ready-made one is not taken back while the model asks for CUDA 12, and is when it no longer does
         self.assertEqual(self.compile_here(GPU, 12, "gpu"), {})
         self.assertTrue(setup.get_poly_prebuilt(GPU))

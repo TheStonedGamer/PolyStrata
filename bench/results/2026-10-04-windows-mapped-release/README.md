@@ -24,18 +24,18 @@ this patch does not implement it. See Microsoft's [VirtualUnlock documentation](
 
 ## Configuration
 
-| Component | Measured configuration |
-| --- | --- |
-| System | Windows 11 Pro build 26200, Core i9-14900HX, 31.77 GiB usable RAM, 2 x 16 GB DDR5-5600 |
-| GPU 0 | RTX 4080 Laptop, 12,282 MiB VRAM; also drives the desktop |
-| GPU 1 | RTX 3090, 24,576 MiB VRAM, Thunderbolt eGPU |
-| Links | Engine H2D probes approximately 12.3-12.9 GB/s and 2.4 GB/s respectively; no CUDA peer read/write |
-| Driver | NVIDIA 616.56 |
-| Storage | Model and pack on an internal WD PC SN560 NVMe |
-| Build | MSVC 19.29.30157, CUDA 13.1.80, Release, AVX2 portable, SM 86/89, native experts enabled |
-| Model | `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`, IQ2_XS, with MTP |
-| Placement | GPUs `0,1`, layer split 12, stage-weight trim, mapped experts |
-| Runtime | Context 32768, int8 KV, 15 pool workers, auto expert cache and prefill, spec 4, minimum draft probability 0.5 |
+| Component | Measured configuration                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| System    | Windows 11 Pro build 26200, Core i9-14900HX, 31.77 GiB usable RAM, 2 x 16 GB DDR5-5600                        |
+| GPU 0     | RTX 4080 Laptop, 12,282 MiB VRAM; also drives the desktop                                                     |
+| GPU 1     | RTX 3090, 24,576 MiB VRAM, Thunderbolt eGPU                                                                   |
+| Links     | Engine H2D probes approximately 12.3-12.9 GB/s and 2.4 GB/s respectively; no CUDA peer read/write             |
+| Driver    | NVIDIA 616.56                                                                                                 |
+| Storage   | Model and pack on an internal WD PC SN560 NVMe                                                                |
+| Build     | MSVC 19.29.30157, CUDA 13.1.80, Release, AVX2 portable, SM 86/89, native experts enabled                      |
+| Model     | `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`, IQ2_XS, with MTP                                               |
+| Placement | GPUs `0,1`, layer split 12, stage-weight trim, mapped experts                                                 |
+| Runtime   | Context 32768, int8 KV, 15 pool workers, auto expert cache and prefill, spec 4, minimum draft probability 0.5 |
 
 GPU 0 held 6,144 expert pairs (about 8.00 GiB), GPU 1 held 13,381 (about 18.15 GiB); 19,525 of 24,576 pairs in total.
 Prefill selected 8192 and borrowed approximately 3.77 GiB of expert cache on each GPU. The native pack used
@@ -47,10 +47,10 @@ MTP checkpoint revision: `de4b8e4d43b917e7706784d8bb445c9af86a3540`.
 llama.cpp revision: `3cf03257f219afbe7334045ff7c6a06ac68c627d`.
 The two downloaded GGUF shards were fully SHA-256 verified:
 
-| Shard | Bytes | SHA-256 |
-| --- | ---: | --- |
-| 1 | 39,225,954,592 | `92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7` |
-| 2 | 28,800,138,432 | `316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113` |
+| Shard |          Bytes | SHA-256                                                            |
+| ----- | -------------: | ------------------------------------------------------------------ |
+| 1     | 39,225,954,592 | `92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7` |
+| 2     | 28,800,138,432 | `316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113` |
 
 The measured prototype executable had SHA-256
 `9118b02dcc0ad4bd8398ba033c641feb93800e0eeecea59ee42be141e4a186fc`.
@@ -67,25 +67,25 @@ and exactly one request was recorded by the idle dedicated server. Actual prompt
 Medians of three requests per cell:
 
 | Prompt | Prefill OFF / ON, tok/s | Decode OFF / ON, tok/s | Client TTFT OFF / ON, s |
-| --- | ---: | ---: | ---: |
-| 1K | 263.68 / 253.83 | 77.35 / 77.65 | 3.93 / 4.07 |
-| 4K | 583.51 / 558.24 | 81.99 / 94.17 | 7.06 / 7.38 |
-| 16K | 1045.85 / 1000.16 | 80.88 / 84.93 | 15.73 / 16.45 |
+| ------ | ----------------------: | ---------------------: | ----------------------: |
+| 1K     |         263.68 / 253.83 |          77.35 / 77.65 |             3.93 / 4.07 |
+| 4K     |         583.51 / 558.24 |          81.99 / 94.17 |             7.06 / 7.38 |
+| 16K    |       1045.85 / 1000.16 |          80.88 / 84.93 |           15.73 / 16.45 |
 
 An independent Windows monitor sampled host RAM, process working sets, commit, pagefile use and physical-disk
 counters approximately once per second. The following window includes warmup and gaps between requests, from
 the first request's start to the last request's finish. GiB means bytes divided by 2^30.
 
-| Metric | Release OFF | Release ON |
-| --- | ---: | ---: |
-| Available RAM, median | 0.512 GiB | 12.187 GiB |
-| Available RAM, minimum | 0.277 GiB | 6.110 GiB |
-| Engine working set, median | 23.379 GiB | 11.946 GiB |
-| Engine nonprivate working set, median | 20.460 GiB | 8.689 GiB |
-| System commit, median | 51.880 GiB | 51.973 GiB |
-| Engine private commit, median | 36.807 GiB | 36.804 GiB |
-| Pagefile use, median | 1.233 GiB | 1.218 GiB |
-| Internal physical-disk reads, total | 16.750 GiB | 16.809 GiB |
+| Metric                                | Release OFF | Release ON |
+| ------------------------------------- | ----------: | ---------: |
+| Available RAM, median                 |   0.512 GiB | 12.187 GiB |
+| Available RAM, minimum                |   0.277 GiB |  6.110 GiB |
+| Engine working set, median            |  23.379 GiB | 11.946 GiB |
+| Engine nonprivate working set, median |  20.460 GiB |  8.689 GiB |
+| System commit, median                 |  51.880 GiB | 51.973 GiB |
+| Engine private commit, median         |  36.807 GiB | 36.804 GiB |
+| Pagefile use, median                  |   1.233 GiB |  1.218 GiB |
+| Internal physical-disk reads, total   |  16.750 GiB | 16.809 GiB |
 
 The benefit was available physical RAM. Commit was effectively unchanged; this does not solve a commit-limit
 failure or eliminate the need for pagefile capacity. Physical reads were also effectively unchanged.

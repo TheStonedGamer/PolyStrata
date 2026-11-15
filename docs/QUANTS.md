@@ -13,13 +13,13 @@ Read from the GGUF headers alone with `tools/quant_formats.py --hf unsloth/Qwen3
 
 The routed experts (gate, up, down; 512 per layer, 10 used per token) are where the files differ:
 
-| File | Download | Routed gate / up | Routed down | Routed experts | Per token (10 experts x 48 layers) |
-|---|---:|---|---|---:|---:|
-| UD-IQ4_XS | 93.7 GB | IQ3_S (IQ4_XS in layer 2) | IQ4_NL (Q8_0 in layers 2, 4, 30, 46, 47) | 55.4 GiB | 1.16 GB |
-| UD-Q4_K_XL | 111.3 GB | Q4_K (Q5_K in layer 2) | Q5_1 (Q8_0 in layers 2, 4, 30, 46, 47) | 71.7 GiB | 1.50 GB |
-| UD-Q5_K_XL | 158.3 GB | Q5_K (Q6_K in layer 2) | Q8_0 | 91.6 GiB | 1.92 GB |
-| UD-Q6_K_XL | 169.2 GB | Q6_K (Q8_0 in layer 2) | Q8_0 | 101.7 GiB | 2.13 GB |
-| Q8_0 | 188.2 GB | Q8_0 | Q8_0 | 119.5 GiB | 2.51 GB |
+| File       | Download | Routed gate / up          | Routed down                              | Routed experts | Per token (10 experts x 48 layers) |
+| ---------- | -------: | ------------------------- | ---------------------------------------- | -------------: | ---------------------------------: |
+| UD-IQ4_XS  |  93.7 GB | IQ3_S (IQ4_XS in layer 2) | IQ4_NL (Q8_0 in layers 2, 4, 30, 46, 47) |       55.4 GiB |                            1.16 GB |
+| UD-Q4_K_XL | 111.3 GB | Q4_K (Q5_K in layer 2)    | Q5_1 (Q8_0 in layers 2, 4, 30, 46, 47)   |       71.7 GiB |                            1.50 GB |
+| UD-Q5_K_XL | 158.3 GB | Q5_K (Q6_K in layer 2)    | Q8_0                                     |       91.6 GiB |                            1.92 GB |
+| UD-Q6_K_XL | 169.2 GB | Q6_K (Q8_0 in layer 2)    | Q8_0                                     |      101.7 GiB |                            2.13 GB |
+| Q8_0       | 188.2 GB | Q8_0                      | Q8_0                                     |      119.5 GiB |                            2.51 GB |
 
 Everything else is the same in all five: the attention, SSM, hyper-connection and shared-expert projections, the
 PLE key/value and the token embedding are Q8_0 (the small vectors, norms and the router F32; the QSA indexer BF16),
@@ -32,13 +32,13 @@ SHA-256), so a PC that has one of them can link those two shards instead of down
 
 ## Kernels per format and backend
 
-| Format (role) | CUDA decode (grouped experts) | CUDA prompt | CPU pool | AMD (HIP) decode | AMD prompt | Intel (SYCL) decode | Intel prompt |
-|---|---|---|---|---|---|---|---|
-| Q4_K (gate/up) | yes | FP16 path; MMQ with `STRATA_MMQ_KQ=1` | ggml AVX2 dot; multi-token AVX2 (`STRATA_KQ256=1`) | yes (CUDA layout; `STRATA_EXPERT_V2K=1` bitwise) | FP16 path; MMQ with `STRATA_MMQ_KQ=1`; gfx11 fused (`STRATA_PF_FUSED_KQ=1`) | kernels built, not run with these files | FP16 path |
-| Q5_K (gate/up) | yes | as Q4_K | ggml AVX2 dot | as Q4_K | as Q4_K | kernels built, not run with these files | FP16 path |
-| Q6_K (gate/up) | yes (since this change; was `-DSTRATA_Q6K_EXPERTS=ON`) | FP16 path; MMQ with `STRATA_MMQ_KQ=1` | ggml AVX2 dot | yes (CUDA layout) | FP16 path; MMQ with `STRATA_MMQ_KQ=1` | kernels built, not run with these files | FP16 path |
-| Q5_1 (down) | yes | as Q4_K | ggml AVX2 dot; multi-token AVX2 (`STRATA_KQ256=1`) | yes (CUDA layout; V2K) | as Q4_K | kernels built, not run with these files | FP16 path |
-| Q8_0 (gate/up, down) | yes | MMQ | ggml AVX2 dot; multi-token AVX2 down (`STRATA_KQ256=1`) | yes (CUDA layout; V2K down) | MMQ | kernels built, not run with these files | FP16 path |
+| Format (role)        | CUDA decode (grouped experts)                          | CUDA prompt                           | CPU pool                                                | AMD (HIP) decode                                 | AMD prompt                                                                  | Intel (SYCL) decode                     | Intel prompt |
+| -------------------- | ------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------------- | ------------ |
+| Q4_K (gate/up)       | yes                                                    | FP16 path; MMQ with `STRATA_MMQ_KQ=1` | ggml AVX2 dot; multi-token AVX2 (`STRATA_KQ256=1`)      | yes (CUDA layout; `STRATA_EXPERT_V2K=1` bitwise) | FP16 path; MMQ with `STRATA_MMQ_KQ=1`; gfx11 fused (`STRATA_PF_FUSED_KQ=1`) | kernels built, not run with these files | FP16 path    |
+| Q5_K (gate/up)       | yes                                                    | as Q4_K                               | ggml AVX2 dot                                           | as Q4_K                                          | as Q4_K                                                                     | kernels built, not run with these files | FP16 path    |
+| Q6_K (gate/up)       | yes (since this change; was `-DSTRATA_Q6K_EXPERTS=ON`) | FP16 path; MMQ with `STRATA_MMQ_KQ=1` | ggml AVX2 dot                                           | yes (CUDA layout)                                | FP16 path; MMQ with `STRATA_MMQ_KQ=1`                                       | kernels built, not run with these files | FP16 path    |
+| Q5_1 (down)          | yes                                                    | as Q4_K                               | ggml AVX2 dot; multi-token AVX2 (`STRATA_KQ256=1`)      | yes (CUDA layout; V2K)                           | as Q4_K                                                                     | kernels built, not run with these files | FP16 path    |
+| Q8_0 (gate/up, down) | yes                                                    | MMQ                                   | ggml AVX2 dot; multi-token AVX2 down (`STRATA_KQ256=1`) | yes (CUDA layout; V2K down)                      | MMQ                                                                         | kernels built, not run with these files | FP16 path    |
 
 - "FP16 path": the prompt's experts dequantized to FP16 and multiplied by the BLAS library. It works for every format
   above but reads each expert as ~10 MB of FP16.
@@ -70,15 +70,15 @@ python tools/quant_quality.py compare q8_0.tsv <quant>.tsv --segments
 Measured on the AMD box (EPYC 7452, R9700, HIP, engine at 0601072d; 4,995 positions; Q8_0 against itself in a second
 run: byte-identical rows):
 
-| Quant | Same top token as Q8_0 | Mean KL | KL p99 | Perplexity (Q8_0: 4.052) |
-|---|---:|---:|---:|---:|
-| UD-Q6_K_XL | 94.61% | 0.033 | 0.494 | 4.020 |
-| UD-Q5_K_XL | 94.55% | 0.038 | 0.636 | 4.024 |
-| UD-Q4_K_XL | 93.09% | 0.056 | 0.829 | 4.068 |
-| UD-IQ4_XS | 88.91% | 0.101 | 1.596 | 4.120 |
-| IQ3_S | 87.69% | 0.144 | 1.975 | 4.097 |
-| IQ3_XXS | 84.46% | 0.202 | 2.433 | 4.119 |
-| Q2_0 | 80.60% | 0.315 | 3.643 | 4.475 |
+| Quant      | Same top token as Q8_0 | Mean KL | KL p99 | Perplexity (Q8_0: 4.052) |
+| ---------- | ---------------------: | ------: | -----: | -----------------------: |
+| UD-Q6_K_XL |                 94.61% |   0.033 |  0.494 |                    4.020 |
+| UD-Q5_K_XL |                 94.55% |   0.038 |  0.636 |                    4.024 |
+| UD-Q4_K_XL |                 93.09% |   0.056 |  0.829 |                    4.068 |
+| UD-IQ4_XS  |                 88.91% |   0.101 |  1.596 |                    4.120 |
+| IQ3_S      |                 87.69% |   0.144 |  1.975 |                    4.097 |
+| IQ3_XXS    |                 84.46% |   0.202 |  2.433 |                    4.119 |
+| Q2_0       |                 80.60% |   0.315 |  3.643 |                    4.475 |
 
 The same file on another backend is not the same answers: UD-Q4_K_XL on an RTX A4000 (CUDA, the RAM
 budget mode of a 62 GB PC) against UD-Q4_K_XL on the R9700 is 94.5% the same top token (KL 0.038), mostly near-ties.
@@ -97,13 +97,13 @@ DDR4-2400: 106 GB/s read by `rdbw` at 32 threads), every expert in RAM (setup's 
 40K context, 8-bit K/V, MTP drafts; `rbench.py` cases, the second of two requests; prompt speed varies between runs on
 this box by up to 2x (the range is given).
 
-| File | Short story (tok/s) | Code (tok/s) | After a 6K document | Prompt 32K (tok/s) | llama.cpp 8bb3cf0d2 (same card, `-ngl 99 --n-cpu-moe 38-48`): decode / prompt 4K |
-|---|---:|---:|---:|---:|---:|
-| IQ3_S (for comparison) | 75 | 95 | 77 | 1,555 | - |
-| UD-Q4_K_XL | 63-64 | 85-88 | 70-72 | 1,110-1,320 | 18-20 / 198-257 |
-| UD-Q5_K_XL | 57-60 | 81-83 | 62 | 810-1,260 | 17-18 / 226-270 |
-| UD-Q6_K_XL | 54 | 76 | 61 | 1,020 | - |
-| Q8_0 | 53-57 | 66-74 | 54-55 | 1,230-1,300 | 16-18 / 186-225 |
+| File                   | Short story (tok/s) | Code (tok/s) | After a 6K document | Prompt 32K (tok/s) | llama.cpp 8bb3cf0d2 (same card, `-ngl 99 --n-cpu-moe 38-48`): decode / prompt 4K |
+| ---------------------- | ------------------: | -----------: | ------------------: | -----------------: | -------------------------------------------------------------------------------: |
+| IQ3_S (for comparison) |                  75 |           95 |                  77 |              1,555 |                                                                                - |
+| UD-Q4_K_XL             |               63-64 |        85-88 |               70-72 |        1,110-1,320 |                                                                  18-20 / 198-257 |
+| UD-Q5_K_XL             |               57-60 |        81-83 |                  62 |          810-1,260 |                                                                  17-18 / 226-270 |
+| UD-Q6_K_XL             |                  54 |           76 |                  61 |              1,020 |                                                                                - |
+| Q8_0                   |               53-57 |        66-74 |               54-55 |        1,230-1,300 |                                                                  16-18 / 186-225 |
 
 **Where a decode window goes** (`STRATA_DECODE_TIMING=1 STRATA_VERIFY_PROFILE=1`, UD-Q4_K_XL, the short story, 2.0
 tokens per window, 34.3 ms per window): the bandwidth bound of what a window must read is ~12.5 ms - the routed
@@ -116,12 +116,12 @@ the head 83%); the rest is the per-window latency of the small kernels and the d
 
 The CPU pool's expert rows (`kq_cpu_bench`, the engine's own calls on T threads over 4 GB of experts):
 
-| Pair | EPYC 7452, 32 threads, 1 token per expert | 3 tokens | Ryzen 5600X, 6 threads, 1 token | 3 tokens | Xeon E5-2643 v3, 12 threads, 1 token | 3 tokens |
-|---|---:|---:|---:|---:|---:|---:|
-| Q4_K / Q5_1 | 97% of RAM bandwidth | 80% | 100% | 85% | 94% | 36% |
-| Q5_K / Q8_0 | 97% | 89% | 100% | 95% | 98% | 47% |
-| Q6_K / Q8_0 | 97% | 93% | 100% | 100% | 99% | 63% |
-| Q8_0 / Q8_0 | 96% | 90% | 100% | 100% | 99% | 64% |
+| Pair        | EPYC 7452, 32 threads, 1 token per expert | 3 tokens | Ryzen 5600X, 6 threads, 1 token | 3 tokens | Xeon E5-2643 v3, 12 threads, 1 token | 3 tokens |
+| ----------- | ----------------------------------------: | -------: | ------------------------------: | -------: | -----------------------------------: | -------: |
+| Q4_K / Q5_1 |                      97% of RAM bandwidth |      80% |                            100% |      85% |                                  94% |      36% |
+| Q5_K / Q8_0 |                                       97% |      89% |                            100% |      95% |                                  98% |      47% |
+| Q6_K / Q8_0 |                                       97% |      93% |                            100% |     100% |                                  99% |      63% |
+| Q8_0 / Q8_0 |                                       96% |      90% |                            100% |     100% |                                  99% |      64% |
 
 One token per expert (most of decode) is at the RAM bound on all three; older CPUs fall behind with several tokens per
 expert (ggml's dot decodes the weights once per token; `STRATA_KQ256=1`, bit-exact, takes 11-20% off Q4_K at 3-4

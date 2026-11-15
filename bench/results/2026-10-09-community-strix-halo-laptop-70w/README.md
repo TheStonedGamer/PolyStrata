@@ -46,22 +46,22 @@ build-halo/strata --pack <pack> --native <UD-IQ4_XS shard 1> --expert-profile da
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| fast config, `--spec 5 --mtp-window 8192` | 8,192 | 0 | 256 | 6 | 969 (836–1,009) | 59.2 (58.5–59.6) | not measured (prompt 8.5 s) |
-| same | 32,768 | 0 | 256 | 5 | 1,067 (1,041–1,067) | 57.8 (57.1–58.7) | not measured (prompt 30.7 s) |
-| same | 131,072 | 0 | 256 | 4 | 1,031 (1,005–1,043) | 42.0 (38.0–44.6) | not measured (prompt 127 s) |
+| Configuration                             | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ----------------------------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| fast config, `--spec 5 --mtp-window 8192` |                8,192 |             0 |              256 |    6 | 969 (836–1,009)               | 59.2 (58.5–59.6)              | not measured (prompt 8.5 s)   |
+| same                                      |               32,768 |             0 |              256 |    5 | 1,067 (1,041–1,067)           | 57.8 (57.1–58.7)              | not measured (prompt 30.7 s)  |
+| same                                      |              131,072 |             0 |              256 |    4 | 1,031 (1,005–1,043)           | 42.0 (38.0–44.6)              | not measured (prompt 127 s)   |
 
 Other measurements on the same machine (engine-level, same prompts, medians):
 
-| Change | Session | Prompt tok/s | Decode tok/s | Same-session baseline |
-| --- | --- | ---: | ---: | --- |
-| v0.1.41 defaults only (no §5 switches), 8K | A | 577–597 | 50.4–50.7 | fast config `--spec 4`: 862–873 / 55.0–55.3 |
-| `--spec 5 --mtp-window 8192` vs `--spec 4`, 32K | A | 885–939 | 54.3–54.7 | `--spec 4`: 892–952 / 50.3–50.4 |
-| `--spec 6`, 32K | A | 982 | 43.2 | `--spec 4`: 901–1,006 / 51.1–51.7 |
-| `--prefill 16384 --spec 4 --lookup-chain 3 --mtp-q4 all` (§6 flags), 32K | B | 1,027–1,067 | 48.9–53.3 | this report's config: 1,044–1,067 / 57.8–58.7 |
-| same v0.1.41 built against ROCm 10.2 (table `100500`), 32K | B | 1,037–1,049 | 55.7–59.1 | same |
-| 104 GiB GTT + IOMMU on → 112 GiB + `amd_iommu=off`, 32K | A→B | 959–986 → 1,041–1,067 | 56.3–56.4 → 57.1–57.8 | before/after reboot, same script |
+| Change                                                                   | Session |          Prompt tok/s |          Decode tok/s | Same-session baseline                         |
+| ------------------------------------------------------------------------ | ------- | --------------------: | --------------------: | --------------------------------------------- |
+| v0.1.41 defaults only (no §5 switches), 8K                               | A       |               577–597 |             50.4–50.7 | fast config `--spec 4`: 862–873 / 55.0–55.3   |
+| `--spec 5 --mtp-window 8192` vs `--spec 4`, 32K                          | A       |               885–939 |             54.3–54.7 | `--spec 4`: 892–952 / 50.3–50.4               |
+| `--spec 6`, 32K                                                          | A       |                   982 |                  43.2 | `--spec 4`: 901–1,006 / 51.1–51.7             |
+| `--prefill 16384 --spec 4 --lookup-chain 3 --mtp-q4 all` (§6 flags), 32K | B       |           1,027–1,067 |             48.9–53.3 | this report's config: 1,044–1,067 / 57.8–58.7 |
+| same v0.1.41 built against ROCm 10.2 (table `100500`), 32K               | B       |           1,037–1,049 |             55.7–59.1 | same                                          |
+| 104 GiB GTT + IOMMU on → 112 GiB + `amd_iommu=off`, 32K                  | A→B     | 959–986 → 1,041–1,067 | 56.3–56.4 → 57.1–57.8 | before/after reboot, same script              |
 
 Session A: 104 GiB GTT, IOMMU on; session B: the kernel args of this report. Rows compare against a baseline from the
 same session.

@@ -36,12 +36,12 @@ It can split prefill chunks and add snapshot cost to a fresh request.
 
 Same-binary ABCCBA comparison, two repetitions per variant:
 
-| Metric | On-demand boundary + 16K chunks | Anticipatory boundary + 32K chunks |
-| --- | ---: | ---: |
-| First complete 100-record edit | 17.236 s | 11.527 s |
-| Three complete edits | 41.266 s | 35.802 s |
-| Cold setup plus three edits | 58.688 s | 53.146 s |
-| Eleven-case wall-time sum | 133.844 s | 127.983 s |
+| Metric                         | On-demand boundary + 16K chunks | Anticipatory boundary + 32K chunks |
+| ------------------------------ | ------------------------------: | ---------------------------------: |
+| First complete 100-record edit |                        17.236 s |                           11.527 s |
+| Three complete edits           |                        41.266 s |                           35.802 s |
+| Cold setup plus three edits    |                        58.688 s |                           53.146 s |
+| Eleven-case wall-time sum      |                       133.844 s |                          127.983 s |
 
 First-edit time fell by 33.1%; reused prefix grew from 22,016 to 32,831 tokens.
 This is a COMBINED boundary-policy and chunk-size comparison, not the isolated

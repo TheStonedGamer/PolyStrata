@@ -5,6 +5,6 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 1 files, 0.2 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file           |   bytes | why            |
+| -------------- | ------: | -------------- |
 | `overview.png` | 197,864 | large raw dump |

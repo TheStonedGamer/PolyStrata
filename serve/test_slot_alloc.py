@@ -1,7 +1,8 @@
 """serve/test_slot_alloc.py - which batch slot a request gets (StrataEngine.pick_slot), no engine needed.
 
-    python -m unittest serve.test_slot_alloc -v
+python -m unittest serve.test_slot_alloc -v
 """
+
 from __future__ import annotations
 
 import random
@@ -14,7 +15,7 @@ from serve.server import StrataEngine  # noqa: E402
 
 
 def engine(batch, groups, pipelined=True):
-    e = object.__new__(StrataEngine)          # pick_slot reads only the slot tables
+    e = object.__new__(StrataEngine)  # pick_slot reads only the slot tables
     gs = batch // groups
     e.batch = batch
     e.slot_order = [g * gs + t for t in range(gs) for g in range(groups)]
@@ -38,8 +39,8 @@ class Pipelined(unittest.TestCase):
     def test_fills_a_leading_hole_first(self):
         # #793's report: a group left as [_ B] costs a whole row; the next request goes into that hole
         e = engine(6, 3)
-        e.slot_busy[3] = True                       # group 1 = [_ B]
-        e.slot_used[0] = 0.0                        # least recently used: what the LRU fallback picked
+        e.slot_busy[3] = True  # group 1 = [_ B]
+        e.slot_used[0] = 0.0  # least recently used: what the LRU fallback picked
         e.slot_used[2] = 99.0
         self.assertEqual(e.pick_slot([1]), 2)
 
@@ -50,13 +51,15 @@ class Pipelined(unittest.TestCase):
             for _ in range(2000):
                 busy = [b for b in range(batch) if e.slot_busy[b]]
                 if busy and (rng.random() < 0.45 or len(busy) == batch):
-                    e.slot_busy[rng.choice(busy)] = False          # a request ends, anywhere
+                    e.slot_busy[rng.choice(busy)] = False  # a request ends, anywhere
                     continue
                 b = e.pick_slot([7])
                 g0 = b - b % gs
                 with self.subTest(batch=batch, groups=groups):
-                    self.assertTrue(all(e.slot_busy[x] for x in range(g0, b)),
-                                    f"slot {b} picked with a free slot below it in its group: {e.slot_busy}")
+                    self.assertTrue(
+                        all(e.slot_busy[x] for x in range(g0, b)),
+                        f"slot {b} picked with a free slot below it in its group: {e.slot_busy}",
+                    )
                 e.slot_busy[b] = True
 
     def test_held_tokens_are_ignored(self):
@@ -70,13 +73,15 @@ class OneGroup(unittest.TestCase):
     def test_reuse_then_least_recently_used(self):
         e = engine(4, 1, pipelined=False)
         e.slot_held[2] = [1, 2]
-        self.assertEqual(e.pick_slot([1, 2, 3]), 2)        # its conversation's next turn
+        self.assertEqual(e.pick_slot([1, 2, 3]), 2)  # its conversation's next turn
         e.slot_held[2] = [9]
         e.slot_held = [[5], [], [9], [6]]
-        self.assertEqual(e.pick_slot([1, 2, 3]), 1)        # an empty slot before evicting a held one
+        self.assertEqual(
+            e.pick_slot([1, 2, 3]), 1
+        )  # an empty slot before evicting a held one
         e.slot_held[1] = [8]
         e.slot_used = [5.0, 3.0, 9.0, 1.0]
-        self.assertEqual(e.pick_slot([1, 2, 3]), 3)        # else the least recently used
+        self.assertEqual(e.pick_slot([1, 2, 3]), 3)  # else the least recently used
 
 
 class OneSlotGroups(unittest.TestCase):
@@ -93,7 +98,9 @@ class OneSlotGroups(unittest.TestCase):
         again = lambda h: h + [T, 5, 6] + list(range(3000, 3050))
         self.assertEqual(e.pick_slot(again(hist_b)), 1)
         self.assertEqual(e.pick_slot(again(hist_a)), 0)
-        self.assertEqual(e.pick_slot(list(range(5000, 5100))), 0)      # a new chat: the least recently used one
+        self.assertEqual(
+            e.pick_slot(list(range(5000, 5100))), 0
+        )  # a new chat: the least recently used one
 
     def test_groups_of_several_slots_still_ignore_held_tokens(self):
         T = StrataEngine.TURN_ID

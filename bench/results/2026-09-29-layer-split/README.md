@@ -1,6 +1,7 @@
 # Layer split across GPUs (2026-09-29)
 
 **Rig (a community member's PC, "RIBPC"):**
+
 - Ryzen 9 9950X3D, 62 GB DDR5, Windows 11, CUDA 13.1.
 - RTX 5080 16 GB (x16), RTX 3090 24 GB (x4 gen4, ~6 GB/s), RTX 2080 Ti 22 GB (x4 gen3, Turing sm_75; the
   experimental `STRATA_EXPERIMENTAL_SM75` build).
@@ -14,13 +15,13 @@ no-repeat and sanity cases). Raw results are in `data/`.
 
 ## Correctness
 
-| Check | Result |
-|---|---|
-| This branch vs the 0.1.20 release, one GPU (5080), fixed cache, all 10 cases | **10/10 byte-identical** |
-| This branch, one GPU vs the split on the same GPU (K=24, `--split-device 0`) | **10/10 byte-identical**: the hand-off is exact |
-| 5080 + 3090 (auto) and 5080 + 2080 Ti + 3090 (auto): no-repeat under presence 100 (greedy and sampled), 144 sanity | all pass, 0 repeats |
-| Needles at 2.7K-28K tokens, every configuration | all found |
-| 2-turn chat (the checkpoint restored on every GPU) | reused 6,631-6,632 of 6,660 tokens, answer right |
+| Check                                                                                                              | Result                                           |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| This branch vs the 0.1.20 release, one GPU (5080), fixed cache, all 10 cases                                       | **10/10 byte-identical**                         |
+| This branch, one GPU vs the split on the same GPU (K=24, `--split-device 0`)                                       | **10/10 byte-identical**: the hand-off is exact  |
+| 5080 + 3090 (auto) and 5080 + 2080 Ti + 3090 (auto): no-repeat under presence 100 (greedy and sampled), 144 sanity | all pass, 0 repeats                              |
+| Needles at 2.7K-28K tokens, every configuration                                                                    | all found                                        |
+| 2-turn chat (the checkpoint restored on every GPU)                                                                 | reused 6,631-6,632 of 6,660 tokens, answer right |
 
 Across GPUs the text is not byte-identical to one GPU: experts the CPU computed on one card run on a GPU in the split,
 and they round differently (the same effect as `--expert-cache`, bench/results/2026-09-27-cache-parity).
@@ -30,24 +31,24 @@ and they round differently (the same effect as `--expert-cache`, bench/results/2
 **Prompt tok/s** at 16K / 28K tokens, and **decode tok/s** for story / code (greedy; three repeats averaged
 in the K sweep):
 
-| Configuration | Split | Prompt 16K | Prompt 28K | Decode story | Decode code | Decode hits |
-|---|---|---|---|---|---|---|
-| 0.1.20, 5080 alone | - | 2,045 | 2,005 | 83.2 | 88.2 | 70-84% |
-| this branch, 5080 alone | - | 2,017 | 1,974 | 83.1 | 88.0 | 70-84% |
-| this branch, 5080 alone, 3 repeats (adaptive swaps learn the prompt) | - | 1,726 | 1,970 | 86.7 | 105.2 | 91-92% |
-| 3090 alone | - | 1,253 | 1,211 | 71.7 | 92.9 | 86-93% |
-| 5080 + 3090 | K=18 | 1,547 | 1,694 | 77.2 | 103.8 | 99.9% |
-| 5080 + 3090 | K=22 | 1,840 | 2,074 | 80.2 | 106.4 | 99.8% |
-| 5080 + 3090 | K=24 | 1,978 | 2,258 | 83.5 | 109.5 | 99.5% |
-| **5080 + 3090** | **K=26** | **2,039** | **2,357** | **83.8** | **109.7** | 99.3% |
-| 5080 + 3090 | K=28 | 2,011 | 2,287 | 83.5 | 112.5 | 99.0% |
-| 5080 + 3090 | K=30 | 1,935 | 2,218 | 81.1 | 109.6 | 98% |
-| 5080 + 3090 | K=32 | 1,818 | 2,063 | 83.0 | 108.7 | 98% |
-| 5080 + 3090 | auto (K=22) | 2,037 | 2,073 | 79.5 | 108.9 | 99.7% |
-| 3090 + 5080 | auto (K=30) | 1,672 | 1,876 | 90.3 | 105.1 | 99.4% |
-| 5080 + 2080 Ti + 3090 | auto (22, 23) | 1,687 | 1,847 | 67.6 | 89.6 | 99.7% |
-| 5080 + 3090 + 2080 Ti | first auto (12, 33) | 1,148 | 1,144 | 51.9 | 69.7 | 100% |
-| 5080 + 2080 Ti | first auto | 914 | 906 | 45.5 | 58.0 | 97% |
+| Configuration                                                        | Split               | Prompt 16K | Prompt 28K | Decode story | Decode code | Decode hits |
+| -------------------------------------------------------------------- | ------------------- | ---------- | ---------- | ------------ | ----------- | ----------- |
+| 0.1.20, 5080 alone                                                   | -                   | 2,045      | 2,005      | 83.2         | 88.2        | 70-84%      |
+| this branch, 5080 alone                                              | -                   | 2,017      | 1,974      | 83.1         | 88.0        | 70-84%      |
+| this branch, 5080 alone, 3 repeats (adaptive swaps learn the prompt) | -                   | 1,726      | 1,970      | 86.7         | 105.2       | 91-92%      |
+| 3090 alone                                                           | -                   | 1,253      | 1,211      | 71.7         | 92.9        | 86-93%      |
+| 5080 + 3090                                                          | K=18                | 1,547      | 1,694      | 77.2         | 103.8       | 99.9%       |
+| 5080 + 3090                                                          | K=22                | 1,840      | 2,074      | 80.2         | 106.4       | 99.8%       |
+| 5080 + 3090                                                          | K=24                | 1,978      | 2,258      | 83.5         | 109.5       | 99.5%       |
+| **5080 + 3090**                                                      | **K=26**            | **2,039**  | **2,357**  | **83.8**     | **109.7**   | 99.3%       |
+| 5080 + 3090                                                          | K=28                | 2,011      | 2,287      | 83.5         | 112.5       | 99.0%       |
+| 5080 + 3090                                                          | K=30                | 1,935      | 2,218      | 81.1         | 109.6       | 98%         |
+| 5080 + 3090                                                          | K=32                | 1,818      | 2,063      | 83.0         | 108.7       | 98%         |
+| 5080 + 3090                                                          | auto (K=22)         | 2,037      | 2,073      | 79.5         | 108.9       | 99.7%       |
+| 3090 + 5080                                                          | auto (K=30)         | 1,672      | 1,876      | 90.3         | 105.1       | 99.4%       |
+| 5080 + 2080 Ti + 3090                                                | auto (22, 23)       | 1,687      | 1,847      | 67.6         | 89.6        | 99.7%       |
+| 5080 + 3090 + 2080 Ti                                                | first auto (12, 33) | 1,148      | 1,144      | 51.9         | 69.7        | 100%        |
+| 5080 + 2080 Ti                                                       | first auto          | 914        | 906        | 45.5         | 58.0        | 97%         |
 
 What decides it:
 

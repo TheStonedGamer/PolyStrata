@@ -1,4 +1,4 @@
-export type Window = {start: number; end: number};
+export type Window = { start: number; end: number };
 
 function validateWindow(w: Window): void {
   if (

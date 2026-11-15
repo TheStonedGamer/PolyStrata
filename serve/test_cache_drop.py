@@ -20,7 +20,9 @@ class CacheDrop(unittest.TestCase):
             Path(d, "sub", "b.bin").write_bytes(b"y")
             self.assertEqual(len(cache_drop.model_files([d, "/no/such", None])), 2)
             seen = []
-            self.assertEqual(cache_drop.drop([d], advise=lambda fd, o, n, how: seen.append(how)), 2)
+            self.assertEqual(
+                cache_drop.drop([d], advise=lambda fd, o, n, how: seen.append(how)), 2
+            )
             self.assertEqual(len(seen), 2)
 
     def test_not_while_engine_runs_or_not_opted_in(self):
@@ -28,9 +30,17 @@ class CacheDrop(unittest.TestCase):
             env = {"STRATA_DROP_CACHE_ON_EXIT": "1"}
             calls = []
             run = lambda *a: calls.append(1)
-            alive = SimpleNamespace(proc=SimpleNamespace(poll=lambda: None), spawn=("e", ["--native", d]), model_path=d)
+            alive = SimpleNamespace(
+                proc=SimpleNamespace(poll=lambda: None),
+                spawn=("e", ["--native", d]),
+                model_path=d,
+            )
             self.assertEqual(cache_drop.drop_after_exit(alive, env, run), 0)
-            gone = SimpleNamespace(proc=SimpleNamespace(poll=lambda: 0), spawn=("e", ["--native", d]), model_path=d)
+            gone = SimpleNamespace(
+                proc=SimpleNamespace(poll=lambda: 0),
+                spawn=("e", ["--native", d]),
+                model_path=d,
+            )
             self.assertEqual(cache_drop.drop_after_exit(gone, {}, run), 0)
             self.assertEqual(calls, [])
 

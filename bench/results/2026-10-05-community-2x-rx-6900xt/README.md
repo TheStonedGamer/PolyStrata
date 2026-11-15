@@ -32,7 +32,7 @@ performance on other workloads.
   #854 (`ffca1b0`: a helper GPU's experts kept out of the PCIe share) merged locally. The PR branches since gained
   docs and `bench/results` commits only; the engine source is the same.
 - **Build:** both trees built by hand with cmake and ROCm's clang: `-DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_HIP=ON
-  -DCMAKE_HIP_ARCHITECTURES=gfx1030 -DSTRATA_PREFILL_MMQ=ON` (the options setup uses for AMD), llama.cpp at the pinned
+-DCMAKE_HIP_ARCHITECTURES=gfx1030 -DSTRATA_PREFILL_MMQ=ON` (the options setup uses for AMD), llama.cpp at the pinned
   `3cf0325`. Each configuration's `BUILD.txt` has the tree, the commit and the binary's SHA-256.
 - **Other load:** nothing else used the GPUs during the runs (telemetry, below). The machine's other services (a
   llama-swap router that was idle, a home-automation stack) kept running on the CPU.
@@ -56,15 +56,15 @@ attention layer in VRAM, the rest streamed from pinned RAM), `--expert-cache aut
 chunks, a 384-slot streaming ring), MTP with `--spec 4 --spec-min-p 0.5`, suffix drafting on (the default), and
 `--adapt-every 100000`.
 
-| name | cards | engine | notes |
-| --- | --- | --- | --- |
-| `single-stock` | one (PCI 0f) | stock | expert cache 4,861 slots (9.26 GiB); the prompt path borrows 2,249 of them |
-| `single-prs` | one | PRs | the same |
-| `split-stock` | both, `layer_split: auto` | stock | layers 0-24 on the first card, 25-47 with the head and the draft on the second (the split's own estimate: 11,176 of the 24,576 (layer, expert) pairs in VRAM, ~97.7% of the profile's routed mass); caches 6,176 slots (11.12 GiB) + 4,829 (9.72 GiB); the prompt path borrows 2,249 + 2,115 of them |
-| `split-prs` | both | PRs | the same |
-| `helper-stock` | one + the other as helper (`--expert-cache-device1 auto --remote-expert-opt`) | stock | primary 4,861 slots + helper 8,163 (15.46 GiB); the probed PCIe share, `pcie_frac` 0.39 |
-| `helper-stock-pcie0` | the same | stock | `--pcie-frac 0`, the workaround for the share bug #854 fixes |
-| `helper-prs` | the same | PRs | the probed share 0.39, with #854 |
+| name                 | cards                                                                         | engine | notes                                                                                                                                                                                                                                                                                                |
+| -------------------- | ----------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `single-stock`       | one (PCI 0f)                                                                  | stock  | expert cache 4,861 slots (9.26 GiB); the prompt path borrows 2,249 of them                                                                                                                                                                                                                           |
+| `single-prs`         | one                                                                           | PRs    | the same                                                                                                                                                                                                                                                                                             |
+| `split-stock`        | both, `layer_split: auto`                                                     | stock  | layers 0-24 on the first card, 25-47 with the head and the draft on the second (the split's own estimate: 11,176 of the 24,576 (layer, expert) pairs in VRAM, ~97.7% of the profile's routed mass); caches 6,176 slots (11.12 GiB) + 4,829 (9.72 GiB); the prompt path borrows 2,249 + 2,115 of them |
+| `split-prs`          | both                                                                          | PRs    | the same                                                                                                                                                                                                                                                                                             |
+| `helper-stock`       | one + the other as helper (`--expert-cache-device1 auto --remote-expert-opt`) | stock  | primary 4,861 slots + helper 8,163 (15.46 GiB); the probed PCIe share, `pcie_frac` 0.39                                                                                                                                                                                                              |
+| `helper-stock-pcie0` | the same                                                                      | stock  | `--pcie-frac 0`, the workaround for the share bug #854 fixes                                                                                                                                                                                                                                         |
+| `helper-prs`         | the same                                                                      | PRs    | the probed share 0.39, with #854                                                                                                                                                                                                                                                                     |
 
 **Why `--adapt-every 100000`:** on this machine the adaptive expert swaps, the MMQ prompt path and SDMA copies
 together hang the engine on the first verify window after a long prompt once about seven requests have been served
@@ -112,39 +112,39 @@ Each cell is the median **[minimum-maximum]** of three runs. No speed request fa
 
 ### One card (PCI 0f)
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 457.0 [451.1-458.6] | 40.2 [38.2-41.3] | 9.00 [8.97-9.12] | 15.46 [15.14-15.67] |
-| stock | 32,768 | 473.6 [453.7-473.7] | 43.4 [41.9-44.2] | 69.37 [69.25-72.30] | 75.13 [75.13-78.37] |
-| stock | 128,000 | 458.6 [458.5-458.9] | 41.4 [38.3-42.2] | 279.29 [279.11-279.35] | 285.51 [285.33-285.77] |
-| PRs | 4,096 | **868.0** [825.2-869.7] | 42.0 [38.9-42.9] | 4.76 [4.75-5.00] | 10.82 [10.69-11.56] |
-| PRs | 32,768 | **1,099.5** [1,099.4-1,102.3] | 42.9 [40.3-44.3] | 29.88 [29.80-29.88] | 35.82 [35.55-36.20] |
-| PRs | 128,000 | **1,023.4** [1,023.0-1,024.8] | 39.6 [37.8-39.7] | 125.27 [125.10-125.33] | 131.76 [131.68-131.85] |
+|       | Prompt tokens |                  Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ----- | ------------: | ----------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock |         4,096 |           457.0 [451.1-458.6] | 40.2 [38.2-41.3] |       9.00 [8.97-9.12] |    15.46 [15.14-15.67] |
+| stock |        32,768 |           473.6 [453.7-473.7] | 43.4 [41.9-44.2] |    69.37 [69.25-72.30] |    75.13 [75.13-78.37] |
+| stock |       128,000 |           458.6 [458.5-458.9] | 41.4 [38.3-42.2] | 279.29 [279.11-279.35] | 285.51 [285.33-285.77] |
+| PRs   |         4,096 |       **868.0** [825.2-869.7] | 42.0 [38.9-42.9] |       4.76 [4.75-5.00] |    10.82 [10.69-11.56] |
+| PRs   |        32,768 | **1,099.5** [1,099.4-1,102.3] | 42.9 [40.3-44.3] |    29.88 [29.80-29.88] |    35.82 [35.55-36.20] |
+| PRs   |       128,000 | **1,023.4** [1,023.0-1,024.8] | 39.6 [37.8-39.7] | 125.27 [125.10-125.33] | 131.76 [131.68-131.85] |
 
 ### Layer split across both cards
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock | 4,096 | 445.6 [438.6-446.7] | 58.9 [58.2-59.3] | 9.23 [9.20-9.37] | 13.60 [13.53-13.67] |
-| stock | 32,768 | 722.7 [721.1-724.1] | 60.6 [60.0-60.9] | 45.41 [45.32-45.51] | 49.61 [49.57-49.69] |
-| stock | 128,000 | 820.8 [820.7-821.1] | 58.2 [52.5-58.7] | 156.14 [156.09-156.16] | 160.47 [160.46-161.01] |
-| PRs | 4,096 | **852.5** [806.3-853.6] | 59.3 [57.2-60.5] | 4.84 [4.83-5.11] | 9.29 [9.05-9.40] |
-| PRs | 32,768 | **1,616.1** [1,614.2-1,620.1] | 59.0 [56.7-62.4] | 20.35 [20.30-20.37] | 24.66 [24.38-24.86] |
-| PRs | 128,000 | **1,823.1** [1,821.0-1,824.9] | 57.4 [56.7-58.6] | 70.40 [70.33-70.48] | 74.82 [74.76-74.89] |
+|       | Prompt tokens |                  Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ----- | ------------: | ----------------------------: | ---------------: | ---------------------: | ---------------------: |
+| stock |         4,096 |           445.6 [438.6-446.7] | 58.9 [58.2-59.3] |       9.23 [9.20-9.37] |    13.60 [13.53-13.67] |
+| stock |        32,768 |           722.7 [721.1-724.1] | 60.6 [60.0-60.9] |    45.41 [45.32-45.51] |    49.61 [49.57-49.69] |
+| stock |       128,000 |           820.8 [820.7-821.1] | 58.2 [52.5-58.7] | 156.14 [156.09-156.16] | 160.47 [160.46-161.01] |
+| PRs   |         4,096 |       **852.5** [806.3-853.6] | 59.3 [57.2-60.5] |       4.84 [4.83-5.11] |       9.29 [9.05-9.40] |
+| PRs   |        32,768 | **1,616.1** [1,614.2-1,620.1] | 59.0 [56.7-62.4] |    20.35 [20.30-20.37] |    24.66 [24.38-24.86] |
+| PRs   |       128,000 | **1,823.1** [1,821.0-1,824.9] | 57.4 [56.7-58.6] |    70.40 [70.33-70.48] |    74.82 [74.76-74.89] |
 
 ### One card with the other as expert helper
 
-| | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| stock, probed share 0.39 | 4,096 | 457.3 [449.1-458.2] | 42.3 [41.8-42.4] | 8.99 [8.98-9.16] | 15.02 [14.99-15.26] |
-| stock, probed share 0.39 | 32,768 | 473.0 [470.0-473.7] | 40.5 [40.0-41.4] | 69.35 [69.25-69.79] | 75.73 [75.41-76.10] |
-| stock, probed share 0.39 | 128,000 | 458.4 [458.2-458.6] | 38.0 [37.8-41.1] | 279.42 [279.33-279.56] | 286.08 [285.62-286.27] |
-| stock, `--pcie-frac 0` | 4,096 | 459.5 [452.7-459.8] | 62.8 [58.4-64.4] | 8.95 [8.94-9.08] | 12.99 [12.90-13.44] |
-| stock, `--pcie-frac 0` | 32,768 | 473.3 [473.0-473.6] | 62.0 [59.2-64.1] | 69.31 [69.26-69.34] | 73.45 [73.23-73.61] |
-| stock, `--pcie-frac 0` | 128,000 | 458.1 [458.0-458.4] | 56.3 [53.6-59.8] | 279.62 [279.43-279.64] | 284.16 [283.88-284.18] |
-| PRs, probed share 0.39 | 4,096 | **875.4** [826.9-875.9] | **64.5** [62.7-68.9] | 4.71 [4.71-4.98] | 8.66 [8.40-9.05] |
-| PRs, probed share 0.39 | 32,768 | **1,101.1** [1,100.9-1,101.8] | **62.5** [62.2-67.6] | 29.83 [29.81-29.84] | 33.90 [33.57-33.93] |
-| PRs, probed share 0.39 | 128,000 | **1,024.0** [1,024.0-1,024.4] | **60.0** [58.6-62.8] | 125.19 [125.14-125.20] | 129.43 [129.25-129.49] |
+|                          | Prompt tokens |                  Prompt tok/s |         Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------------------ | ------------: | ----------------------------: | -------------------: | ---------------------: | ---------------------: |
+| stock, probed share 0.39 |         4,096 |           457.3 [449.1-458.2] |     42.3 [41.8-42.4] |       8.99 [8.98-9.16] |    15.02 [14.99-15.26] |
+| stock, probed share 0.39 |        32,768 |           473.0 [470.0-473.7] |     40.5 [40.0-41.4] |    69.35 [69.25-69.79] |    75.73 [75.41-76.10] |
+| stock, probed share 0.39 |       128,000 |           458.4 [458.2-458.6] |     38.0 [37.8-41.1] | 279.42 [279.33-279.56] | 286.08 [285.62-286.27] |
+| stock, `--pcie-frac 0`   |         4,096 |           459.5 [452.7-459.8] |     62.8 [58.4-64.4] |       8.95 [8.94-9.08] |    12.99 [12.90-13.44] |
+| stock, `--pcie-frac 0`   |        32,768 |           473.3 [473.0-473.6] |     62.0 [59.2-64.1] |    69.31 [69.26-69.34] |    73.45 [73.23-73.61] |
+| stock, `--pcie-frac 0`   |       128,000 |           458.1 [458.0-458.4] |     56.3 [53.6-59.8] | 279.62 [279.43-279.64] | 284.16 [283.88-284.18] |
+| PRs, probed share 0.39   |         4,096 |       **875.4** [826.9-875.9] | **64.5** [62.7-68.9] |       4.71 [4.71-4.98] |       8.66 [8.40-9.05] |
+| PRs, probed share 0.39   |        32,768 | **1,101.1** [1,100.9-1,101.8] | **62.5** [62.2-67.6] |    29.83 [29.81-29.84] |    33.90 [33.57-33.93] |
+| PRs, probed share 0.39   |       128,000 | **1,024.0** [1,024.0-1,024.4] | **60.0** [58.6-62.8] | 125.19 [125.14-125.20] | 129.43 [129.25-129.49] |
 
 What the tables show:
 

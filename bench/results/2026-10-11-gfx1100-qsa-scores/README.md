@@ -75,36 +75,36 @@ not cold-boot storage benchmarks. Inputs are repeated numerical source code,
 greedy sampling, seed 6300, reasoning disabled. They are a prefill screen, not a
 quality evaluation or representative project-completion benchmark.
 
-| Engine family | Actual fresh tokens | Pairs | Before mean | After mean | Less elapsed time |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| tuned-v0.1.40.3 | 130,978 | 3 | 66.741 s | 59.769 s | 10.45% |
-| tuned-v0.1.40.3 | 239,906 | 3 | 142.718 s | 110.407 s | 22.64% |
-| current-main-same-binary | 130,978 | 1 | 68.872 s | 60.020 s | 12.85% |
-| current-main-same-binary | 239,906 | 1 | 142.843 s | 111.828 s | 21.71% |
+| Engine family            | Actual fresh tokens | Pairs | Before mean | After mean | Less elapsed time |
+| ------------------------ | ------------------: | ----: | ----------: | ---------: | ----------------: |
+| tuned-v0.1.40.3          |             130,978 |     3 |    66.741 s |   59.769 s |            10.45% |
+| tuned-v0.1.40.3          |             239,906 |     3 |   142.718 s |  110.407 s |            22.64% |
+| current-main-same-binary |             130,978 |     1 |    68.872 s |   60.020 s |            12.85% |
+| current-main-same-binary |             239,906 |     1 |   142.843 s |  111.828 s |            21.71% |
 
-| Tuned build fresh tokens | Before median (range) | After median (range) |
-| --- | ---: | ---: |
-| 130,978 | 67.514 (64.257–68.451) s | 59.465 (58.863–60.979) s |
-| 239,906 | 142.059 (141.660–144.436) s | 110.438 (109.549–111.232) s |
+| Tuned build fresh tokens |       Before median (range) |        After median (range) |
+| ------------------------ | --------------------------: | --------------------------: |
+| 130,978                  |    67.514 (64.257–68.451) s |    59.465 (58.863–60.979) s |
+| 239,906                  | 142.059 (141.660–144.436) s | 110.438 (109.549–111.232) s |
 
 **Cached follow-ups (2,085 new tokens):**
 
-| Engine family | Reused prefix | Pairs | Before mean | After mean | Less elapsed time |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| tuned-v0.1.40.3 | 130,978 | 2 | 2.829 s | 2.658 s | 6.023% |
-| tuned-v0.1.40.3 | 239,906 | 2 | 3.418 s | 3.417 s | 0.035% |
-| current-main-same-binary | 130,978 | 1 | 2.896 s | 2.781 s | 3.965% |
-| current-main-same-binary | 239,906 | 1 | 3.522 s | 2.958 s | 16.037% |
+| Engine family            | Reused prefix | Pairs | Before mean | After mean | Less elapsed time |
+| ------------------------ | ------------: | ----: | ----------: | ---------: | ----------------: |
+| tuned-v0.1.40.3          |       130,978 |     2 |     2.829 s |    2.658 s |            6.023% |
+| tuned-v0.1.40.3          |       239,906 |     2 |     3.418 s |    3.417 s |            0.035% |
+| current-main-same-binary |       130,978 |     1 |     2.896 s |    2.781 s |            3.965% |
+| current-main-same-binary |       239,906 |     1 |     3.522 s |    2.958 s |           16.037% |
 
 The repeated near240K cached result is effectively flat (0.035%). The current-main
 follow-ups are single pairs and do not establish a repeatable cached-prefix gain.
 
 **Submitted CMake scorer microbenchmark:**
 
-| Scorer-only live context | Queries | Before | After | Stage speedup |
-| --- | ---: | ---: | ---: | ---: |
-| 131,072 | 256 | 3.065300 ms | 0.742917 ms | 4.126x |
-| 240,000 | 256 | 5.264949 ms | 1.389344 ms | 3.790x |
+| Scorer-only live context | Queries |      Before |       After | Stage speedup |
+| ------------------------ | ------: | ----------: | ----------: | ------------: |
+| 131,072                  |     256 | 3.065300 ms | 0.742917 ms |        4.126x |
+| 240,000                  |     256 | 5.264949 ms | 1.389344 ms |        3.790x |
 
 The repeated family used orders off/on, on/off, off/on. All three fresh request
 pairs at each length had the same input hash, output hash, and output count.
@@ -167,11 +167,11 @@ seeds 7830/7831. Tools and full-suite checks ran until the first pass, with no
 post-pass requests. This is a long-context stress pilot, **not an official Aider
 leaderboard score**. Its test and correction time is included.
 
-| Task | Original | New scorer | Original/new turns | Result |
-| --- | ---: | ---: | ---: | --- |
-| go/alphametics | 209.136 s | 400.318 s | 3 / 5 | Both full suites passed |
-| rust/xorcism | 473.734 s | 304.906 s | 6 / 6 | Both full suites passed |
-| Total | 682.870 s | 705.225 s | | New scorer **3.27% slower** |
+| Task           |  Original | New scorer | Original/new turns | Result                      |
+| -------------- | --------: | ---------: | -----------------: | --------------------------- |
+| go/alphametics | 209.136 s |  400.318 s |              3 / 5 | Both full suites passed     |
+| rust/xorcism   | 473.734 s |  304.906 s |              6 / 6 | Both full suites passed     |
+| Total          | 682.870 s |  705.225 s |                    | New scorer **3.27% slower** |
 
 The different Go run generated more tokens and took extra repair turns despite
 matching normalized inputs through the first three requests. The cause remains

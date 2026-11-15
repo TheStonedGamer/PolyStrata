@@ -4,6 +4,7 @@
 No launch, restart, model selection, or configuration changes are performed.
 Set STRATA_BENCHMARK_API_KEY if the server needs a bearer token.
 """
+
 import argparse
 from datetime import datetime, timezone
 import gzip
@@ -38,22 +39,38 @@ def error_text(error):
 
 
 def save(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 class Client:
     def __init__(self, url, timeout):
         parsed = urlsplit(url)
-        if (parsed.scheme not in ("http", "https") or not parsed.hostname
-                or parsed.username or parsed.password or parsed.query or parsed.fragment
-                or parsed.path not in ("", "/")):
-            raise ValueError("--url must be an http(s) origin without credentials, path, query, or fragment")
+        if (
+            parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+            or parsed.path not in ("", "/")
+        ):
+            raise ValueError(
+                "--url must be an http(s) origin without credentials, path, query, or fragment"
+            )
         self.origin, self.timeout = url.rstrip("/"), timeout
         self.host, self.port = parsed.hostname, parsed.port
-        self.connection_type = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+        self.connection_type = (
+            http.client.HTTPSConnection
+            if parsed.scheme == "https"
+            else http.client.HTTPConnection
+        )
 
     def connection(self, timeout=None):
-        return self.connection_type(self.host, self.port, timeout=timeout or self.timeout)
+        return self.connection_type(
+            self.host, self.port, timeout=timeout or self.timeout
+        )
 
     def headers(self, streaming=False):
         headers = {"Content-Type": "application/json"}
@@ -70,10 +87,14 @@ class Client:
             response = connection.getresponse()
             payload = response.read()
             if response.status != 200:
-                raise ValueError(f"{method} {path}: HTTP {response.status}: {payload[:4096]!r}")
+                raise ValueError(
+                    f"{method} {path}: HTTP {response.status}: {payload[:4096]!r}"
+                )
             value = json.loads(payload)
             if not isinstance(value, dict) or "error" in value:
-                raise ValueError(f"{method} {path}: invalid/API error response: {value!r}")
+                raise ValueError(
+                    f"{method} {path}: invalid/API error response: {value!r}"
+                )
             return value
         finally:
             connection.close()
@@ -82,7 +103,11 @@ class Client:
         state = {}
         for path in ("/v1/status", "/health"):
             try:
-                state[path] = {"response": self.json_request("GET", path, timeout=min(5, self.timeout))}
+                state[path] = {
+                    "response": self.json_request(
+                        "GET", path, timeout=min(5, self.timeout)
+                    )
+                }
             except Exception as error:
                 state[path] = {"error": error_text(error)}
         return state
@@ -106,18 +131,31 @@ class Client:
         timer.start()
         done, data = False, []
         content, reasoning, calls = [], [], {}
-        row.update(content="", reasoning_content="", tool_calls=[], usage={}, timings={},
-                   finish_reason=None, client_ttft_s=None, sse_chunks=0)
+        row.update(
+            content="",
+            reasoning_content="",
+            tool_calls=[],
+            usage={},
+            timings={},
+            finish_reason=None,
+            client_ttft_s=None,
+            sse_chunks=0,
+        )
 
         def consume(payload, parsed_log):
             nonlocal done
             elapsed = time.monotonic() - started
             if payload == "[DONE]":
                 done = True
-                parsed_log.write(json.dumps({"elapsed_s": elapsed, "done": True}) + "\n")
+                parsed_log.write(
+                    json.dumps({"elapsed_s": elapsed, "done": True}) + "\n"
+                )
                 return
             chunk = json.loads(payload)
-            parsed_log.write(json.dumps({"elapsed_s": elapsed, "chunk": chunk}, ensure_ascii=False) + "\n")
+            parsed_log.write(
+                json.dumps({"elapsed_s": elapsed, "chunk": chunk}, ensure_ascii=False)
+                + "\n"
+            )
             parsed_log.flush()
             if not isinstance(chunk, dict) or "error" in chunk:
                 raise ValueError(f"Invalid/API error SSE chunk: {chunk!r}")
@@ -141,7 +179,10 @@ class Client:
                 if not isinstance(delta, dict):
                     raise ValueError("SSE delta must be an object")
                 nonempty = False
-                for key, target in (("content", content), ("reasoning_content", reasoning)):
+                for key, target in (
+                    ("content", content),
+                    ("reasoning_content", reasoning),
+                ):
                     value = delta.get(key)
                     if value is not None and not isinstance(value, str):
                         raise ValueError(f"Non-string {key} delta")
@@ -157,7 +198,14 @@ class Client:
                     index = call.get("index", 0)
                     if type(index) is not int or index < 0:
                         raise ValueError("Invalid tool-call index")
-                    current = calls.setdefault(index, {"id": "", "type": "function", "function": {"name": "", "arguments": ""}})
+                    current = calls.setdefault(
+                        index,
+                        {
+                            "id": "",
+                            "type": "function",
+                            "function": {"name": "", "arguments": ""},
+                        },
+                    )
                     function = call.get("function", {})
                     if not isinstance(function, dict):
                         raise ValueError("SSE tool-call function must be an object")
@@ -177,7 +225,12 @@ class Client:
                     row["client_ttft_s"] = elapsed
 
         try:
-            connection.request("POST", "/v1/chat/completions", body=body, headers=self.headers(streaming=True))
+            connection.request(
+                "POST",
+                "/v1/chat/completions",
+                body=body,
+                headers=self.headers(streaming=True),
+            )
             if connection.sock is not None:
                 network_socket.append(connection.sock)
             response = connection.getresponse()
@@ -185,12 +238,21 @@ class Client:
             if response.status != 200:
                 payload = response.read(4096)
                 (directory / "http-error.bin").write_bytes(payload)
-                raise ValueError(f"POST /v1/chat/completions: HTTP {response.status}: {payload!r}")
-            if not response.getheader("Content-Type", "").lower().startswith("text/event-stream"):
+                raise ValueError(
+                    f"POST /v1/chat/completions: HTTP {response.status}: {payload!r}"
+                )
+            if (
+                not response.getheader("Content-Type", "")
+                .lower()
+                .startswith("text/event-stream")
+            ):
                 payload = response.read(4096)
                 (directory / "http-error.bin").write_bytes(payload)
                 raise ValueError(f"Expected text/event-stream, got {payload!r}")
-            with (directory / "response.sse").open("wb") as raw, (directory / "stream.jsonl").open("w", encoding="utf-8") as parsed:
+            with (
+                (directory / "response.sse").open("wb") as raw,
+                (directory / "stream.jsonl").open("w", encoding="utf-8") as parsed,
+            ):
                 while not done:
                     remaining = self.timeout - (time.monotonic() - started)
                     if timed_out.is_set() or remaining <= 0:
@@ -220,7 +282,9 @@ class Client:
                 if timed_out.is_set():
                     raise TimeoutError("Absolute request timeout exceeded")
                 if not done or row["finish_reason"] is None or not row["usage"]:
-                    raise ValueError("Incomplete SSE: [DONE], finish reason, and usage are required")
+                    raise ValueError(
+                        "Incomplete SSE: [DONE], finish reason, and usage are required"
+                    )
         except Exception:
             if timed_out.is_set():
                 raise TimeoutError("Absolute request timeout exceeded") from None
@@ -228,9 +292,12 @@ class Client:
         finally:
             timer.cancel()
             connection.close()
-            row.update(content="".join(content), reasoning_content="".join(reasoning),
-                       tool_calls=[calls[index] for index in sorted(calls)],
-                       client_total_s=time.monotonic() - started)
+            row.update(
+                content="".join(content),
+                reasoning_content="".join(reasoning),
+                tool_calls=[calls[index] for index in sorted(calls)],
+                client_total_s=time.monotonic() - started,
+            )
 
 
 def frozen(entry):
@@ -250,10 +317,19 @@ def rates(row):
     timings = row["timings"]
     row["reused_prompt_tokens"] = timings.get("cache_n")
     row["fresh_prompt_tokens"] = timings.get("prompt_n")
-    for target, count, elapsed in (("engine_prefill_tok_s", "prompt_n", "prompt_ms"),
-                                   ("engine_decode_tok_s", "predicted_n", "predicted_ms")):
+    for target, count, elapsed in (
+        ("engine_prefill_tok_s", "prompt_n", "prompt_ms"),
+        ("engine_decode_tok_s", "predicted_n", "predicted_ms"),
+    ):
         n, ms = timings.get(count), timings.get(elapsed)
-        row[target] = n * 1000 / ms if type(n) in (int, float) and type(ms) in (int, float) and n >= 0 and ms > 0 else None
+        row[target] = (
+            n * 1000 / ms
+            if type(n) in (int, float)
+            and type(ms) in (int, float)
+            and n >= 0
+            and ms > 0
+            else None
+        )
 
 
 def eligibility(entry, request, row):
@@ -265,15 +341,24 @@ def eligibility(entry, request, row):
         reasons.append("timings prompt_n + cache_n differs from frozen expectation")
     measured = entry["role"] == "measured"
     if entry["suite"] == "decode":
-        if measured and (type(reused) is not int or reused / expected < .999):
+        if measured and (type(reused) is not int or reused / expected < 0.999):
             reasons.append("decode reused less than 99.9% of the frozen prefix")
     elif entry["role"] != "continuation" and reused != 0:
         reasons.append("fresh request unexpectedly reused prompt tokens")
     if measured:
         generated = entry.get("expected_completion_tokens", 512)
-        if row["finish_reason"] != "length" or row["usage"].get("completion_tokens") != generated or row["timings"].get("predicted_n") != generated:
-            reasons.append("measured completion did not consume the exact fixed decode budget")
-    if row.get("engine_prefill_tok_s") is None or row.get("engine_decode_tok_s") is None:
+        if (
+            row["finish_reason"] != "length"
+            or row["usage"].get("completion_tokens") != generated
+            or row["timings"].get("predicted_n") != generated
+        ):
+            reasons.append(
+                "measured completion did not consume the exact fixed decode budget"
+            )
+    if (
+        row.get("engine_prefill_tok_s") is None
+        or row.get("engine_decode_tok_s") is None
+    ):
         reasons.append("engine throughput timings are unavailable or invalid")
     if entry["suite"] == "disk":
         if row["finish_reason"] != "stop":
@@ -282,32 +367,51 @@ def eligibility(entry, request, row):
         if entry["role"] == "continuation" and previous is not None:
             ratio = reused / previous if type(reused) is int and previous > 0 else None
             row["previous_prefix_reuse_fraction"] = ratio
-            if ratio is None or ratio < .99:
-                reasons.append("disk continuation reused less than 99% of the previous prefix")
+            if ratio is None or ratio < 0.99:
+                reasons.append(
+                    "disk continuation reused less than 99% of the previous prefix"
+                )
         if "expected_needles" in entry:
             try:
                 actual = json.loads(row["content"])
             except ValueError:
                 actual = None
-            row["needle_grade"] = {"expected": entry["expected_needles"], "actual": actual,
-                                   "passed": actual == entry["expected_needles"]}
+            row["needle_grade"] = {
+                "expected": entry["expected_needles"],
+                "actual": actual,
+                "passed": actual == entry["expected_needles"],
+            }
             if not row["needle_grade"]["passed"]:
-                reasons.append("disk answer differs from the eight frozen needle values")
+                reasons.append(
+                    "disk answer differs from the eight frozen needle values"
+                )
     return reasons
 
 
 def selected(entries, args):
     rows = [entry for entry in entries if entry["suite"] == args.suite]
     if args.suite == "disk":
-        rows = [entry for entry in rows if entry["role"] == args.disk_phase
-                and (args.depth is None or entry["depth"] == args.depth)
-                and (args.round is None or entry["round"] == args.round)]
+        rows = [
+            entry
+            for entry in rows
+            if entry["role"] == args.disk_phase
+            and (args.depth is None or entry["depth"] == args.depth)
+            and (args.round is None or entry["round"] == args.round)
+        ]
     elif args.suite == "decode":
-        rows = [entry for entry in rows if args.round is None or entry["round"] == args.round]
+        rows = [
+            entry
+            for entry in rows
+            if args.round is None or entry["round"] == args.round
+        ]
     else:
         warmups = [entry for entry in rows if entry["role"] == "warmup"]
-        measured = [entry for entry in rows if entry["role"] == "measured"
-                    and (args.round is None or entry["round"] == args.round)]
+        measured = [
+            entry
+            for entry in rows
+            if entry["role"] == "measured"
+            and (args.round is None or entry["round"] == args.round)
+        ]
         rows = warmups + measured if measured else []
     if not rows:
         raise ValueError("No requests match the selected suite/round/depth/phase")
@@ -315,38 +419,76 @@ def selected(entries, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--url", default="http://127.0.0.1:18089")
     parser.add_argument("--suite", choices=("confirmation", "screen", "decode", "disk"))
     parser.add_argument("--round", type=int)
     parser.add_argument("--depth", type=int, help="Disk suite depth filter")
-    parser.add_argument("--disk-phase", choices=("initial", "continuation"), default="initial")
-    parser.add_argument("--out", type=Path, required=True, help="New output directory; never overwritten")
-    parser.add_argument("--timeout", type=float, default=120, help="Per-request seconds, at least 1 (1M initial needs a larger value)")
-    parser.add_argument("--slot-action", choices=("save", "restore"), help="Only perform this native slot action; no replay or restart")
-    parser.add_argument("--slot-filename", help="Explicit safe regular-file basename inside the server's configured slot-save directory")
+    parser.add_argument(
+        "--disk-phase", choices=("initial", "continuation"), default="initial"
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="New output directory; never overwritten",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=120,
+        help="Per-request seconds, at least 1 (1M initial needs a larger value)",
+    )
+    parser.add_argument(
+        "--slot-action",
+        choices=("save", "restore"),
+        help="Only perform this native slot action; no replay or restart",
+    )
+    parser.add_argument(
+        "--slot-filename",
+        help="Explicit safe regular-file basename inside the server's configured slot-save directory",
+    )
     args = parser.parse_args()
     if args.out.exists():
         parser.error("--out must be a new directory")
     args.out.mkdir(parents=True)
-    run = {"started_at_utc": utc(), "harness_sha256": sha(Path(__file__).read_bytes()),
-           "url": args.url, "suite": args.suite, "round": args.round, "depth": args.depth,
-           "disk_phase": args.disk_phase, "timeout_s": args.timeout, "results": [], "status": "running"}
+    run = {
+        "started_at_utc": utc(),
+        "harness_sha256": sha(Path(__file__).read_bytes()),
+        "url": args.url,
+        "suite": args.suite,
+        "round": args.round,
+        "depth": args.depth,
+        "disk_phase": args.disk_phase,
+        "timeout_s": args.timeout,
+        "results": [],
+        "status": "running",
+    }
     try:
         if not math.isfinite(args.timeout) or args.timeout < 1:
             raise ValueError("--timeout must be finite and at least 1 second")
         client = Client(args.url, args.timeout)
         if args.slot_action:
             name = args.slot_filename or ""
-            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,254}", name) or ".." in name:
-                raise ValueError("--slot-filename must be an explicit safe regular-file basename")
+            if (
+                not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,254}", name)
+                or ".." in name
+            ):
+                raise ValueError(
+                    "--slot-filename must be an explicit safe regular-file basename"
+                )
             run["served_before"] = client.served_state()
             started = time.monotonic()
             action = {"action": args.slot_action, "filename": name, "status": "running"}
             run["slot_action"] = action
             try:
-                action["response"] = client.json_request("POST", "/slots/0?action=" + args.slot_action,
-                                                         json.dumps({"filename": name}).encode())
+                action["response"] = client.json_request(
+                    "POST",
+                    "/slots/0?action=" + args.slot_action,
+                    json.dumps({"filename": name}).encode(),
+                )
                 action["status"] = "completed"
             except Exception as error:
                 action.update(status="failed", error=error_text(error))
@@ -356,7 +498,9 @@ def main():
                 run["served_after"] = client.served_state()
         else:
             if not args.suite or args.slot_filename:
-                raise ValueError("Use --suite for replay, or --slot-action with --slot-filename")
+                raise ValueError(
+                    "Use --suite for replay, or --slot-action with --slot-filename"
+                )
             index_path = ROOT / "requests/index.json"
             index_bytes = index_path.read_bytes()
             run["index_sha256"] = sha(index_bytes)
@@ -365,29 +509,48 @@ def main():
             for entry in entries:
                 frozen(entry)
             for ordinal, entry in enumerate(entries):
-                directory = args.out / (f"{ordinal:03d}-" + re.sub(r"[^A-Za-z0-9_.-]", "_", str(entry["id"]))[:100])
+                directory = args.out / (
+                    f"{ordinal:03d}-"
+                    + re.sub(r"[^A-Za-z0-9_.-]", "_", str(entry["id"]))[:100]
+                )
                 directory.mkdir()
-                row = {"request": entry, "harness_sha256": run["harness_sha256"],
-                       "started_at_utc": utc(), "status": "running", "eligible": False,
-                       "served_before": client.served_state()}
+                row = {
+                    "request": entry,
+                    "harness_sha256": run["harness_sha256"],
+                    "started_at_utc": utc(),
+                    "status": "running",
+                    "eligible": False,
+                    "served_before": client.served_state(),
+                }
                 run["results"].append(row)
                 try:
                     body, request = frozen(entry)
                     client.stream(body, directory, row)
                     rates(row)
                     reasons = eligibility(entry, request, row)
-                    row.update(status="completed", eligible=not reasons, ineligible_reasons=reasons)
+                    row.update(
+                        status="completed",
+                        eligible=not reasons,
+                        ineligible_reasons=reasons,
+                    )
                 except Exception as error:
                     row.update(status="failed", error=error_text(error), eligible=False)
                 finally:
-                    row.update(finished_at_utc=utc(), served_after=client.served_state())
+                    row.update(
+                        finished_at_utc=utc(), served_after=client.served_state()
+                    )
                     save(directory / "result.json", row)
                     save(args.out / "run.json", run)
-                print(f"{entry['id']}: {row['status']}, eligible={row['eligible']}", flush=True)
+                print(
+                    f"{entry['id']}: {row['status']}, eligible={row['eligible']}",
+                    flush=True,
+                )
                 if row["status"] == "failed":
                     break
             if any(not row["eligible"] for row in run["results"]):
-                raise ValueError("One or more replay requests failed or were ineligible; inspect actual outputs")
+                raise ValueError(
+                    "One or more replay requests failed or were ineligible; inspect actual outputs"
+                )
         run["status"] = "completed"
     except Exception as error:
         run.update(status="failed", error=error_text(error))

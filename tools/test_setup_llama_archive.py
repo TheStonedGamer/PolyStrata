@@ -4,6 +4,7 @@
 
 Only tiny local zip files and the standard library are used; no GPU, model or network is needed.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -31,7 +32,9 @@ class LlamaSourceArchive(unittest.TestCase):
             z.writestr(self.prefix + "/ggml/CMakeLists.txt", "ggml fixture")
             z.writestr(self.prefix + "/gguf-py/fixture.txt", "gguf fixture")
             z.writestr(self.prefix + "/tools/ui/not-needed.txt", "unused web UI")
-        self.archive = self.root / "third_party" / f"llama.cpp-{setup.LLAMA_CPP_COMMIT[:7]}.zip"
+        self.archive = (
+            self.root / "third_party" / f"llama.cpp-{setup.LLAMA_CPP_COMMIT[:7]}.zip"
+        )
         self.marker = self.archive.with_name(self.archive.name + ".done")
         self.llama = self.archive.parent / "llama.cpp"
         self.archive.parent.mkdir()
@@ -42,8 +45,13 @@ class LlamaSourceArchive(unittest.TestCase):
         stack.enter_context(mock.patch.object(setup, "ROOT", self.root))
         # a plain path: download() copies it (file:// plus a Windows drive letter is not one)
         stack.enter_context(mock.patch.object(setup, "LLAMA_CPP_ZIP", str(self.source)))
-        stack.enter_context(mock.patch.object(setup.urllib.request, "urlopen",
-                                             side_effect=AssertionError("test must not use the network")))
+        stack.enter_context(
+            mock.patch.object(
+                setup.urllib.request,
+                "urlopen",
+                side_effect=AssertionError("test must not use the network"),
+            )
+        )
         stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
 
     def cached(self, data):
@@ -68,7 +76,9 @@ class LlamaSourceArchive(unittest.TestCase):
 
     def test_installed_source_is_reused_without_downloading(self):
         self.assert_installed(setup.get_llama_cpp())
-        with mock.patch.object(setup, "download", side_effect=AssertionError("already installed")):
+        with mock.patch.object(
+            setup, "download", side_effect=AssertionError("already installed")
+        ):
             self.assertEqual(setup.get_llama_cpp(), self.llama)
 
     def test_bad_cached_zip_is_removed_and_the_next_call_recovers(self):
@@ -85,7 +95,9 @@ class LlamaSourceArchive(unittest.TestCase):
         self.assert_cache_removed()
 
     def test_truncated_cached_zip_is_removed(self):
-        self.cached(self.source.read_bytes()[:-22])  # missing the end-of-central-directory record
+        self.cached(
+            self.source.read_bytes()[:-22]
+        )  # missing the end-of-central-directory record
         with self.assertRaises(zipfile.BadZipFile):
             setup.get_llama_cpp()
         self.assert_cache_removed()
@@ -93,14 +105,20 @@ class LlamaSourceArchive(unittest.TestCase):
 
     def test_crc_failure_during_extraction_is_removed_and_the_next_call_recovers(self):
         # Keep the ZIP directory intact; the second member fails its CRC after the first was extracted.
-        self.cached(self.source.read_bytes().replace(b"gguf fixture", b"BAD! fixture", 1))
+        self.cached(
+            self.source.read_bytes().replace(b"gguf fixture", b"BAD! fixture", 1)
+        )
         self.llama.mkdir()
         user_file = self.llama / "user-file.txt"
         user_file.write_text("keep until a source was unpacked", encoding="utf-8")
         with self.assertRaisesRegex(zipfile.BadZipFile, "Bad CRC-32"):
             setup.get_llama_cpp()
         self.assert_cache_removed()
-        self.assertTrue((self.archive.parent / "_unpack" / self.prefix / "ggml/CMakeLists.txt").is_file())
+        self.assertTrue(
+            (
+                self.archive.parent / "_unpack" / self.prefix / "ggml/CMakeLists.txt"
+            ).is_file()
+        )
         self.assertEqual(user_file.read_text(), "keep until a source was unpacked")
         self.assert_installed(setup.get_llama_cpp())
 
@@ -109,8 +127,10 @@ class LlamaSourceArchive(unittest.TestCase):
             with self.subTest(target=target):
                 self.cached(self.source.read_bytes())
                 error = zipfile.BadZipFile("original error")
-                with mock.patch("setup.zipfile." + target, side_effect=error), \
-                        self.assertRaises(zipfile.BadZipFile) as caught:
+                with (
+                    mock.patch("setup.zipfile." + target, side_effect=error),
+                    self.assertRaises(zipfile.BadZipFile) as caught,
+                ):
                     setup.get_llama_cpp()
                 self.assertIs(caught.exception, error)
                 self.assert_cache_removed()
@@ -125,8 +145,12 @@ class LlamaSourceArchive(unittest.TestCase):
                     absent.unlink()
                     raise error
 
-                with mock.patch.object(zipfile, "ZipFile", side_effect=fail_after_removal), \
-                        self.assertRaises(zipfile.BadZipFile) as caught:
+                with (
+                    mock.patch.object(
+                        zipfile, "ZipFile", side_effect=fail_after_removal
+                    ),
+                    self.assertRaises(zipfile.BadZipFile) as caught,
+                ):
                     setup.get_llama_cpp()
                 self.assertIs(caught.exception, error)
                 self.assert_cache_removed()
@@ -143,9 +167,12 @@ class LlamaSourceArchive(unittest.TestCase):
                         raise PermissionError("held open")
                     return real_unlink(path, *args, **kwargs)
 
-                with mock.patch.object(zipfile, "ZipFile", side_effect=error), \
-                        mock.patch.object(Path, "unlink", deny_unlink), mock.patch.object(setup, "warn") as warn, \
-                        self.assertRaises(zipfile.BadZipFile) as caught:
+                with (
+                    mock.patch.object(zipfile, "ZipFile", side_effect=error),
+                    mock.patch.object(Path, "unlink", deny_unlink),
+                    mock.patch.object(setup, "warn") as warn,
+                    self.assertRaises(zipfile.BadZipFile) as caught,
+                ):
                     setup.get_llama_cpp()
                 self.assertIs(caught.exception, error)
                 self.assertEqual(self.archive.exists(), blocked == self.archive)
@@ -160,8 +187,10 @@ class LlamaSourceArchive(unittest.TestCase):
                 with self.subTest(target=target, error=type(error).__name__):
                     data = self.source.read_bytes()
                     self.cached(data)
-                    with mock.patch("setup.zipfile." + target, side_effect=error), \
-                            self.assertRaises(OSError) as caught:
+                    with (
+                        mock.patch("setup.zipfile." + target, side_effect=error),
+                        self.assertRaises(OSError) as caught,
+                    ):
                         setup.get_llama_cpp()
                     self.assertIs(caught.exception, error)
                     self.assertEqual(self.archive.read_bytes(), data)

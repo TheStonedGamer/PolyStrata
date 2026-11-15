@@ -10,10 +10,10 @@ together, plus a long-context recall check at 32 k.
 Median **decode throughput** (engine-reported `predicted_per_second` over three
 SSE stream calls at temperature 0, max_tokens 192, `reasoning_effort="minimal"`):
 
-| Model    | KV    | 32 k ctx  | 64 k ctx  | 128 k ctx | 256 k ctx |
-|----------|-------|----------:|----------:|----------:|----------:|
-| IQ2_XS   | int8  |  **97.90** |  **94.30** |  **90.00** |  **82.40** |
-| IQ3_XXS  | varies |  76.00    |  71.30    |  70.00    |  56.00    |
+| Model   | KV     |  32 k ctx |  64 k ctx | 128 k ctx | 256 k ctx |
+| ------- | ------ | --------: | --------: | --------: | --------: |
+| IQ2_XS  | int8   | **97.90** | **94.30** | **90.00** | **82.40** |
+| IQ3_XXS | varies |     76.00 |     71.30 |     70.00 |     56.00 |
 
 Cold prefill throughput (`POST /unload` then `max_tokens=1` non-stream) sat at
 2 400-2 750 t/s across all 8 configurations; the README's 2 000+ t/s headline
@@ -70,16 +70,16 @@ packs. The executable and prepared-packs are in the image at
 
 The 8 configurations tested:
 
-|  cfg # | Model    | CONTEXT  | KV    | KV-streaming |
-|--------|----------|---------:|------:|:------------:|
-|  1     | IQ2_XS   |    32768 | int8  | n/a (kv fits) |
-|  2     | IQ2_XS   |    65536 | int8  | `--kv-resident 32768` |
-|  3     | IQ2_XS   |   131072 | int8  | `--kv-resident 32768` |
-|  4     | IQ2_XS   |   262144 | int8  | `--kv-resident 32768` |
-|  5     | IQ3_XXS  |    32768 | int8  | n/a (kv fits) |
-|  6     | IQ3_XXS  |    65536 | int8  |  (KV still small in RAM) |
-|  7     | IQ3_XXS  |   131072 | q4_0  |  (KV-streaming + q4_0) |
-|  8     | IQ3_XXS  |   262144 | k8v4  |  (KV-streaming + k8v4) |
+| cfg # | Model   | CONTEXT |   KV |      KV-streaming       |
+| ----- | ------- | ------: | ---: | :---------------------: |
+| 1     | IQ2_XS  |   32768 | int8 |      n/a (kv fits)      |
+| 2     | IQ2_XS  |   65536 | int8 |  `--kv-resident 32768`  |
+| 3     | IQ2_XS  |  131072 | int8 |  `--kv-resident 32768`  |
+| 4     | IQ2_XS  |  262144 | int8 |  `--kv-resident 32768`  |
+| 5     | IQ3_XXS |   32768 | int8 |      n/a (kv fits)      |
+| 6     | IQ3_XXS |   65536 | int8 | (KV still small in RAM) |
+| 7     | IQ3_XXS |  131072 | q4_0 |  (KV-streaming + q4_0)  |
+| 8     | IQ3_XXS |  262144 | k8v4 |  (KV-streaming + k8v4)  |
 
 KV choices reflect the VRAM envelope: IQ3_XXS residents 47 GiB of experts, so
 its KV table had to shrink at higher contexts. IQ2_XS stays on `int8` everywhere
@@ -150,25 +150,25 @@ server side.
 
 ## Results (full matrix, 3 runs per cell + cold prefill)
 
-| Label        | Model    | KV    | Prompt tok | Avg TPS | Peak    | Engine TPS | **Cold prefill** | SSE prefill | Draft | TTFT   |
-|--------------|----------|-------|-----------:|--------:|--------:|-----------:|-----------------:|------------:|------:|-------:|
-| 32 k         | IQ2_XS   | int8  |    29 966  |   95.62 |  136.34 |     93.47  |    **2 695**     |       141.3 | 75.8% | 183 ms |
-| 64 k         | IQ2_XS   | int8  |    60 270  |   91.80 |  123.20 |     89.90  |    **2 678**     |       140.9 | 74.5% | 271 ms |
-| 128 k        | IQ2_XS   | int8  |   120 748  |   87.95 |  117.52 |     86.67  |    **2 670**     |       132.6 | 76.8% | 422 ms |
-| 256 k        | IQ2_XS   | int8  |   240 912  |   79.63 |  107.36 |     78.50  |    **2 484**     |       127.3 | 69.6% | 726 ms |
-| IQ3 @32 k    | IQ3_XXS  | int8  |    29 966  |   73.32 |   97.96 |     71.73  |    **2 747**     |       116.5 | 69.8% | 217 ms |
-| IQ3 @64 k    | IQ3_XXS  | int8  |    60 270  |   69.16 |   98.66 |     68.36  |    **2 545**     |       107.0 | 70.3% | 295 ms |
-| IQ3 @128 k   | IQ3_XXS  | q4_0  |   120 748  |   65.51 |   84.42 |     64.10  |    **2 478**     |       105.2 | 67.7% | 461 ms |
-| IQ3 @256 k   | IQ3_XXS  | k8v4  |   240 912  |   53.70 |   71.09 |     52.97  |    **2 404**     |        91.9 | 66.6% | 768 ms |
+| Label      | Model   | KV   | Prompt tok | Avg TPS |   Peak | Engine TPS | **Cold prefill** | SSE prefill | Draft |   TTFT |
+| ---------- | ------- | ---- | ---------: | ------: | -----: | ---------: | ---------------: | ----------: | ----: | -----: |
+| 32 k       | IQ2_XS  | int8 |     29 966 |   95.62 | 136.34 |      93.47 |        **2 695** |       141.3 | 75.8% | 183 ms |
+| 64 k       | IQ2_XS  | int8 |     60 270 |   91.80 | 123.20 |      89.90 |        **2 678** |       140.9 | 74.5% | 271 ms |
+| 128 k      | IQ2_XS  | int8 |    120 748 |   87.95 | 117.52 |      86.67 |        **2 670** |       132.6 | 76.8% | 422 ms |
+| 256 k      | IQ2_XS  | int8 |    240 912 |   79.63 | 107.36 |      78.50 |        **2 484** |       127.3 | 69.6% | 726 ms |
+| IQ3 @32 k  | IQ3_XXS | int8 |     29 966 |   73.32 |  97.96 |      71.73 |        **2 747** |       116.5 | 69.8% | 217 ms |
+| IQ3 @64 k  | IQ3_XXS | int8 |     60 270 |   69.16 |  98.66 |      68.36 |        **2 545** |       107.0 | 70.3% | 295 ms |
+| IQ3 @128 k | IQ3_XXS | q4_0 |    120 748 |   65.51 |  84.42 |      64.10 |        **2 478** |       105.2 | 67.7% | 461 ms |
+| IQ3 @256 k | IQ3_XXS | k8v4 |    240 912 |   53.70 |  71.09 |      52.97 |        **2 404** |        91.9 | 66.6% | 768 ms |
 
 Quality-vs-speed tax (IQ3_XXS vs IQ2_XS, both at the same KV):
 
-| ctx | KV | IQ2_XS engine TPS | IQ3 engine TPS | IQ3 decode tax |
-|-----|-----|-----------------:|---------------:|---------------:|
-| 32 k | int8 | 93.47 | 71.73 | **-23.3 %** |
-| 64 k | int8 | 89.90 | 68.36 | **-24.0 %** |
-| 128 k | int8 (iq2) vs q4_0 (iq3) | 86.67 | 64.10 | **-26.0 %** (KV differs, confounded) |
-| 256 k | int8 (iq2) vs k8v4 (iq3) | 78.50 | 52.97 | **-32.5 %** (KV differs, confounded) |
+| ctx   | KV                       | IQ2_XS engine TPS | IQ3 engine TPS |                       IQ3 decode tax |
+| ----- | ------------------------ | ----------------: | -------------: | -----------------------------------: |
+| 32 k  | int8                     |             93.47 |          71.73 |                          **-23.3 %** |
+| 64 k  | int8                     |             89.90 |          68.36 |                          **-24.0 %** |
+| 128 k | int8 (iq2) vs q4_0 (iq3) |             86.67 |          64.10 | **-26.0 %** (KV differs, confounded) |
+| 256 k | int8 (iq2) vs k8v4 (iq3) |             78.50 |          52.97 | **-32.5 %** (KV differs, confounded) |
 
 The 128 k/256 k rows are not a clean apples-to-apples (the IQ3 engine forced
 KV down on its side), but they reflect what a user who wants IQ3 quality at
@@ -182,14 +182,14 @@ a fixed order, cut to ~32 768 × 3.2 chars = ~104 858 chars. The script picks a
 random 18-px word from a 16-word list, embeds it at the chosen depth, and asks
 for it back.
 
-| label       | length | depth   | found| prompt tokens | seconds |
-|-------------|:------:|--------:|:----:|--------------:|--------:|
-| IQ2_XS @32k | 32 k   | 10 %    | ✅   |       32 171  |    13   |
-| IQ2_XS @32k | 32 k   | 50 %    | ✅   |       32 171  |    12   |
-| IQ2_XS @32k | 32 k   | 90 %    | ✅   |       32 172  |     6   |
-| IQ3_XXS@32k | 32 k   | 10 %    | ✅   |       32 171  |    12   |
-| IQ3_XXS@32k | 32 k   | 50 %    | ✅   |       32 171  |    12   |
-| IQ3_XXS@32k | 32 k   | 90 %    | ✅   |       32 172  |     6   |
+| label       | length | depth | found | prompt tokens | seconds |
+| ----------- | :----: | ----: | :---: | ------------: | ------: |
+| IQ2_XS @32k |  32 k  |  10 % |  ✅   |        32 171 |      13 |
+| IQ2_XS @32k |  32 k  |  50 % |  ✅   |        32 171 |      12 |
+| IQ2_XS @32k |  32 k  |  90 % |  ✅   |        32 172 |       6 |
+| IQ3_XXS@32k |  32 k  |  10 % |  ✅   |        32 171 |      12 |
+| IQ3_XXS@32k |  32 k  |  50 % |  ✅   |        32 171 |      12 |
+| IQ3_XXS@32k |  32 k  |  90 % |  ✅   |        32 172 |       6 |
 
 `()   6 of 6 FOUND` for both IQ2_XS and IQ3_XXS at 32 k context.
 
@@ -220,10 +220,10 @@ il of the underlying engine timings.
 
 Comparing to the README headline (RTX 5070 12 GB, 0.1.26, IQ2_XS Q2_0):
 
-| Model | 32k cold prefill (this host) | 32k cold prefill (RTX 5070) | delta |
-|---|---:|---:|---:|
-| IQ2_XS | **2 695** | **2 092** | **+29 %** |
-| IQ3_XXS | **2 747** | **1 745** | **+57 %** |
+| Model   | 32k cold prefill (this host) | 32k cold prefill (RTX 5070) |     delta |
+| ------- | ---------------------------: | --------------------------: | --------: |
+| IQ2_XS  |                    **2 695** |                   **2 092** | **+29 %** |
+| IQ3_XXS |                    **2 747** |                   **1 745** | **+57 %** |
 
 The prefill ceiling this host achieves is HIGHER than the canonical RTX 5070
 table for both models. The 16 GiB on this RTX 4070 Ti SUPER plus a faster
@@ -242,7 +242,7 @@ intelligence recall this card's exact 16 GiB ceiling pinches at the heavy end.
   the IQ2_XS @ 262 144 cold run.
 - `strata-iq3_xxs.json` — container config for IQ3_XXS @ 262 144 (K=k8v4).
 - `recall_iq2_xs_32k.json` — output of `tools/needle_bench.py --lengths 32k
-  --depths 10,50,90` against the live IQ2_XS server.
+--depths 10,50,90` against the live IQ2_XS server.
 - `recall_iq3_xxs_32k.json` — same, against IQ3_XXS.
 - `mtp-manifest.json` — convenience export of the MTP tensor manifest the
   installer recorded in `/data/mtp/`.

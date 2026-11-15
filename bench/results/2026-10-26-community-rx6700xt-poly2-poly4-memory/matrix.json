@@ -8,14 +8,8 @@
     "lfm25-ud-q4_k_xl-reserve1024",
     "qwen36-ud-q4_k_m-control-reserve1024"
   ],
-  "releases": [
-    "poly2",
-    "poly4"
-  ],
-  "memory_gib": [
-    28,
-    52
-  ],
+  "releases": ["poly2", "poly4"],
+  "memory_gib": [28, 52],
   "context": 65536,
   "runs": 3,
   "long": true,

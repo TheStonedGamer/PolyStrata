@@ -4,6 +4,7 @@ args), so the start menu and the "set up like the last one" lookup must leave it
 
     python -m unittest tools.test_setup_configs
 """
+
 from __future__ import annotations
 
 import json

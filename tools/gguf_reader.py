@@ -7,6 +7,7 @@ finding - the format this engine is specialized for is ahead of the standard too
 This is the reference implementation for `src/artifact/` (architecture §15: "GGUF v3 reader (mmap,
 no ggml dependency)"). It parses the header only; tensor data is never read.
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -18,33 +19,99 @@ GGUF_MAGIC = 0x46554747  # "GGUF" little-endian
 
 # ggml_type values. 42 = Q2_0, the GSQ-RCO routed-expert encoding, absent from gguf-py as of 0.19.
 GGML_TYPES: dict[int, str] = {
-    0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 4: "Q4_2", 5: "Q4_3", 6: "Q5_0", 7: "Q5_1",
-    8: "Q8_0", 9: "Q8_1", 10: "Q2_K", 11: "Q3_K", 12: "Q4_K", 13: "Q5_K", 14: "Q6_K",
-    15: "Q8_K", 16: "IQ2_XXS", 17: "IQ2_XS", 18: "IQ3_XXS", 19: "IQ1_S", 20: "IQ4_NL",
-    21: "IQ3_S", 22: "IQ2_S", 23: "IQ4_XS", 24: "I8", 25: "I16", 26: "I32", 27: "I64",
-    28: "F64", 29: "IQ1_M", 30: "BF16", 31: "Q4_0_4_4", 32: "Q4_0_4_8", 33: "Q4_0_8_8",
-    34: "TQ1_0", 35: "TQ2_0", 36: "IQ4_NL_4_4", 37: "IQ4_NL_4_8", 38: "IQ4_NL_8_8",
-    39: "MXFP4", 40: "NVFP4", 41: "Q4_0_8_8", 42: "Q2_0",
+    0: "F32",
+    1: "F16",
+    2: "Q4_0",
+    3: "Q4_1",
+    4: "Q4_2",
+    5: "Q4_3",
+    6: "Q5_0",
+    7: "Q5_1",
+    8: "Q8_0",
+    9: "Q8_1",
+    10: "Q2_K",
+    11: "Q3_K",
+    12: "Q4_K",
+    13: "Q5_K",
+    14: "Q6_K",
+    15: "Q8_K",
+    16: "IQ2_XXS",
+    17: "IQ2_XS",
+    18: "IQ3_XXS",
+    19: "IQ1_S",
+    20: "IQ4_NL",
+    21: "IQ3_S",
+    22: "IQ2_S",
+    23: "IQ4_XS",
+    24: "I8",
+    25: "I16",
+    26: "I32",
+    27: "I64",
+    28: "F64",
+    29: "IQ1_M",
+    30: "BF16",
+    31: "Q4_0_4_4",
+    32: "Q4_0_4_8",
+    33: "Q4_0_8_8",
+    34: "TQ1_0",
+    35: "TQ2_0",
+    36: "IQ4_NL_4_4",
+    37: "IQ4_NL_4_8",
+    38: "IQ4_NL_8_8",
+    39: "MXFP4",
+    40: "NVFP4",
+    41: "Q4_0_8_8",
+    42: "Q2_0",
 }
 
 # GGUF metadata value type ids
 GGUF_META = {
-    0: ("u8", 1), 1: ("i8", 1), 2: ("u16", 2), 3: ("i16", 2), 4: ("u32", 4), 5: ("i32", 4),
-    6: ("f32", 4), 7: ("bool", 1), 8: ("string", None), 9: ("array", None),
-    10: ("u64", 8), 11: ("i64", 8), 12: ("f64", 8),
+    0: ("u8", 1),
+    1: ("i8", 1),
+    2: ("u16", 2),
+    3: ("i16", 2),
+    4: ("u32", 4),
+    5: ("i32", 4),
+    6: ("f32", 4),
+    7: ("bool", 1),
+    8: ("string", None),
+    9: ("array", None),
+    10: ("u64", 8),
+    11: ("i64", 8),
+    12: ("f64", 8),
 }
 
 # ggml block geometry for the encodings this model uses: (block elements, bytes per block)
 # This is what makes a per-tensor byte count checkable, and it is the contract the kernels share.
 BLOCK_GEOMETRY: dict[str, tuple[int, int]] = {
-    "F32": (1, 4), "F16": (1, 2), "BF16": (1, 2), "F64": (1, 8),
-    "Q4_0": (32, 18), "Q4_1": (32, 20), "Q5_0": (32, 22), "Q5_1": (32, 24),
-    "Q8_0": (32, 34), "Q8_1": (32, 36),
-    "Q2_K": (256, 84), "Q3_K": (256, 110), "Q4_K": (256, 144), "Q5_K": (256, 176),
-    "Q6_K": (256, 210), "Q8_K": (256, 292),
-    "IQ2_XXS": (256, 66), "IQ2_XS": (256, 74), "IQ3_XXS": (256, 98), "IQ1_S": (256, 50),
-    "IQ4_NL": (32, 18), "IQ3_S": (256, 110), "IQ2_S": (256, 82), "IQ4_XS": (256, 136),
-    "IQ1_M": (256, 56), "Q2_0": (64, 18), "MXFP4": (32, 17), "NVFP4": (64, 36),
+    "F32": (1, 4),
+    "F16": (1, 2),
+    "BF16": (1, 2),
+    "F64": (1, 8),
+    "Q4_0": (32, 18),
+    "Q4_1": (32, 20),
+    "Q5_0": (32, 22),
+    "Q5_1": (32, 24),
+    "Q8_0": (32, 34),
+    "Q8_1": (32, 36),
+    "Q2_K": (256, 84),
+    "Q3_K": (256, 110),
+    "Q4_K": (256, 144),
+    "Q5_K": (256, 176),
+    "Q6_K": (256, 210),
+    "Q8_K": (256, 292),
+    "IQ2_XXS": (256, 66),
+    "IQ2_XS": (256, 74),
+    "IQ3_XXS": (256, 98),
+    "IQ1_S": (256, 50),
+    "IQ4_NL": (32, 18),
+    "IQ3_S": (256, 110),
+    "IQ2_S": (256, 82),
+    "IQ4_XS": (256, 136),
+    "IQ1_M": (256, 56),
+    "Q2_0": (64, 18),
+    "MXFP4": (32, 17),
+    "NVFP4": (64, 36),
 }
 
 
@@ -91,7 +158,9 @@ class GGUFFile:
             raise ValueError(f"{self.path.name}: not a GGUF file (magic {magic:#x})")
         self.version, n_tensors, n_kv = struct.unpack("<IQQ", fh.read(20))
         if self.version != 3:
-            raise ValueError(f"{self.path.name}: GGUF v{self.version}, this reader handles v3")
+            raise ValueError(
+                f"{self.path.name}: GGUF v{self.version}, this reader handles v3"
+            )
         for _ in range(n_kv):
             key = self._str(fh)
             self.metadata[key] = self._value(fh)
@@ -100,8 +169,15 @@ class GGUFFile:
             (n_dims,) = struct.unpack("<I", fh.read(4))
             shape = list(struct.unpack(f"<{n_dims}Q", fh.read(8 * n_dims)))
             type_id, offset = struct.unpack("<IQ", fh.read(12))
-            self.tensors.append(TensorInfo(name, shape, type_id,
-                                           GGML_TYPES.get(type_id, f"type{type_id}"), offset))
+            self.tensors.append(
+                TensorInfo(
+                    name,
+                    shape,
+                    type_id,
+                    GGML_TYPES.get(type_id, f"type{type_id}"),
+                    offset,
+                )
+            )
         align = self.metadata.get("general.alignment")
         if isinstance(align, int) and align:
             self.alignment = align
@@ -123,12 +199,34 @@ class GGUFFile:
             ename, esize = GGUF_META[et]
             if ename == "string":
                 return [self._str(fh) for _ in range(count)]
-            fmt = {"u8": "B", "i8": "b", "u16": "H", "i16": "h", "u32": "I", "i32": "i",
-                   "f32": "f", "bool": "?", "u64": "Q", "i64": "q", "f64": "d"}[ename]
+            fmt = {
+                "u8": "B",
+                "i8": "b",
+                "u16": "H",
+                "i16": "h",
+                "u32": "I",
+                "i32": "i",
+                "f32": "f",
+                "bool": "?",
+                "u64": "Q",
+                "i64": "q",
+                "f64": "d",
+            }[ename]
             raw = fh.read(esize * count)
             return list(struct.unpack(f"<{count}{fmt}", raw))
-        fmt = {"u8": "B", "i8": "b", "u16": "H", "i16": "h", "u32": "I", "i32": "i",
-               "f32": "f", "bool": "?", "u64": "Q", "i64": "q", "f64": "d"}[name]
+        fmt = {
+            "u8": "B",
+            "i8": "b",
+            "u16": "H",
+            "i16": "h",
+            "u32": "I",
+            "i32": "i",
+            "f32": "f",
+            "bool": "?",
+            "u64": "Q",
+            "i64": "q",
+            "f64": "d",
+        }[name]
         return struct.unpack(f"<{fmt}", fh.read(size))[0]
 
     # ------------------------------------------------------------------ helpers

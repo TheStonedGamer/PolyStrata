@@ -5,6 +5,7 @@ the option.  Fake files in a temp repo - nothing is built or run.
 
     python -m unittest tools.test_effort_end_args
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -36,20 +37,28 @@ class EffortEndArgs(unittest.TestCase):
         self.repo = Path(self.tmp.name) / "engine-repo"
         (self.repo / "sycl" / "serve").mkdir(parents=True)
         self.launcher = self.repo / "sycl" / "serve" / "strata-sycl.sh"
-        self.launcher.write_text("#!/usr/bin/env bash\nexec ${STRATA_SYCL_BIN:-build-sycl-aot/strata}\n")
+        self.launcher.write_text(
+            "#!/usr/bin/env bash\nexec ${STRATA_SYCL_BIN:-build-sycl-aot/strata}\n"
+        )
         (self.repo / "build-sycl-aot").mkdir()
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def call(self, cfg, exe):
-        with contextlib.redirect_stdout(io.StringIO()), mock.patch.dict(os.environ, {}, clear=False):
+        with (
+            contextlib.redirect_stdout(io.StringIO()),
+            mock.patch.dict(os.environ, {}, clear=False),
+        ):
             os.environ.pop("STRATA_SYCL_BIN", None)
             return S.effort_end_args(cfg, str(exe), Tok())
 
     def test_sycl_launcher_reads_the_binary(self):
         (self.repo / "build-sycl-aot" / "strata").write_bytes(ENGINE_WITH)
-        self.assertEqual(self.call({"effort_position": "end"}, self.launcher), ["--tail-role-token", "42"])
+        self.assertEqual(
+            self.call({"effort_position": "end"}, self.launcher),
+            ["--tail-role-token", "42"],
+        )
 
     def test_sycl_binary_without_the_option(self):
         (self.repo / "build-sycl-aot" / "strata").write_bytes(ENGINE_WITHOUT)
@@ -68,7 +77,9 @@ class EffortEndArgs(unittest.TestCase):
     def test_a_plain_engine_is_read_as_before(self):
         exe = Path(self.tmp.name) / "strata"
         exe.write_bytes(ENGINE_WITH)
-        self.assertEqual(self.call({"effort_position": "end"}, exe), ["--tail-role-token", "42"])
+        self.assertEqual(
+            self.call({"effort_position": "end"}, exe), ["--tail-role-token", "42"]
+        )
         exe.write_bytes(ENGINE_WITHOUT)
         self.assertIsNone(self.call({"effort_position": "end"}, exe))
 

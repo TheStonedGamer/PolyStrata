@@ -47,56 +47,56 @@ Prompt and decode rates are engine-reported (long sweep: fresh prompt tokens / e
 
 Each cell is median (minimum–maximum), three requests. Rates are tok/s, TTFT is seconds. See [speed.csv](analysis/speed.csv) for each trial, client total latency, draft acceptance and actual generated token counts.
 
-| Arm / workload | Prompt tokens | Reused | Generated | Runs | Prompt tok/s | Decode tok/s | TTFT s |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| default-32k/speed-short | 34 | 0 | 400 | 3 | 88.0 (12.9–88.1) | 44.4 (36.5–44.4) | 0.43 (0.42–4.40) |
-| default-32k/speed-prefill-4k | 4,000 | 0 | 64 | 3 | 676.5 (671.7–680.4) | 39.6 (39.6–39.6) | 5.96 (5.92–6.04) |
-| default-32k/speed-prefill-16k | 15,920 | 0 | 64 | 3 | 729.0 (727.8–733.7) | 45.9 (45.8–45.9) | 21.88 (21.74–21.92) |
-| default-long/4096 | 4,096 | 0 | 256 | 3 | 627.4 (493.0–649.1) | 42.8 (40.9–43.8) | 6.57 (6.35–8.35) |
-| default-long/32768 | 32,768 | 0 | 256 | 3 | 687.2 (664.4–691.6) | 44.4 (44.0–44.7) | 47.74 (47.43–49.38) |
-| default-long/128000 | 128,000 | 0 | 256 | 3 | 617.4 (617.2–617.8) | 42.1 (40.4–46.9) | 207.42 (207.26–207.47) |
-| fast-long/4096 | 4,096 | 0 | 256 | 3 | 808.5 (601.4–888.2) | 40.1 (29.8–48.9) | 5.10 (4.65–6.85) |
-| fast-long/32768 | 32,768 | 0 | 256 | 3 | 1,165.4 (1,161.4–1,170.4) | 49.6 (49.3–50.0) | 28.17 (28.05–28.26) |
-| fast-long/128000 | 128,000 | 0 | 256 | 3 | 1,108.6 (1,106.9–1,108.8) | 47.5 (47.1–47.6) | 115.55 (115.53–115.72) |
+| Arm / workload                | Prompt tokens | Reused | Generated | Runs | Prompt tok/s              | Decode tok/s     | TTFT s                 |
+| ----------------------------- | ------------: | -----: | --------: | ---: | ------------------------- | ---------------- | ---------------------- |
+| default-32k/speed-short       |            34 |      0 |       400 |    3 | 88.0 (12.9–88.1)          | 44.4 (36.5–44.4) | 0.43 (0.42–4.40)       |
+| default-32k/speed-prefill-4k  |         4,000 |      0 |        64 |    3 | 676.5 (671.7–680.4)       | 39.6 (39.6–39.6) | 5.96 (5.92–6.04)       |
+| default-32k/speed-prefill-16k |        15,920 |      0 |        64 |    3 | 729.0 (727.8–733.7)       | 45.9 (45.8–45.9) | 21.88 (21.74–21.92)    |
+| default-long/4096             |         4,096 |      0 |       256 |    3 | 627.4 (493.0–649.1)       | 42.8 (40.9–43.8) | 6.57 (6.35–8.35)       |
+| default-long/32768            |        32,768 |      0 |       256 |    3 | 687.2 (664.4–691.6)       | 44.4 (44.0–44.7) | 47.74 (47.43–49.38)    |
+| default-long/128000           |       128,000 |      0 |       256 |    3 | 617.4 (617.2–617.8)       | 42.1 (40.4–46.9) | 207.42 (207.26–207.47) |
+| fast-long/4096                |         4,096 |      0 |       256 |    3 | 808.5 (601.4–888.2)       | 40.1 (29.8–48.9) | 5.10 (4.65–6.85)       |
+| fast-long/32768               |        32,768 |      0 |       256 |    3 | 1,165.4 (1,161.4–1,170.4) | 49.6 (49.3–50.0) | 28.17 (28.05–28.26)    |
+| fast-long/128000              |       128,000 |      0 |       256 |    3 | 1,108.6 (1,106.9–1,108.8) | 47.5 (47.1–47.6) | 115.55 (115.53–115.72) |
 
 At 128K the fast arm's median prompt throughput is 1.80× the default arm's, and median client TTFT falls from 207.42 to 115.55 seconds. This compares a bundle of settings, not one kernel change. Fast does not improve every decode cell: its 4K decode median is 40.1 versus 42.8 tok/s. The READY warm-up does not warm every verify-window graph. These prompts differ from the maintainers' own Strix Halo speed table; only the same-day arms here are matched.
 
 ## Correctness and repeatability
 
-| Category | First pass | Second pass |
-| --- | ---: | ---: |
-| Reasoning | 37/40 | 37/40 |
-| Python code | 12/12 | 12/12 |
-| Tools / restraint | 8/8 | 8/8 |
-| Completeness | 5/6 | 5/6 |
-| Three-code recall | 3/3 | 3/3 |
-| Total | 65/69 | 65/69 |
+| Category          | First pass | Second pass |
+| ----------------- | ---------: | ----------: |
+| Reasoning         |      37/40 |       37/40 |
+| Python code       |      12/12 |       12/12 |
+| Tools / restraint |        8/8 |         8/8 |
+| Completeness      |        5/6 |         5/6 |
+| Three-code recall |        3/3 |         3/3 |
+| Total             |      65/69 |       65/69 |
 
 The two passes produced identical generated content, reasoning, tool calls and finish reasons on all 69 tasks (timings excluded). The same four failures occurred in both passes (pass/fail for every task and pass: [quality-tasks.csv](analysis/quality-tasks.csv); full responses of the first-pass failures: [failures.json](analysis/failures.json)):
 
-| Task | Result under the unchanged grader |
-| --- | --- |
-| reason-33 | Computed 63 in the answer body, but reached the 1,024-token cap without the required `ANSWER:` field. |
-| reason-34 | Computed 26 in the answer body, but reached the 1,024-token cap without the required `ANSWER:` field. |
-| reason-39 | Reversed `calculator` as `rotalucalac`; expected `rotaluclac`. Finished normally. |
+| Task               | Result under the unchanged grader                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| reason-33          | Computed 63 in the answer body, but reached the 1,024-token cap without the required `ANSWER:` field.    |
+| reason-34          | Computed 26 in the answer body, but reached the 1,024-token cap without the required `ANSWER:` field.    |
+| reason-39          | Reversed `calculator` as `rotalucalac`; expected `rotaluclac`. Finished normally.                        |
 | complete-primes100 | Returned 99 primes, ending at 523; omitted the 100th, 541. Finished normally, below its 2,048-token cap. |
 
 There were no HTTP request errors in these 138 quality requests. Tool checks cover six expected calls and two no-call cases, not a real agent's tool loop. Code checks run small generated Python functions, not repository edits. The original P40 study used GSQ-RCO IQ2_XS on CUDA/v0.1.39, while this report uses UD-IQ4_XS on HIP/v0.1.41, so it is not a controlled quantization, hardware or engine-version quality comparison. The suite has a ceiling effect and cannot rank models.
 
 ## Needle recall
 
-| Requested length | Depth | Actual prompt tokens | Reused tokens | Result | Client seconds |
-| --- | ---: | ---: | ---: | --- | ---: |
-| 32k | 10% | 33286 | 0 | FOUND | 51.7 |
-| 32k | 50% | 33286 | 0 | FOUND | 49.9 |
-| 32k | 90% | 33287 | 16384 | FOUND | 27.2 |
-| 128k | 10% | 126640 | 0 | FOUND | 205.1 |
-| 128k | 50% | 126638 | 0 | FOUND | 205.5 |
-| 128k | 90% | 126638 | 16384 | FOUND | 182.6 |
-| 256k | 10% | 251816 | 16384 | FOUND | 441.5 |
-| 256k | 50% | 251816 | 16384 | FOUND | 441.0 |
-| 256k | 90% | 251817 | 16384 | FOUND | 440.9 |
-| 262k | all requested depths | — | — | skipped by official script at context 262,144 | — |
+| Requested length |                Depth | Actual prompt tokens | Reused tokens | Result                                        | Client seconds |
+| ---------------- | -------------------: | -------------------: | ------------: | --------------------------------------------- | -------------: |
+| 32k              |                  10% |                33286 |             0 | FOUND                                         |           51.7 |
+| 32k              |                  50% |                33286 |             0 | FOUND                                         |           49.9 |
+| 32k              |                  90% |                33287 |         16384 | FOUND                                         |           27.2 |
+| 128k             |                  10% |               126640 |             0 | FOUND                                         |          205.1 |
+| 128k             |                  50% |               126638 |             0 | FOUND                                         |          205.5 |
+| 128k             |                  90% |               126638 |         16384 | FOUND                                         |          182.6 |
+| 256k             |                  10% |               251816 |         16384 | FOUND                                         |          441.5 |
+| 256k             |                  50% |               251816 |         16384 | FOUND                                         |          441.0 |
+| 256k             |                  90% |               251817 |         16384 | FOUND                                         |          440.9 |
+| 262k             | all requested depths |                    — |             — | skipped by official script at context 262,144 |              — |
 
 9/9 completed probes found their code word, with no errors or misses; the `262k` skip is not a passed probe. The `256k` invocation restarts the script's fixed RNG, so its three code words repeat the first invocation's initial words. These probes measure recall, not general long-context reasoning.
 
@@ -106,12 +106,12 @@ The public `tools/batch_test.py` ran its two built-in prompts alone and batched 
 
 Four fresh HTTP servers tested QFUSE on/off × prefill-borrow on/off with two simultaneous distinct ~19,600-token prompts and up to 256 output tokens. The prompts are the public synthetic Python filler, not #1356's unpublished original prompts. `--batch-mtp` was not tested.
 
-| QFUSE | Prefill borrow | Requests with nonempty text / submitted | Finish reasons | Client seconds (slot 0 / 1) |
-| --- | --- | ---: | --- | --- |
-| 1 | on | 2/2 | length / length | 62.2 / 73.9 |
-| 1 | off | 2/2 | length / length | 89.3 / 68.6 |
-| 0 | on | 2/2 | length / length | 62.1 / 73.9 |
-| 0 | off | 2/2 | length / length | 69.6 / 90.2 |
+| QFUSE | Prefill borrow | Requests with nonempty text / submitted | Finish reasons  | Client seconds (slot 0 / 1) |
+| ----- | -------------- | --------------------------------------: | --------------- | --------------------------- |
+| 1     | on             |                                     2/2 | length / length | 62.2 / 73.9                 |
+| 1     | off            |                                     2/2 | length / length | 89.3 / 68.6                 |
+| 0     | on             |                                     2/2 | length / length | 62.1 / 73.9                 |
+| 0     | off            |                                     2/2 | length / length | 69.6 / 90.2                 |
 
 All eight requests returned 256 tokens with no transport errors, hangs or obvious garbling on inspection. Within each prefill-borrow setting, toggling QFUSE gave identical generated text in both slots ([comparison](analysis/parallel-comparison.json)). Toggling prefill borrow changed the wording; no semantic oracle scored the outputs. This is one paired trial per cell. A `length` finish is expected at the 256-token cap.
 

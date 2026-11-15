@@ -23,11 +23,11 @@ Setup compiles `sd-cli` (stable-diffusion.cpp at a pinned commit) into `engine-i
 the data folder's `models/qwen-image-2.1-turbo/` and checks each against its SHA-256, and writes an `"images"` section
 into the model's run config.
 
-| piece | file | size |
-|---|---|---|
+| piece                    | file                                                                            | size               |
+| ------------------------ | ------------------------------------------------------------------------------- | ------------------ |
 | denoiser (by GPU memory) | `qwen-image-2.1-turbo-Q4_K_M.gguf` up to 8 GB, `Q6_K` up to 12 GB, `Q8_0` above | 4.2 / 6.3 / 7.6 GB |
-| text encoder | `Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf` | 5.1 GB |
-| VAE | `qwen_image_2.1_vae_bf16.safetensors` | 0.7 GB |
+| text encoder             | `Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf`                                          | 5.1 GB             |
+| VAE                      | `qwen_image_2.1_vae_bf16.safetensors`                                           | 0.7 GB             |
 
 Options: `--image-quant Q4_K_M|Q6_K|Q8_0` (a bigger one than recommended is kept, with a warning),
 `--image-backend cuda|hip|vulkan|cpu`, `--image-gpu-policy auto|keep|shrink|unload`, `--images no` (takes the section
@@ -45,14 +45,14 @@ time of sd.cpp's default half overlap.
     curl http://127.0.0.1:8080/v1/images/generations -H "Content-Type: application/json" \
       -d '{"prompt": "a cartoon sloth mascot waving, flat vector illustration", "size": "1024x1024", "seed": 42}'
 
-| field | |
-|---|---|
-| `prompt` | the description (required) |
-| `size` | `WIDTHxHEIGHT`, each side a multiple of 32 from 256 to 2048 (`max_side`); default and `auto`: `1024x1024` |
-| `n` | images, 1 to 4 (`max_n`); image *i* uses seed + *i* |
-| `response_format` | `b64_json` (default) or `url` (`/v1/images/files/<random name>.png`; the server keeps the newest 64) |
-| `seed` | PolyStrata's: a whole number for a repeatable image (default: random; the answer says which) |
-| `steps` | PolyStrata's: 8 (Turbo's schedule). Another count uses stable-diffusion.cpp's own schedule, which Turbo was not made for |
+| field             |                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `prompt`          | the description (required)                                                                                               |
+| `size`            | `WIDTHxHEIGHT`, each side a multiple of 32 from 256 to 2048 (`max_side`); default and `auto`: `1024x1024`                |
+| `n`               | images, 1 to 4 (`max_n`); image _i_ uses seed + _i_                                                                      |
+| `response_format` | `b64_json` (default) or `url` (`/v1/images/files/<random name>.png`; the server keeps the newest 64)                     |
+| `seed`            | PolyStrata's: a whole number for a repeatable image (default: random; the answer says which)                             |
+| `steps`           | PolyStrata's: 8 (Turbo's schedule). Another count uses stable-diffusion.cpp's own schedule, which Turbo was not made for |
 
 The answer is OpenAI's shape (`created`, `data[].b64_json` or `data[].url`, `revised_prompt` = the prompt) plus
 `data[].seed` and a `strata` object with the seconds, steps and backend. The settings are the model card's for
@@ -64,12 +64,12 @@ plain `sd-cli` writes with the same arguments, byte for byte.
 One job at a time: an image job takes the same turn a chat request takes, so a chat request waits for the image and
 the other way round. What the text model does meanwhile is the config's `images.gpu_policy`:
 
-| policy | the text model during an image job |
-|---|---|
-| `auto` (default) | `keep` when the image job fits next to it (an APU always), else `shrink` when the engine was started with `--vram-elastic`, else `unload` |
-| `keep` | stays loaded and idle |
-| `shrink` | gives VRAM from its expert cache (as `POST /v1/vram`) and takes it back afterwards; the conversation stays |
-| `unload` | its conversation is saved to a file, the engine is stopped, and the next start restores the conversation (`"reload": "eager"` starts it again right after the image; default `lazy`: with the next chat request) |
+| policy           | the text model during an image job                                                                                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto` (default) | `keep` when the image job fits next to it (an APU always), else `shrink` when the engine was started with `--vram-elastic`, else `unload`                                                                        |
+| `keep`           | stays loaded and idle                                                                                                                                                                                            |
+| `shrink`         | gives VRAM from its expert cache (as `POST /v1/vram`) and takes it back afterwards; the conversation stays                                                                                                       |
+| `unload`         | its conversation is saved to a file, the engine is stopped, and the next start restores the conversation (`"reload": "eager"` starts it again right after the image; default `lazy`: with the next chat request) |
 
 Each image runs its own `sd-cli` process, so no image memory stays on the GPU between images. Loading the three
 files takes a few seconds per image from the page cache.
@@ -78,11 +78,11 @@ files takes a few seconds per image from the page cache.
 
 Seconds per image through the API, Q8_0, 8 steps (one `sd-cli` process per image, loading included):
 
-| GPU | backend | 1024x1024 | 512x512 |
-|---|---|---|---|
-| RTX A4000 16 GB | CUDA | 27 | 8.8 |
-| Radeon 780M (iGPU) | HIP | 131 | 29 |
-| Radeon 780M (iGPU) | Vulkan | 179 | 43 |
+| GPU                | backend | 1024x1024 | 512x512 |
+| ------------------ | ------- | --------- | ------- |
+| RTX A4000 16 GB    | CUDA    | 27        | 8.8     |
+| Radeon 780M (iGPU) | HIP     | 131       | 29      |
+| Radeon 780M (iGPU) | Vulkan  | 179       | 43      |
 
 On the 780M HIP is faster but runs through the ROCm path whose queue evictions reset this GPU on current firmware
 (a driver/firmware defect, not this feature; no reset was seen in these image runs); Vulkan is setup's default there, `--image-backend hip` picks HIP.

@@ -9,8 +9,8 @@ in separate files rather than merged into one table.
 
 This closes the gap that report states as a limitation:
 
-> *"Long context was exercised only on Q2_0. IQ3_S was not run at 512K, so the long-context numbers
-> quoted above must not be read as an IQ3_S result."*
+> _"Long context was exercised only on Q2_0. IQ3_S was not run at 512K, so the long-context numbers
+> quoted above must not be read as an IQ3_S result."_
 
 **Main result: no misses in 10 needle tests, ~94.8K → ~513.8K prompt tokens**, spanning the region
 past the model's 262,144-token trained context (yarn factor 2). **Each configuration below is a
@@ -86,25 +86,25 @@ Scripts published here read the endpoint and API key from environment variables 
 
 ## Results
 
-| Length | Depth | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Result | Prompt tok/s (read tokens only) |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| 96k | 10 % | 94,755 | 0 | 9 | 1 | FOUND | 1,481.4 |
-| 96k | 50 % | 94,755 | 0 | 9 | 1 | FOUND | 1,485.3 |
-| 96k | 90 % | 94,756 | 43,008 | 10 | 1 | FOUND | 1,295.9 |
-| 128k | 10 % | 125,451 | 0 | 10 | 1 | FOUND | 1,486.0 |
-| 128k | 50 % | 125,449 | 0 | 9 | 1 | FOUND | 1,469.6 |
-| 128k | 90 % | 125,449 | 43,008 | 9 | 1 | FOUND | 1,363.9 |
-| 192k | 50 % | 185,355 | 86,016 | 9 | 1 | FOUND | 1,320.8 |
-| 256k | 50 % | 250,574 | 21,504 | 9 | 1 | FOUND | 1,378.9 |
-| 384k | 50 % | 388,137 | 21,504 | 10 | 1 | FOUND | 1,277.2 |
-| **512k** | 50 % | **513,792** | 21,504 | 10 | 1 | **FOUND** | **1,220.4** |
+| Length   | Depth | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Result    | Prompt tok/s (read tokens only) |
+| -------- | ----: | -------------------: | ------------: | ---------------: | ---: | --------- | ------------------------------: |
+| 96k      |  10 % |               94,755 |             0 |                9 |    1 | FOUND     |                         1,481.4 |
+| 96k      |  50 % |               94,755 |             0 |                9 |    1 | FOUND     |                         1,485.3 |
+| 96k      |  90 % |               94,756 |        43,008 |               10 |    1 | FOUND     |                         1,295.9 |
+| 128k     |  10 % |              125,451 |             0 |               10 |    1 | FOUND     |                         1,486.0 |
+| 128k     |  50 % |              125,449 |             0 |                9 |    1 | FOUND     |                         1,469.6 |
+| 128k     |  90 % |              125,449 |        43,008 |                9 |    1 | FOUND     |                         1,363.9 |
+| 192k     |  50 % |              185,355 |        86,016 |                9 |    1 | FOUND     |                         1,320.8 |
+| 256k     |  50 % |              250,574 |        21,504 |                9 |    1 | FOUND     |                         1,378.9 |
+| 384k     |  50 % |              388,137 |        21,504 |               10 |    1 | FOUND     |                         1,277.2 |
+| **512k** |  50 % |          **513,792** |        21,504 |               10 |    1 | **FOUND** |                     **1,220.4** |
 
 - **10 of 10 requests found the code word**, including 384K and 513.8K, i.e. both inside and past the
   262,144-token trained context. Every row is **n = 1**.
 - Prompt throughput across these single runs falls from **1,486 to 1,220 tok/s (−18 %)** with length.
   Wall time for the 513.8K request: **406 s** (~6.8 min).
 - ⚠️ **Read the throughput column against `Reused tokens`.** The script hides the needle inside the
-  text, so the prefix *before* it is shared between runs at different depths and is reported as
+  text, so the prefix _before_ it is shared between runs at different depths and is reported as
   reused; those rows are faster for that reason alone and are **not** comparable by wall clock.
   Reused counts are the engine's `timings.cache_n`; throughput is its `prompt_per_second`, i.e.
   computed from newly read tokens only. The reused values repeat (43,008 / 86,016 / 21,504) because
@@ -116,9 +116,9 @@ Scripts published here read the endpoint and API key from environment variables 
 ### Speed on 0.1.39 (same runner and protocol, for reference only)
 
 | Prompt tokens | Prompt tok/s | Decode tok/s | TTFT s | Wall s (median) |
-| ---: | --- | --- | ---: | ---: |
-| 3,197 | 631.5 | 44.1 | 5.17 | 9.8 |
-| 24,798 | 1,222.8 | 43.9 | 20.6 | 24.0 |
+| ------------: | ------------ | ------------ | -----: | --------------: |
+|         3,197 | 631.5        | 44.1         |   5.17 |             9.8 |
+|        24,798 | 1,222.8      | 43.9         |   20.6 |            24.0 |
 
 3 runs each, 256-token cap, no prefix reuse — the same protocol as the 0.1.37 table in this folder,
 whose medians at these sizes were 603.0 / 43.6 and 1,156.3 / 42.5. Files: `results-0.1.39.json`,

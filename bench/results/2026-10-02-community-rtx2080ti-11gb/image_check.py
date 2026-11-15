@@ -10,6 +10,7 @@ only the read of the prompt with the image embeddings, so client TTFT minus prom
 
     python image_check.py --key-config <server config.json> --runs 3 --engine-log ... --server-log ...
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,13 +27,17 @@ from bench_server import stream
 from common import LogTail, Server, api_key, parse_engine, scrub_lines
 
 HERE = Path(__file__).resolve().parent
-QUESTION = ("Look at the image. What is the code written in black letters, how many red circles are there, and how "
-            "many blue squares are there? Answer in exactly this format and nothing else: CODE; circles; squares")
+QUESTION = (
+    "Look at the image. What is the code written in black letters, how many red circles are there, and how "
+    "many blue squares are there? Answer in exactly this format and nothing else: CODE; circles; squares"
+)
 
 
 def font(size):
-    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-              "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
+    for f in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ):
         try:
             return ImageFont.truetype(f, size)
         except OSError:
@@ -41,20 +46,28 @@ def font(size):
 
 
 def draw(rnd: random.Random):
-    code = "".join(rnd.choice("ABCDEFGHJKLMNPRSTUVWXYZ") for _ in range(3)) + "-" + str(rnd.randint(10, 99))
+    code = (
+        "".join(rnd.choice("ABCDEFGHJKLMNPRSTUVWXYZ") for _ in range(3))
+        + "-"
+        + str(rnd.randint(10, 99))
+    )
     circles, squares = rnd.randint(2, 5), rnd.randint(1, 4)
     w, h = 768, 512
     img = Image.new("RGB", (w, h), "white")
     d = ImageDraw.Draw(img)
     d.text((40, 30), code, fill="black", font=font(72))
-    boxes = []                                            # non-overlapping cells in the lower part
+    boxes = []  # non-overlapping cells in the lower part
     cells = [(x, y) for x in range(40, w - 100, 120) for y in (190, 330)]
     rnd.shuffle(cells)
-    for i, (x, y) in enumerate(cells[:circles + squares]):
+    for i, (x, y) in enumerate(cells[: circles + squares]):
         if i < circles:
-            d.ellipse((x, y, x + 90, y + 90), fill=(220, 30, 30), outline="black", width=2)
+            d.ellipse(
+                (x, y, x + 90, y + 90), fill=(220, 30, 30), outline="black", width=2
+            )
         else:
-            d.rectangle((x, y, x + 90, y + 90), fill=(30, 60, 220), outline="black", width=2)
+            d.rectangle(
+                (x, y, x + 90, y + 90), fill=(30, 60, 220), outline="black", width=2
+            )
         boxes.append((x, y))
     buf = io.BytesIO()
     img.save(buf, "PNG")
@@ -78,10 +91,23 @@ def main():
         png, code, circles, squares = draw(rnd)
         (a.out / f"image-run{run}.png").write_bytes(png)
         url = "data:image/png;base64," + base64.b64encode(png).decode()
-        req = {"model": "strata", "temperature": 0, "reasoning_effort": "none", "max_tokens": 40, "stream": True,
-               "stream_options": {"include_usage": True},
-               "messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": url}},
-                                                         {"type": "text", "text": QUESTION}]}]}
+        req = {
+            "model": "strata",
+            "temperature": 0,
+            "reasoning_effort": "none",
+            "max_tokens": 40,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "image_url", "image_url": {"url": url}},
+                        {"type": "text", "text": QUESTION},
+                    ],
+                }
+            ],
+        }
         for attempt in range(1, 4):
             status = server.wait_idle()
             before = server.totals()
@@ -98,16 +124,37 @@ def main():
             parts = [p.strip() for p in got.split(";")]
             ok = parts == [code, str(circles), str(squares)]
             eng = parsed[0] if parsed else {}
-            row = {"label": f"image-run{run}", "attempt": attempt, "epoch_start": t0, "image": f"image-run{run}.png",
-                   "image_px": [768, 512], "expected": expected, "answer": got, "correct": ok, **res,
-                   "engine": eng or None, "metrics_record": server.get("/metrics")["requests"][0],
-                   "approx_encode_s": (res["client_ttft_s"] - eng["prompt_ms_log"] / 1000) if eng and res["client_ttft_s"] else None,
-                   "status_before": status, "totals_before": before, "totals_after": after, "foreign_overlap": foreign,
-                   "engine_log": scrub_lines(elines), "server_log": scrub_lines(slines)}
+            row = {
+                "label": f"image-run{run}",
+                "attempt": attempt,
+                "epoch_start": t0,
+                "image": f"image-run{run}.png",
+                "image_px": [768, 512],
+                "expected": expected,
+                "answer": got,
+                "correct": ok,
+                **res,
+                "engine": eng or None,
+                "metrics_record": server.get("/metrics")["requests"][0],
+                "approx_encode_s": (res["client_ttft_s"] - eng["prompt_ms_log"] / 1000)
+                if eng and res["client_ttft_s"]
+                else None,
+                "status_before": status,
+                "totals_before": before,
+                "totals_after": after,
+                "foreign_overlap": foreign,
+                "engine_log": scrub_lines(elines),
+                "server_log": scrub_lines(slines),
+            }
             name = f"image-run{run}" + (f"-discarded-{attempt}" if foreign else "")
-            (a.out / f"{name}.json").write_text(json.dumps(row, indent=1, ensure_ascii=False) + "\n")
-            print(f"image run {run}: expected {expected!r} got {got!r} -> {'OK' if ok else 'WRONG'}; "
-                  f"ttft {res['client_ttft_s']:.2f} s, {eng.get('line', '')}", flush=True)
+            (a.out / f"{name}.json").write_text(
+                json.dumps(row, indent=1, ensure_ascii=False) + "\n"
+            )
+            print(
+                f"image run {run}: expected {expected!r} got {got!r} -> {'OK' if ok else 'WRONG'}; "
+                f"ttft {res['client_ttft_s']:.2f} s, {eng.get('line', '')}",
+                flush=True,
+            )
             if not foreign:
                 break
 

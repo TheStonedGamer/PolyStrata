@@ -1,4 +1,4 @@
-﻿"""tools/pack_index.py - emit a flat index of the pack's dense tensors for the engine's loader.
+"""tools/pack_index.py - emit a flat index of the pack's dense tensors for the engine's loader.
 
 WHY AN INDEX AND NOT A JSON PARSER.  The manifest is JSON and the engine is C++.  A JSON parser in the engine
 would be a new, unaudited component whose failure mode is a wrong byte offset - which decodes to a plausible
@@ -65,6 +65,7 @@ layout it invented.  The loader instead checks what it was TOLD: `scales_bytes/2
 three planes summing to both `src_bytes` (source widths) and `dst_bytes` (engine widths).  Non-quantized
 tensors carry `codes_bytes == dst_bytes` and two zeroes.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -85,8 +86,16 @@ VERBATIM, BF16_IN_F32, F32_COPY, F16_IN_F32 = 0, 1, 2, 3
 # than the engine re-deriving the rule from `code_bits`.
 ACT_Q8_0, ACT_Q8_K = 0, 1
 VDT = {
-    "Q2_0": ACT_Q8_0, "Q4_0": ACT_Q8_0, "Q5_0": ACT_Q8_0, "Q8_0": ACT_Q8_0, "IQ4_NL": ACT_Q8_0,
-    "Q3_K": ACT_Q8_K, "Q4_K": ACT_Q8_K, "Q5_K": ACT_Q8_K, "Q6_K": ACT_Q8_K, "IQ4_XS": ACT_Q8_K,
+    "Q2_0": ACT_Q8_0,
+    "Q4_0": ACT_Q8_0,
+    "Q5_0": ACT_Q8_0,
+    "Q8_0": ACT_Q8_0,
+    "IQ4_NL": ACT_Q8_0,
+    "Q3_K": ACT_Q8_K,
+    "Q4_K": ACT_Q8_K,
+    "Q5_K": ACT_Q8_K,
+    "Q6_K": ACT_Q8_K,
+    "IQ4_XS": ACT_Q8_K,
 }
 
 # The plane key is `offsets`, NOT `mins`.  The first version of this list said `mins` - which is what ggml calls
@@ -149,30 +158,45 @@ def main() -> int:
                 if k not in planes:
                     continue
                 if int(v[k]["offset"]) != expect:
-                    print("%s: plane %r starts at %d but %d was expected - planes are not contiguous"
-                          % (name, k, int(v[k]["offset"]), expect), file=sys.stderr)
+                    print(
+                        "%s: plane %r starts at %d but %d was expected - planes are not contiguous"
+                        % (name, k, int(v[k]["offset"]), expect),
+                        file=sys.stderr,
+                    )
                     return 1
                 expect += int(v[k].get("bytes", 0))
             if expect != src_off + src_bytes:
-                print("%s: plane span %d does not end at %d" % (name, expect, src_off + src_bytes),
-                      file=sys.stderr)
+                print(
+                    "%s: plane span %d does not end at %d"
+                    % (name, expect, src_off + src_bytes),
+                    file=sys.stderr,
+                )
                 return 1
 
             if v.get("has_offset") and "offsets" not in planes:
-                print("%s says has_offset but has no `offsets` plane (found %s)" % (name, planes),
-                      file=sys.stderr)
+                print(
+                    "%s says has_offset but has no `offsets` plane (found %s)"
+                    % (name, planes),
+                    file=sys.stderr,
+                )
                 return 1
 
-            act_kind = VDT.get(st, ACT_Q8_0)   # refuses below if the type is unknown
+            act_kind = VDT.get(st, ACT_Q8_0)  # refuses below if the type is unknown
             code_bits = int(v.get("code_bits") or 0)
             group_elems = int(v.get("group_elems") or 0)
             if code_bits == 0 or group_elems == 0:
-                print("%s: a quantized tensor with code_bits=%d group_elems=%d" % (name, code_bits, group_elems),
-                      file=sys.stderr)
+                print(
+                    "%s: a quantized tensor with code_bits=%d group_elems=%d"
+                    % (name, code_bits, group_elems),
+                    file=sys.stderr,
+                )
                 return 1
             if ne0 % group_elems:
-                print("%s: ne0 %d is not a multiple of group_elems %d" % (name, ne0, group_elems),
-                      file=sys.stderr)
+                print(
+                    "%s: ne0 %d is not a multiple of group_elems %d"
+                    % (name, ne0, group_elems),
+                    file=sys.stderr,
+                )
                 return 1
             n_groups = ne0 // group_elems
             codes_bytes = elems * code_bits // 8
@@ -181,18 +205,36 @@ def main() -> int:
             # engine-form plane sizes: ALWAYS 4 B per scale.  fp16 in the pack is widened; the load is exact.
             scales_bytes = ne1 * n_groups * 4
             offset_bytes = ne1 * n_groups * 4 if v.get("has_offset") else 0
-            src_planes = (codes_bytes
-                          + ne1 * n_groups * (2 if scales_fp16 else 4)
-                          + (ne1 * n_groups * (2 if offs_fp16 else 4) if v.get("has_offset") else 0))
-            if src_planes != int(v["codes"]["bytes"]) + int(v["scales"]["bytes"]) \
-                    + int(v.get("offsets", {}).get("bytes", 0)):
-                print("%s: derived planes %d disagree with the manifest's own plane bytes %d"
-                      % (name, src_planes, int(v["codes"]["bytes"]) + int(v["scales"]["bytes"])
-                         + int(v.get("offsets", {}).get("bytes", 0))), file=sys.stderr)
+            src_planes = (
+                codes_bytes
+                + ne1 * n_groups * (2 if scales_fp16 else 4)
+                + (
+                    ne1 * n_groups * (2 if offs_fp16 else 4)
+                    if v.get("has_offset")
+                    else 0
+                )
+            )
+            if src_planes != int(v["codes"]["bytes"]) + int(v["scales"]["bytes"]) + int(
+                v.get("offsets", {}).get("bytes", 0)
+            ):
+                print(
+                    "%s: derived planes %d disagree with the manifest's own plane bytes %d"
+                    % (
+                        name,
+                        src_planes,
+                        int(v["codes"]["bytes"])
+                        + int(v["scales"]["bytes"])
+                        + int(v.get("offsets", {}).get("bytes", 0)),
+                    ),
+                    file=sys.stderr,
+                )
                 return 1
             if src_planes != src_bytes:
-                print("%s: derived planes %d do not fill the span %d" % (name, src_planes, src_bytes),
-                      file=sys.stderr)
+                print(
+                    "%s: derived planes %d do not fill the span %d"
+                    % (name, src_planes, src_bytes),
+                    file=sys.stderr,
+                )
                 return 1
             if scales_fp16:
                 widen_here = scales_bytes - ne1 * n_groups * 2
@@ -212,7 +254,7 @@ def main() -> int:
             saved += src_bytes - dst_bytes
             n_reduced += 1
         elif st == "F16":
-            kind = VERBATIM                      # already 2 bytes on disk
+            kind = VERBATIM  # already 2 bytes on disk
             dst_bytes = src_bytes
         elif st == "F32":
             kind = F32_COPY
@@ -223,36 +265,75 @@ def main() -> int:
             # THE ENGINE FORM OF A QUANTIZED TENSOR DIFFERS FROM THE PACK BY EXACTLY THE WIDENING, and saying
             # so here is what makes the two plane sizes a CHECK rather than two independent guesses.
             if dst_bytes != src_bytes + widen_here:
-                print("%s: engine form %d != pack %d + widening %d" % (name, dst_bytes, src_bytes, widen_here),
-                      file=sys.stderr)
+                print(
+                    "%s: engine form %d != pack %d + widening %d"
+                    % (name, dst_bytes, src_bytes, widen_here),
+                    file=sys.stderr,
+                )
                 return 1
 
         cb = v.get("codebook")
-        rows.append((name, FILE_ID[f], kind, src_off, src_bytes, dst, dst_bytes, ne0, ne1,
-                     int(v.get("code_bits") or 0), int(v.get("code_bias") or 0),
-                     int(v.get("group_elems") or 0), 1 if cb == "IQ4NL" else 0,
-                     1 if v.get("has_offset") else 0,
-                     codes_bytes, scales_bytes, offset_bytes, scales_fp16, act_kind))
+        rows.append(
+            (
+                name,
+                FILE_ID[f],
+                kind,
+                src_off,
+                src_bytes,
+                dst,
+                dst_bytes,
+                ne0,
+                ne1,
+                int(v.get("code_bits") or 0),
+                int(v.get("code_bias") or 0),
+                int(v.get("group_elems") or 0),
+                1 if cb == "IQ4NL" else 0,
+                1 if v.get("has_offset") else 0,
+                codes_bytes,
+                scales_bytes,
+                offset_bytes,
+                scales_fp16,
+                act_kind,
+            )
+        )
         dst = align_up(dst + dst_bytes)
         kinds[kind] = kinds.get(kind, 0) + 1
 
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("# strata pack index v3  --  generated by tools/pack_index.py; do not hand-edit\n")
+        fh.write(
+            "# strata pack index v3  --  generated by tools/pack_index.py; do not hand-edit\n"
+        )
         fh.write("# align %d pool %d tensors %d\n" % (align, dst, len(rows)))
-        fh.write("# name file kind src_off src_bytes dst_off dst_bytes ne0 ne1 code_bits code_bias "
-                 "group_elems codebook has_offset codes_bytes scales_bytes offset_bytes scales_fp16 act_kind\n")
+        fh.write(
+            "# name file kind src_off src_bytes dst_off dst_bytes ne0 ne1 code_bits code_bias "
+            "group_elems codebook has_offset codes_bytes scales_bytes offset_bytes scales_fp16 act_kind\n"
+        )
         for r in rows:
             fh.write("%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n" % r)
 
-    names = {VERBATIM: "VERBATIM", BF16_IN_F32: "BF16_IN_F32", F32_COPY: "F32", F16_IN_F32: "F16_IN_F32"}
-    print("%s: %d tensors, engine pool %d B (%.3f GiB)" % (out_path, len(rows), dst, dst / 2**30))
+    names = {
+        VERBATIM: "VERBATIM",
+        BF16_IN_F32: "BF16_IN_F32",
+        F32_COPY: "F32",
+        F16_IN_F32: "F16_IN_F32",
+    }
+    print(
+        "%s: %d tensors, engine pool %d B (%.3f GiB)"
+        % (out_path, len(rows), dst, dst / 2**30)
+    )
     for k in sorted(kinds):
         print("   kind %-12s %4d tensors" % (names[k], kinds[k]))
-    print("   %d tensors re-rounded to 16 bits, saving %d B (%.3f GiB)"
-          % (n_reduced, saved, saved / 2**30))
-    print("   %d tensors widened fp16 scales -> f32, costing %d B (%.3f GiB)"
-          % (n_widened, widened, widened / 2**30))
-    print("   compare with tools/pack_budget.py: the pack's dense+embd engine figure should match this pool")
+    print(
+        "   %d tensors re-rounded to 16 bits, saving %d B (%.3f GiB)"
+        % (n_reduced, saved, saved / 2**30)
+    )
+    print(
+        "   %d tensors widened fp16 scales -> f32, costing %d B (%.3f GiB)"
+        % (n_widened, widened, widened / 2**30)
+    )
+    print(
+        "   compare with tools/pack_budget.py: the pack's dense+embd engine figure should match this pool"
+    )
     return 0
 
 

@@ -30,8 +30,11 @@ def request(content: str) -> dict:
         "max_tokens": CAP,
         "messages": [{"role": "user", "content": content}],
     }
-    req = urllib.request.Request(URL + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        URL + "/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
     t0_wall, t0 = time.time(), time.perf_counter()
     t_first = None
     usage, finish, reasoning_chars, answer_chars = {}, None, 0, 0
@@ -55,13 +58,29 @@ def request(content: str) -> dict:
     lt = st.get("last_timings") or {}
     machine = st.get("machine") or {}
     return {
-        "t_start": round(t0_wall, 3), "t_end": round(time.time(), 3),
-        "prompt_tokens": usage.get("prompt_tokens"), "completion_tokens": usage.get("completion_tokens"),
-        "finish_reason": finish, "answer_chars": answer_chars, "reasoning_chars": reasoning_chars,
-        "ttft_s": round(t_first - t0, 3) if t_first else None, "total_s": round(t1 - t0, 3),
-        "engine": {k: lt.get(k) for k in ("cache_n", "prompt_n", "prompt_ms", "prompt_per_second",
-                                          "predicted_n", "predicted_ms", "predicted_per_second",
-                                          "draft_n", "draft_n_accepted")},
+        "t_start": round(t0_wall, 3),
+        "t_end": round(time.time(), 3),
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "finish_reason": finish,
+        "answer_chars": answer_chars,
+        "reasoning_chars": reasoning_chars,
+        "ttft_s": round(t_first - t0, 3) if t_first else None,
+        "total_s": round(t1 - t0, 3),
+        "engine": {
+            k: lt.get(k)
+            for k in (
+                "cache_n",
+                "prompt_n",
+                "prompt_ms",
+                "prompt_per_second",
+                "predicted_n",
+                "predicted_ms",
+                "predicted_per_second",
+                "draft_n",
+                "draft_n_accepted",
+            )
+        },
         "ram_used_gib": machine.get("ram", {}).get("used_gib"),
         "gpu_used_mib": machine.get("gpu", {}).get("used_mib"),
     }
@@ -70,7 +89,9 @@ def request(content: str) -> dict:
 prompts = [json.loads(line) for line in open(sys.argv[1])]
 with open(sys.argv[2], "a") as out:
     for p in prompts:
-        rec = {k: p[k] for k in ("label", "target", "counted", "offset", "content_tokens")}
+        rec = {
+            k: p[k] for k in ("label", "target", "counted", "offset", "content_tokens")
+        }
         rec.update(request(p["content"]))
         print(json.dumps(rec), flush=True)
         out.write(json.dumps(rec) + "\n")

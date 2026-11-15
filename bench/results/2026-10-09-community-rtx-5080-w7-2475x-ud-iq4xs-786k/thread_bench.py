@@ -14,6 +14,7 @@ La prima richiesta paga la lettura a freddo (campione singolo, non entra nelle c
 in cache. Contatore della porta (guard.py): una richiesta estranea rende la misura SPORCA e il file non si salva.
 Il risultato va in C:\\strata-lab\\results\\pw-<label>.json, stesso schema di pw_bench / long_bench.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -27,9 +28,11 @@ from pathlib import Path
 from guard import report_extra, requests_total
 
 THREAD = r"C:\strata-lab\jan-threads\nasdaqpredictor-50c5608c-2026-10-02\messages.jsonl"
-QUESTION = ("Riassumi in dettaglio tutto il lavoro svolto in questa conversazione: per ogni fase indica cosa e' "
-            "stato fatto, quali file e quali risultati numerici sono stati prodotti e quali decisioni sono state "
-            "prese. Scrivi almeno 600 parole.")
+QUESTION = (
+    "Riassumi in dettaglio tutto il lavoro svolto in questa conversazione: per ogni fase indica cosa e' "
+    "stato fatto, quali file e quali risultati numerici sono stati prodotti e quali decisioni sono state "
+    "prese. Scrivi almeno 600 parole."
+)
 
 
 def part_text(x) -> str:
@@ -49,29 +52,46 @@ def thread_messages(path: str) -> list[dict]:
             if c["type"] == "text":
                 pieces.append(part_text(c["text"]))
             elif c["type"] == "tool_call":
-                pieces.append(f"[tool {c.get('tool_name')}]\n{part_text(c.get('input'))}\n"
-                              f"[risultato]\n{part_text(c.get('output'))}")
+                pieces.append(
+                    f"[tool {c.get('tool_name')}]\n{part_text(c.get('input'))}\n"
+                    f"[risultato]\n{part_text(c.get('output'))}"
+                )
         msgs.append({"role": m["role"], "content": "\n\n".join(p for p in pieces if p)})
     return msgs
 
 
 def one(url: str, messages: list[dict], max_tokens: int, timeout: float) -> dict:
-    body = {"model": "strata", "max_tokens": max_tokens, "temperature": 0,
-            "chat_template_kwargs": {"enable_thinking": False},
-            "messages": messages + [{"role": "user", "content": QUESTION}]}
-    req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+    body = {
+        "model": "strata",
+        "max_tokens": max_tokens,
+        "temperature": 0,
+        "chat_template_kwargs": {"enable_thinking": False},
+        "messages": messages + [{"role": "user", "content": QUESTION}],
+    }
+    req = urllib.request.Request(
+        url.rstrip("/") + "/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:
         out = json.loads(r.read())
     wall = time.time() - t0
     t = out["timings"]
     text = out["choices"][0]["message"].get("content") or ""
-    return {"tok_s": t["predicted_per_second"], "n": t["predicted_n"], "wall_s": round(wall, 1),
-            "cache_n": t["cache_n"], "prompt_n": t["prompt_n"], "prompt_ms": t["prompt_ms"],
-            "prompt_per_second": t["prompt_per_second"],
-            "draft_n": t.get("draft_n"), "draft_n_accepted": t.get("draft_n_accepted"),
-            "finish": out["choices"][0].get("finish_reason"), "text_head": text[:80]}
+    return {
+        "tok_s": t["predicted_per_second"],
+        "n": t["predicted_n"],
+        "wall_s": round(wall, 1),
+        "cache_n": t["cache_n"],
+        "prompt_n": t["prompt_n"],
+        "prompt_ms": t["prompt_ms"],
+        "prompt_per_second": t["prompt_per_second"],
+        "draft_n": t.get("draft_n"),
+        "draft_n_accepted": t.get("draft_n_accepted"),
+        "finish": out["choices"][0].get("finish_reason"),
+        "text_head": text[:80],
+    }
 
 
 def main() -> int:
@@ -89,42 +109,72 @@ def main() -> int:
         print(f"{out} esiste gia': scegli un'altra etichetta")
         return 1
     messages = thread_messages(a.thread)
-    print(f"thread: {a.thread}, {len(messages)} messaggi, {sum(len(m['content']) for m in messages)} caratteri",
-          flush=True)
+    print(
+        f"thread: {a.thread}, {len(messages)} messaggi, {sum(len(m['content']) for m in messages)} caratteri",
+        flush=True,
+    )
     reqs_before = requests_total(a.url)
 
-    print("lettura a freddo (campione singolo, scalda la cache del prompt) ...", flush=True)
+    print(
+        "lettura a freddo (campione singolo, scalda la cache del prompt) ...",
+        flush=True,
+    )
     cold = one(a.url, messages, a.max_tokens, a.timeout)
-    print(f"  prompt {cold['prompt_n']} token in {cold['prompt_ms'] / 1000:.1f} s "
-          f"({cold['prompt_per_second']} tok/s), cache_n {cold['cache_n']}; "
-          f"generazione {cold['tok_s']} tok/s su {cold['n']} token", flush=True)
+    print(
+        f"  prompt {cold['prompt_n']} token in {cold['prompt_ms'] / 1000:.1f} s "
+        f"({cold['prompt_per_second']} tok/s), cache_n {cold['cache_n']}; "
+        f"generazione {cold['tok_s']} tok/s su {cold['n']} token",
+        flush=True,
+    )
 
     runs = []
     for i in range(a.runs):
         r = one(a.url, messages, a.max_tokens, a.timeout)
         runs.append(r)
         acc = f"{r['draft_n_accepted'] / r['draft_n']:.3f}" if r["draft_n"] else "-"
-        print(f"corsa {i + 1}: {r['tok_s']} tok/s, {r['n']} token, {r['wall_s']} s, "
-              f"cache_n {r['cache_n']}, prompt_n {r['prompt_n']}, bozze accettate {acc}", flush=True)
+        print(
+            f"corsa {i + 1}: {r['tok_s']} tok/s, {r['n']} token, {r['wall_s']} s, "
+            f"cache_n {r['cache_n']}, prompt_n {r['prompt_n']}, bozze accettate {acc}",
+            flush=True,
+        )
 
     reqs_after = requests_total(a.url)
-    clean = report_extra(reqs_after - reqs_before - 1 - a.runs, "il banco", reqs_before, reqs_after)
+    clean = report_extra(
+        reqs_after - reqs_before - 1 - a.runs, "il banco", reqs_before, reqs_after
+    )
     ns = {r["n"] for r in runs}
     if len(ns) != 1:
-        print(f"ATTENZIONE: le corse non hanno generato lo stesso numero di token ({sorted(ns)}): "
-              "il confronto non e' alla pari")
+        print(
+            f"ATTENZIONE: le corse non hanno generato lo stesso numero di token ({sorted(ns)}): "
+            "il confronto non e' alla pari"
+        )
     if any(r["cache_n"] == 0 for r in runs):
-        print("ATTENZIONE: qualche corsa ha riletto il prompt da zero (cache_n 0): non e' il regime voluto")
+        print(
+            "ATTENZIONE: qualche corsa ha riletto il prompt da zero (cache_n 0): non e' il regime voluto"
+        )
     speeds = [r["tok_s"] for r in runs]
     acc_all = [r["draft_n_accepted"] / r["draft_n"] for r in runs if r["draft_n"]]
-    print(f"\n{a.label}: mediana {statistics.median(speeds)} tok/s, media {statistics.mean(speeds):.2f}, "
-          f"min {min(speeds)}, max {max(speeds)}"
-          + (f"; bozze accettate media {statistics.mean(acc_all):.3f}" if acc_all else ""))
+    print(
+        f"\n{a.label}: mediana {statistics.median(speeds)} tok/s, media {statistics.mean(speeds):.2f}, "
+        f"min {min(speeds)}, max {max(speeds)}"
+        + (f"; bozze accettate media {statistics.mean(acc_all):.3f}" if acc_all else "")
+    )
     if not clean:
         print("NON salvato: misura sporca.")
         return 1
-    out.write_text(json.dumps({"label": a.label, "max_tokens": a.max_tokens, "thread": a.thread,
-                               "question": QUESTION, "prefill_freddo": cold, "runs": runs}, indent=1))
+    out.write_text(
+        json.dumps(
+            {
+                "label": a.label,
+                "max_tokens": a.max_tokens,
+                "thread": a.thread,
+                "question": QUESTION,
+                "prefill_freddo": cold,
+                "runs": runs,
+            },
+            indent=1,
+        )
+    )
     print(f"salvato in {out}")
     return 0
 

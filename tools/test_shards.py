@@ -4,6 +4,7 @@ written here (no download, no model, no GPU).
 
     python -m unittest tools.test_shards
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -31,7 +32,11 @@ def write_gguf(path: Path, names=("blk.0.attn_q.weight", "blk.0.attn_k.weight"))
     """A GGUF v3 of F32[8] tensors 32 bytes apart from a 32-byte-aligned data start; returns its whole length."""
     b = bytearray(struct.pack("<IIQQ", 0x46554747, 3, len(names), 0))
     for i, n in enumerate(names):
-        b += struct.pack("<Q", len(n)) + n.encode() + struct.pack("<IQIQ", 1, 8, 0, 32 * i)
+        b += (
+            struct.pack("<Q", len(n))
+            + n.encode()
+            + struct.pack("<IQIQ", 1, 8, 0, 32 * i)
+        )
     b += bytes(-len(b) % 32 + 32 * len(names))
     path.write_bytes(b)
     return len(b)
@@ -55,7 +60,10 @@ class ShardCheck(unittest.TestCase):
         S.check_shards(shards)
 
     def test_missing_shard_is_named(self):
-        shards = [self.dir / "m-00001-of-00002.gguf", self.dir / "m-00002-of-00002.gguf"]
+        shards = [
+            self.dir / "m-00001-of-00002.gguf",
+            self.dir / "m-00002-of-00002.gguf",
+        ]
         write_gguf(shards[0])
         with self.assertRaises(Stop) as cm:
             S.check_shards(shards)
@@ -95,7 +103,9 @@ class ShardCheck(unittest.TestCase):
         s.write_bytes(s.read_bytes()[:12])
         with self.assertRaises(Stop) as cm:
             S.check_shards([s])
-        self.assertIn("m-00001-of-00002.gguf is not a whole GGUF shard", str(cm.exception))
+        self.assertIn(
+            "m-00001-of-00002.gguf is not a whole GGUF shard", str(cm.exception)
+        )
 
 
 class PackVerifyHash(unittest.TestCase):
@@ -112,7 +122,9 @@ class PackVerifyHash(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_verify(self, source, limit=None):
-        (self.dir / "manifest.json").write_text(json.dumps({"tensors": {}, "source": source}), encoding="utf-8")
+        (self.dir / "manifest.json").write_text(
+            json.dumps({"tensors": {}, "source": source}), encoding="utf-8"
+        )
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rc = strata_pack.verify(self.gguf, self.dir, limit, 0)
@@ -129,8 +141,10 @@ class PackVerifyHash(unittest.TestCase):
         self.assertIn("built from " + "0" * 64, out)
 
     def test_no_hash_or_limit_skips(self):
-        self.assertEqual(self.run_verify({})[0], 0)                                  # setup builds --skip-hash
-        self.assertEqual(self.run_verify({"shard1_sha256": "0" * 64}, limit=1)[0], 0)  # --limit stays quick
+        self.assertEqual(self.run_verify({})[0], 0)  # setup builds --skip-hash
+        self.assertEqual(
+            self.run_verify({"shard1_sha256": "0" * 64}, limit=1)[0], 0
+        )  # --limit stays quick
 
 
 class PackBuildOccupied(unittest.TestCase):
@@ -155,7 +169,11 @@ class PackBuildOccupied(unittest.TestCase):
         return rc, buf.getvalue()
 
     def test_occupied_dir_is_refused_naming_it(self):
-        for marker in ("manifest.json", "index.txt", "native_experts.txt"):   # strata_pack.PACK_MARKERS
+        for marker in (
+            "manifest.json",
+            "index.txt",
+            "native_experts.txt",
+        ):  # strata_pack.PACK_MARKERS
             with self.subTest(marker=marker):
                 out = self.dir / marker.replace(".", "-")
                 out.mkdir()
@@ -165,8 +183,14 @@ class PackBuildOccupied(unittest.TestCase):
                 self.assertEqual(rc, 1)
                 self.assertIn(str(out), text)
                 self.assertIn(marker, text)
-                self.assertEqual(sorted(p.name for p in out.iterdir()), sorted(["experts.bin", marker]))
-                self.assertEqual((out / marker).read_text(encoding="utf-8"), "the pack that was there")
+                self.assertEqual(
+                    sorted(p.name for p in out.iterdir()),
+                    sorted(["experts.bin", marker]),
+                )
+                self.assertEqual(
+                    (out / marker).read_text(encoding="utf-8"),
+                    "the pack that was there",
+                )
                 self.assertEqual((out / "experts.bin").read_bytes(), b"its experts")
 
     def test_empty_or_absent_dir_proceeds(self):

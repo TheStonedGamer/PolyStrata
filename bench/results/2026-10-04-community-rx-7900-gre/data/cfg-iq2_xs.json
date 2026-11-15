@@ -32,9 +32,7 @@
   "tokenizer": "/home/jason/Projects/Strata-data/packs/iq2_xs/tokenizer",
   "model_name": "qwen3.8-flash-next-iq2_xs",
   "log": "/home/jason/Projects/Strata/bench/quants/iq2_xs.engine.log",
-  "lib_dirs": [
-    "/home/jason/.local/opt/rocm/lib"
-  ],
+  "lib_dirs": ["/home/jason/.local/opt/rocm/lib"],
   "port": 8080,
   "backend": "hip",
   "fit_max_tokens": true,

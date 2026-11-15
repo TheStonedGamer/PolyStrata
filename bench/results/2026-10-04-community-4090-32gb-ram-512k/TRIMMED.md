@@ -5,9 +5,9 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 4 files, 0.0 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `engine-512k-2026-10-03.log` | 8,981 | log/raw dump |
-| `results-headroom4.jsonl` | 1,646 | log/raw dump |
-| `results-headroom6.jsonl` | 1,642 | log/raw dump |
-| `sweep-2026-10-03.jsonl` | 14,851 | log/raw dump |
+| file                         |  bytes | why          |
+| ---------------------------- | -----: | ------------ |
+| `engine-512k-2026-10-03.log` |  8,981 | log/raw dump |
+| `results-headroom4.jsonl`    |  1,646 | log/raw dump |
+| `results-headroom6.jsonl`    |  1,642 | log/raw dump |
+| `sweep-2026-10-03.jsonl`     | 14,851 | log/raw dump |

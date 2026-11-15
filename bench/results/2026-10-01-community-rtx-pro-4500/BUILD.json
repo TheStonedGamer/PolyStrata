@@ -51,9 +51,25 @@
     "expert_cache": "auto",
     "prefill": "auto",
     "expert_cache_coverage": {
-      "ctx_8192": {"gpu_slots": 7982, "gpu_gib": 23.30, "ram_slots": 16594, "ram_gib": 48.43, "total_experts": 24576},
-      "ctx_81920": {"gpu_slots": 7614, "gpu_gib": 22.22, "ram_slots": 16962, "total_experts": 24576},
-      "ctx_139264": {"gpu_slots": 7329, "gpu_gib": 21.39, "ram_slots": 17247, "total_experts": 24576}
+      "ctx_8192": {
+        "gpu_slots": 7982,
+        "gpu_gib": 23.3,
+        "ram_slots": 16594,
+        "ram_gib": 48.43,
+        "total_experts": 24576
+      },
+      "ctx_81920": {
+        "gpu_slots": 7614,
+        "gpu_gib": 22.22,
+        "ram_slots": 16962,
+        "total_experts": 24576
+      },
+      "ctx_139264": {
+        "gpu_slots": 7329,
+        "gpu_gib": 21.39,
+        "ram_slots": 17247,
+        "total_experts": 24576
+      }
     }
   },
   "optional_flag_tested": {
@@ -73,9 +89,24 @@
     "experts_bin": false,
     "note": "Imported directly on pristine, unpatched engine 0.1.31 (no local patch needed). A same-machine 2026-09-28 study on engine 0.1.18 required a local, unpublished patch (branch p620-q8_0-down) for this same quant to run at all, for a native-PLE-key incompatibility (Q8_0 key, engine 0.1.18's native path took Q2_0 only) that no longer reproduces on this checkout.",
     "expert_cache_coverage": {
-      "ctx_8192": {"gpu_slots": 10434, "gpu_gib": 23.52, "ram_slots": 14142, "total_experts": 24576},
-      "ctx_81920": {"gpu_slots": 9957, "gpu_gib": 22.43, "ram_slots": 14619, "total_experts": 24576},
-      "ctx_139264": {"gpu_slots": 9585, "gpu_gib": 21.60, "ram_slots": 14991, "total_experts": 24576}
+      "ctx_8192": {
+        "gpu_slots": 10434,
+        "gpu_gib": 23.52,
+        "ram_slots": 14142,
+        "total_experts": 24576
+      },
+      "ctx_81920": {
+        "gpu_slots": 9957,
+        "gpu_gib": 22.43,
+        "ram_slots": 14619,
+        "total_experts": 24576
+      },
+      "ctx_139264": {
+        "gpu_slots": 9585,
+        "gpu_gib": 21.6,
+        "ram_slots": 14991,
+        "total_experts": 24576
+      }
     }
   },
   "model_pack_iq3_s": {
@@ -99,9 +130,24 @@
     "pack_tool": "tools/iq_pack.py (no --compat-bf16, no --experts-bin; upstream's normal path for an already-downloaded GGUF of this family)",
     "experts_bin": false,
     "expert_cache_coverage": {
-      "ctx_8192": {"gpu_slots": 12812, "gpu_gib": 24.31, "ram_slots": 11764, "total_experts": 24576},
-      "ctx_81920": {"gpu_slots": 12240, "gpu_gib": 23.23, "ram_slots": 12336, "total_experts": 24576},
-      "ctx_139264": {"gpu_slots": 11800, "gpu_gib": 22.39, "ram_slots": 12776, "total_experts": 24576}
+      "ctx_8192": {
+        "gpu_slots": 12812,
+        "gpu_gib": 24.31,
+        "ram_slots": 11764,
+        "total_experts": 24576
+      },
+      "ctx_81920": {
+        "gpu_slots": 12240,
+        "gpu_gib": 23.23,
+        "ram_slots": 12336,
+        "total_experts": 24576
+      },
+      "ctx_139264": {
+        "gpu_slots": 11800,
+        "gpu_gib": 22.39,
+        "ram_slots": 12776,
+        "total_experts": 24576
+      }
     }
   },
   "needle_check": {

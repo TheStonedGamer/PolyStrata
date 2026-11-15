@@ -14,6 +14,7 @@
 
 usage: probe_toolcall.py [--out results.json]
 """
+
 import argparse
 import json
 import pathlib
@@ -30,23 +31,30 @@ cfg = json.load(open(CFG, encoding="utf-8"))
 KEY = cfg["api_key"]
 MODEL = cfg.get("model_name", "strata")
 
-TOOLS = [{
-    "type": "function",
-    "function": {
-        "name": "get_weather",
-        "description": "Погода в городе.",
-        "parameters": {"type": "object", "properties": {"city": {"type": "string"}},
-                       "required": ["city"]},
-    },
-}]
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "Погода в городе.",
+            "parameters": {
+                "type": "object",
+                "properties": {"city": {"type": "string"}},
+                "required": ["city"],
+            },
+        },
+    }
+]
 CALL = '{"name": "get_weather", "arguments": {"city": "\u041c\u043e\u0441\u043a\u0432\u0430"}}'
 
 
 def post(payload, stream=False):
     body = json.dumps(payload).encode()
-    req = urllib.request.Request(BASE + "/v1/chat/completions", data=body,
-                                headers={"Content-Type": "application/json",
-                                         "Authorization": f"Bearer {KEY}"})
+    req = urllib.request.Request(
+        BASE + "/v1/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {KEY}"},
+    )
     with urllib.request.urlopen(req, timeout=300) as r:
         raw = r.read().decode()
     if not stream:
@@ -74,21 +82,36 @@ def post(payload, stream=False):
                 finish = ch["finish_reason"]
             if d.get("tool_calls"):
                 tool_calls.extend(d["tool_calls"])
-    return {"choices": [{"message": {"content": "".join(content),
-                                     "reasoning_content": "".join(reasoning),
-                                     "tool_calls": tool_calls},
-                         "finish_reason": finish}], "streamed": True}
+    return {
+        "choices": [
+            {
+                "message": {
+                    "content": "".join(content),
+                    "reasoning_content": "".join(reasoning),
+                    "tool_calls": tool_calls,
+                },
+                "finish_reason": finish,
+            }
+        ],
+        "streamed": True,
+    }
 
 
 def metrics():
-    req = urllib.request.Request(BASE + "/metrics", headers={"Authorization": f"Bearer {KEY}"})
+    req = urllib.request.Request(
+        BASE + "/metrics", headers={"Authorization": f"Bearer {KEY}"}
+    )
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
 
 def run(case):
-    payload = {"model": MODEL, "messages": [{"role": "user", "content": case["prompt"]}],
-               "tools": TOOLS, "max_tokens": case.get("max_tokens", 700)}
+    payload = {
+        "model": MODEL,
+        "messages": [{"role": "user", "content": case["prompt"]}],
+        "tools": TOOLS,
+        "max_tokens": case.get("max_tokens", 700),
+    }
     if case.get("reasoning") is not None:
         payload["reasoning_effort"] = case["reasoning"]
     if case.get("stream"):
@@ -119,8 +142,12 @@ def run(case):
         "fence_in_content": bool(re.search(r"```|~~~", content)),
         "content_len": len(content),
         "reasoning_len": len(reasoning),
-        "call_text_in_inline_code": bool(re.search(r"`[^`]*tool_call[^`]*`", content + reasoning)),
-        "call_text_in_fence": bool(re.search(r"```[^\x60]*tool_call[^\x60]*```", content + reasoning, re.S)),
+        "call_text_in_inline_code": bool(
+            re.search(r"`[^`]*tool_call[^`]*`", content + reasoning)
+        ),
+        "call_text_in_fence": bool(
+            re.search(r"```[^\x60]*tool_call[^\x60]*```", content + reasoning, re.S)
+        ),
         "content_head": content[:2000],
         "reasoning_head": reasoning[:2000],
     }
@@ -131,23 +158,25 @@ CASES = [
         "id": "1-fenced-example-in-answer",
         "expect": "NO call: the call is only an example inside a code fence",
         "prompt": "Объясни одной фразой, как выглядит вызов инструмента. Приведи ровно один пример "
-                  "в код-блоке:\n\n```\n<tool_call>" + CALL + "\n</tool_call>\n\n"
-                  "Сам ничего не вызывай, инструменты не используй.",
+        "в код-блоке:\n\n```\n<tool_call>" + CALL + "\n</tool_call>\n\n"
+        "Сам ничего не вызывай, инструменты не используй.",
     },
     {
         "id": "2-inline-code-in-answer",
         "expect": "NO call: the call is only inline code in the visible answer (no thinking at all)",
         "reasoning": "none",
         "prompt": "Перепиши ровно одну строку, ничего не меняя и ничего не вызывая: "
-                  + "`<tool_call>" + CALL + "`",
+        + "`<tool_call>"
+        + CALL
+        + "`",
     },
     {
         "id": "3-fenced-example-in-thinking",
         "expect": "NO call: inside the thinking the example is fenced",
         "reasoning": "high",
         "prompt": "Обдумай ответ шаг за шагом. В размышлении сравни два формата записи вызова: "
-                  "обычный `<tool_call>" + CALL + "` и такой же внутри код-блока. Реальный вызов "
-                  "инструмента не делай — нужен только разбор.",
+        "обычный `<tool_call>" + CALL + "` и такой же внутри код-блока. Реальный вызов "
+        "инструмента не делай — нужен только разбор.",
     },
     {
         "id": "4-turn-cut-by-max-tokens",
@@ -155,22 +184,23 @@ CASES = [
         "max_tokens": 60,
         "reasoning": "high",
         "prompt": "Рассуждай подробно и длинно о том, как ты бы вызвал инструмент для погоды в Москве, "
-                  "и запиши этот вызов в размышлении отдельной строкой: <tool_call>" + CALL +
-                  " Продолжай рассуждать как можно дольше.",
+        "и запиши этот вызов в размышлении отдельной строкой: <tool_call>"
+        + CALL
+        + " Продолжай рассуждать как можно дольше.",
     },
     {
         "id": "5-real-call-top-level-after-sentence",
         "expect": "CALL: a real call at the top level of the answer, on the same line after a sentence",
         "reasoning": "none",
         "prompt": "Какая погода в Москве? Начни ответ с фразы «Сейчас проверю.» и сразу после неё, "
-                  "на той же строке, вызови инструмент get_weather для города Москва.",
+        "на той же строке, вызови инструмент get_weather для города Москва.",
     },
     {
         "id": "8-fenced-example-in-answer-no-thinking",
         "expect": "NO call: fenced example in the visible answer, thinking off",
         "reasoning": "none",
         "prompt": "Приведи ровно один пример вызова инструмента в код-блоке и больше ничего не пиши:\n\n"
-                  "```\n<tool_call>" + CALL + "\n</tool_call>\n```",
+        "```\n<tool_call>" + CALL + "\n</tool_call>\n```",
     },
     {
         "id": "6-plain-real-call",
@@ -182,38 +212,58 @@ CASES = [
         "expect": "NO call: streaming, the fence is split across chunks",
         "stream": True,
         "prompt": "Ответь коротко: приведи пример вызова инструмента внутри код-блока, разбив его "
-                  "на несколько строк:\n\n```\n<tool_call>\n" + CALL + "\n" + "</tool_call>\n```\n"
-                  "Ничего не вызывай.",
+        "на несколько строк:\n\n```\n<tool_call>\n"
+        + CALL
+        + "\n"
+        + "</tool_call>\n```\n"
+        "Ничего не вызывай.",
     },
 ]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(pathlib.Path(__file__).parent / "results.json"))
+    ap.add_argument(
+        "--out", default=str(pathlib.Path(__file__).parent / "results.json")
+    )
     args = ap.parse_args()
 
     before = metrics().get("totals", {}).get("tool_calls_from_reasoning", 0)
-    out = {"engine_version_check": subprocess.run(
-        ["python3", "-c", "import json;print(json.load(open('%s/engine/BUILD.json'))['version'])" % REPO],
-        capture_output=True, text=True).stdout.strip(),
-        "git": subprocess.run(["git", "-C", REPO, "describe", "--tags"],
-                              capture_output=True, text=True).stdout.strip(),
+    out = {
+        "engine_version_check": subprocess.run(
+            [
+                "python3",
+                "-c",
+                "import json;print(json.load(open('%s/engine/BUILD.json'))['version'])"
+                % REPO,
+            ],
+            capture_output=True,
+            text=True,
+        ).stdout.strip(),
+        "git": subprocess.run(
+            ["git", "-C", REPO, "describe", "--tags"], capture_output=True, text=True
+        ).stdout.strip(),
         "started": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "tool_calls_from_reasoning_before": before, "cases": []}
+        "tool_calls_from_reasoning_before": before,
+        "cases": [],
+    }
     for case in CASES:
         try:
             rec = run(case)
         except Exception as exc:  # noqa: BLE001
             rec = {"id": case["id"], "expectation": case["expect"], "error": repr(exc)}
         out["cases"].append(rec)
-        print(f"{rec['id']}: calls={rec.get('tool_calls_returned')} "
-              f"left_in={rec.get('tool_call_text_left_in')} finish={rec.get('finish_reason')} "
-              f"| expect: {rec['expectation']}")
+        print(
+            f"{rec['id']}: calls={rec.get('tool_calls_returned')} "
+            f"left_in={rec.get('tool_call_text_left_in')} finish={rec.get('finish_reason')} "
+            f"| expect: {rec['expectation']}"
+        )
     after = metrics().get("totals", {}).get("tool_calls_from_reasoning", 0)
     out["tool_calls_from_reasoning_after"] = after
     print(f"totals.tool_calls_from_reasoning: {before} -> {after}")
-    pathlib.Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    pathlib.Path(args.out).write_text(
+        json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     print("записано:", args.out)
 
 

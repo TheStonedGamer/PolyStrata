@@ -12,9 +12,9 @@ Mesuré pour PolyStrata sur la même station de travail que [GLM 5.3 Flash](glm.
 <tr><th>NVIDIA : RTX 5090 (32 Go), Xeon Platinum 8470Q (25 vCPU), 120 Go de RAM</th></tr>
 <tr><td>
 
-| Taille | Écrit les réponses | Lit votre prompt |
-| --- | ---: | ---: |
-| **UD-IQ2_XXS** | 56 tokens/s | 1,040 tokens/s |
+| Taille         | Écrit les réponses | Lit votre prompt |
+| -------------- | -----------------: | ---------------: |
+| **UD-IQ2_XXS** |        56 tokens/s |   1,040 tokens/s |
 
 </td></tr>
 </table>
@@ -25,12 +25,12 @@ un contexte de 512K, en 32 minutes, et les deux fois les trois faits cachés ded
 
 ## Ce qu'il vous faut
 
-| | |
-| --- | --- |
+|                     |                                                                                                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Carte graphique** | Une carte **NVIDIA** GeForce RTX série 20 ou plus récente. Il n'a tourné qu'avec **32 Go de VRAM**. Environ 11,5 Go sont pris avant le premier expert : une carte de 12 Go ne peut donc pas le démarrer. |
-| **RAM** | À côté d'une carte de 32 Go, **72 Go ou plus**, selon l'estimation de l'installeur. Une carte plus petite demande plus de RAM ([combien](#quel-modèle-choisir-)). Il a tourné avec 120 Go. |
-| **Disque** | 91 Go pour les trois fichiers du modèle, sur un SSD. |
-| **Système** | Linux, et un pilote NVIDIA récent. |
+| **RAM**             | À côté d'une carte de 32 Go, **72 Go ou plus**, selon l'estimation de l'installeur. Une carte plus petite demande plus de RAM ([combien](#quel-modèle-choisir-)). Il a tourné avec 120 Go.               |
+| **Disque**          | 91 Go pour les trois fichiers du modèle, sur un SSD.                                                                                                                                                     |
+| **Système**         | Linux, et un pilote NVIDIA récent.                                                                                                                                                                       |
 
 L'installeur s'occupe de tout le reste, comme pour GLM 5.3 Flash. Pas encore essayé : les cartes AMD, deux
 cartes. Il ne lit que du texte.
@@ -42,9 +42,9 @@ La liste complète : [docs/DEEPSEEK.md](../DEEPSEEK.md#what-you-need) (en anglai
 
 Une seule taille pour l'instant.
 
-| Taille | Ce que c'est | Téléchargement | RAM à côté d'une carte de 32 Go |
-| --- | --- | ---: | ---: |
-| **UD-IQ2_XXS** | le modèle entier, à environ 2 bits ([Unsloth](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF)) | 91 Go | 72 Go |
+| Taille         | Ce que c'est                                                                                               | Téléchargement | RAM à côté d'une carte de 32 Go |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | -------------: | ------------------------------: |
+| **UD-IQ2_XXS** | le modèle entier, à environ 2 bits ([Unsloth](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF)) |          91 Go |                           72 Go |
 
 Comme pour GLM 5.3 Flash, les experts que la carte ne garde pas restent en RAM : selon l'estimation de l'installeur,
 environ 80 Go à côté d'une carte de 24 Go et 89 Go à côté d'une carte de 16 Go ; une carte de 12 Go ne peut pas le

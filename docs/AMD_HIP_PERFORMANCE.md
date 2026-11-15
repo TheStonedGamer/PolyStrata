@@ -77,12 +77,12 @@ Both arms use an RX 7900 XTX 24 GiB / gfx1100, Ryzen 9 7950X3D,
 Other model services are stopped for measurement and restored afterward.
 Sampling: temperature 0, top-k 1, top-p 1, min-p 0, seed 42, reasoning disabled.
 
-| Fresh request, execution order | Control prefill t/s | Candidate prefill t/s | Candidate output t/s | Candidate request wall time |
-| --- | ---: | ---: | ---: | ---: |
-| 4,210 tokens, first use | 240.0 | 447.5 | 55.5 | 11.729 s |
-| 8,830 tokens, first use at this size | 484.8 | 873.7 | 55.7 | 12.420 s |
-| 4,210 tokens, warmed | 457.2 | 901.1 | 56.7 | 6.937 s |
-| 8,830 tokens, warmed | 478.9 | 966.5 | 59.2 | 11.314 s |
+| Fresh request, execution order       | Control prefill t/s | Candidate prefill t/s | Candidate output t/s | Candidate request wall time |
+| ------------------------------------ | ------------------: | --------------------: | -------------------: | --------------------------: |
+| 4,210 tokens, first use              |               240.0 |                 447.5 |                 55.5 |                    11.729 s |
+| 8,830 tokens, first use at this size |               484.8 |                 873.7 |                 55.7 |                    12.420 s |
+| 4,210 tokens, warmed                 |               457.2 |                 901.1 |                 56.7 |                     6.937 s |
+| 8,830 tokens, warmed                 |               478.9 |                 966.5 |                 59.2 |                    11.314 s |
 
 Each request generated exactly 128 tokens and finished at the intentional length
 cap. All four fresh prompts had zero reused KV tokens. Fresh-prompt prefill was

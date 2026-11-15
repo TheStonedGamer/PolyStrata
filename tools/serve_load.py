@@ -11,6 +11,7 @@ byte with `--compare DIR` (greedy answers of a request must not depend on who el
 
 Standard library only.  The prompts are fixed texts, so two runs of the tool send the same requests.
 """
+
 import argparse, json, os, statistics, sys, threading, time, urllib.request
 
 TOPICS = [
@@ -27,20 +28,32 @@ TOPICS = [
 
 def prompt_for(i: int, words: int, nonce: str = "") -> str:
     topic = TOPICS[i % len(TOPICS)]
-    return (f"[request {i}{nonce}] Write a clear, well organised essay of about {words} words on {topic}. "
-            f"Use plain prose, no lists.")
+    return (
+        f"[request {i}{nonce}] Write a clear, well organised essay of about {words} words on {topic}. "
+        f"Use plain prose, no lists."
+    )
 
 
 def one(url, key, model, i, words, max_tokens, res, extra, think, nonce=""):
-    body = {"model": model, "stream": True, "max_tokens": max_tokens, "temperature": 0,
-            "messages": [{"role": "user", "content": prompt_for(i, words, nonce)}]}
+    body = {
+        "model": model,
+        "stream": True,
+        "max_tokens": max_tokens,
+        "temperature": 0,
+        "messages": [{"role": "user", "content": prompt_for(i, words, nonce)}],
+    }
     if not think:
         body["reasoning_effort"] = "none"
         body["chat_template_kwargs"] = {"enable_thinking": False}
     body.update(extra)
-    req = urllib.request.Request(url + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json",
-                                          **({"Authorization": "Bearer " + key} if key else {})})
+    req = urllib.request.Request(
+        url + "/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={
+            "Content-Type": "application/json",
+            **({"Authorization": "Bearer " + key} if key else {}),
+        },
+    )
     t0 = time.perf_counter()
     first, n, text = None, 0, []
     err = None
@@ -59,17 +72,25 @@ def one(url, key, model, i, words, max_tokens, res, extra, think, nonce=""):
                     continue
                 for ch in j.get("choices", []):
                     dl = ch.get("delta", {})
-                    piece = (dl.get("content") or "") + (dl.get("reasoning_content") or "")
+                    piece = (dl.get("content") or "") + (
+                        dl.get("reasoning_content") or ""
+                    )
                     if piece:
                         if first is None:
                             first = time.perf_counter() - t0
-                        n += 1                      # one SSE chunk = one token (the server flushes per token)
+                        n += 1  # one SSE chunk = one token (the server flushes per token)
                         text.append(piece)
                 if j.get("usage"):
                     n = j["usage"].get("completion_tokens", n)
-    except Exception as e:                          # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
         err = repr(e)
-    res[i] = {"first": first, "tokens": n, "total": time.perf_counter() - t0, "text": "".join(text), "err": err}
+    res[i] = {
+        "first": first,
+        "tokens": n,
+        "total": time.perf_counter() - t0,
+        "text": "".join(text),
+        "err": err,
+    }
 
 
 def pct(v, p):
@@ -87,14 +108,30 @@ def main():
     ap.add_argument("--clients", default="1,2,4,8")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--max-tokens", type=int, default=256)
-    ap.add_argument("--words", type=int, default=800, help="the essay length asked for (longer = longer prompt? no: the answer)")
+    ap.add_argument(
+        "--words",
+        type=int,
+        default=800,
+        help="the essay length asked for (longer = longer prompt? no: the answer)",
+    )
     ap.add_argument("--model", default="strata")
     ap.add_argument("--key", default=os.environ.get("STRATA_KEY", ""))
-    ap.add_argument("--nonce", default=str(int(time.time())), help="prefix of the per-request nonce (every round reads fresh prompts); '' = identical prompts every round; fix it to compare two runs")
+    ap.add_argument(
+        "--nonce",
+        default=str(int(time.time())),
+        help="prefix of the per-request nonce (every round reads fresh prompts); '' = identical prompts every round; fix it to compare two runs",
+    )
     ap.add_argument("--think", action="store_true")
-    ap.add_argument("--stagger", type=float, default=0.0, help="seconds between the starts of the clients of a burst")
+    ap.add_argument(
+        "--stagger",
+        type=float,
+        default=0.0,
+        help="seconds between the starts of the clients of a burst",
+    )
     ap.add_argument("--save", help="write every answer (clients/round/request) here")
-    ap.add_argument("--compare", help="compare every answer with the files a --save run wrote")
+    ap.add_argument(
+        "--compare", help="compare every answer with the files a --save run wrote"
+    )
     ap.add_argument("--json", help="write the table as JSON")
     a = ap.parse_args()
     extra = {}
@@ -107,7 +144,21 @@ def main():
             th = []
             t0 = time.perf_counter()
             for i in range(c):
-                t = threading.Thread(target=one, args=(a.url, a.key, a.model, i, a.words, a.max_tokens, res, extra, a.think, f" {a.nonce}-{c}-{rd}" if a.nonce else ""))
+                t = threading.Thread(
+                    target=one,
+                    args=(
+                        a.url,
+                        a.key,
+                        a.model,
+                        i,
+                        a.words,
+                        a.max_tokens,
+                        res,
+                        extra,
+                        a.think,
+                        f" {a.nonce}-{c}-{rd}" if a.nonce else "",
+                    ),
+                )
                 t.start()
                 th.append(t)
                 if a.stagger:
@@ -119,36 +170,73 @@ def main():
             errs = [r["err"] for r in res.values() if r["err"]]
             firsts = [r["first"] for r in res.values() if r["first"] is not None]
             tot = [r["total"] for r in res.values()]
-            per = [r["tokens"] / max(r["total"] - (r["first"] or 0), 1e-6) for r in res.values()]
-            rows.append({"wall": wall, "toks": toks, "tps": toks / wall, "first": firsts, "lat": tot, "per": per, "err": errs})
+            per = [
+                r["tokens"] / max(r["total"] - (r["first"] or 0), 1e-6)
+                for r in res.values()
+            ]
+            rows.append(
+                {
+                    "wall": wall,
+                    "toks": toks,
+                    "tps": toks / wall,
+                    "first": firsts,
+                    "lat": tot,
+                    "per": per,
+                    "err": errs,
+                }
+            )
             if a.save:
                 d = os.path.join(a.save, f"c{c}", f"r{rd}")
                 os.makedirs(d, exist_ok=True)
                 for i, r in res.items():
-                    open(os.path.join(d, f"{i}.txt"), "w", encoding="utf-8").write(r["text"])
+                    open(os.path.join(d, f"{i}.txt"), "w", encoding="utf-8").write(
+                        r["text"]
+                    )
             if a.compare:
                 for i, r in res.items():
                     p = os.path.join(a.compare, f"c{c}", f"r{rd}", f"{i}.txt")
                     if os.path.exists(p):
                         ref = open(p, encoding="utf-8").read()
                         if ref != r["text"]:
-                            n = next((k for k, (x, y) in enumerate(zip(ref, r["text"])) if x != y), min(len(ref), len(r["text"])))
-                            print(f"  DIFF c={c} round={rd} req={i}: first difference at char {n}")
+                            n = next(
+                                (
+                                    k
+                                    for k, (x, y) in enumerate(zip(ref, r["text"]))
+                                    if x != y
+                                ),
+                                min(len(ref), len(r["text"])),
+                            )
+                            print(
+                                f"  DIFF c={c} round={rd} req={i}: first difference at char {n}"
+                            )
                             bad += 1
-            print(f"c={c} round={rd}: {toks} tokens in {wall:.1f}s = {toks / wall:.1f} tok/s total"
-                  + (f"  ERRORS {errs[:2]}" if errs else ""), flush=True)
+            print(
+                f"c={c} round={rd}: {toks} tokens in {wall:.1f}s = {toks / wall:.1f} tok/s total"
+                + (f"  ERRORS {errs[:2]}" if errs else ""),
+                flush=True,
+            )
         allf = [x for r in rows for x in r["first"]]
         alll = [x for r in rows for x in r["lat"]]
         allp = [x for r in rows for x in r["per"]]
-        s = {"clients": c, "total_tps": statistics.median(r["tps"] for r in rows),
-             "per_req_tps": statistics.median(allp) if allp else float("nan"),
-             "first_p50": pct(allf, .5), "first_p95": pct(allf, .95),
-             "lat_p50": pct(alll, .5), "lat_p95": pct(alll, .95), "errors": sum(len(r["err"]) for r in rows)}
+        s = {
+            "clients": c,
+            "total_tps": statistics.median(r["tps"] for r in rows),
+            "per_req_tps": statistics.median(allp) if allp else float("nan"),
+            "first_p50": pct(allf, 0.5),
+            "first_p95": pct(allf, 0.95),
+            "lat_p50": pct(alll, 0.5),
+            "lat_p95": pct(alll, 0.95),
+            "errors": sum(len(r["err"]) for r in rows),
+        }
         out.append(s)
-    print("\nclients  total tok/s  per-req tok/s  first p50/p95 (s)  latency p50/p95 (s)  errors")
+    print(
+        "\nclients  total tok/s  per-req tok/s  first p50/p95 (s)  latency p50/p95 (s)  errors"
+    )
     for s in out:
-        print(f"{s['clients']:>7}  {s['total_tps']:>11.1f}  {s['per_req_tps']:>13.1f}  "
-              f"{s['first_p50']:>7.2f}/{s['first_p95']:<7.2f}  {s['lat_p50']:>8.2f}/{s['lat_p95']:<8.2f}  {s['errors']}")
+        print(
+            f"{s['clients']:>7}  {s['total_tps']:>11.1f}  {s['per_req_tps']:>13.1f}  "
+            f"{s['first_p50']:>7.2f}/{s['first_p95']:<7.2f}  {s['lat_p50']:>8.2f}/{s['lat_p95']:<8.2f}  {s['errors']}"
+        )
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
     if a.compare:

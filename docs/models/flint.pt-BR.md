@@ -12,20 +12,20 @@ Medido como o [LFM2.5-24B-A2B](lfm25.pt-BR.md), nos mesmos dois PCs, com um prom
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB de RAM</th><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 90 GB de RAM</th></tr>
 <tr><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **UD-Q4_K_XL** | 20-29 tokens/s | 1,310-1,420 tokens/s |
-| **UD-Q3_K_XL** | 61-63 tokens/s | 2,000-2,010 tokens/s |
-| **UD-Q6_K_XL** | Não cabe | Não cabe |
-| **Q8_0** | Não cabe | Não cabe |
+| Tamanho        | Escreve respostas |        Lê seu prompt |
+| -------------- | ----------------: | -------------------: |
+| **UD-Q4_K_XL** |    20-29 tokens/s | 1,310-1,420 tokens/s |
+| **UD-Q3_K_XL** |    61-63 tokens/s | 2,000-2,010 tokens/s |
+| **UD-Q6_K_XL** |          Não cabe |             Não cabe |
+| **Q8_0**       |          Não cabe |             Não cabe |
 
 </td><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **UD-Q4_K_XL** | 251-252 tokens/s | 12,900 tokens/s |
-| **UD-Q3_K_XL** | 260-264 tokens/s | 13,080-13,200 tokens/s |
-| **Q8_0** | 158-160 tokens/s | 6,740-6,970 tokens/s |
+| Tamanho        | Escreve respostas |          Lê seu prompt |
+| -------------- | ----------------: | ---------------------: |
+| **UD-Q4_K_XL** |  251-252 tokens/s |        12,900 tokens/s |
+| **UD-Q3_K_XL** |  260-264 tokens/s | 13,080-13,200 tokens/s |
+| **Q8_0**       |  158-160 tokens/s |   6,740-6,970 tokens/s |
 
 </td></tr>
 </table>
@@ -45,12 +45,12 @@ segundos, e os três fatos escondidos nele foram encontrados.
 
 ## Do que você precisa
 
-| | |
-| --- | --- |
-| **Placa de vídeo** | Uma placa **NVIDIA** GeForce RTX série 20 ou mais nova com **8 GB de VRAM ou mais**. Cerca de 4 GB são ocupados antes do primeiro expert. Ele rodou na placa de 8 GB de um notebook e numa placa de 32 GB. |
-| **RAM** | Cerca de **22, 29, 40 ou 46 GB** ao lado de uma placa de 8 GB para UD-Q3_K_XL, UD-Q4_K_XL, UD-Q6_K_XL e Q8_0, pela estimativa do instalador. Num notebook com 32 GB só o UD-Q3_K_XL ficou na RAM, então o instalador escolhe o UD-Q4_K_XL a partir de cerca de 40 GB. Uma placa de 32 GB guarda o UD-Q4_K_XL inteiro. |
-| **Disco** | 18 a 42 GB para o arquivo do modelo. |
-| **Sistema** | Linux ou Windows 10 / 11, e um driver NVIDIA atual. |
+|                    |                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Placa de vídeo** | Uma placa **NVIDIA** GeForce RTX série 20 ou mais nova com **8 GB de VRAM ou mais**. Cerca de 4 GB são ocupados antes do primeiro expert. Ele rodou na placa de 8 GB de um notebook e numa placa de 32 GB.                                                                                                            |
+| **RAM**            | Cerca de **22, 29, 40 ou 46 GB** ao lado de uma placa de 8 GB para UD-Q3_K_XL, UD-Q4_K_XL, UD-Q6_K_XL e Q8_0, pela estimativa do instalador. Num notebook com 32 GB só o UD-Q3_K_XL ficou na RAM, então o instalador escolhe o UD-Q4_K_XL a partir de cerca de 40 GB. Uma placa de 32 GB guarda o UD-Q4_K_XL inteiro. |
+| **Disco**          | 18 a 42 GB para o arquivo do modelo.                                                                                                                                                                                                                                                                                  |
+| **Sistema**        | Linux ou Windows 10 / 11, e um driver NVIDIA atual.                                                                                                                                                                                                                                                                   |
 
 O instalador cuida de todo o resto, como com o [Qwen3.6-35B-A3B](qwen36.pt-BR.md). Ainda não foi testado numa placa AMD. Ele
 só lê texto. A licença dele é Apache 2.0.
@@ -63,12 +63,12 @@ Quatro tamanhos. Ao lado de uma placa de 8 GB o instalador escolhe o UD-Q4_K_XL 
 UD-Q3_K_XL abaixo disso; ao lado de uma placa maior o UD-Q4_K_XL precisa de menos. Os outros são escolhidos pelo nome:
 `--model Q8_0`.
 
-| Tamanho | O que é | Download | RAM ao lado de uma placa de 8 GB |
-| --- | --- | ---: | ---: |
-| **UD-Q4_K_XL** | o modelo inteiro com experts de 4 e 5 bits ([Unsloth](https://huggingface.co/unsloth/flint-GGUF)) | 25 GB | cerca de 29 GB |
-| **UD-Q3_K_XL** | o mesmo com experts de 3 bits: a menor RAM | 18 GB | cerca de 22 GB |
-| **UD-Q6_K_XL** | experts de 6 bits | 36 GB | cerca de 40 GB |
-| **Q8_0** | 8 bits em tudo, o mais próximo do modelo como foi treinado | 42 GB | cerca de 46 GB |
+| Tamanho        | O que é                                                                                           | Download | RAM ao lado de uma placa de 8 GB |
+| -------------- | ------------------------------------------------------------------------------------------------- | -------: | -------------------------------: |
+| **UD-Q4_K_XL** | o modelo inteiro com experts de 4 e 5 bits ([Unsloth](https://huggingface.co/unsloth/flint-GGUF)) |    25 GB |                   cerca de 29 GB |
+| **UD-Q3_K_XL** | o mesmo com experts de 3 bits: a menor RAM                                                        |    18 GB |                   cerca de 22 GB |
+| **UD-Q6_K_XL** | experts de 6 bits                                                                                 |    36 GB |                   cerca de 40 GB |
+| **Q8_0**       | 8 bits em tudo, o mais próximo do modelo como foi treinado                                        |    42 GB |                   cerca de 46 GB |
 
 No notebook de 32 GB o arquivo do UD-Q4_K_XL não ficou na RAM: ele escreveu um chat curto a 20-29 tokens/s, o
 UD-Q3_K_XL a 61-63. Contra o Q8_0, em cinco prompts de 256 tokens cada, os outros tamanhos escolhem o token mais

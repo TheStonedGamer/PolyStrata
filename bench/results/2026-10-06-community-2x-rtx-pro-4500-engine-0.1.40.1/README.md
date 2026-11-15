@@ -36,35 +36,35 @@ Configs as run: `config-solo.json`, `config-batch2.json`, `config-batch4.json`. 
 ### Single stream, engine 0.1.40.1 (3 measured runs per length after one warm-up)
 
 | Context | Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | Time to first token, s median (range) | Draft accept |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: |
-| 1k | 1,023 | 0 | 256 | 3 | 1,889 (1,888-1,897) | 162.3 (158.2-166.7) | 0.5 (0.5-0.5) | 71% |
-| 4k | 4,234 | 0 | 256 | 3 | 3,073 (3,068-3,073) | 154.8 (144.7-155.0) | 1.4 (1.4-1.4) | 67% |
-| 32k | 30,797 | 0 | 256 | 3 | 5,244 (5,242-5,262) | 142.3 (140.7-152.8) | 5.9 (5.9-5.9) | 68% |
-| 128k | 120,608 | 0 | 256 | 3 | 6,127 (6,114-6,143) | 133.6 (125.7-154.4) | 19.7 (19.6-19.7) | 63% |
-| 256k | 248,489 | 0 | 256 | 3 | 5,977 (5,976-5,983) | 142.5 (137.7-143.0) | 41.6 (41.5-41.6) | 59% |
+| ------- | -------------------: | -----: | --------: | ---: | --------------------------- | --------------------------- | ------------------------------------- | -----------: |
+| 1k      |                1,023 |      0 |       256 |    3 | 1,889 (1,888-1,897)         | 162.3 (158.2-166.7)         | 0.5 (0.5-0.5)                         |          71% |
+| 4k      |                4,234 |      0 |       256 |    3 | 3,073 (3,068-3,073)         | 154.8 (144.7-155.0)         | 1.4 (1.4-1.4)                         |          67% |
+| 32k     |               30,797 |      0 |       256 |    3 | 5,244 (5,242-5,262)         | 142.3 (140.7-152.8)         | 5.9 (5.9-5.9)                         |          68% |
+| 128k    |              120,608 |      0 |       256 |    3 | 6,127 (6,114-6,143)         | 133.6 (125.7-154.4)         | 19.7 (19.6-19.7)                      |          63% |
+| 256k    |              248,489 |      0 |       256 |    3 | 5,977 (5,976-5,983)         | 142.5 (137.7-143.0)         | 41.6 (41.5-41.6)                      |          59% |
 
 Time to first token is derived as actual prompt tokens / prompt tok/s (no separate timer). The 256k prompt had 248,489 tokens; no failure, RAM stable.
 
 ### 0.1.40.1 against 0.1.39 (same setup, 0.1.39 measured right after)
 
 | Context | Prompt tok/s 0.1.39 | Prompt tok/s 0.1.40.1 | Change | Decode tok/s 0.1.39 (range) | Decode tok/s 0.1.40.1 (range) | Change |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1k | 1,870 | 1,889 | +1.0% | 150.1 (139.1-166.5) | 162.3 (158.2-166.7) | +8.1% |
-| 4k | 3,036 | 3,073 | +1.2% | 138.2 (129.9-139.8) | 154.8 (144.7-155.0) | +12.0% |
-| 32k | 5,136 | 5,244 | +2.1% | 143.8 (142.7-166.9) | 142.3 (140.7-152.8) | -1.0% |
-| 128k | 6,073 | 6,127 | +0.9% | 119.1 (116.6-121.8) | 133.6 (125.7-154.4) | +12.2% |
-| 256k | 5,958 | 5,977 | +0.3% | 135.3 (132.6-146.1) | 142.5 (137.7-143.0) | +5.3% |
+| ------- | ------------------: | --------------------: | -----: | --------------------------: | ----------------------------: | -----: |
+| 1k      |               1,870 |                 1,889 |  +1.0% |         150.1 (139.1-166.5) |           162.3 (158.2-166.7) |  +8.1% |
+| 4k      |               3,036 |                 3,073 |  +1.2% |         138.2 (129.9-139.8) |           154.8 (144.7-155.0) | +12.0% |
+| 32k     |               5,136 |                 5,244 |  +2.1% |         143.8 (142.7-166.9) |           142.3 (140.7-152.8) |  -1.0% |
+| 128k    |               6,073 |                 6,127 |  +0.9% |         119.1 (116.6-121.8) |           133.6 (125.7-154.4) | +12.2% |
+| 256k    |               5,958 |                 5,977 |  +0.3% |         135.3 (132.6-146.1) |           142.5 (137.7-143.0) |  +5.3% |
 
 Prompt reading is 0.3-2.6% faster. The decode difference is not established: the ranges overlap at 1k, 32k and 256k, and draft acceptance moves the speed by several percent from run to run. I would not call a decode gain certain. These two runs are not comparable with the 0.1.36 numbers I posted earlier (different server run, other sampling settings).
 
 ### Concurrent requests (8k prompts, 400 tokens out, total tok/s incl. prompt reading, median and range of 3 rounds)
 
-| Concurrent requests | Queue (no `--batch`) | `--batch 2` | `--batch 4` |
-| ---: | --- | --- | --- |
-| 1 | 72.5 (67.6-79.6) | 72.6 (70.1-75.6) | 71.7 (66.5-71.7) |
-| 2 | 75.1 (73.3-75.5) | 81.3 (79.9-85.5) | 74.2 (73.9-74.7) |
-| 3 | not measured | 80.8 (76.9-82.7) | 89.1 (86.5-90.0) |
-| 4 | 74.2 (71.4-79.5) | 88.2 (81.1-88.6) | 95.5 (95.4-96.4) |
+| Concurrent requests | Queue (no `--batch`) | `--batch 2`      | `--batch 4`      |
+| ------------------: | -------------------- | ---------------- | ---------------- |
+|                   1 | 72.5 (67.6-79.6)     | 72.6 (70.1-75.6) | 71.7 (66.5-71.7) |
+|                   2 | 75.1 (73.3-75.5)     | 81.3 (79.9-85.5) | 74.2 (73.9-74.7) |
+|                   3 | not measured         | 80.8 (76.9-82.7) | 89.1 (86.5-90.0) |
+|                   4 | 74.2 (71.4-79.5)     | 88.2 (81.1-88.6) | 95.5 (95.4-96.4) |
 
 With two requests: +8% for 2 slots; 4 slots do not help with only 2 requests (as before the fix). With four requests: +19% (2 slots), +29% (4 slots). Two concurrent 32k requests on 2 slots: 36.7 tok/s total (no queue arm measured at 32k). No request failed and the engine did not exit in any round (`data/`).
 

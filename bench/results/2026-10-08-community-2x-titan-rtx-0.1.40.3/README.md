@@ -14,17 +14,17 @@ and the recall check attached. Engine version 0.1.40.3 with `STRATA_STAGE_TRIM=1
 
 ## Hardware and software
 
-| | |
-| --- | --- |
-| GPU | 2x NVIDIA TITAN RTX, 24 GB each (Turing, sm_75), driver 615.71.09 |
-| GPU-GPU | `NV2` — 2 bonded NVLinks (`nvidia-smi topo -m`). **Not used**, see below |
-| PCIe | x16, **gen 3** under load on both cards (gen 1 at idle), 220 W power limit each |
-| CPU | Intel Xeon E5-2696 v4 @ 2.20 GHz, 22 cores / 44 threads, 1 socket, **no AVX-512** |
-| RAM | 125 GiB |
-| Storage | Samsung MZVLW1T0HMLH NVMe 1 TB (model), SATA SSD also present |
-| OS | AlmaLinux 9.8, kernel 5.14.0-687.51.1.el9_8.x86_64 |
-| CUDA | 12.9 (nvcc), source build |
-| Strata | tag `v0.1.40.3` (commit `d5ea713`), built from source for `CMAKE_CUDA_ARCHITECTURES=75` |
+|         |                                                                                         |
+| ------- | --------------------------------------------------------------------------------------- |
+| GPU     | 2x NVIDIA TITAN RTX, 24 GB each (Turing, sm_75), driver 615.71.09                       |
+| GPU-GPU | `NV2` — 2 bonded NVLinks (`nvidia-smi topo -m`). **Not used**, see below                |
+| PCIe    | x16, **gen 3** under load on both cards (gen 1 at idle), 220 W power limit each         |
+| CPU     | Intel Xeon E5-2696 v4 @ 2.20 GHz, 22 cores / 44 threads, 1 socket, **no AVX-512**       |
+| RAM     | 125 GiB                                                                                 |
+| Storage | Samsung MZVLW1T0HMLH NVMe 1 TB (model), SATA SSD also present                           |
+| OS      | AlmaLinux 9.8, kernel 5.14.0-687.51.1.el9_8.x86_64                                      |
+| CUDA    | 12.9 (nvcc), source build                                                               |
+| Strata  | tag `v0.1.40.3` (commit `d5ea713`), built from source for `CMAKE_CUDA_ARCHITECTURES=75` |
 
 Build used no non-default options beyond `-DSTRATA_ENABLE_CUDA=ON
 -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=75`. No prebuilt engine:
@@ -75,11 +75,11 @@ Prompt throughput rises with prompt length — the opposite of a degradation
 curve, presumably from amortising expert-cache warm-up and larger prefill
 chunks.
 
-| Prompt tokens | Prompt t/s (3 runs) | Median | Decode t/s (3 runs) | Median | TTFT (3 runs) |
-| --- | --- | --- | --- | --- | --- |
-| 4,096 | 886.8 / 922.6 / 922.8 | 922.6 | 75.4 / 65.1 / 80.3 | 75.4 | 3.46 / 3.33 / 3.32 s |
-| 32,768 | 1647.2 / 1638.8 / 1642.1 | 1642.1 | 63.9 / 83.0 / 80.2 | 80.2 | 15.07 / 15.14 / 15.12 s |
-| 128,000 | 1856.8 / 1852.8 / 1853.6 | 1853.6 | 70.6 / 66.9 / 72.2 | 70.6 | 52.21 / 52.32 / 52.31 s |
+| Prompt tokens | Prompt t/s (3 runs)      | Median | Decode t/s (3 runs) | Median | TTFT (3 runs)           |
+| ------------- | ------------------------ | ------ | ------------------- | ------ | ----------------------- |
+| 4,096         | 886.8 / 922.6 / 922.8    | 922.6  | 75.4 / 65.1 / 80.3  | 75.4   | 3.46 / 3.33 / 3.32 s    |
+| 32,768        | 1647.2 / 1638.8 / 1642.1 | 1642.1 | 63.9 / 83.0 / 80.2  | 80.2   | 15.07 / 15.14 / 15.12 s |
+| 128,000       | 1856.8 / 1852.8 / 1853.6 | 1853.6 | 70.6 / 66.9 / 72.2  | 70.6   | 52.21 / 52.32 / 52.31 s |
 
 Longer replies decode at the same rate as short ones: a separate 2,000-token
 run at a 95-token prompt measured ~59-70 t/s with an expert cache hit rate of

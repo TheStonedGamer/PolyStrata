@@ -4,9 +4,7 @@
     "source": "local-hip",
     "backend": "hip",
     "version": "0.1.45",
-    "archs": [
-      "gfx1031"
-    ],
+    "archs": ["gfx1031"],
     "vision": "none",
     "rocm": "AMD Python wheels in the project venv (rocm SDK gfx103X libs)"
   },
@@ -56,21 +54,10 @@
     "backend hip"
   ],
   "settings_extra": {
-    "qwen36": [
-      "--tail-skip 0"
-    ],
-    "lfm25": [
-      "--prompt-batch 2048",
-      "setup-written expert-profile.txt"
-    ],
-    "tiel": [
-      "--threads 8",
-      "setup-written expert-profile.txt"
-    ],
-    "gemma": [
-      "--threads 8",
-      "--draft-model <see models>"
-    ]
+    "qwen36": ["--tail-skip 0"],
+    "lfm25": ["--prompt-batch 2048", "setup-written expert-profile.txt"],
+    "tiel": ["--threads 8", "setup-written expert-profile.txt"],
+    "gemma": ["--threads 8", "--draft-model <see models>"]
   },
   "gpu_identity": {
     "reported_by_tool": "AMD Radeon (generic; no amdgpu product_name sysfs in this kernel)",

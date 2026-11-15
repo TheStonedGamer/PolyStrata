@@ -33,9 +33,7 @@
   "tokenizer": "/m/packs/iq3_s/tokenizer",
   "model_name": "strata-helper",
   "log": "/results/helper-prs/engine.log",
-  "lib_dirs": [
-    "/opt/rocm/lib"
-  ],
+  "lib_dirs": ["/opt/rocm/lib"],
   "port": 8080,
   "backend": "hip",
   "gpu": 1,

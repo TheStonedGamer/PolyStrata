@@ -33,26 +33,26 @@ re-calibrated, decode roughly 2x) is at the end of this file.
 
 Before / after `--calibrate` (kept: `--pcie-frac 0.55 --spec-min-p 0.70 --pool-workers 18`):
 
-| Setting | Sweep (tok/s) |
-|---|---|
-| pcie-frac | 0.00: 17.8 / 0.20: 16.2 / 0.34: 20.0 / 0.35: 19.2 / **0.55: 25.4** / 0.75: 21.5 |
-| spec-min-p | 0.30: 19.2 / 0.50: 18.3 / **0.70: 21.1** |
-| pool-workers | 35: below 28.6 / 23: 28.6 / **18: 33.5** |
+| Setting      | Sweep (tok/s)                                                                   |
+| ------------ | ------------------------------------------------------------------------------- |
+| pcie-frac    | 0.00: 17.8 / 0.20: 16.2 / 0.34: 20.0 / 0.35: 19.2 / **0.55: 25.4** / 0.75: 21.5 |
+| spec-min-p   | 0.30: 19.2 / 0.50: 18.3 / **0.70: 21.1**                                        |
+| pool-workers | 35: below 28.6 / 23: 28.6 / **18: 33.5**                                        |
 
 Takeaway: on this dual-socket NUMA box 18 CPU workers beat 35 by 20%+; defaults tuned on a
 6-core Ryzen were ~2x off. **Calibration doubled decode: 16.5 -> 33.5 tok/s.**
 
 ## Decode speed (real requests, thinking on, temperature 0.6)
 
-| Workload | Output | tok/s (pre-calibration) |
-|---|---|---|
-| First request after engine start (JIT warm-up) | 175 | 7.5 |
-| Short answer | 39 | 10.1 |
-| Medium answer | 289 | 13.7 |
-| ~400-word essay (thinking + prose) | 322 | 14.2 |
-| Long-form writing | 1,492 | 15.8 |
-| Long multi-method math reasoning | 1,761 | 16.8 |
-| 31k-token interactive session (web UI) | 31,796 | 16.7 steady |
+| Workload                                       | Output | tok/s (pre-calibration) |
+| ---------------------------------------------- | ------ | ----------------------- |
+| First request after engine start (JIT warm-up) | 175    | 7.5                     |
+| Short answer                                   | 39     | 10.1                    |
+| Medium answer                                  | 289    | 13.7                    |
+| ~400-word essay (thinking + prose)             | 322    | 14.2                    |
+| Long-form writing                              | 1,492  | 15.8                    |
+| Long multi-method math reasoning               | 1,761  | 16.8                    |
+| 31k-token interactive session (web UI)         | 31,796 | 16.7 steady             |
 
 After calibration, a 196-token prose request measured 22.0 tok/s (same class of workload
 as the 39/289-token rows above, which were 10.1-13.7 before). Speed is flat through a
@@ -60,10 +60,10 @@ as the 39/289-token rows above, which were 10.1-13.7 before). Speed is flat thro
 
 ## Prompt processing (scaling with document size)
 
-| Prompt | tok/s |
-|---|---|
-| ~90 tokens | 57 |
-| ~280 tokens | 133 |
+| Prompt                                | tok/s            |
+| ------------------------------------- | ---------------- |
+| ~90 tokens                            | 57               |
+| ~280 tokens                           | 133              |
 | 4,340 tokens (synthetic log document) | **863** (5.03 s) |
 
 For comparison, Qwen3.8-27B (UD-Q4_K_M, llama.cpp b10545, thinking build, same box) read
@@ -99,12 +99,12 @@ The calibrate bench itself went 33.5 -> 76.9 tok/s (**2.30x**) between the two e
 
 Same-prompt API measurements (timings reported by the server, single runs):
 
-| Workload | 0.1.38 (source, calibrated) | 0.1.39 (ready-made, calibrated) |
-|---|---|---|
-| Short prose, ~150 tok out | 22.0 tok/s | 54.6 tok/s |
-| Long-form, 2.2-3.4k tok out | 33.5 tok/s steady | 64.2 tok/s |
-| 4,340-tok synthetic log doc, prompt processing | 863 tok/s | 1,127 tok/s |
-| Same doc, decode, ~800 tok out | 11.9 tok/s (pre-calibration) | 72.3 tok/s |
+| Workload                                       | 0.1.38 (source, calibrated)  | 0.1.39 (ready-made, calibrated) |
+| ---------------------------------------------- | ---------------------------- | ------------------------------- |
+| Short prose, ~150 tok out                      | 22.0 tok/s                   | 54.6 tok/s                      |
+| Long-form, 2.2-3.4k tok out                    | 33.5 tok/s steady            | 64.2 tok/s                      |
+| 4,340-tok synthetic log doc, prompt processing | 863 tok/s                    | 1,127 tok/s                     |
+| Same doc, decode, ~800 tok out                 | 11.9 tok/s (pre-calibration) | 72.3 tok/s                      |
 
 The decode gains far exceed the RTX 5070 medians in the 0.1.39 notes (+2.5-6%): #646's
 savings are host-side launches and round trips, which weigh far more on an older
@@ -165,13 +165,13 @@ XXS install untouched). Calibrated on its own (settings are remembered per model
 Same-prompt API measurements, both calibrated, images on, single runs (the two quants
 choose slightly different answer lengths; the trend is stable across repeats):
 
-| Workload | IQ3_XXS | IQ3_S | S / XXS |
-|---|---|---|---|
-| Short prose, ~170-220 tok out | 54.6 tok/s | 49.3 tok/s | 90% |
-| Long-form, 2-3.8k tok out | 64.2 tok/s | 59.4 tok/s | 92% |
-| 4,340-tok doc, prompt processing | 1,127 tok/s | 1,101 tok/s | 98% |
-| Same doc, decode, ~700-800 tok out | 72.3 tok/s | 53.3 tok/s | 74% |
-| Image prompt (control image), decode | 61.8 tok/s | 52.5 tok/s | 85% |
+| Workload                             | IQ3_XXS     | IQ3_S       | S / XXS |
+| ------------------------------------ | ----------- | ----------- | ------- |
+| Short prose, ~170-220 tok out        | 54.6 tok/s  | 49.3 tok/s  | 90%     |
+| Long-form, 2-3.8k tok out            | 64.2 tok/s  | 59.4 tok/s  | 92%     |
+| 4,340-tok doc, prompt processing     | 1,127 tok/s | 1,101 tok/s | 98%     |
+| Same doc, decode, ~700-800 tok out   | 72.3 tok/s  | 53.3 tok/s  | 74%     |
+| Image prompt (control image), decode | 61.8 tok/s  | 52.5 tok/s  | 85%     |
 
 Prompt processing is compute-bound and barely moves (-2%); decode is host/memory-bound and
 pays 8-26%, worst on the long-KV document workload. The expert cache holds fewer, larger

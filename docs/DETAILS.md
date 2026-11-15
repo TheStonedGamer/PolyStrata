@@ -30,14 +30,14 @@ below are 0.1.26's.
 
 ### Prompt processing (tokens/s)
 
-| Model | 1K | 4K | 32K | 64K | 128K | 262K |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Q2_0** | 536 | 1,299 | 2,171 | 2,126 | 2,107 | 1,304† |
-| **IQ2_XS** | 534 | 1,256 | 2,092 | 1,754 | 1,752 | 1,181*† |
-| **IQ3_XXS** | 482 | 1,007 | 1,745 | 1,609 | 1,602 | - |
-| **IQ3_S** | 427 | 913 | 1,624 | 1,640 | 1,443 | - |
-| **Coder** | 656 | 1,583 | 2,177 | 2,236 | 2,208 | 1,034** |
-| **IQ3_S** (AMD RX 7900 XTX, gfx1100) | 760 | 1,275 | 1,641 | 1,594 | 1,494 | - |
+| Model                                |  1K |    4K |   32K |   64K |  128K |    262K |
+| ------------------------------------ | --: | ----: | ----: | ----: | ----: | ------: |
+| **Q2_0**                             | 536 | 1,299 | 2,171 | 2,126 | 2,107 |  1,304† |
+| **IQ2_XS**                           | 534 | 1,256 | 2,092 | 1,754 | 1,752 | 1,181*† |
+| **IQ3_XXS**                          | 482 | 1,007 | 1,745 | 1,609 | 1,602 |       - |
+| **IQ3_S**                            | 427 |   913 | 1,624 | 1,640 | 1,443 |       - |
+| **Coder**                            | 656 | 1,583 | 2,177 | 2,236 | 2,208 | 1,034** |
+| **IQ3_S** (AMD RX 7900 XTX, gfx1100) | 760 | 1,275 | 1,641 | 1,594 | 1,494 |       - |
 
 Engine 0.1.26; `bench/results/2026-09-29-speed-0126`. The AMD RX 7900 XTX row: engine 0.1.38 on a ROCm
 10.2 nightly with a tuned gfx1100 hipBLASLt-100500 table (upstream as [#755](https://github.com/Niko1221/Strata/pull/755)),
@@ -49,14 +49,14 @@ measured again: 0.1.14.
 
 ### Output (tokens/s)
 
-| Model | 1K | 4K | 32K | 64K | 128K | 262K |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Q2_0** | 87.3 | 93.0 | 81.8 | 76.2 | 73.7 | 60.3† |
-| **IQ2_XS** | 79.6 | 78.6 | 76.3 | 63.7 | 62.7 | 52.8† |
-| **IQ3_XXS** | 61.9 | 61.6 | 58.5 | 57.2 | 49.0 | - |
-| **IQ3_S** | 52.4 | 53.3 | 48.3 | 46.3 | 45.5 | - |
-| **Coder** | 58.9 | 55.1 | 54.9 | 53.2 | 43.0 | 42.8† |
-| **IQ3_S** (AMD RX 7900 XTX, gfx1100) | 65.1 | 60.4 | 64.4 | 61.8 | 59.2 | - |
+| Model                                |   1K |   4K |  32K |  64K | 128K |  262K |
+| ------------------------------------ | ---: | ---: | ---: | ---: | ---: | ----: |
+| **Q2_0**                             | 87.3 | 93.0 | 81.8 | 76.2 | 73.7 | 60.3† |
+| **IQ2_XS**                           | 79.6 | 78.6 | 76.3 | 63.7 | 62.7 | 52.8† |
+| **IQ3_XXS**                          | 61.9 | 61.6 | 58.5 | 57.2 | 49.0 |     - |
+| **IQ3_S**                            | 52.4 | 53.3 | 48.3 | 46.3 | 45.5 |     - |
+| **Coder**                            | 58.9 | 55.1 | 54.9 | 53.2 | 43.0 | 42.8† |
+| **IQ3_S** (AMD RX 7900 XTX, gfx1100) | 65.1 | 60.4 | 64.4 | 61.8 | 59.2 |     - |
 
 Engine 0.1.26, the same runs. The AMD RX 7900 XTX row: engine 0.1.38 on a ROCm 10.2 nightly (tuned
 gfx1100 hipBLASLt-100500 table, upstream as [#755](https://github.com/Niko1221/Strata/pull/755)), median of 3 clean cells per tier (same box; decode is flat in
@@ -165,6 +165,7 @@ experts from `experts.bin` into RAM (page-locked when the driver allows, else lo
 nothing is read from the SSD, however little RAM the OS leaves for its file cache. Examples with setup's context: a
 32 GB PC with a 24 GB GPU runs Q2_0, IQ2_XS and the Coder this way (~16-18 GB of experts in RAM, the GPU holds the
 other ~18 GB), a 32 GB PC with a 12-16 GB GPU the Coder; IQ3_XXS on a 32 GB PC stays mapped. The details:
+
 - The prompt path borrows room in the GPU's expert cache for its buffers and puts those experts back after the prompt;
   as far as the RAM allows, their experts are kept in RAM too (so a prompt reads nothing from the SSD either).
 - The cache still follows the conversation (`--adapt-every`): a swap copies the evicted expert back from VRAM into the
@@ -271,11 +272,11 @@ log line "file tier I/O" shows what the OS read from the drive (/proc/self/io, m
 reads; `STRATA_IO_STATS=1` (or prefetch on) adds the page-cache hit / miss split (mincore) and the read-ahead used / unused counts.
 Measured (interleaved A/B, 10 pairs, 200-token greedy medians, page cache dropped before each run, memory limit by cgroup):
 
-| box, lane | default (fill) | `STRATA_IO_PF_STAGE=1` |
-|---|---|---|
-| RTX 3060, 32 GB, IQ3_XXS | -3.4% | **+25.7%** |
-| RTX 3060, 16 GB, IQ3_XXS | -1.8% | -32.6% |
-| Radeon 780M iGPU, 16 GB, Q2_0 (adaptive tier off) | -0.7% (story +3.8%, code +4.1%) | -19% |
+| box, lane                                         | default (fill)                  | `STRATA_IO_PF_STAGE=1` |
+| ------------------------------------------------- | ------------------------------- | ---------------------- |
+| RTX 3060, 32 GB, IQ3_XXS                          | -3.4%                           | **+25.7%**             |
+| RTX 3060, 16 GB, IQ3_XXS                          | -1.8%                           | -32.6%                 |
+| Radeon 780M iGPU, 16 GB, Q2_0 (adaptive tier off) | -0.7% (story +3.8%, code +4.1%) | -19%                   |
 
 With the experts warm in the page cache (46 GB on the 3060, 60 GB on the iGPU box) the file tier already runs at the
 resident speed, so there is nothing to win; the gap is the cold start and the low-RAM lanes. So it is off by default, and
@@ -304,6 +305,7 @@ RTX 5070, against ~3 tokens/s before these changes.
 
 **Opt-in switches measured on a hybrid Intel CPU under Windows (Core i7-13700K, 8 P + 8 E cores, RTX 5090, 64 GB RAM,
 Windows 11, Swift 1.5 IQ3_XXS at 128K):**
+
 - `--pool-affinity measure` (hybrid CPUs, native packs): the `all` and `p-cores` layouts are timed at start on the
   pack's own experts (about a second) and the faster one is taken. Engine 0.1.41 built from source, the same prompt:
   `all` (15 workers) spent 6.7 ms per verify window in the CPU pool and decoded 148 tok/s, `p-cores` (7 workers) 2.2 ms
@@ -318,16 +320,17 @@ Windows 11, Swift 1.5 IQ3_XXS at 128K):**
 With the switch, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS and IQ3_S take PolyStrata's AVX-2 decode instead, with ggml's float order
 (the same per-lane integer sums, one fmadd per block, the format constant after `hsum_float_8`), so the output does not
 change, only the time (`iq_avx2_parity`: 0 of 5,120 outputs per format differ from ggml's; the identity gate with the
-switch on is 10/10 plus exact_pp 4K/20K identical on RTX 3060, 2x A4000 and R9700 boxes).  It is used only where
-ggml-cpu itself is the AVX2 build (not an ISA-floor build, not AVX-512) and not with `STRATA_IQ_MT_MIN=1`.  Per expert,
+switch on is 10/10 plus exact_pp 4K/20K identical on RTX 3060, 2x A4000 and R9700 boxes). It is used only where
+ggml-cpu itself is the AVX2 build (not an ISA-floor build, not AVX-512) and not with `STRATA_IQ_MT_MIN=1`. Per expert,
 gate/up, one thread: IQ3_S -32% on a Threadripper PRO 3975WX (Zen 2) and -11% on a Ryzen 5 5600X (Zen 3), IQ2_XXS -5..-6%,
 IQ3_XXS -5% (Zen 2) / +1% (Zen 3), IQ2_S 0% (Zen 2) / +7% (Zen 3, slower); on a Core Ultra 7 265 (VNNI, gather) IQ3_S -60%,
-IQ3_XXS -39%, IQ2_XXS -34%, IQ2_XS -24%, IQ2_S -3% on a P-core.  End to end, with the engine's decode timing: the CPU part of a
+IQ3_XXS -39%, IQ2_XXS -34%, IQ2_XS -24%, IQ2_S -3% on a P-core. End to end, with the engine's decode timing: the CPU part of a
 window falls 5% on a Xeon E5-2643 v3 + RTX A4000 (22.2 -> 21.1 ms of a 46.9 ms window, decode +0.5% over 10 interleaved pairs,
 +2.5% on the story and code prompts) and on a Core Ultra 7 265 + RTX 3060 (8.2 -> 7.8 ms of 39.5 ms, decode +0.4%), and does not
 move on a Threadripper PRO 3975WX + R9700 (14.5 ms, +0.4%, 5 pairs); no case reached +3% end to end, so the switch stays off.
 
 **Switches added in 0.1.40 (all off unless noted; none changes the default output):**
+
 - `--kv-grow` (or `STRATA_KV_GROW=1`; `--no-kv-grow` turns it off): the K/V takes VRAM only for the cells the requests
   reach, and the expert cache holds the rest, giving slots back as the context grows. It needs one GPU, an expert
   profile, the whole K/V in VRAM (no KV streaming) and every expert in RAM (not the resident low-RAM mode); otherwise,
@@ -351,7 +354,6 @@ move on a Threadripper PRO 3975WX + R9700 (14.5 ms, +0.4%, 5 pairs); no case rea
   of your own instead of `<mtp>/draft_vocab.bin`).
 - Elsewhere: HIP `STRATA_DENSE_MMQ=1` and `STRATA_HIP_ADAPT_KERNEL_COPY=1` in [AMD_HIP.md](AMD_HIP.md#model-and-serving-configuration);
   `STRATA_KEEP_EMPTY_TURNS=1` and `STRATA_TOPK_STREAM=0` in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
-
 
 **Read-ahead at start (Linux):** the weights, the native dense matrices, the GPU cache's fill from the profile, the
 resident RAM copy and the MTP draft files are asked for ahead of their reads (madvise / posix_fadvise WILLNEED in
@@ -403,18 +405,18 @@ switch to `--prefill auto` the next time START-HERE / setup.sh starts them. The 
 ## Other GPUs (estimated)
 
 Not measured - estimated from the runs above (same CPU and 64 GB RAM): the GPU part scaled by memory bandwidth, the CPU
-part by how many more experts the card's VRAM holds. Treat as **±20%**. Numbers are *prompt / output* tokens/s.
+part by how many more experts the card's VRAM holds. Treat as **±20%**. Numbers are _prompt / output_ tokens/s.
 The prompt figures predate engine 0.1.13, which about doubled prompt speed on the measured card; how much of that a
 card gains depends on its PCIe link (the experts stream over it), so they are still the older estimates.
 
-| GPU | Model | 1K | 4K | 32K | 64K | 128K | 262K |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| RTX 5060 Ti 16GB | Q2_0 | ~341 / ~80 | ~472 / ~87 | ~501 / ~81 | ~492 / ~72 | ~476 / ~62 | ~435 / ~53 |
-|  | IQ2_XS | ~291 / ~80 | ~406 / ~77 | ~434 / ~63 | ~426 / ~62 | ~413 / ~51 | ~383 / ~47 |
-|  | IQ3_XXS | ~249 / ~66 | ~359 / ~65 | ~381 / ~56 | ~374 / ~54 | ~363 / ~45 | - |
-| RTX 3090 24GB | Q2_0 | ~355 / ~128 | ~491 / ~140 | ~521 / ~130 | ~512 / ~115 | ~495 / ~100 | ~453 / ~85 |
-|  | IQ2_XS | ~303 / ~131 | ~422 / ~128 | ~451 / ~103 | ~444 / ~102 | ~430 / ~85 | ~398 / ~78 |
-|  | IQ3_XXS | ~260 / ~106 | ~374 / ~103 | ~396 / ~89 | ~390 / ~85 | ~378 / ~71 | - |
+| GPU              |   Model |          1K |          4K |         32K |         64K |        128K |       262K |
+| ---------------- | ------: | ----------: | ----------: | ----------: | ----------: | ----------: | ---------: |
+| RTX 5060 Ti 16GB |    Q2_0 |  ~341 / ~80 |  ~472 / ~87 |  ~501 / ~81 |  ~492 / ~72 |  ~476 / ~62 | ~435 / ~53 |
+|                  |  IQ2_XS |  ~291 / ~80 |  ~406 / ~77 |  ~434 / ~63 |  ~426 / ~62 |  ~413 / ~51 | ~383 / ~47 |
+|                  | IQ3_XXS |  ~249 / ~66 |  ~359 / ~65 |  ~381 / ~56 |  ~374 / ~54 |  ~363 / ~45 |          - |
+| RTX 3090 24GB    |    Q2_0 | ~355 / ~128 | ~491 / ~140 | ~521 / ~130 | ~512 / ~115 | ~495 / ~100 | ~453 / ~85 |
+|                  |  IQ2_XS | ~303 / ~131 | ~422 / ~128 | ~451 / ~103 | ~444 / ~102 |  ~430 / ~85 | ~398 / ~78 |
+|                  | IQ3_XXS | ~260 / ~106 | ~374 / ~103 |  ~396 / ~89 |  ~390 / ~85 |  ~378 / ~71 |          - |
 
 More VRAM matters more than a faster GPU: every extra GB holds ~700 more experts, and every expert on the GPU is one the
 CPU does not have to compute. A 3090's 24 GB takes most of the CPU work away. (Since 0.1.14 the expert profile ranks
@@ -428,11 +430,11 @@ base's, then the rest.)
 All three are [ISTA-DASLab's GSQ-RCO quantizations](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF)
 of [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next).
 
-| Model | Download | RAM it uses | Speed | Quality |
-| --- | ---: | ---: | --- | --- |
-| **Q2_0** | 66 GB | ~34 GB experts + ~6 GB | fastest | good |
-| **IQ2_XS** | 68 GB | ~36 GB experts + ~6 GB | close to Q2_0 | a bit better |
-| **IQ3_XXS** | 76 GB | ~43 GB experts + ~6 GB | slower (more CPU work) | best |
+| Model       | Download |            RAM it uses | Speed                  | Quality      |
+| ----------- | -------: | ---------------------: | ---------------------- | ------------ |
+| **Q2_0**    |    66 GB | ~34 GB experts + ~6 GB | fastest                | good         |
+| **IQ2_XS**  |    68 GB | ~36 GB experts + ~6 GB | close to Q2_0          | a bit better |
+| **IQ3_XXS** |    76 GB | ~43 GB experts + ~6 GB | slower (more CPU work) | best         |
 
 With 64 GB of RAM all three fit (close the browser for IQ3_XXS, and keep its context at 128K or less). With 48 GB only Q2_0 / IQ2_XS may fit. With 32 GB: the Coder (below).
 
@@ -441,7 +443,7 @@ With 64 GB of RAM all three fit (close the browser for IQ3_XXS, and keep its con
 **[Qwen3.8-Flash-Next GSQ-RCO Coder](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF)** is
 ISTA-DASLab's expert-pruned release: 256 of each layer's 512 experts are kept (still 10 active per token), chosen with
 RCO on code, agentic and vision calibration data; its authors report 91.3% of the full model's SWE-bench Verified and
-98.7% of LiveCodeBench v6. One size, named IQ1_M for its 1.89 bits per *original* parameter; the kept experts are
+98.7% of LiveCodeBench v6. One size, named IQ1_M for its 1.89 bits per _original_ parameter; the kept experts are
 stored like IQ3_S (IQ2_S-IQ4_XS gate/up, IQ4_NL/Q2_0 down). Shard 1 is 29.6 GB (experts: 23 GB of RAM), so it runs
 on **32 GB of RAM**, and at 262K on 64 GB. Its shard 2 and its vision encoder are the original's files: with the
 original installed, setup downloads only shard 1. PolyStrata ships its expert profile (`data/expert-profile-coder.bin`,
@@ -486,13 +488,13 @@ You need **only a graphics driver**: NVIDIA 580 or newer (update it with the NVI
 [nvidia.com/drivers](https://www.nvidia.com/drivers)), or for AMD the one in [INSTALL.md](INSTALL.md#what-you-need).
 Everything else is installed for you the first time.
 
-| | |
-| --- | --- |
-| GPU | NVIDIA **RTX 20, 30, 40 or 50 series**, **12 GB VRAM or more** (8 GB runs, slowly). Measured on an RTX 5070 and an RTX 3090; RTX 20 (Turing, since 0.1.27) was tested by a contributor on an RTX 2070. Or AMD **Radeon RX 7900 XT / XTX, RX 7800 XT / 7700 XT, RX 9060 XT, RX 9070 / 9070 XT, Radeon AI PRO R9700, RX 6800 / 6900 series**: [AMD_HIP.md](AMD_HIP.md). |
-| RAM | **64 GB** recommended (see the table above). |
-| CPU | x86-64 with AVX2 (any Intel/AMD desktop CPU from the last ~8 years). AVX-512 (Ryzen 7000/9000) is a bit faster. Older CPUs without AVX2 are experimental and slow: [Older CPUs](INSTALL.md#older-cpus-experimental). |
-| Disk | ~70-80 GB free for the model, ~6 GB for the MTP layer (+1 GB with images). **Q2_0 on an AVX-512 CPU** also writes a one-time ~40 GB pack for the fast CPU kernel (34 GB of experts in its layout, plus the dense weights). An NVMe SSD is strongly recommended. |
-| OS | Windows 10/11, or Linux (Ubuntu 22.04/24.04 and Debian 12/13 get everything installed automatically). |
+|      |                                                                                                                                                                                                                                                                                                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GPU  | NVIDIA **RTX 20, 30, 40 or 50 series**, **12 GB VRAM or more** (8 GB runs, slowly). Measured on an RTX 5070 and an RTX 3090; RTX 20 (Turing, since 0.1.27) was tested by a contributor on an RTX 2070. Or AMD **Radeon RX 7900 XT / XTX, RX 7800 XT / 7700 XT, RX 9060 XT, RX 9070 / 9070 XT, Radeon AI PRO R9700, RX 6800 / 6900 series**: [AMD_HIP.md](AMD_HIP.md). |
+| RAM  | **64 GB** recommended (see the table above).                                                                                                                                                                                                                                                                                                                          |
+| CPU  | x86-64 with AVX2 (any Intel/AMD desktop CPU from the last ~8 years). AVX-512 (Ryzen 7000/9000) is a bit faster. Older CPUs without AVX2 are experimental and slow: [Older CPUs](INSTALL.md#older-cpus-experimental).                                                                                                                                                  |
+| Disk | ~70-80 GB free for the model, ~6 GB for the MTP layer (+1 GB with images). **Q2_0 on an AVX-512 CPU** also writes a one-time ~40 GB pack for the fast CPU kernel (34 GB of experts in its layout, plus the dense weights). An NVMe SSD is strongly recommended.                                                                                                       |
+| OS   | Windows 10/11, or Linux (Ubuntu 22.04/24.04 and Debian 12/13 get everything installed automatically).                                                                                                                                                                                                                                                                 |
 
 What the first start installs: in this folder `.venv/`, `engine/` and `third_party/`; the model files (`models/`,
 `packs/`, `mtp/`, 70-120 GB) in **`PolyStrata-data` next to this folder**, so a new copy of PolyStrata (an update unzipped
@@ -519,7 +521,8 @@ Windows, `build-essential` + CUDA on Ubuntu) and compiles the engine for your GP
 
 Then it downloads and prepares everything (the model is 66-76 GB, so the first start takes a while; an interrupted
 download continues where it stopped) and **starts the model**: your browser opens `http://127.0.0.1:8080`, the PolyStrata
-app. It has four tabs:
+app. It has three tabs:
+
 - **Chat:** streaming answers, the model's thinking (folded away once it answers), code with a copy button, pictures when
   images are on, and sampling and thinking-level settings. Chats stay in your browser.
 - **Monitor:** what the model is doing (reading the prompt, with progress, or writing, at how many tokens/s); GPU load,
@@ -529,7 +532,7 @@ On a Mac (Metal backend) the Monitor's GPU load and VRAM come from IOKit's IOAcc
 Utilization % and its in-use system memory, against the device's Metal working set - and the card says the rest: there
 is no temperature or power reading without root (`powermetrics`), and an Apple Silicon GPU sits on the die, so there is
 no PCIe link. The engine's own VRAM figures are in its log.
-- **Requests:** the [API request monitor](#api-request-monitor) when it is on, or how to turn it on.
+
 - **About:** the model and engine settings, and the addresses to connect other apps.
 
 `http://127.0.0.1:8080/?q=your question` opens it with a new chat already asking. The API is at
@@ -553,6 +556,7 @@ START-HERE.bat --calibrate                      tune the engine for this PC (abo
 With more than one model installed, it asks which one to start. `run-<model>.bat` starts a model directly.
 
 **Tuning for your PC (`--calibrate`, engine 0.1.19).** These engine settings depend on the PC more than on the model:
+
 - the share of the experts missing from VRAM that are copied to the GPU instead of computed by the CPU
   (`--pcie-frac`: a fast PCIe link and a slower CPU want more, a laptop's narrower link less);
 - how sure the draft layer must be to add another guess to a check (`--spec-min-p`);
@@ -587,13 +591,14 @@ For the server, add `"--pool-tasks", "192"` to the existing `args` list in its c
 To have the model up at logon, people start the serve from **Task Scheduler** (or a service). Beware: Windows
 throttles such contexts, and the model's ~40 GB expert load then crawls at **~0.05 GiB/s (13-14 minutes)**
 instead of **~1.4-1.5 GiB/s (~35 seconds)** - a 24x slower start. Measured on an RTX 5070 Ti + Ryzen 7 9800X3D
-+ NVMe, same binary, same args, same cache state:
 
-| How the serve starts | Expert load |
-| --- | ---: |
-| Double-click / terminal / SSH | 1.42-1.52 GiB/s (~35 s) |
-| Task Scheduler with its defaults | 0.05 GiB/s (821-841 s) |
-| Task Scheduler with the two settings below | 1.42 GiB/s (35 s) |
+- NVMe, same binary, same args, same cache state:
+
+| How the serve starts                       |             Expert load |
+| ------------------------------------------ | ----------------------: |
+| Double-click / terminal / SSH              | 1.42-1.52 GiB/s (~35 s) |
+| Task Scheduler with its defaults           |  0.05 GiB/s (821-841 s) |
+| Task Scheduler with the two settings below |       1.42 GiB/s (35 s) |
 
 In the task's properties set both of these (the defaults are the opposite):
 
@@ -641,12 +646,12 @@ Terminal chat: `.venv/bin/python chat.py`.
 By default the model stays loaded until you close PolyStrata. On a PC that also games, renders or runs another model
 server, three server options (all off by default; also as keys in `strata-<model>.json`) give the VRAM back:
 
-| Option | Config key | What it does |
-| --- | --- | --- |
-| `--idle-unload 600` | `"idle_unload_s": 600` | unload the model after 600 s without requests; the next request loads it again |
-| `--min-free-vram-mib 11000` | `"min_free_vram_mib": 11000` | load an unloaded model only when that much VRAM is free (it waits up to 15 s for memory being given back), else answer **503** "the GPU is in use by another program" instead of starting into what a game left (with several GPUs it checks the first one) |
-| `--before-load "cmd"` | `"before_load": "cmd"` or `["cmd", "arg"]` | a command run before the model is loaded again, e.g. one that unloads another server's model |
-| | `"before_load_timeout_s": 120` | how long that command may run (default 120 s). When it exits non-zero or times out (a peer that is not running makes `curl` exit 7), the free VRAM decides: with `min_free_vram_mib` set and not enough free, the model is **not** loaded and the request gets **503** with `Retry-After`; with room (or no limit set) it loads, with a warning in the log. `"before_load_strict": true` always refuses on a failure; `"before_load_ignore_failure": true` always loads |
+| Option                      | Config key                                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--idle-unload 600`         | `"idle_unload_s": 600`                     | unload the model after 600 s without requests; the next request loads it again                                                                                                                                                                                                                                                                                                                                                                                          |
+| `--min-free-vram-mib 11000` | `"min_free_vram_mib": 11000`               | load an unloaded model only when that much VRAM is free (it waits up to 15 s for memory being given back), else answer **503** "the GPU is in use by another program" instead of starting into what a game left (with several GPUs it checks the first one)                                                                                                                                                                                                             |
+| `--before-load "cmd"`       | `"before_load": "cmd"` or `["cmd", "arg"]` | a command run before the model is loaded again, e.g. one that unloads another server's model                                                                                                                                                                                                                                                                                                                                                                            |
+|                             | `"before_load_timeout_s": 120`             | how long that command may run (default 120 s). When it exits non-zero or times out (a peer that is not running makes `curl` exit 7), the free VRAM decides: with `min_free_vram_mib` set and not enough free, the model is **not** loaded and the request gets **503** with `Retry-After`; with room (or no limit set) it loads, with a warning in the log. `"before_load_strict": true` always refuses on a failure; `"before_load_ignore_failure": true` always loads |
 
 `POST /unload` unloads it now (`409` while a request is running; `POST /unload?wait=1` waits for the running turn first, up to 300 s, or `?wait=<seconds>`, so a second server can really free the card) and `POST /load` loads it ahead of a request (both
 with `Content-Type: application/json`, e.g. `curl -X POST -H "Content-Type: application/json" localhost:8080/unload`);
@@ -706,13 +711,13 @@ Measured on an RTX 4080 SUPER 32 GB, IQ3_S, engine 0.1.39, `--max-context 104857
 43,969 / 45,670 / 47,956-token prompts with 200 generated each, one engine start per row (the rest of the
 configuration is the one in `bench/results/2026-10-04-community-rtx-4080s-iq3s`):
 
-| expert cache | slots | VRAM free at start | decode tok/s |
-| --- | ---: | --- | --- |
-| `--expert-cache 8900` (11,631 slots, 22.07 GiB) | 11,631 | 0 MiB (`LOW`, suggests `--vram-reserve-mib 1212`) | 13.7 / 14.7 |
-| `auto` | 11,178 | 217 MiB (`LOW`) | 102.1 / 122.3 |
-| `auto` with `--vram-reserve-mib 1500` | 10,766 | 1,075 MiB | 88.9 / 96.5 / 101.4 |
-| `--expert-cache 7000` | 9,148 | 4,130 MiB | 94.1 / 97.3 |
-| the same 11,631-slot cache at `--max-context 524288` | 11,631 | 299 MiB | 113.2 / 107.9 |
+| expert cache                                         |  slots | VRAM free at start                                | decode tok/s        |
+| ---------------------------------------------------- | -----: | ------------------------------------------------- | ------------------- |
+| `--expert-cache 8900` (11,631 slots, 22.07 GiB)      | 11,631 | 0 MiB (`LOW`, suggests `--vram-reserve-mib 1212`) | 13.7 / 14.7         |
+| `auto`                                               | 11,178 | 217 MiB (`LOW`)                                   | 102.1 / 122.3       |
+| `auto` with `--vram-reserve-mib 1500`                | 10,766 | 1,075 MiB                                         | 88.9 / 96.5 / 101.4 |
+| `--expert-cache 7000`                                |  9,148 | 4,130 MiB                                         | 94.1 / 97.3         |
+| the same 11,631-slot cache at `--max-context 524288` | 11,631 | 299 MiB                                           | 113.2 / 107.9       |
 
 453 slots (0.86 GiB) separate 13.7 from 102 tok/s, and the slower run had the **higher** cache hit rate (91.4 / 94.7%
 against 90.4 / 93.9%), so this is not misses: being at 0 MiB free is what costs 7x. Two ways to stay out of it: leave
@@ -764,19 +769,19 @@ whether the file tier is busy. The cure for the slowness itself is memory: a sma
 
 The server listens on `http://127.0.0.1:8080` (change with `--port` in setup, or edit the run script).
 
-| API | Endpoint |
-| --- | --- |
-| OpenAI Chat Completions (stream and non-stream, tools) | `POST /v1/chat/completions` |
-| Anthropic Messages (stream and non-stream, tools) | `POST /v1/messages` |
-| OpenAI Responses (stream and non-stream, tools; stateless, [below](#the-responses-api-and-codex-cli)) | `POST /v1/responses` |
-| Model list / health (every installed model with `switch_on_request`, [below](#using-it)) | `GET /v1/models`, `GET /models`, `GET /health` |
-| Model properties | `GET /props` (also accepts `?model=<loaded-model-id>`) |
-| What the model is doing right now | `GET /status`, `GET /slots` (busy or idle, with `n_prompt_tokens`; one entry per slot with `--batch`) |
-| Save / restore the conversation to a file (session files, below) | `POST /slots/0?action=save\|restore` |
-| Everything the Monitor tab shows (engine, live state, last requests, hardware) | `GET /metrics` |
-| The same for Prometheus, with vLLM's metric names (asked with `Accept: text/plain` or `?format=prometheus`) | `GET /metrics` |
-| Request totals and what is running in Prometheus' text format, under llama-server's metric names | `GET /metrics/prometheus` |
-| The MCP servers, their state and tools ([below](#tools-from-mcp-servers)) | `GET /mcp` |
+| API                                                                                                         | Endpoint                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| OpenAI Chat Completions (stream and non-stream, tools)                                                      | `POST /v1/chat/completions`                                                                           |
+| Anthropic Messages (stream and non-stream, tools)                                                           | `POST /v1/messages`                                                                                   |
+| OpenAI Responses (stream and non-stream, tools; stateless, [below](#the-responses-api-and-codex-cli))       | `POST /v1/responses`                                                                                  |
+| Model list / health (every installed model with `switch_on_request`, [below](#using-it))                    | `GET /v1/models`, `GET /models`, `GET /health`                                                        |
+| Model properties                                                                                            | `GET /props` (also accepts `?model=<loaded-model-id>`)                                                |
+| What the model is doing right now                                                                           | `GET /status`, `GET /slots` (busy or idle, with `n_prompt_tokens`; one entry per slot with `--batch`) |
+| Save / restore the conversation to a file (session files, below)                                            | `POST /slots/0?action=save\|restore`                                                                  |
+| Everything the Monitor tab shows (engine, live state, last requests, hardware)                              | `GET /metrics`                                                                                        |
+| The same for Prometheus, with vLLM's metric names (asked with `Accept: text/plain` or `?format=prometheus`) | `GET /metrics`                                                                                        |
+| Request totals and what is running in Prometheus' text format, under llama-server's metric names            | `GET /metrics/prometheus`                                                                             |
+| The MCP servers, their state and tools ([below](#tools-from-mcp-servers))                                   | `GET /mcp`                                                                                            |
 
 `GET /metrics` answers a Prometheus scrape (`Accept: text/plain` or `application/openmetrics-text`) in the text
 format with vLLM's names - `vllm:num_requests_running` / `_waiting`, `vllm:kv_cache_usage_perc`, the token and
@@ -821,8 +826,11 @@ curl http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/jso
 
 ```python
 from openai import OpenAI
+
 client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="none")
-r = client.chat.completions.create(model="strata", messages=[{"role": "user", "content": "Hello!"}])
+r = client.chat.completions.create(
+    model="strata", messages=[{"role": "user", "content": "Hello!"}]
+)
 print(r.choices[0].message.content)
 ```
 
@@ -830,9 +838,9 @@ print(r.choices[0].message.content)
   `reasoning_content`, Anthropic: `thinking` blocks). Choose how much per request - in the chat page (the "Thinking"
   menu), in `chat.py` (`/think low`), or over the API:
 
-  | API | how |
-  | --- | --- |
-  | OpenAI | `"reasoning_effort": "none" \| "low" \| "medium" \| "high"` (also `"reasoning": {"effort": ...}`, or `"chat_template_kwargs": {"enable_thinking": false}`) |
+  | API       | how                                                                                                                                                                                                       |
+  | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | OpenAI    | `"reasoning_effort": "none" \| "low" \| "medium" \| "high"` (also `"reasoning": {"effort": ...}`, or `"chat_template_kwargs": {"enable_thinking": false}`)                                                |
   | Anthropic | `"output_config": {"effort": "low" \| "medium" \| "high"}`, `"thinking": {"type": "disabled"}`, or `"thinking": {"type": "enabled", "budget_tokens": N}` (under 2K = low, under 8K = medium, more = high) |
 
   Without a setting the model uses its own default, **high**. `none` answers at once (fastest); `low` keeps the thinking
@@ -842,6 +850,7 @@ print(r.choices[0].message.content)
   `high`) in `strata-<model>.json`, outside `"args"` (#1641): the engine has no such option, and `--reasoning-effort` in
   `"args"` is moved to this key with a note at startup. The web app's shared Chat settings ("Use for other apps too") and a
   request's own level win over it.
+
 - **Keep Windows awake while it works (opt-in, #1727).** `"prevent_sleep": true` in `strata-<model>.json` keeps the PC
   from going to sleep while at least one request is running or waiting (Windows' `SetThreadExecutionState` with
   `ES_SYSTEM_REQUIRED`; the screen may still turn off), and gives the normal sleep rules back when the server is idle
@@ -978,23 +987,24 @@ print(r.choices[0].message.content)
       "strata": {
         "npm": "@ai-sdk/openai-compatible",
         "name": "PolyStrata (local)",
-        "options": { "baseURL": "http://127.0.0.1:8080/v1", "apiKey": "none" },  // or your api_key
+        "options": { "baseURL": "http://127.0.0.1:8080/v1", "apiKey": "none" }, // or your api_key
         "models": {
           "strata": {
             "name": "Qwen3.8-Flash-Next (PolyStrata)",
             // context: what you chose in setup; output: what one reply may use (prompt + output must fit)
             "limit": { "context": 262144, "output": 32768 },
-            "options": { "reasoningEffort": "high" },                  // sent as reasoning_effort
-            "variants": {                                              // switch between them in OpenCode
+            "options": { "reasoningEffort": "high" }, // sent as reasoning_effort
+            "variants": {
+              // switch between them in OpenCode
               "low": { "reasoningEffort": "low" },
               "medium": { "reasoningEffort": "medium" },
-              "none": { "reasoningEffort": "none" }
-            }
-          }
-        }
-      }
+              "none": { "reasoningEffort": "none" },
+            },
+          },
+        },
+      },
     },
-    "model": "strata/strata"
+    "model": "strata/strata",
   }
   ```
 
@@ -1002,6 +1012,7 @@ print(r.choices[0].message.content)
   Keep `limit.output` well under it: a request whose prompt plus `max_tokens` runs past the context is refused (see
   **Context** below), or add `"fit_max_tokens": true` to `strata-<model>.json`. For a hard cap on the thinking, add
   `"reasoning_budget_tokens": N` to `strata-<model>.json` (see above).
+
 - **Claude Code** (PolyStrata 0.1.17 or newer): set `ANTHROPIC_BASE_URL=http://127.0.0.1:8080` and
   `ANTHROPIC_MODEL` to a Claude model name it knows (it refuses names it doesn't; PolyStrata ignores the name), plus any
   `ANTHROPIC_AUTH_TOKEN` (or your `api_key`, if you set one). It asks for 32,000 tokens of answer in every request,
@@ -1034,8 +1045,7 @@ print(r.choices[0].message.content)
   throughout.
 - **Model settings in the web page (0.1.39, #564).** The About tab's Model settings card shows and changes a few of
   the keys above in `strata-<model>.json`: the `sampling` defaults (temperature, top_p, top_k, min_p),
-  `reasoning_budget_tokens`, `fit_max_tokens`, `drop_oldest`, `truncate_middle`, `anthropic_thinking`,
-  `effort_position`, `aliases`, `idle_unload_s`,
+  `reasoning_budget_tokens`, `fit_max_tokens`, `anthropic_thinking`, `effort_position`, `aliases`, `idle_unload_s`,
   `lazy_load`, `engine_silence_s`, `api_monitor`, `switch_on_request`, `open_browser` and `--vram-reserve-mib`. An empty field removes the
   key (its default). Every other key of the file stays as it is, the earlier file is kept as
   `strata-<model>.json.bak`, and the model uses the change from its next start, or the next switch to it. Only
@@ -1044,7 +1054,7 @@ print(r.choices[0].message.content)
 - **Switching models in the web page (#37).** With more than one model installed, the chat page's model list switches
   the server to another one without a restart: the loaded model is stopped first (its VRAM and memory are given back),
   then the other one starts. Each model runs with its own `strata-<model>.json`: its `sampling`, `reasoning_effort`,
-  `reasoning_budget_tokens`, `drop_oldest`, `truncate_middle`, `preserve_thinking`, `aliases`, `idle_unload_s`, `before_load`,
+  `reasoning_budget_tokens`, `drop_oldest`, `preserve_thinking`, `aliases`, `idle_unload_s`, `before_load`,
   `min_free_vram_mib` and the other keys of this list, and its own Chat settings shared with other apps
   (`strata-<model>.shared-settings.json`). The server's own keys come from the config it started with: `host`,
   `port`, `api_key`, `allowed_hosts`, `cors_origins`, `trusted_origins`, `api_monitor`, `mcp_servers`,
@@ -1154,7 +1164,6 @@ it decodes when the conversation never left (`tools/parking_test.py`). FP16,
 INT8, Q4_0 and identity-layout K8V4 snapshots are supported; the K8V4 draft ring
 remains INT8, as in upstream. Windows/HIP and multi-GPU runtime coverage must be
 reported separately from Linux/CUDA evidence.
-Each parked conversation's blob is written to a temporary file between requests and its heap freed; a later restore maps that file instead of reading from RAM. Set `STRATA_NO_SPILL=1` on the engine command line or in the config's `"env"` (any nonzero value) to keep every blob on the heap (parking still works, but RAM use grows accordingly).
 
 The web page's Monitor tab has a **Conversation cache** card (0.1.39, #596): the parked conversations against the
 slots and the RAM budget, how many were parked, restored and evicted, and the last switch (read from the engine's
@@ -1459,17 +1468,17 @@ It is **stateless**: nothing is stored, so the client sends the whole conversati
 with `store: false`). `previous_response_id`, `conversation`, `background` and the retrieve/delete/cancel endpoints
 are refused with an error that says so.
 
-| Request | What PolyStrata does |
-| --- | --- |
-| `input` as a string, or as items | `message` items (`user`, `assistant`, `system`, `developer`; text and images), `reasoning`, `function_call`, `function_call_output`, `custom_tool_call(_output)` |
-| `instructions` | The system message (with leading `developer` messages; later ones become user messages, as on the chat path) |
-| `tools` | `function` tools, `namespace` tools (the model sees `namespace.name`; calls come back with `namespace` and `name`), `custom` tools (one free-form `input` string). Hosted tools (`web_search`, `file_search`, ...) are left out: the model cannot run them |
-| `tool_choice` | `"none"` hides the tools; anything else lets the model choose (it cannot be forced) |
-| `reasoning.effort` | `none`/`minimal`, `low`, `medium`, `high`/`xhigh`; without it the config's `reasoning_effort` (0.1.44.1; 0.1.44 ignored it here), else the model's default (high) |
-| `max_output_tokens` | The output cap (thinking included). Running out ends the response `incomplete` (`max_output_tokens`) |
-| `text.format` | `json_schema` and `json_object` use the [JSON response formats](#json-response-formats) (checked, not constrained) |
+| Request                                                                      | What PolyStrata does                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input` as a string, or as items                                             | `message` items (`user`, `assistant`, `system`, `developer`; text and images), `reasoning`, `function_call`, `function_call_output`, `custom_tool_call(_output)`                                                                                                                                                                                                          |
+| `instructions`                                                               | The system message (with leading `developer` messages; later ones become user messages, as on the chat path)                                                                                                                                                                                                                                                              |
+| `tools`                                                                      | `function` tools, `namespace` tools (the model sees `namespace.name`; calls come back with `namespace` and `name`), `custom` tools (one free-form `input` string). Hosted tools (`web_search`, `file_search`, ...) are left out: the model cannot run them                                                                                                                |
+| `tool_choice`                                                                | `"none"` hides the tools; anything else lets the model choose (it cannot be forced)                                                                                                                                                                                                                                                                                       |
+| `reasoning.effort`                                                           | `none`/`minimal`, `low`, `medium`, `high`/`xhigh`; without it the config's `reasoning_effort` (0.1.44.1; 0.1.44 ignored it here), else the model's default (high)                                                                                                                                                                                                         |
+| `max_output_tokens`                                                          | The output cap (thinking included). Running out ends the response `incomplete` (`max_output_tokens`)                                                                                                                                                                                                                                                                      |
+| `text.format`                                                                | `json_schema` and `json_object` use the [JSON response formats](#json-response-formats) (checked, not constrained)                                                                                                                                                                                                                                                        |
 | `thread_source` `thread_title` in `client_metadata["x-codex-turn-metadata"]` | Codex's thread-title request (opt-in: `"codex_thread_titles": true` in `strata-<model>.json`, off by default), sent beside each user turn from another session with `tools: []`: answered without the engine as `{"title": "<the user's line, cut to 36 characters>"}`, so the conversation keeps the prompt cache. The title is the user's line, not one the model wrote |
-| `temperature`, `top_p`, `reasoning_budget_tokens`, ... | As on the chat path |
+| `temperature`, `top_p`, `reasoning_budget_tokens`, ...                       | As on the chat path                                                                                                                                                                                                                                                                                                                                                       |
 
 The model's thinking comes back as a `reasoning` output item with `reasoning_text` content (streamed as
 `response.reasoning_text.delta`). This model writes no separate summaries, so `summary` is empty. With
@@ -1622,7 +1631,7 @@ processes it started itself. It uses only Python's standard library, so it works
 
 The config snippets for every client, the tool arguments and the safety rules are in
 [docs/MCP_SERVER.md](MCP_SERVER.md). This is the opposite direction from
-[Tools from MCP servers](#tools-from-mcp-servers) above, where the PolyStrata model calls *your* MCP tools.
+[Tools from MCP servers](#tools-from-mcp-servers) above, where the PolyStrata model calls _your_ MCP tools.
 
 ---
 
@@ -1635,10 +1644,10 @@ The model has a vision encoder: [`mmproj-Qwen3.8-Flash-Next-BF16.gguf`](https://
 "Images?", or run it again with `--vision gpu` (or `--vision cpu`). The setup downloads the encoder, builds a small
 helper (`strata-vision`, from llama.cpp's `mtmd` library) and adds it to your start script. Nothing else changes.
 
-| Encoder on | Time per picture | Cost |
-| --- | --- | --- |
-| **GPU** (recommended) | **0.1-0.5 s** (up to 1,024 image tokens) | ~1.4 GB of VRAM is kept free for it, so the expert cache is smaller: text output is a few % slower (table below) |
-| CPU | about 3 s at 300 image tokens on 8 cores (6-13 s on 4 threads); more tokens take longer, in proportion (#767, #625) | nothing on the GPU |
+| Encoder on            | Time per picture                                                                                                    | Cost                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **GPU** (recommended) | **0.1-0.5 s** (up to 1,024 image tokens)                                                                            | ~1.4 GB of VRAM is kept free for it, so the expert cache is smaller: text output is a few % slower (table below) |
+| CPU                   | about 3 s at 300 image tokens on 8 cores (6-13 s on 4 threads); more tokens take longer, in proportion (#767, #625) | nothing on the GPU                                                                                               |
 
 A picture becomes up to 1,024 tokens of the context (a 640x480 photo: 300). The same picture sent again, as chat apps
 do on every turn, is encoded only once.
@@ -1673,12 +1682,12 @@ several times slower and accumulates in FP16, so `strata-vision` turns flash att
 AVX-512 and leaves it at `auto` (on) otherwise; `--flash-attn on|off|auto` overrides that. A 1024x1024 picture
 (1,024 image tokens) on a Ryzen 7 7700X, 8 threads, an F16 mmproj, one encode per fresh process:
 
-| Build | Flash attention | Encode | Peak RSS | Output vs FP32 attention |
-| --- | --- | --- | --- | --- |
-| AVX2 (as released) | on (default) | 8.3 / 9.9 s | 1,152 MiB | 1.2% |
-| AVX2 | off | 15.2 / 14.0 s | 2,194 MiB | 1.1% |
-| AVX-512 (from source) | on | 43.5 s | 1,152 MiB | 26% |
-| AVX-512 (from source) | off (default) | 13.3 s | 2,195 MiB | - |
+| Build                 | Flash attention | Encode        | Peak RSS  | Output vs FP32 attention |
+| --------------------- | --------------- | ------------- | --------- | ------------------------ |
+| AVX2 (as released)    | on (default)    | 8.3 / 9.9 s   | 1,152 MiB | 1.2%                     |
+| AVX2                  | off             | 15.2 / 14.0 s | 2,194 MiB | 1.1%                     |
+| AVX-512 (from source) | on              | 43.5 s        | 1,152 MiB | 26%                      |
+| AVX-512 (from source) | off (default)   | 13.3 s        | 2,195 MiB | -                        |
 
 The last column is the relative L2 distance of the embeddings from the AVX-512 run without flash attention; two builds
 differ by about 1% anyway.
@@ -1717,11 +1726,24 @@ you> What is the total on this receipt?
 ```python
 import base64
 from openai import OpenAI
+
 client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="none")
 img = base64.b64encode(open("photo.jpg", "rb").read()).decode()
-r = client.chat.completions.create(model="strata", messages=[{"role": "user", "content": [
-    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img}"}},
-    {"type": "text", "text": "What is in this picture?"}]}])
+r = client.chat.completions.create(
+    model="strata",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:image/jpeg;base64,{img}"},
+                },
+                {"type": "text", "text": "What is in this picture?"},
+            ],
+        }
+    ],
+)
 print(r.choices[0].message.content)
 ```
 
@@ -1732,11 +1754,11 @@ WebP). Chat apps with image upload work the same way.
 
 ### Speed with images on (4K context, measured)
 
-| Model | Prompt tok/s, images off | Prompt tok/s, images on | Output tok/s, images off | Output tok/s, images on |
-| --- | ---: | ---: | ---: | ---: |
-| **Q2_0** | 541 | 531 | 90.7 | 86.9 |
-| **IQ2_XS** | 468 | 458 | 77.1 | 74.0 |
-| **IQ3_XXS** | 411 | 401 | 64.7 | 59.5 |
+| Model       | Prompt tok/s, images off | Prompt tok/s, images on | Output tok/s, images off | Output tok/s, images on |
+| ----------- | -----------------------: | ----------------------: | -----------------------: | ----------------------: |
+| **Q2_0**    |                      541 |                     531 |                     90.7 |                    86.9 |
+| **IQ2_XS**  |                      468 |                     458 |                     77.1 |                    74.0 |
+| **IQ3_XXS** |                      411 |                     401 |                     64.7 |                    59.5 |
 
 "Off" is the published setup; "on" runs with the encoder loaded on the GPU and its VRAM kept free, so ~1,000 fewer
 experts fit in VRAM and the CPU computes a few more per token: 2-8% slower. For text, turning images on changes
@@ -1758,11 +1780,11 @@ GPU encoder (1.7 s on the A4000). Since 0.1.45 setup gives "images: yes" the CPU
 A question about a picture (a 640x480 newspaper page = 300 image tokens, a 328-token prompt; the whole request, encoder
 on the GPU, measured through the API):
 
-| Model | Answer ("MEN WALK ON MOON") | Picture encoded | Prompt | Output |
-| --- | ---: | ---: | ---: | ---: |
-| **Q2_0** | 1.9 s | ~0.1 s | 207 tok/s | 65-73 tok/s |
-| **IQ2_XS** | 2.3 s | ~0.1 s | 173 tok/s | 50-60 tok/s |
-| **IQ3_XXS** | 2.7 s | ~0.1 s | 144 tok/s | 41-50 tok/s |
+| Model       | Answer ("MEN WALK ON MOON") | Picture encoded |    Prompt |      Output |
+| ----------- | --------------------------: | --------------: | --------: | ----------: |
+| **Q2_0**    |                       1.9 s |          ~0.1 s | 207 tok/s | 65-73 tok/s |
+| **IQ2_XS**  |                       2.3 s |          ~0.1 s | 173 tok/s | 50-60 tok/s |
+| **IQ3_XXS** |                       2.7 s |          ~0.1 s | 144 tok/s | 41-50 tok/s |
 
 (Short prompts run below the 4K prompt speed: a 2,048-token chunk is where the prompt path is efficient. Short answers
 run below the long-output speed: the first rounds have no draft yet.)
@@ -1805,19 +1827,19 @@ differently - and answer differently - from one run to the next (a resumed conve
 
 Prompt time, medians of 10 interleaved pairs (off / auto, ms, `--expert-cache 1500`):
 
-| machine | 512 tokens | 1,000 tokens | 2K / 4K / 16K |
-|---|---|---|---|
-| RTX 5070, Ryzen 5 7600, Q2_0 | 1,376 / 1,019 (-26%) | 1,788 / 1,392 (-22%) | unchanged |
-| RTX 3060, Core Ultra 7 265, IQ3_XXS | 1,620 / 1,159 (-28%) | 2,196 / 1,770 (-19%) | unchanged |
-| Tesla P100, Xeon E5-2690 v4, IQ3_XXS | 4,805 / 3,126 (-35%) | 6,821 / 5,085 (-25%) | unchanged |
+| machine                              | 512 tokens           | 1,000 tokens         | 2K / 4K / 16K |
+| ------------------------------------ | -------------------- | -------------------- | ------------- |
+| RTX 5070, Ryzen 5 7600, Q2_0         | 1,376 / 1,019 (-26%) | 1,788 / 1,392 (-22%) | unchanged     |
+| RTX 3060, Core Ultra 7 265, IQ3_XXS  | 1,620 / 1,159 (-28%) | 2,196 / 1,770 (-19%) | unchanged     |
+| Tesla P100, Xeon E5-2690 v4, IQ3_XXS | 4,805 / 3,126 (-35%) | 6,821 / 5,085 (-25%) | unchanged     |
 
 Up to 3,072 tokens and with mapped experts, fresh prompts read after an 8K prewarm, medians of 5 interleaved rounds
 (off / auto, ms; Ryzen 9 5900XT, 96 GB DDR4-3200, Windows 11, `--mmap-experts`, q4_0 KV; before this the share took no
 expert here: none was page-locked):
 
-| machine | 512 tokens | 1,000 tokens | 2,000 tokens | 3,000 tokens |
-|---|---|---|---|---|
-| RTX 5070 Ti (PCIe 3.0 x8), Swift 1.5 IQ3_XXS (huihui-ai's build) | 3,322 / 1,706 (-49%) | 3,990 / 2,357 (-41%) | 5,413 / 3,354 (-38%) | 5,525 / 4,309 (-22%) |
+| machine                                                               | 512 tokens           | 1,000 tokens         | 2,000 tokens         | 3,000 tokens         |
+| --------------------------------------------------------------------- | -------------------- | -------------------- | -------------------- | -------------------- |
+| RTX 5070 Ti (PCIe 3.0 x8), Swift 1.5 IQ3_XXS (huihui-ai's build)      | 3,322 / 1,706 (-49%) | 3,990 / 2,357 (-41%) | 5,413 / 3,354 (-38%) | 5,525 / 4,309 (-22%) |
 | RTX 3060 + RTX 5070 Ti (layers 0-11 / 12-47, both PCIe 3.0 x8), IQ3_S | 3,452 / 2,037 (-41%) | 4,506 / 2,680 (-41%) | 6,376 / 3,869 (-39%) | 6,733 / 5,138 (-24%) |
 
 A coding agent's recorded conversation on the two cards (a 100K-token start, then 8 turns of 1-5K tokens of code, 128
@@ -1849,16 +1871,16 @@ says so; `STRATA_ROUTE_TAIL_SKIP=7` turns it on anyway, and `STRATA_TAIL_SKIP_MA
 reasoning, chat, six languages and long-document summaries, 220 tokens each, about 6,000 scored tokens per set, through the real verify windows with the MTP drafts;
 `phaseA-tests/cuda-route-kl.md`):
 
-| | RTX 3060 12 GB, IQ3_XXS | RTX A4000 16 GB, Q2_0 |
-|---|---|---|
-| KL(0.1.41 behaviour \|\| tail skip), mean, greedy / sampled text | 0.0058 / 0.0056 | 0.0032 / 0.0030 |
-| p99, max (greedy) | 0.061, 0.29 | 0.035, 0.32 |
-| top-1 token agreement | 97.7% / 97.5% | 98.2% / 98.2% |
-| perplexity of the forced text, skip / no skip | x1.011 / x1.007 | x1.005 / x1.003 |
-| KL of the first token after the prompt | 0.024 / 0.033 | 0.015 / 0.016 |
-| the same engine run twice (the floor; adaptive tier and CPU/GPU split depend on timing) | 0.0006-0.0007 | 0.0007 |
-| `STRATA_PREFILL_CPU_SHARE` on / off (already the default) | 0.0006-0.0007 (first token 0.002-0.0035) | 0.0005-0.0007 (first token 0.002-0.004) |
-| Q2_0 against IQ3_XXS, the same text | - | 0.1006 (p99 1.08, top-1 90.6%) |
+|                                                                                         | RTX 3060 12 GB, IQ3_XXS                  | RTX A4000 16 GB, Q2_0                   |
+| --------------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------- |
+| KL(0.1.41 behaviour \|\| tail skip), mean, greedy / sampled text                        | 0.0058 / 0.0056                          | 0.0032 / 0.0030                         |
+| p99, max (greedy)                                                                       | 0.061, 0.29                              | 0.035, 0.32                             |
+| top-1 token agreement                                                                   | 97.7% / 97.5%                            | 98.2% / 98.2%                           |
+| perplexity of the forced text, skip / no skip                                           | x1.011 / x1.007                          | x1.005 / x1.003                         |
+| KL of the first token after the prompt                                                  | 0.024 / 0.033                            | 0.015 / 0.016                           |
+| the same engine run twice (the floor; adaptive tier and CPU/GPU split depend on timing) | 0.0006-0.0007                            | 0.0007                                  |
+| `STRATA_PREFILL_CPU_SHARE` on / off (already the default)                               | 0.0006-0.0007 (first token 0.002-0.0035) | 0.0005-0.0007 (first token 0.002-0.004) |
+| Q2_0 against IQ3_XXS, the same text                                                     | -                                        | 0.1006 (p99 1.08, top-1 90.6%)          |
 
 The effect is not even: code and reasoning prompts have a KL of 0.002-0.004, chat and non-English prompts 0.004-0.009.
 Task check, greedy, thinking off (HumanEval every second problem, 82; 30 generated reasoning tasks), default / tail skip:
@@ -1868,12 +1890,12 @@ RTX 3060 76 and 78 of 82 / 78 of 82, reasoning 27 and 27 / 29; RTX A4000 76 and 
 Decode speed, `STRATA_ROUTE_TAIL_SKIP` default against `=0`, 5 interleaved rounds on fresh engines, a story, a code answer and a 6K-token document, 200 tokens each,
 median over the rounds (ratio of tokens/s, default over `=0`; rounds in which the default was faster):
 
-| machine | story | code | 6K document | all three |
-|---|---|---|---|---|
-| RTX 3060 12 GB, IQ3_XXS, resident experts | 1.104 (5/5) | 1.197 (5/5) | 1.241 (5/5) | **1.156 (5/5)** |
-| RTX A4000 16 GB alone, Q2_0 | 1.151 (5/5) | 1.135 (5/5) | 1.101 (5/5) | **1.129 (5/5)** |
+| machine                                       | story       | code        | 6K document | all three       |
+| --------------------------------------------- | ----------- | ----------- | ----------- | --------------- |
+| RTX 3060 12 GB, IQ3_XXS, resident experts     | 1.104 (5/5) | 1.197 (5/5) | 1.241 (5/5) | **1.156 (5/5)** |
+| RTX A4000 16 GB alone, Q2_0                   | 1.151 (5/5) | 1.135 (5/5) | 1.101 (5/5) | **1.129 (5/5)** |
 | Tesla P100 16 GB, IQ3_XXS, `--pcie-frac 0.29` | 1.149 (5/5) | 1.182 (5/5) | 1.118 (5/5) | **1.146 (5/5)** |
-| two RTX A4000, layer split (hit rate 99.7%) | 0.987 (0/5) | 1.004 (5/5) | 1.002 (3/5) | 0.998 (1/5) |
+| two RTX A4000, layer split (hit rate 99.7%)   | 0.987 (0/5) | 1.004 (5/5) | 1.002 (3/5) | 0.998 (1/5)     |
 
 The gain follows how much of a token is spent waiting for missed experts (hit rate 75-90% on the single cards in the profile, `phaseA-tests/cuda-profile.md`); a 2-GPU
 split that holds nearly every expert (hit rate 99.7%) gains nothing. It does not touch prompt reading. Switches that stay opt-in and are not part of this:
@@ -1894,11 +1916,11 @@ expert is in VRAM, or on SYCL or on HIP other than gfx1200 / gfx1201 (RDNA4, whe
 
 Measured (interleaved pairs of whole engine runs, new default against `STRATA_PCIE_FRAC_DEFAULT=old`, medians, route tail skip on):
 
-| card | the pool takes | share (old -> new) | decode, new / old | pairs faster |
-|---|---|---|---|---|
-| RTX 3060 12 GB, IQ3_XXS | 32-37 us per expert | 0.55 -> 0.20 | **1.300** | 5/5 |
-| Tesla P100 16 GB, IQ3_XXS | 84-97 us | 0.29 -> 0.20-0.25 | 1.011 | 4/5 |
-| RTX A4000 16 GB, Q2_0 | 97-115 us | 0.30 -> 0.30 (unchanged) | 0.999 (same setting) | - |
+| card                      | the pool takes      | share (old -> new)       | decode, new / old    | pairs faster |
+| ------------------------- | ------------------- | ------------------------ | -------------------- | ------------ |
+| RTX 3060 12 GB, IQ3_XXS   | 32-37 us per expert | 0.55 -> 0.20             | **1.300**            | 5/5          |
+| Tesla P100 16 GB, IQ3_XXS | 84-97 us            | 0.29 -> 0.20-0.25        | 1.011                | 4/5          |
+| RTX A4000 16 GB, Q2_0     | 97-115 us           | 0.30 -> 0.30 (unchanged) | 0.999 (same setting) | -            |
 
 Explicit-share runs are byte-identical to 0.1.41 (`mg_norepeat` 10 of 10, `exact_pp` 4096 and 20000). With the new default the answers differ a little
 from the old default, as any change of the share does (CPU and GPU round differently): teacher-forced KL against the old default 0.0015 on the 3060
@@ -2045,7 +2067,7 @@ never changes a result.
   start-up setting. With `--batch` the most recently admitted request's value holds, as for the other `strata_tune` keys.
   An engine started without `--aux-cpus` plans the set anyway, so `1` takes `auto`.
 - **What it prints.** At start: `strata aux cpus: threads that are neither pool workers nor the host go to CPUs 24 (on;
-  N threads placed so far)`, or `(off at start; a request's aux_cpus=1 turns it on)`. A request that changes the state
+N threads placed so far)`, or `(off at start; a request's aux_cpus=1 turns it on)`. A request that changes the state
   prints `strata serve: aux cpus ON/off for this request`.
 - **Not covered.** Other processes (the Python launcher, a container runtime) and the engine's host thread.
 - **Measured.** One machine: 2x RTX 3080 20 GB at 220 W, Xeon E5-2696 v4 (24 logical CPUs in the container, 16 pool
@@ -2152,12 +2174,12 @@ answers part from the old path's about as early as two runs of the old path part
 prompt of this repository's documentation with a code hidden in its middle and a question about it at the end,
 the median of two runs:
 
-| Prompt | Neither: reads / writes, tokens/s | Both: reads / writes |
-| --- | ---: | ---: |
-| 21 tokens | 129 / 226 | 131 / 225 |
-| 4,833 | 3,911 / 178 | 4,216 / 188 |
-| 32,046 | 7,039 / 188 | 8,555 / 252 |
-| 100,046 | 5,837 / 106 | 8,210 / 230 |
+| Prompt    | Neither: reads / writes, tokens/s | Both: reads / writes |
+| --------- | --------------------------------: | -------------------: |
+| 21 tokens |                         129 / 226 |            131 / 225 |
+| 4,833     |                       3,911 / 178 |          4,216 / 188 |
+| 32,046    |                       7,039 / 188 |          8,555 / 252 |
+| 100,046   |                       5,837 / 106 |          8,210 / 230 |
 
 Every run at 32K and 100K answered the hidden code. With the fixed flags of a regression run the greedy answers of
 both and of neither were the same 128 tokens at 32K and parted at token 85 at 100K. The RTX 4060 Laptop of
@@ -2167,32 +2189,32 @@ both and of neither were the same 128 tokens at 32K and parted at token 85 at 10
 
 ## Troubleshooting
 
-| Symptom | What to do |
-| --- | --- |
-| `the NVIDIA driver is too old` | Update the driver (NVIDIA App or nvidia.com/drivers), restart, run `START-HERE.bat` again. |
-| Python or the build tools could not be installed | Install what it names (links are printed), then run it again. Everything already done is kept. |
-| `port 8080 is already in use` | PolyStrata is already running (look for its window), or another program uses the port: `START-HERE.bat --port 8081`. |
-| `cudaHostRegister ... out of memory` in the log | Normal on Windows: the engine pins the experts in per-layer slices instead. Only a problem if the load then fails. |
-| `ExpertCache: cudaMalloc(...) failed: out of memory` although VRAM is free | Windows' page file is off or tiny: every allocation on the graphics card is also charged to Windows' commit (RAM + page file). Set a fixed page file size, the same initial and maximum size (e.g. 65536 MB: System > About > Advanced system settings > Performance > Advanced > Virtual memory > Custom size), and restart: a page file Windows grows on demand ("System managed", or an initial size below the maximum) may not grow in time while the card's memory is charged (#60: "System managed" and 4096-32768 MB still failed, a fixed 64 GB worked). Since 0.1.19 the engine retries with a smaller cache instead of stopping, and setup warns about a page file under 4 GB (issue #60). |
-| The first start takes minutes | It is reading 34-55 GB into RAM; the second start is faster while the files are in the OS cache. |
-| The PC freezes for a few minutes at the start | Normal, most of all the first time (the server window says when it happens): the engine loads the experts into RAM, pins part of it for the GPU and sizes the expert cache. Wait; don't close the window. Still frozen after 10 minutes: restart the PC, close other programs, try again, or pick a smaller size. |
-| `the engine stopped unexpectedly (exit code ...)` | The engine process ended mid-answer - usually out of RAM (Linux ends the biggest program: `sudo dmesg \| grep -i -E 'killed process\|out of memory'`). The next request starts it again by itself. If it repeats: close other programs or pick a smaller size. The server also warns at start when the model's experts leave less than ~6 GB of RAM for everything else. |
-| Slow output, disk light busy | Not enough free RAM: close other programs, or choose Q2_0 / IQ2_XS. |
-| `prompt ... exceeds the context` | The request is longer than the context you chose: run setup again with a bigger `--context`. |
-| `the setup refuses --rope-scaling none for a past-trained context` | A context past the trained 262,144 needs the rotary angles rescaled (experimental rope scaling), and the setup will not configure one with the stock angles there. Let it pick (`START-HERE.bat --setup --context 393216` adds yarn and a covering factor), or pass `--rope-scaling linear` or `yarn` yourself. |
-| Slower than the tables | The monitor plugged into the GPU and other GPU programs take VRAM from the expert cache; RAM running below its rated speed (enable EXPO/XMP in the BIOS) slows the CPU half. |
-| `this server was started without the vision encoder` | The model was set up for text only: run setup again with `--vision gpu`. |
-| Setup puts the model on an old drive after you moved or reinstalled PolyStrata (#1070) | Setup remembers the data folder you used last in its settings file (`%APPDATA%\PolyStrata\settings.json` on Windows, `~/.config/strata/settings.json` on Linux; the `data_dir` entry) and uses it again. Choose another place with `--data-dir DIR` (model files, packs, MTP layer) or `--models-dir DIR` (the GGUF files only), or delete the `data_dir` line; `--gguf-dir DIR` uses GGUF files you already have without copying. To move a model, copy its folder and run setup with the new `--data-dir`. |
-| A picture is refused or `cannot read the image` | The file is not a picture Pillow can open (JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF work). |
-| Pictures are slow (3-30 s) | The encoder runs on the CPU: run setup again with `--vision gpu` (needs ~1.4 GB of VRAM). |
-| A request never finishes: "reading the prompt", GPU "100%" at low power | The GPU ran out of VRAM (engines before 0.1.9 could end with ~30 MiB free at large contexts). Run `START-HERE.bat` once to get engine 0.1.9 or newer; the log then says `... MiB of VRAM free with everything loaded` (a few hundred) and names the `--vram-reserve-mib` to add if it is low. |
-| Output much slower than the tables above, only with a large `--context`, and the start says a small `... MiB of VRAM free with everything loaded` | The expert cache does not fit the card at that context. With `--expert-cache auto` the engine shrinks it to fit; with a fixed number it does not check again after the slots are written, and on Windows the extra is put in system memory instead of failing, so only the speed shows it. Use `auto`, a smaller number, or raise `--vram-reserve-mib` (it is deducted before the cache is sized). See "The expert cache size is a budget" under Sharing the GPU. |
-| Generation stops mid-answer, GPU "100%", one CPU core busy | Fixed in engine 0.1.12 (issue #29, a race in the CPU expert pool on big-VRAM cards). Since then a request that stops moving ends with an error instead of hanging (after 2 minutes; 1 minute from 0.1.13): the log says `no progress for ... s ... (issue #29)` with where it stopped, and the next request starts the engine again. If you see that line, please open an issue with it. Engine 0.1.13 adds a stall report under it (what every expert-pool thread and the GPU handshake were doing, memory and page faults) and, on Windows, a `strata-stall-<pid>.dmp` file with every thread's stack: attach both. (`STRATA_WATCHDOG_S` sets the time in seconds; 0 turns it off.) Engine 0.1.14 fixes the stall those reports found (issue #31: with the IQ packs the host could wait forever inside the NVIDIA driver while copying experts in a verify window; the experts are now copied by a GPU kernel, `--pcie-mode dma` restores the old way). |
-| `no progress for 60 s ... reading the prompt` on Linux, and the stall report says `threads waiting on the disk (state D): 16 ...` | The engine waits for the drive, not a deadlock: the n-gram table is read at random (`--ple-io direct`), which a rotational disk cannot keep up with (#605). The engine warns at start when the table is on one; `--ple-io ram` (Linux, needs RAM for the table) or the model on an SSD fixes it. Setup adds `--ple-io ram` itself on a rotational disk when the RAM holds the table (0.1.39). |
-| `the engine said nothing for ... s during the request` or `... did not finish the request after it was stopped (STOP)` | Issue #481: the engine and the server lost step (the engine waits for its next command, the server for the request's end; GPU at 0 %, nothing in the log). The server ends the engine after 300 s without a line from it during a request (while a prompt is read: each chunk may take three times the previous one's time, the first one up to its tokens at 50 tok/s more), the request ends with an error and the next request starts the engine again. `"engine_silence_s": 600` in `strata-<model>.json` sets the time (0 = wait forever, as before). If you see it, please add the end of the engine log to #481. |
-| `the engine said nothing for ... s and used no CPU or disk in that time (frozen ...)` | Issue #1317: a quicker version of the check above for an engine that is not slow but stopped (a deadlock inside a CUDA call, a driver stall): after 90 s without a line, if the engine process has also used no CPU time and moved no disk bytes in that time, the server ends it and the next request starts it again. An engine that is silent but still working is never ended by this check, the server prints one note (`... but is still working; it is not ended`) and leaves it to `engine_silence_s`. `STRATA_ENGINE_STALL_S=180` sets the time, `0` turns the check off (it needs `psutil`, which setup installs). |
-| `out of memory: cudaFuncSetAttribute` in the log (IQ3_XXS, long prompt) | Fixed in engine 0.1.15: CUDA loaded a kernel's code when it was first needed, and mid-prompt there was no VRAM left for it. Run `START-HERE.bat` (Windows) or `./setup.sh` (Linux) once to update. |
-| Anything else | The engine log is `strata-<model>.log` in this folder. |
+| Symptom                                                                                                                                           | What to do                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `the NVIDIA driver is too old`                                                                                                                    | Update the driver (NVIDIA App or nvidia.com/drivers), restart, run `START-HERE.bat` again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Python or the build tools could not be installed                                                                                                  | Install what it names (links are printed), then run it again. Everything already done is kept.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `port 8080 is already in use`                                                                                                                     | PolyStrata is already running (look for its window), or another program uses the port: `START-HERE.bat --port 8081`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `cudaHostRegister ... out of memory` in the log                                                                                                   | Normal on Windows: the engine pins the experts in per-layer slices instead. Only a problem if the load then fails.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `ExpertCache: cudaMalloc(...) failed: out of memory` although VRAM is free                                                                        | Windows' page file is off or tiny: every allocation on the graphics card is also charged to Windows' commit (RAM + page file). Set a fixed page file size, the same initial and maximum size (e.g. 65536 MB: System > About > Advanced system settings > Performance > Advanced > Virtual memory > Custom size), and restart: a page file Windows grows on demand ("System managed", or an initial size below the maximum) may not grow in time while the card's memory is charged (#60: "System managed" and 4096-32768 MB still failed, a fixed 64 GB worked). Since 0.1.19 the engine retries with a smaller cache instead of stopping, and setup warns about a page file under 4 GB (issue #60).                                                                                                                                                                                                                                                      |
+| The first start takes minutes                                                                                                                     | It is reading 34-55 GB into RAM; the second start is faster while the files are in the OS cache.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| The PC freezes for a few minutes at the start                                                                                                     | Normal, most of all the first time (the server window says when it happens): the engine loads the experts into RAM, pins part of it for the GPU and sizes the expert cache. Wait; don't close the window. Still frozen after 10 minutes: restart the PC, close other programs, try again, or pick a smaller size.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `the engine stopped unexpectedly (exit code ...)`                                                                                                 | The engine process ended mid-answer - usually out of RAM (Linux ends the biggest program: `sudo dmesg \| grep -i -E 'killed process\|out of memory'`). The next request starts it again by itself. If it repeats: close other programs or pick a smaller size. The server also warns at start when the model's experts leave less than ~6 GB of RAM for everything else.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Slow output, disk light busy                                                                                                                      | Not enough free RAM: close other programs, or choose Q2_0 / IQ2_XS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `prompt ... exceeds the context`                                                                                                                  | The request is longer than the context you chose: run setup again with a bigger `--context`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `the setup refuses --rope-scaling none for a past-trained context`                                                                                | A context past the trained 262,144 needs the rotary angles rescaled (experimental rope scaling), and the setup will not configure one with the stock angles there. Let it pick (`START-HERE.bat --setup --context 393216` adds yarn and a covering factor), or pass `--rope-scaling linear` or `yarn` yourself.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Slower than the tables                                                                                                                            | The monitor plugged into the GPU and other GPU programs take VRAM from the expert cache; RAM running below its rated speed (enable EXPO/XMP in the BIOS) slows the CPU half.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `this server was started without the vision encoder`                                                                                              | The model was set up for text only: run setup again with `--vision gpu`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Setup puts the model on an old drive after you moved or reinstalled PolyStrata (#1070)                                                            | Setup remembers the data folder you used last in its settings file (`%APPDATA%\PolyStrata\settings.json` on Windows, `~/.config/strata/settings.json` on Linux; the `data_dir` entry) and uses it again. Choose another place with `--data-dir DIR` (model files, packs, MTP layer) or `--models-dir DIR` (the GGUF files only), or delete the `data_dir` line; `--gguf-dir DIR` uses GGUF files you already have without copying. To move a model, copy its folder and run setup with the new `--data-dir`.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| A picture is refused or `cannot read the image`                                                                                                   | The file is not a picture Pillow can open (JPEG, PNG, WebP, GIF, BMP, TIFF, AVIF work).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Pictures are slow (3-30 s)                                                                                                                        | The encoder runs on the CPU: run setup again with `--vision gpu` (needs ~1.4 GB of VRAM).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| A request never finishes: "reading the prompt", GPU "100%" at low power                                                                           | The GPU ran out of VRAM (engines before 0.1.9 could end with ~30 MiB free at large contexts). Run `START-HERE.bat` once to get engine 0.1.9 or newer; the log then says `... MiB of VRAM free with everything loaded` (a few hundred) and names the `--vram-reserve-mib` to add if it is low.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Output much slower than the tables above, only with a large `--context`, and the start says a small `... MiB of VRAM free with everything loaded` | The expert cache does not fit the card at that context. With `--expert-cache auto` the engine shrinks it to fit; with a fixed number it does not check again after the slots are written, and on Windows the extra is put in system memory instead of failing, so only the speed shows it. Use `auto`, a smaller number, or raise `--vram-reserve-mib` (it is deducted before the cache is sized). See "The expert cache size is a budget" under Sharing the GPU.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Generation stops mid-answer, GPU "100%", one CPU core busy                                                                                        | Fixed in engine 0.1.12 (issue #29, a race in the CPU expert pool on big-VRAM cards). Since then a request that stops moving ends with an error instead of hanging (after 2 minutes; 1 minute from 0.1.13): the log says `no progress for ... s ... (issue #29)` with where it stopped, and the next request starts the engine again. If you see that line, please open an issue with it. Engine 0.1.13 adds a stall report under it (what every expert-pool thread and the GPU handshake were doing, memory and page faults) and, on Windows, a `strata-stall-<pid>.dmp` file with every thread's stack: attach both. (`STRATA_WATCHDOG_S` sets the time in seconds; 0 turns it off.) Engine 0.1.14 fixes the stall those reports found (issue #31: with the IQ packs the host could wait forever inside the NVIDIA driver while copying experts in a verify window; the experts are now copied by a GPU kernel, `--pcie-mode dma` restores the old way). |
+| `no progress for 60 s ... reading the prompt` on Linux, and the stall report says `threads waiting on the disk (state D): 16 ...`                 | The engine waits for the drive, not a deadlock: the n-gram table is read at random (`--ple-io direct`), which a rotational disk cannot keep up with (#605). The engine warns at start when the table is on one; `--ple-io ram` (Linux, needs RAM for the table) or the model on an SSD fixes it. Setup adds `--ple-io ram` itself on a rotational disk when the RAM holds the table (0.1.39).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `the engine said nothing for ... s during the request` or `... did not finish the request after it was stopped (STOP)`                            | Issue #481: the engine and the server lost step (the engine waits for its next command, the server for the request's end; GPU at 0 %, nothing in the log). The server ends the engine after 300 s without a line from it during a request (while a prompt is read: each chunk may take three times the previous one's time, the first one up to its tokens at 50 tok/s more), the request ends with an error and the next request starts the engine again. `"engine_silence_s": 600` in `strata-<model>.json` sets the time (0 = wait forever, as before). If you see it, please add the end of the engine log to #481.                                                                                                                                                                                                                                                                                                                                   |
+| `the engine said nothing for ... s and used no CPU or disk in that time (frozen ...)`                                                             | Issue #1317: a quicker version of the check above for an engine that is not slow but stopped (a deadlock inside a CUDA call, a driver stall): after 90 s without a line, if the engine process has also used no CPU time and moved no disk bytes in that time, the server ends it and the next request starts it again. An engine that is silent but still working is never ended by this check, the server prints one note (`... but is still working; it is not ended`) and leaves it to `engine_silence_s`. `STRATA_ENGINE_STALL_S=180` sets the time, `0` turns the check off (it needs `psutil`, which setup installs).                                                                                                                                                                                                                                                                                                                              |
+| `out of memory: cudaFuncSetAttribute` in the log (IQ3_XXS, long prompt)                                                                           | Fixed in engine 0.1.15: CUDA loaded a kernel's code when it was first needed, and mid-prompt there was no VRAM left for it. Run `START-HERE.bat` (Windows) or `./setup.sh` (Linux) once to update.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Anything else                                                                                                                                     | The engine log is `strata-<model>.log` in this folder.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ---
 
@@ -2304,7 +2326,7 @@ then usage/timings and `[DONE]`; failures emit an SSE error and `[DONE]` without
 Off by default, since it keeps prompts and answers in memory: turn it on with `"api_monitor": true` in
 `strata-<model>.json` (or `serve/server.py --api-monitor`); otherwise nothing is recorded and the two endpoints below
 answer 404.
-Open `/api-monitor`, or the web app's Requests tab, to inspect API traffic without opening a chat. It shows the model state, safe
+Open `/api-monitor` to inspect API traffic without opening a chat. It shows the model state, safe
 load/unload controls, active/queued requests, original request bodies, output, separate reasoning and
 non-stream response bodies. Total wall-clock includes FIFO waits and automatic loading; load, queue,
 first-token, prompt/output tokens and engine decode timing are shown separately.
@@ -2312,8 +2334,7 @@ first-token, prompt/output tokens and engine decode timing are shown separately.
 `GET /api/requests` returns compact summaries; `GET /api/requests?id=<id>` returns one retained request.
 Both use the existing API-key check. The monitor retains the newest **100 requests in memory** until restart,
 with **262,144 characters per input/output/reasoning/response field** and visible truncation flags. The actual API
-responses are unaffected. Headers are not recorded, and the monitor key is kept in this tab's session storage
-(in the Requests tab, the key saved in the app's Settings is used).
+responses are unaffected. Headers are not recorded, and the monitor key is kept in this tab's session storage.
 Treat request history as sensitive input/output when exposing PolyStrata on a network: set an API key as above.
 The page uses relative URLs and works through the existing host binding or a reverse proxy.
 
@@ -2348,19 +2369,19 @@ Ported from open pull requests and A/B'd as whole engine runs against the defaul
 bit-exact means the 10-prompt + 4K/20K identity gate with the switch on equals the gate with it off). Decode after a 30K-token prompt
 unless noted; the gain is small on these two cards and larger on the Turing cards the authors measured.
 
-| Switch | What | Answers | RTX 3060 / A4000 |
-|---|---|---|---|
-| `STRATA_ATTN_DAILY=1` (#2075) | decode attention: two cells per step, a merge that skips empty chunks | bit-exact | +3.2% (5/5) / +0.7% |
-| `STRATA_QSA_ROWS=1` (#2059) | block scores of a verify window, queries in registers ([QSAROWS.md](QSAROWS.md)) | bit-exact | -0.3% / +0.3% |
-| `STRATA_EXPDEC=1` (#2058) | gate/up of the window's resident experts with the q8_1 rows in shared memory ([EXPERTDEC.md](EXPERTDEC.md)) | bit-exact | +0.5% / +1 to +5% (short context) |
-| `STRATA_SIDE_MIXER=1/2` (#1889) | the mixer's input-only work on graph branches | bit-exact | +0.5% / -0.6% (short context) |
-| `STRATA_B6_MMVQ_ROWS=1` (#1418) | exact multi-column MMVQ reusing the activation fragment across rows (K-quants, IQ4_XS) | bit-exact | +0.2..1% / +0.5..2% |
-| `STRATA_QSA_SPLIT_ATTN=1` (#1888) | decode attention split across blocks on the int8 mma path (sm_80+, int8 KV) | rounding-level (teacher-forced KL 0.0016 against a floor of 0.0012) | +2.8% / +3.5% |
-| `STRATA_HC_UPMIX=1` (#1370) | the hyper-connection up projection and `gr_mix_r` in one kernel (sm_80+) | bit-exact here (gate identical) | prompt +0.6% / +0.4% |
-| `STRATA_PROMPT_ATTN_IMMA=1` (#1367) | int8-KV prompt attention on INT8 tensor cores | rounding-level (KL at the floor) | prompt read +2.5% |
-| `STRATA_HC_REQ8=1` (#1262) | the hyper-connection projections as int8 + a scale per 32 (more expert-cache slots) | rounding-level (KL 0.0018) | decode -0.2% / +2.2% |
-| `STRATA_QUANT_GATHER=1` (#1368) | turns the once-per-token MoE input quantization back to the per-row gather | n/a | no difference measured |
-| `STRATA_PREFILL_GROUP_GATHER=0` (#1107) | turns the short-prompt grouped gather off | n/a | on is 0.6-1.3% faster |
+| Switch                                  | What                                                                                                        | Answers                                                             | RTX 3060 / A4000                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------- |
+| `STRATA_ATTN_DAILY=1` (#2075)           | decode attention: two cells per step, a merge that skips empty chunks                                       | bit-exact                                                           | +3.2% (5/5) / +0.7%               |
+| `STRATA_QSA_ROWS=1` (#2059)             | block scores of a verify window, queries in registers ([QSAROWS.md](QSAROWS.md))                            | bit-exact                                                           | -0.3% / +0.3%                     |
+| `STRATA_EXPDEC=1` (#2058)               | gate/up of the window's resident experts with the q8_1 rows in shared memory ([EXPERTDEC.md](EXPERTDEC.md)) | bit-exact                                                           | +0.5% / +1 to +5% (short context) |
+| `STRATA_SIDE_MIXER=1/2` (#1889)         | the mixer's input-only work on graph branches                                                               | bit-exact                                                           | +0.5% / -0.6% (short context)     |
+| `STRATA_B6_MMVQ_ROWS=1` (#1418)         | exact multi-column MMVQ reusing the activation fragment across rows (K-quants, IQ4_XS)                      | bit-exact                                                           | +0.2..1% / +0.5..2%               |
+| `STRATA_QSA_SPLIT_ATTN=1` (#1888)       | decode attention split across blocks on the int8 mma path (sm_80+, int8 KV)                                 | rounding-level (teacher-forced KL 0.0016 against a floor of 0.0012) | +2.8% / +3.5%                     |
+| `STRATA_HC_UPMIX=1` (#1370)             | the hyper-connection up projection and `gr_mix_r` in one kernel (sm_80+)                                    | bit-exact here (gate identical)                                     | prompt +0.6% / +0.4%              |
+| `STRATA_PROMPT_ATTN_IMMA=1` (#1367)     | int8-KV prompt attention on INT8 tensor cores                                                               | rounding-level (KL at the floor)                                    | prompt read +2.5%                 |
+| `STRATA_HC_REQ8=1` (#1262)              | the hyper-connection projections as int8 + a scale per 32 (more expert-cache slots)                         | rounding-level (KL 0.0018)                                          | decode -0.2% / +2.2%              |
+| `STRATA_QUANT_GATHER=1` (#1368)         | turns the once-per-token MoE input quantization back to the per-row gather                                  | n/a                                                                 | no difference measured            |
+| `STRATA_PREFILL_GROUP_GATHER=0` (#1107) | turns the short-prompt grouped gather off                                                                   | n/a                                                                 | on is 0.6-1.3% faster             |
 
 `STRATA_DEQUANT_WIDE` (the wide dequantization of Q4_K / Q5_K / Q6_K / IQ4_XS for the prompt's dense weights) is now on by default on
 sm_86 as well as sm_61: bit-exact, and the time to the first token of a 150 / 300 / 450-token prompt fell 11-15% on the RTX 3060 and 6-10% on the RTX A4000 (5 of 5 pairs each).
@@ -2414,45 +2435,3 @@ buffers during prefill. Unset or `0` keeps the stock copies. The setting is capt
 restart to change it. It can also be set in the server model's `env` map. Builds without SSE2 keep stock copies.
 This applies to the shared strata-poly staging path; the original strata engine and background expert swaps
 are unchanged. No extra host or GPU buffer is allocated, and the model file mapping is unchanged.
-
-## strata-poly: size-class MMQ launches for staged experts
-
-While a prompt is read, the experts that are not in VRAM are copied through the staging buffer and multiplied by
-llama.cpp's quantized matrix kernels (MMQ), the experts of a round in one launch. That launch takes its tile
-width, the number of rows of a tile, from its largest expert (`mul_mat_q_switch_J`), and a tile computes all of
-its columns whatever rows are in them. A prompt batch spreads its rows unevenly: on the RX 5700 XT run below
-the median staged expert had 15 rows and the largest 463, so every launch used the widest tile (64) and only 43%
-of the columns it computed held a row.
-
-`STRATA_POLY_STAGED_TILES=8,16,32` puts the experts of a round in size classes (up to 8 rows, up to 16, up to
-32, more) and makes one launch for each class that has rows, so that each uses the tile its experts need. The
-numbers are ascending row counts, at most 7 of them. Unset, empty or invalid (a message is printed) keeps the
-single launch. The setting is read when the engine starts, so restart to change it, and it can be set in the
-server model's `env` map. A round's rows lie class after class, and each class has its own bounds in which the
-other classes' experts have no rows, as the cached experts' classes already do. A row's products are then
-the single launch's to the bit on a card whose MMQ does not use stream-k (AMD RDNA and GCN, NVIDIA Pascal). On
-one that does (NVIDIA from Volta, AMD CDNA) stream-k shares a tile's sum between blocks by the launch's tile
-count, so the class launches add the same parts in another order and agree within rounding: on an RTX PRO 6000
-the rows differed in the last bit or two, and a 256-token Qwen3.6 answer to a 32K prompt (experts frozen)
-left the single launch's at token 180. `poly_mmq_tiles_test` checks the first to the bit and the second within rounding. The
-tables grow by
-`2 x 8 x (2 x experts + 2)` integers (33 KB for 256 experts), allocated whether or not it is set. Experts already in VRAM keep
-their own classes.
-
-Measured on an RX 5700 XT 8 GB (gfx1010), Windows, Tiel Coder 35B-A3B UD-Q4_K_XL, `--kv q8_0`,
-`--vram-reserve-mib 384`, a cold prompt of 18,932 tokens (the repository's docs text), one engine start for
-each run, tokens/s of the prompt read:
-
-| `STRATA_POLY_STAGED_TILES` | run 1 | run 2 |
-|---|---|---|
-| unset | 246.9 | 248.5 |
-| `8,16,32` | 272.8 | 270.9 |
-| `4,8,16,32` | 274.4 | |
-
-That is +10%. On the same card with the engine's other gfx1010 changes (not in this tree: the SDWA int8 dot
-product, the FP32 prompt attention) the prompt read of 77,136 tokens went from 297 to 339 tokens/s (+14%) and
-of 18,932 tokens from 390 to 471 (+21%): the staged experts' launches are a larger share of the prompt there.
-More classes than `8,16,32` gained nothing measurable. The gain depends on how unevenly the rows fall, so on the
-number of tokens in a batch, the number of experts, how many are cached in VRAM and the card's tile table; a
-card with a different MMQ tile table (`mmq-config-*.cuh`) may gain more, less or nothing. Only gfx1010 was
-measured.

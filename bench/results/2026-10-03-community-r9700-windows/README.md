@@ -5,12 +5,12 @@ Measured on 2026-10-03 by [HarukiOtaku](https://github.com/HarukiOtaku). Strata 
 262,144 tokens. Greedy, 256-token cap, reasoning off, three runs per length; prompt and
 decode figures are the engine's own log values.
 
-| Prompt tokens | Reused | Generated | Runs | Prompt tok/s (median, range) | Decode tok/s (median, range) | TTFT s (median, range) | Total s |
-| ---: | ---: | --- | ---: | --- | --- | --- | ---: |
-| 4,198 (4,195–4,199) | 0 | 256 (236–256) | 3 | **855.8** (820.7 – 863.5) | **99.8** (95.3 – 101.3) | 4.95 (4.89 – 5.16) | 7.4 |
-| 33,467 | 0 | 256 | 3 | **1,182.1** (1,181.1 – 1,191.2) | **97.8** (95.3 – 101.2) | 28.39 (28.18 – 28.43) | 30.9 |
-| 131,388 | 0 | 256 (249–256) | 3 | **1,231.7** (1,225.0 – 1,233.3) | **89.9** (86.2 – 91.0) | 106.90 (106.77 – 107.49) | 109.7 |
-| 247,990 | 0 | 256 (250–256) | 3 | **1,130.1** (1,127.2 – 1,132.0) | **87.5** (75.1 – 87.5) | 219.84 (219.49 – 220.42) | 222.7 |
+|       Prompt tokens | Reused | Generated     | Runs | Prompt tok/s (median, range)    | Decode tok/s (median, range) | TTFT s (median, range)   | Total s |
+| ------------------: | -----: | ------------- | ---: | ------------------------------- | ---------------------------- | ------------------------ | ------: |
+| 4,198 (4,195–4,199) |      0 | 256 (236–256) |    3 | **855.8** (820.7 – 863.5)       | **99.8** (95.3 – 101.3)      | 4.95 (4.89 – 5.16)       |     7.4 |
+|              33,467 |      0 | 256           |    3 | **1,182.1** (1,181.1 – 1,191.2) | **97.8** (95.3 – 101.2)      | 28.39 (28.18 – 28.43)    |    30.9 |
+|             131,388 |      0 | 256 (249–256) |    3 | **1,231.7** (1,225.0 – 1,233.3) | **89.9** (86.2 – 91.0)       | 106.90 (106.77 – 107.49) |   109.7 |
+|             247,990 |      0 | 256 (250–256) |    3 | **1,130.1** (1,127.2 – 1,132.0) | **87.5** (75.1 – 87.5)       | 219.84 (219.49 – 220.42) |   222.7 |
 
 **Read the medians with a band.** The three reps inside one engine session agree to <1 % at
 32K/128K/248K and ~5 % at 4K, but the same configuration measured again in a fresh session
@@ -184,15 +184,15 @@ recall or throughput result.
 
 Needle recall:
 
-| Prompt tokens | Depth | Result | Prompt tok/s | Decode tok/s |
-| ---: | ---: | --- | ---: | ---: |
-| 33,512 | 10 / 50 / 90 % | **FOUND / FOUND / FOUND** | 1,178.6 / 1,193.8 / 1,186.8 | 118.1 / 86.1 / 118.9 |
-| 131,433 | 10 / 50 / 90 % | **FOUND / FOUND / FOUND** | 1,230.7 / 1,233.8 / 1,229.7 | 73.7 / 83.5 / 106.2 |
+| Prompt tokens |          Depth | Result                    |                Prompt tok/s |         Decode tok/s |
+| ------------: | -------------: | ------------------------- | --------------------------: | -------------------: |
+|        33,512 | 10 / 50 / 90 % | **FOUND / FOUND / FOUND** | 1,178.6 / 1,193.8 / 1,186.8 | 118.1 / 86.1 / 118.9 |
+|       131,433 | 10 / 50 / 90 % | **FOUND / FOUND / FOUND** | 1,230.7 / 1,233.8 / 1,229.7 |  73.7 / 83.5 / 106.2 |
 
 - **Curve shape (one session).** All four lengths ran inside a single engine session; the
   4K→32K and 32K→128K segments each imply ≈1.5 s per-request overhead with ≈1,250 tok/s
   marginal, and 128K→248K is flatter (≈1,030 tok/s). The 32K→128K step is only +4.2 %,
-  *smaller* than the 11.5 % session-to-session band, and 248K has no replicate session — so
+  _smaller_ than the 11.5 % session-to-session band, and 248K has no replicate session — so
   this is one session's shape, and a smooth quadratic fits the four medians about as well.
   The ≈1.5 s figure does not describe the calibration requests: the 346.4 tok/s calibration
   follows a 129,816-token needle request in the same session (the one following the
@@ -270,7 +270,7 @@ Needle recall:
   is fully resolved.
 - **Engine version matters:** 0.1.38 reads the file tier unbuffered and
   [#577](https://github.com/Niko1221/Strata/issues/577) measures prompts 15–40 % slower in
-  that regime (`STRATA_UNBUFFERED_LOAD=0` restores), so these prefill figures may *understate*
+  that regime (`STRATA_UNBUFFERED_LOAD=0` restores), so these prefill figures may _understate_
   a buffered configuration; no such leg was run.
 - **No recall check at 248K:** the 240K series ran no needles, so recall is evidenced only at
   33,512 and 131,433 tokens.
@@ -288,7 +288,7 @@ Needle recall:
 - **Session replication:** 4K ran in 3 engine sessions and 32K in 5; **128K and 248K each ran
   in one** (the only other 128K requests are the excluded void attempt).
 - **Variance:** within a session <1 % at 32K/128K/248K and ~5 % at 4K; between sessions of the
-  *same* configuration, up to 11.5 % at 32K (1,182.1 vs 1,060.6) and 14.2 % at 4K (855.8 vs
+  _same_ configuration, up to 11.5 % at 32K (1,182.1 vs 1,060.6) and 14.2 % at 4K (855.8 vs
   749.3) — 13.4 % and 18.4 % if individual reps are compared (the `fused4k` leg is a flag arm,
   not a baseline replicate, and is excluded from these bands).
 - **Packaging:** the folder mixes two engine generations (0.1.38 measurements plus 0.1.36

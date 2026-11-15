@@ -69,10 +69,7 @@
       },
       "engine_silence_s": 180,
       "cors_origins": [],
-      "allowed_hosts": [
-        "127.0.0.1",
-        "localhost"
-      ],
+      "allowed_hosts": ["127.0.0.1", "localhost"],
       "log": "/run/strata-arc/v01402-api-512-1/content/engine.log"
     },
     "content_persisted": false
@@ -147,10 +144,7 @@
       },
       "engine_silence_s": 180,
       "cors_origins": [],
-      "allowed_hosts": [
-        "127.0.0.1",
-        "localhost"
-      ],
+      "allowed_hosts": ["127.0.0.1", "localhost"],
       "log": "/run/strata-arc/v01402-api-4096-1/content/engine.log"
     },
     "content_persisted": false

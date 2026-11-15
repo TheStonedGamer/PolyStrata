@@ -23,6 +23,7 @@ The config's "images" section (written by setup --images, tools/image/install.py
    "lib_dirs": [...], "uma": false, "need_mib": null, "out_dir": null, "keep_files": 64,
    "native": false}   (native: PolyStrata's own DiT runner, tools/image/sdcpp_native; CUDA / HIP builds)
 """
+
 from __future__ import annotations
 
 import base64
@@ -43,10 +44,12 @@ TURBO_SIGMAS = "1.0,0.978453,0.95418,0.926626,0.89508,0.845148,0.704534,0.414568
 TURBO_STEPS = 8
 MODEL_NAME = "qwen-image-2.1-turbo"
 POLICIES = ("auto", "keep", "shrink", "unload")
-SIZE_STEP = 32                     # sd.cpp's Qwen-Image-2.1 docs: dimensions divisible by 32
+SIZE_STEP = 32  # sd.cpp's Qwen-Image-2.1 docs: dimensions divisible by 32
 MIN_SIDE = 256
 FILE_NAME = re.compile(r"^[0-9a-f]{32}\.png$")
-STEP_LINE = re.compile(r"\|\s*(\d+)/(\d+)\s*-")      # sd.cpp's progress bar: "|====    | 3/8 - 14.1s/it"
+STEP_LINE = re.compile(
+    r"\|\s*(\d+)/(\d+)\s*-"
+)  # sd.cpp's progress bar: "|====    | 3/8 - 14.1s/it"
 
 
 class ImageRequestError(ValueError):
@@ -63,14 +66,16 @@ def parse_size(value, max_side: int) -> tuple[int, int]:
     if value is None or value == "auto":
         return 1024, 1024
     if not isinstance(value, str):
-        raise ImageRequestError("size: a string WIDTHxHEIGHT, e.g. \"1024x1024\"")
+        raise ImageRequestError('size: a string WIDTHxHEIGHT, e.g. "1024x1024"')
     m = re.fullmatch(r"\s*(\d{2,5})\s*[xX×]\s*(\d{2,5})\s*", value)
     if not m:
-        raise ImageRequestError(f"size: WIDTHxHEIGHT, e.g. \"1024x1024\", not {value!r}")
+        raise ImageRequestError(f'size: WIDTHxHEIGHT, e.g. "1024x1024", not {value!r}')
     w, h = int(m.group(1)), int(m.group(2))
     for side in (w, h):
         if side < MIN_SIDE or side > max_side or side % SIZE_STEP:
-            raise ImageRequestError(f"size {w}x{h}: each side a multiple of {SIZE_STEP} from {MIN_SIDE} to {max_side}")
+            raise ImageRequestError(
+                f"size {w}x{h}: each side a multiple of {SIZE_STEP} from {MIN_SIDE} to {max_side}"
+            )
     return w, h
 
 
@@ -105,17 +110,41 @@ def parse_request(req: dict, cfg: dict) -> dict:
     seed = _int_field(req, "seed", 0, 2**62, None)
     if seed is None:
         seed = random.SystemRandom().randrange(0, 2**31)
-    return {"prompt": prompt, "width": w, "height": h, "n": n, "steps": steps, "seed": seed, "response_format": fmt}
+    return {
+        "prompt": prompt,
+        "width": w,
+        "height": h,
+        "n": n,
+        "steps": steps,
+        "seed": seed,
+        "response_format": fmt,
+    }
 
 
 def sd_cli_args(cfg: dict, job: dict, out_pattern: str) -> list[str]:
     """The sd-cli command for one job: the model card's stable-diffusion.cpp command (8 steps, CFG 1, euler, Turbo's
     sigmas, --diffusion-fa from the config's args), the size, seed and batch count, and the config's other args."""
-    cmd = [str(cfg["exe"]),
-           "--diffusion-model", str(cfg["diffusion_model"]), "--vae", str(cfg["vae"]), "--llm", str(cfg["llm"]),
-           "-p", job["prompt"],
-           "--steps", str(job["steps"]), "--cfg-scale", "1.0", "--sampling-method", "euler",
-           "-W", str(job["width"]), "-H", str(job["height"])]
+    cmd = [
+        str(cfg["exe"]),
+        "--diffusion-model",
+        str(cfg["diffusion_model"]),
+        "--vae",
+        str(cfg["vae"]),
+        "--llm",
+        str(cfg["llm"]),
+        "-p",
+        job["prompt"],
+        "--steps",
+        str(job["steps"]),
+        "--cfg-scale",
+        "1.0",
+        "--sampling-method",
+        "euler",
+        "-W",
+        str(job["width"]),
+        "-H",
+        str(job["height"]),
+    ]
     if job["steps"] == TURBO_STEPS:
         cmd += ["--sigmas", str(cfg.get("sigmas") or TURBO_SIGMAS)]
     cmd += ["-s", str(job["seed"])]
@@ -123,7 +152,9 @@ def sd_cli_args(cfg: dict, job: dict, out_pattern: str) -> list[str]:
         cmd += ["-b", str(job["n"])]
     cmd += ["-o", out_pattern]
     cmd += [str(a) for a in (cfg.get("args") or [])]
-    if cfg.get("native") is True:                   # PolyStrata's DiT runner inside sd-cli (CUDA / HIP builds)
+    if (
+        cfg.get("native") is True
+    ):  # PolyStrata's DiT runner inside sd-cli (CUDA / HIP builds)
         cmd += ["--model-args", "qwen_image_2_1_native=1"]
     return cmd
 
@@ -138,8 +169,11 @@ def image_env(cfg: dict, base: dict | None = None) -> dict:
         env[var] = os.pathsep.join(dirs + ([env[var]] if env.get(var) else []))
     gpu = cfg.get("gpu")
     if gpu is not None:
-        var = {"cuda": "CUDA_VISIBLE_DEVICES", "hip": "HIP_VISIBLE_DEVICES",
-               "vulkan": "GGML_VK_VISIBLE_DEVICES"}.get(cfg.get("backend"))
+        var = {
+            "cuda": "CUDA_VISIBLE_DEVICES",
+            "hip": "HIP_VISIBLE_DEVICES",
+            "vulkan": "GGML_VK_VISIBLE_DEVICES",
+        }.get(cfg.get("backend"))
         if var:
             env[var] = str(gpu)
             if var == "CUDA_VISIBLE_DEVICES":
@@ -172,13 +206,17 @@ class ImageGen:
         self.cfg = dict(cfg)
         policy = self.cfg.get("gpu_policy") or "auto"
         if policy not in POLICIES:
-            raise ValueError(f'images "gpu_policy" must be one of {", ".join(POLICIES)}, not {policy!r}')
+            raise ValueError(
+                f'images "gpu_policy" must be one of {", ".join(POLICIES)}, not {policy!r}'
+            )
         reload = self.cfg.get("reload") or "lazy"
         if reload not in ("lazy", "eager"):
             raise ValueError(f'images "reload" must be lazy or eager, not {reload!r}')
         for k in ("exe", "diffusion_model", "vae", "llm"):
             if not isinstance(self.cfg.get(k), str) or not self.cfg[k]:
-                raise ValueError(f'the config\'s "images" section needs "{k}" (run setup with --images again)')
+                raise ValueError(
+                    f'the config\'s "images" section needs "{k}" (run setup with --images again)'
+                )
         self.policy, self.reload = policy, reload
         self.model = self.cfg.get("model_name") or MODEL_NAME
         self.log = log
@@ -186,13 +224,19 @@ class ImageGen:
         self.dir = Path(out) if out else Path(tempfile.mkdtemp(prefix="strata-images-"))
         self.dir.mkdir(parents=True, exist_ok=True)
         self.keep_files = int(self.cfg.get("keep_files") or 64)
-        self.lock = threading.Lock()              # one sd-cli at a time even when the service's turn is not taken
+        self.lock = (
+            threading.Lock()
+        )  # one sd-cli at a time even when the service's turn is not taken
         self.totals = {"images": 0, "jobs": 0, "seconds": 0.0, "failed": 0}
-        self.last = None                           # the last job's figures (/v1/status)
-        self.progress = None                       # (step, steps) of the running job
+        self.last = None  # the last job's figures (/v1/status)
+        self.progress = None  # (step, steps) of the running job
 
     def missing(self) -> list[str]:
-        return [self.cfg[k] for k in ("exe", "diffusion_model", "vae", "llm") if not Path(self.cfg[k]).exists()]
+        return [
+            self.cfg[k]
+            for k in ("exe", "diffusion_model", "vae", "llm")
+            if not Path(self.cfg[k]).exists()
+        ]
 
     def _say(self, text: str) -> None:
         print(f"[strata] {text}", flush=True)
@@ -205,8 +249,11 @@ class ImageGen:
 
     def _prune(self) -> None:
         """Keep the newest keep_files PNGs of response_format url (the oldest go)."""
-        files = sorted((p for p in self.dir.glob("*.png") if FILE_NAME.match(p.name)), key=lambda p: p.stat().st_mtime)
-        for p in files[:max(0, len(files) - self.keep_files)]:
+        files = sorted(
+            (p for p in self.dir.glob("*.png") if FILE_NAME.match(p.name)),
+            key=lambda p: p.stat().st_mtime,
+        )
+        for p in files[: max(0, len(files) - self.keep_files)]:
             with contextlib.suppress(OSError):
                 p.unlink()
 
@@ -217,7 +264,9 @@ class ImageGen:
         p = self.dir / name
         return p if p.is_file() else None
 
-    def run(self, job: dict, cancel: threading.Event | None = None) -> tuple[list[bytes], dict]:
+    def run(
+        self, job: dict, cancel: threading.Event | None = None
+    ) -> tuple[list[bytes], dict]:
         """Run sd-cli for `job` (parse_request's dict) -> (the PNG files' bytes in order, figures).  The caller holds
         the GPU turn.  ImageJobFailed when sd-cli fails, times out or is cancelled."""
         work = Path(tempfile.mkdtemp(prefix="job-", dir=self.dir))
@@ -230,14 +279,23 @@ class ImageGen:
         with self.lock:
             with open(logf, "w", encoding="utf-8", errors="replace") as lf:
                 try:
-                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                            stdin=subprocess.DEVNULL, env=image_env(self.cfg),
-                                            cwd=str(work), text=True, errors="replace", bufsize=1)
+                    proc = subprocess.Popen(
+                        cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        stdin=subprocess.DEVNULL,
+                        env=image_env(self.cfg),
+                        cwd=str(work),
+                        text=True,
+                        errors="replace",
+                        bufsize=1,
+                    )
                 except OSError as e:
                     raise ImageJobFailed(f"sd-cli did not start ({cmd[0]}): {e}") from e
                 try:
                     from serve.winjob import contain
-                    contain(proc)                 # ends with the server (Windows)
+
+                    contain(proc)  # ends with the server (Windows)
                 except Exception:
                     pass
                 why = None
@@ -248,6 +306,7 @@ class ImageGen:
                         m = STEP_LINE.search(line)
                         if m:
                             self.progress = (int(m.group(1)), int(m.group(2)))
+
                 reader = threading.Thread(target=pump, daemon=True)
                 reader.start()
                 while proc.poll() is None:
@@ -270,8 +329,11 @@ class ImageGen:
             if why or proc.returncode != 0 or not all(p.is_file() for p in outs):
                 self.totals["failed"] += 1
                 tail = "\n".join(log.strip().splitlines()[-12:])
-                what = why or (f"sd-cli exited with code {proc.returncode}" if proc.returncode
-                               else "sd-cli wrote no image")
+                what = why or (
+                    f"sd-cli exited with code {proc.returncode}"
+                    if proc.returncode
+                    else "sd-cli wrote no image"
+                )
                 self._say(f"image job failed: {what}\n{tail}")
                 raise ImageJobFailed(f"{what}; the end of its log:\n{tail}")
             images = [p.read_bytes() for p in outs]
@@ -281,12 +343,23 @@ class ImageGen:
                     p.unlink()
             with contextlib.suppress(OSError):
                 work.rmdir()
-        figures = {"seconds": round(secs, 2), "steps": job["steps"], "n": job["n"],
-                   "size": f"{job['width']}x{job['height']}", "seed": job["seed"],
-                   "backend": self.cfg.get("backend"), "quant": self.cfg.get("quant")}
-        for key, pat in (("text_encode_ms", r"get_learned_condition completed, taking ([0-9.]+) ?ms"),
-                         ("sampling_s", r"sampling completed, taking ([0-9.]+) ?s"),
-                         ("vae_decode_s", r"decode_first_stage completed, taking ([0-9.]+) ?s")):
+        figures = {
+            "seconds": round(secs, 2),
+            "steps": job["steps"],
+            "n": job["n"],
+            "size": f"{job['width']}x{job['height']}",
+            "seed": job["seed"],
+            "backend": self.cfg.get("backend"),
+            "quant": self.cfg.get("quant"),
+        }
+        for key, pat in (
+            (
+                "text_encode_ms",
+                r"get_learned_condition completed, taking ([0-9.]+) ?ms",
+            ),
+            ("sampling_s", r"sampling completed, taking ([0-9.]+) ?s"),
+            ("vae_decode_s", r"decode_first_stage completed, taking ([0-9.]+) ?s"),
+        ):
             m = re.findall(pat, log)
             if m:
                 figures[key] = float(m[-1])
@@ -303,7 +376,9 @@ class ImageGen:
         self._prune()
         return name
 
-    def response(self, images: list[bytes], job: dict, figures: dict, base_url: str) -> dict:
+    def response(
+        self, images: list[bytes], job: dict, figures: dict, base_url: str
+    ) -> dict:
         data = []
         for i, png in enumerate(images):
             item = {"revised_prompt": job["prompt"], "seed": job["seed"] + i}
@@ -312,12 +387,24 @@ class ImageGen:
             else:
                 item["b64_json"] = base64.b64encode(png).decode("ascii")
             data.append(item)
-        return {"created": int(time.time()), "data": data, "model": self.model,
-                "output_format": "png", "size": f"{job['width']}x{job['height']}", "strata": figures}
+        return {
+            "created": int(time.time()),
+            "data": data,
+            "model": self.model,
+            "output_format": "png",
+            "size": f"{job['width']}x{job['height']}",
+            "strata": figures,
+        }
 
     def status(self) -> dict:
-        out = {"enabled": True, "model": self.model, "backend": self.cfg.get("backend"),
-               "quant": self.cfg.get("quant"), "gpu_policy": self.policy, **self.totals}
+        out = {
+            "enabled": True,
+            "model": self.model,
+            "backend": self.cfg.get("backend"),
+            "quant": self.cfg.get("quant"),
+            "gpu_policy": self.policy,
+            **self.totals,
+        }
         if self.progress:
             out["step"], out["steps"] = self.progress
         if self.last:
@@ -336,7 +423,7 @@ def resolve_policy(svc, gen: ImageGen, need: int) -> str:
     if gen.policy != "auto":
         return gen.policy
     if gen.cfg.get("uma"):
-        return "keep"                         # an APU: the image job and the engine share the RAM either way
+        return "keep"  # an APU: the image job and the engine share the RAM either way
     free = svc.free_vram_mib()
     if free is None or free >= need:
         return "keep"
@@ -359,6 +446,7 @@ def engine_elastic(eng) -> bool:
 def _client_gone(svc) -> Exception:
     """The server module's ClientGone (it may run as __main__, so not imported by name)."""
     import sys
+
     return getattr(sys.modules.get(type(svc).__module__), "ClientGone", RuntimeError)()
 
 
@@ -374,13 +462,17 @@ def gpu_turn(svc, gen: ImageGen, job: dict, cancel: threading.Event | None = Non
             with svc.status_lock:
                 svc.status["queued"] -= 1
             queued = False
-            ctl = getattr(svc.engine, "ctl", None) if getattr(svc.engine, "batch", 0) else None
+            ctl = (
+                getattr(svc.engine, "ctl", None)
+                if getattr(svc.engine, "batch", 0)
+                else None
+            )
             if ctl is not None:
                 while not ctl.acquire(timeout=0.25):
                     if cancel is not None and cancel.is_set():
                         raise _client_gone(svc)
             try:
-                if ctl is not None:                   # running parallel requests finish first
+                if ctl is not None:  # running parallel requests finish first
                     while getattr(svc, "live_reqs", None):
                         if cancel is not None and cancel.is_set():
                             raise _client_gone(svc)
@@ -388,8 +480,15 @@ def gpu_turn(svc, gen: ImageGen, job: dict, cancel: threading.Event | None = Non
                 need = need_mib(gen.cfg, job["width"], job["height"])
                 policy = resolve_policy(svc, gen, need)
                 with svc.status_lock:
-                    svc.status.update(busy=True, phase="generating an image", started=time.time(),
-                                      first_token=None, prompt_tokens=None, generated=None, max_tokens=None)
+                    svc.status.update(
+                        busy=True,
+                        phase="generating an image",
+                        started=time.time(),
+                        first_token=None,
+                        prompt_tokens=None,
+                        generated=None,
+                        max_tokens=None,
+                    )
                 restore = _make_room(svc, gen, policy, need)
                 try:
                     yield policy
@@ -413,10 +512,14 @@ def _make_room(svc, gen: ImageGen, policy: str, need: int):
     if policy == "shrink":
         try:
             out = eng.vram(need)
-            gen._say(f"image job: the engine's expert cache gave VRAM back ({out.get('vram_free_mib')} MiB free)")
+            gen._say(
+                f"image job: the engine's expert cache gave VRAM back ({out.get('vram_free_mib')} MiB free)"
+            )
             return "shrunk"
-        except Exception as e:                       # noqa: BLE001 - the job still runs, with what is free
-            gen._say(f"image job: the engine could not give VRAM back ({e}); the job runs with what is free")
+        except Exception as e:  # noqa: BLE001 - the job still runs, with what is free
+            gen._say(
+                f"image job: the engine could not give VRAM back ({e}); the job runs with what is free"
+            )
             return None
     if policy == "unload":
         saved = None
@@ -425,9 +528,13 @@ def _make_room(svc, gen: ImageGen, policy: str, need: int):
             try:
                 r = eng.session_file("save", path)
                 saved = path
-                gen._say(f"image job: the conversation ({r.get('tokens')} tokens) saved; unloading the model")
-            except Exception as e:                   # noqa: BLE001 - unloading still frees the GPU
-                gen._say(f"image job: the conversation could not be saved ({e}); unloading the model")
+                gen._say(
+                    f"image job: the conversation ({r.get('tokens')} tokens) saved; unloading the model"
+                )
+            except Exception as e:  # noqa: BLE001 - unloading still frees the GPU
+                gen._say(
+                    f"image job: the conversation could not be saved ({e}); unloading the model"
+                )
                 with contextlib.suppress(OSError):
                     os.unlink(path)
         eng.unload()
@@ -441,17 +548,23 @@ def _give_back(svc, gen: ImageGen, policy: str, restore) -> None:
     eng = svc.engine
     if restore == "shrunk":
         try:
-            eng.vram(svc.vram_reserve)               # the reserve asked for last (None: the start's)
-        except Exception as e:                       # noqa: BLE001
-            gen._say(f"image job: the expert cache did not grow back ({e}); POST /v1/vram can retry")
+            eng.vram(svc.vram_reserve)  # the reserve asked for last (None: the start's)
+        except Exception as e:  # noqa: BLE001
+            gen._say(
+                f"image job: the expert cache did not grow back ({e}); POST /v1/vram can retry"
+            )
     elif policy == "unload" and restore:
         if restore != "unloaded":
-            svc.restore_after_load = restore         # Service.ensure_loaded restores it after the next start
+            svc.restore_after_load = (
+                restore  # Service.ensure_loaded restores it after the next start
+            )
         if gen.reload == "eager":
             try:
-                svc.ensure_loaded()                  # the caller still holds the FIFO
-            except Exception as e:                   # noqa: BLE001 - the next request tries again
-                gen._say(f"image job: the model did not load again yet ({e}); the next request loads it")
+                svc.ensure_loaded()  # the caller still holds the FIFO
+            except Exception as e:  # noqa: BLE001 - the next request tries again
+                gen._say(
+                    f"image job: the model did not load again yet ({e}); the next request loads it"
+                )
 
 
 def restore_session(svc) -> None:
@@ -462,10 +575,16 @@ def restore_session(svc) -> None:
     svc.restore_after_load = None
     try:
         r = svc.engine.session_file("restore", path)
-        print(f"[strata] the conversation from before the image job is back ({r.get('tokens')} tokens)", flush=True)
-    except Exception as e:                           # noqa: BLE001 - the engine runs, without the old cache
-        print(f"[strata] the conversation from before the image job was not restored ({e}); the next request "
-              "reads its prompt again", flush=True)
+        print(
+            f"[strata] the conversation from before the image job is back ({r.get('tokens')} tokens)",
+            flush=True,
+        )
+    except Exception as e:  # noqa: BLE001 - the engine runs, without the old cache
+        print(
+            f"[strata] the conversation from before the image job was not restored ({e}); the next request "
+            "reads its prompt again",
+            flush=True,
+        )
     finally:
         with contextlib.suppress(OSError):
             os.unlink(path)

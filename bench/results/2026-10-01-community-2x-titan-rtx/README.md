@@ -14,17 +14,17 @@ and the recall check attached.
 
 ## Hardware and software
 
-| | |
-| --- | --- |
-| GPU | 2x NVIDIA TITAN RTX, 24 GB each (Turing, sm_75), driver 615.71.09 |
-| GPU-GPU | `NV2` — 2 bonded NVLinks (`nvidia-smi topo -m`). **Not used**, see below |
-| PCIe | x16, **gen 3** under load on both cards (gen 1 at idle), 220 W power limit each |
-| CPU | Intel Xeon E5-2696 v4 @ 2.20 GHz, 22 cores / 44 threads, 1 socket, **no AVX-512** |
-| RAM | 125 GiB |
-| Storage | Samsung MZVLW1T0HMLH NVMe 1 TB (model), SATA SSD also present |
-| OS | AlmaLinux 9.8, kernel 5.14.0-687.51.1.el9_8.x86_64 |
-| CUDA | 12.9 (nvcc), source build |
-| Strata | commit `9259cad`, engine 0.1.31, built from source for `CMAKE_CUDA_ARCHITECTURES=75` |
+|         |                                                                                      |
+| ------- | ------------------------------------------------------------------------------------ |
+| GPU     | 2x NVIDIA TITAN RTX, 24 GB each (Turing, sm_75), driver 615.71.09                    |
+| GPU-GPU | `NV2` — 2 bonded NVLinks (`nvidia-smi topo -m`). **Not used**, see below             |
+| PCIe    | x16, **gen 3** under load on both cards (gen 1 at idle), 220 W power limit each      |
+| CPU     | Intel Xeon E5-2696 v4 @ 2.20 GHz, 22 cores / 44 threads, 1 socket, **no AVX-512**    |
+| RAM     | 125 GiB                                                                              |
+| Storage | Samsung MZVLW1T0HMLH NVMe 1 TB (model), SATA SSD also present                        |
+| OS      | AlmaLinux 9.8, kernel 5.14.0-687.51.1.el9_8.x86_64                                   |
+| CUDA    | 12.9 (nvcc), source build                                                            |
+| Strata  | commit `9259cad`, engine 0.1.31, built from source for `CMAKE_CUDA_ARCHITECTURES=75` |
 
 Build used no non-default options beyond `-DSTRATA_ENABLE_CUDA=ON
 -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=75`. No prebuilt engine:
@@ -75,11 +75,11 @@ Prompt throughput rises with prompt length — the opposite of a degradation
 curve, presumably from amortising expert-cache warm-up and larger prefill
 chunks.
 
-| Prompt tokens | Prompt t/s (3 runs) | Median | Decode t/s (3 runs) | Median | TTFT (3 runs) |
-| --- | --- | --- | --- | --- | --- |
-| 4,096 | 840.9 / 865.4 / 864.7 | 864.7 | 67.3 / 79.5 / 68.1 | 68.1 | 3.64 / 3.54 / 3.54 s |
-| 32,768 | 1619.9 / 1611.8 / 1603.2 | 1611.8 | 59.5 / 62.6 / 57.9 | 59.5 | 15.32 / 15.39 / 15.48 s |
-| 128,000 | 1786.2 / 1782.9 / 1784.6 | 1784.6 | 61.6 / 59.1 / 62.6 | 61.6 | 54.28 / 54.40 / 54.36 s |
+| Prompt tokens | Prompt t/s (3 runs)      | Median | Decode t/s (3 runs) | Median | TTFT (3 runs)           |
+| ------------- | ------------------------ | ------ | ------------------- | ------ | ----------------------- |
+| 4,096         | 840.9 / 865.4 / 864.7    | 864.7  | 67.3 / 79.5 / 68.1  | 68.1   | 3.64 / 3.54 / 3.54 s    |
+| 32,768        | 1619.9 / 1611.8 / 1603.2 | 1611.8 | 59.5 / 62.6 / 57.9  | 59.5   | 15.32 / 15.39 / 15.48 s |
+| 128,000       | 1786.2 / 1782.9 / 1784.6 | 1784.6 | 61.6 / 59.1 / 62.6  | 61.6   | 54.28 / 54.40 / 54.36 s |
 
 Longer replies decode at the same rate as short ones: a separate 2,000-token
 run at a 95-token prompt measured 59.7-65.4 t/s with an expert cache hit rate

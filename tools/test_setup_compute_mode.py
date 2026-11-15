@@ -1,7 +1,8 @@
 """#1445: setup warns when nvidia-smi reports a compute mode other than Default (never refuses).
 
-    python -m unittest tools.test_setup_compute_mode
+python -m unittest tools.test_setup_compute_mode
 """
+
 from __future__ import annotations
 
 import sys

@@ -16,6 +16,7 @@ a web page can be megabytes, far more than a context holds) with a note saying s
 error, a crash, a timeout - becomes a result that starts with "error:", so the model can react instead of the chat
 breaking.
 """
+
 from __future__ import annotations
 
 import collections
@@ -33,8 +34,13 @@ import urllib.request
 
 from serve.winjob import contain
 
-PROTOCOL = "2025-06-18"               # the MCP revision PolyStrata asks for; the server's answer is used as given
-DEFAULTS = {"timeout_s": 60.0, "max_result_chars": 20000, "max_rounds": 8, "start_timeout_s": 120.0}
+PROTOCOL = "2025-06-18"  # the MCP revision PolyStrata asks for; the server's answer is used as given
+DEFAULTS = {
+    "timeout_s": 60.0,
+    "max_result_chars": 20000,
+    "max_rounds": 8,
+    "start_timeout_s": 120.0,
+}
 
 
 class McpError(RuntimeError):
@@ -70,7 +76,11 @@ def _wait(slot: _Slot, timeout: float, cancel: threading.Event | None, what: str
         raise slot.error
     msg = slot.msg
     if "error" in msg:
-        err = msg["error"] if isinstance(msg["error"], dict) else {"message": str(msg["error"])}
+        err = (
+            msg["error"]
+            if isinstance(msg["error"], dict)
+            else {"message": str(msg["error"])}
+        )
         raise McpError(f"{err.get('message') or 'error'} (code {err.get('code')})")
     return msg.get("result") or {}
 
@@ -78,16 +88,21 @@ def _wait(slot: _Slot, timeout: float, cancel: threading.Event | None, what: str
 # ------------------------------------------------------------------------------------------------ transports
 class StdioTransport:
     """A server PolyStrata starts: JSON-RPC messages one per line on its stdin and stdout; its stderr is its log."""
+
     kind = "stdio"
 
     def __init__(self, name: str, cfg: dict):
         self.name, self.cfg = name, cfg
         self.proc = None
-        self.lock = threading.Lock()                    # the pending requests
-        self.write_lock = threading.Lock()              # stdin; separate, so a full pipe can't block the reader
+        self.lock = threading.Lock()  # the pending requests
+        self.write_lock = (
+            threading.Lock()
+        )  # stdin; separate, so a full pipe can't block the reader
         self.pending: dict[int, _Slot] = {}
         self.next_id = 0
-        self.stderr = collections.deque(maxlen=40)       # its last log lines, for the error message when it fails
+        self.stderr = collections.deque(
+            maxlen=40
+        )  # its last log lines, for the error message when it fails
         self.protocol = PROTOCOL
 
     def start(self):
@@ -100,20 +115,32 @@ class StdioTransport:
         if os.name == "nt":
             extra["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         else:
-            extra["start_new_session"] = True           # its own process group, so close() ends its children too
+            extra["start_new_session"] = (
+                True  # its own process group, so close() ends its children too
+            )
         try:
-            self.proc = subprocess.Popen([exe, *[str(a) for a in self.cfg.get("args") or []]], stdin=subprocess.PIPE,
-                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.cfg.get("cwd") or None,
-                                         env=env, **extra)
+            self.proc = subprocess.Popen(
+                [exe, *[str(a) for a in self.cfg.get("args") or []]],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                cwd=self.cfg.get("cwd") or None,
+                env=env,
+                **extra,
+            )
         except OSError as e:
             raise McpError(f"could not start {command!r}: {e}") from None
-        contain(self.proc)                              # ends with the server, however it ends (Windows)
+        contain(self.proc)  # ends with the server, however it ends (Windows)
         self._err_reader = threading.Thread(target=self._read_stderr, daemon=True)
         self._err_reader.start()
         threading.Thread(target=self._read, daemon=True).start()
 
     def alive(self) -> bool:
-        return self.proc is not None and self.proc.poll() is None and not getattr(self, "ended", False)
+        return (
+            self.proc is not None
+            and self.proc.poll() is None
+            and not getattr(self, "ended", False)
+        )
 
     @staticmethod
     def _lines(f):
@@ -138,7 +165,7 @@ class StdioTransport:
                 continue
             try:
                 msg = json.loads(line)
-            except ValueError:                           # a server that prints to stdout; the spec forbids it
+            except ValueError:  # a server that prints to stdout; the spec forbids it
                 self.stderr.append(line)
                 continue
             for m in msg if isinstance(msg, list) else [msg]:
@@ -149,7 +176,9 @@ class StdioTransport:
         # the process), or the error raced it and said only "the server stopped"
         self._err_reader.join(1.0)
         code = self.proc.poll()
-        err = McpError(f"the server stopped{f' (exit code {code})' if code is not None else ''}{self._tail()}")
+        err = McpError(
+            f"the server stopped{f' (exit code {code})' if code is not None else ''}{self._tail()}"
+        )
         with self.lock:
             slots, self.pending = list(self.pending.values()), {}
         for s in slots:
@@ -161,19 +190,27 @@ class StdioTransport:
 
     def _dispatch(self, m: dict):
         if "method" in m:
-            if "id" in m:                                # a request from the server: we offer no client features
+            if "id" in m:  # a request from the server: we offer no client features
                 try:
                     if m["method"] == "ping":
                         self._send({"jsonrpc": "2.0", "id": m["id"], "result": {}})
                     else:
-                        self._send({"jsonrpc": "2.0", "id": m["id"],
-                                    "error": {"code": -32601, "message": f"method not supported: {m['method']}"}})
+                        self._send(
+                            {
+                                "jsonrpc": "2.0",
+                                "id": m["id"],
+                                "error": {
+                                    "code": -32601,
+                                    "message": f"method not supported: {m['method']}",
+                                },
+                            }
+                        )
                 except McpError:
                     pass
-            return                                       # notifications (log messages, list changes): not used
+            return  # notifications (log messages, list changes): not used
         with self.lock:
             slot = self.pending.pop(m.get("id"), None)
-        if slot is not None:                             # an answer to a call that timed out is simply dropped
+        if slot is not None:  # an answer to a call that timed out is simply dropped
             slot.msg = m
             slot.done.set()
 
@@ -195,19 +232,29 @@ class StdioTransport:
             rid = self.next_id
             self.pending[rid] = slot
         try:
-            self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
+            self._send(
+                {"jsonrpc": "2.0", "id": rid, "method": method, "params": params}
+            )
             return _wait(slot, timeout, cancel, method)
         except (McpTimeout, McpCancelled) as e:
             with self.lock:
                 self.pending.pop(rid, None)
-            try:                                         # tell the server to stop working on it
-                self.notify("notifications/cancelled", {"requestId": rid, "reason": str(e)})
+            try:  # tell the server to stop working on it
+                self.notify(
+                    "notifications/cancelled", {"requestId": rid, "reason": str(e)}
+                )
             except McpError:
                 pass
             raise
 
     def notify(self, method: str, params: dict | None = None):
-        self._send({"jsonrpc": "2.0", "method": method, **({"params": params} if params is not None else {})})
+        self._send(
+            {
+                "jsonrpc": "2.0",
+                "method": method,
+                **({"params": params} if params is not None else {}),
+            }
+        )
 
     def close(self):
         """As the spec says: close its stdin, give it a moment to exit, then end it (and what it started)."""
@@ -231,9 +278,13 @@ class StdioTransport:
     @staticmethod
     def _kill_tree(p):
         try:
-            if os.name == "nt":                          # npx.cmd -> node: end the whole tree
-                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL, timeout=10)
+            if os.name == "nt":  # npx.cmd -> node: end the whole tree
+                subprocess.run(
+                    ["taskkill", "/PID", str(p.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=10,
+                )
             else:
                 os.killpg(p.pid, signal.SIGTERM)
                 try:
@@ -251,13 +302,14 @@ class StdioTransport:
 class HttpTransport:
     """A server at an address (Streamable HTTP): every message is a POST; the answer is JSON or an event stream that
     carries it.  The session id the server hands out at `initialize` rides on every later request."""
+
     kind = "http"
 
     def __init__(self, name: str, cfg: dict):
         self.name, self.url = name, str(cfg["url"])
         self.headers = {str(k): str(v) for k, v in (cfg.get("headers") or {}).items()}
         self.session = None
-        self.protocol = None                             # sent as MCP-Protocol-Version once negotiated
+        self.protocol = None  # sent as MCP-Protocol-Version once negotiated
         self.next_id = 0
         self.lock = threading.Lock()
         self.broken = None
@@ -269,8 +321,12 @@ class HttpTransport:
         return self.broken is None
 
     def _headers(self) -> dict:
-        h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
-             "User-Agent": "strata", **self.headers}
+        h = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "User-Agent": "strata",
+            **self.headers,
+        }
         if self.session:
             h["Mcp-Session-Id"] = self.session
         if self.protocol:
@@ -279,12 +335,16 @@ class HttpTransport:
 
     def _post(self, msg: dict, rid, timeout: float, slot: _Slot | None):
         try:
-            req = urllib.request.Request(self.url, data=json.dumps(msg, ensure_ascii=False).encode("utf-8"),
-                                         headers=self._headers(), method="POST")
+            req = urllib.request.Request(
+                self.url,
+                data=json.dumps(msg, ensure_ascii=False).encode("utf-8"),
+                headers=self._headers(),
+                method="POST",
+            )
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 if r.headers.get("Mcp-Session-Id"):
                     self.session = r.headers["Mcp-Session-Id"]
-                if slot is None:                         # a notification: 202, nothing to read
+                if slot is None:  # a notification: 202, nothing to read
                     return
                 ctype = r.headers.get("Content-Type", "")
                 if "text/event-stream" in ctype:
@@ -294,7 +354,11 @@ class HttpTransport:
                     found = None
                     parsed = json.loads(body) if body.strip() else None
                     for m in parsed if isinstance(parsed, list) else [parsed]:
-                        if isinstance(m, dict) and m.get("id") == rid and "method" not in m:
+                        if (
+                            isinstance(m, dict)
+                            and m.get("id") == rid
+                            and "method" not in m
+                        ):
                             found = m
                 if found is None:
                     raise McpError("the server's answer did not contain a response")
@@ -305,14 +369,20 @@ class HttpTransport:
                 detail = e.read().decode("utf-8", "replace")[:300]
             except OSError:
                 pass
-            if e.code == 404 and self.session:           # the session expired: a restart starts a new one
+            if (
+                e.code == 404 and self.session
+            ):  # the session expired: a restart starts a new one
                 self.broken = McpError("the server ended the session")
             err = McpError(f"HTTP {e.code} {e.reason}{': ' + detail if detail else ''}")
             if slot is None:
                 raise err from None
             slot.error = err
         except (OSError, ValueError, McpError) as e:
-            err = e if isinstance(e, McpError) else McpError(f"could not reach {self.url}: {e}")
+            err = (
+                e
+                if isinstance(e, McpError)
+                else McpError(f"could not reach {self.url}: {e}")
+            )
             if slot is None:
                 raise err from None
             slot.error = err
@@ -347,13 +417,24 @@ class HttpTransport:
             rid = self.next_id
         slot = _Slot()
         # the POST runs on its own thread so the stop button and the deadline are noticed while it waits
-        threading.Thread(target=self._post, args=({"jsonrpc": "2.0", "id": rid, "method": method, "params": params},
-                                                  rid, timeout + 5, slot), daemon=True).start()
+        threading.Thread(
+            target=self._post,
+            args=(
+                {"jsonrpc": "2.0", "id": rid, "method": method, "params": params},
+                rid,
+                timeout + 5,
+                slot,
+            ),
+            daemon=True,
+        ).start()
         try:
             return _wait(slot, timeout, cancel, method)
         except (McpTimeout, McpCancelled) as e:
-            threading.Thread(target=self._quiet_notify, args=("notifications/cancelled",
-                                                              {"requestId": rid, "reason": str(e)}), daemon=True).start()
+            threading.Thread(
+                target=self._quiet_notify,
+                args=("notifications/cancelled", {"requestId": rid, "reason": str(e)}),
+                daemon=True,
+            ).start()
             raise
 
     def _quiet_notify(self, method, params):
@@ -363,14 +444,24 @@ class HttpTransport:
             pass
 
     def notify(self, method: str, params: dict | None = None):
-        self._post({"jsonrpc": "2.0", "method": method, **({"params": params} if params is not None else {})},
-                   None, 10, None)
+        self._post(
+            {
+                "jsonrpc": "2.0",
+                "method": method,
+                **({"params": params} if params is not None else {}),
+            },
+            None,
+            10,
+            None,
+        )
 
     def close(self):
         if not self.session:
             return
-        try:                                             # end the session on the server (it may not allow that)
-            req = urllib.request.Request(self.url, headers=self._headers(), method="DELETE")
+        try:  # end the session on the server (it may not allow that)
+            req = urllib.request.Request(
+                self.url, headers=self._headers(), method="DELETE"
+            )
             urllib.request.urlopen(req, timeout=3).close()
         except (OSError, ValueError):
             pass
@@ -383,7 +474,9 @@ class McpServer:
     def __init__(self, name: str, cfg: dict, settings: dict):
         self.name, self.cfg, self.settings = name, cfg, settings
         self.kind = "http" if cfg.get("url") else "stdio"
-        self.status = "idle"             # idle -> starting -> ready | failed; ready -> stopped when it ends
+        self.status = (
+            "idle"  # idle -> starting -> ready | failed; ready -> stopped when it ends
+        )
         self.error = None
         self.tools: list[dict] = []
         self.info: dict = {}
@@ -399,40 +492,74 @@ class McpServer:
         if self.transport is not None:
             self.transport.close()
         self.status, self.error, self.last_start = "starting", None, time.monotonic()
-        t = HttpTransport(self.name, self.cfg) if self.kind == "http" else StdioTransport(self.name, self.cfg)
+        t = (
+            HttpTransport(self.name, self.cfg)
+            if self.kind == "http"
+            else StdioTransport(self.name, self.cfg)
+        )
         self.transport = t
         timeout = float(self.settings["start_timeout_s"])
         try:
             t.start()
-            res = t.request("initialize", {"protocolVersion": PROTOCOL, "capabilities": {},
-                                           "clientInfo": {"name": "strata", "title": "PolyStrata", "version": "1"}},
-                            timeout)
+            res = t.request(
+                "initialize",
+                {
+                    "protocolVersion": PROTOCOL,
+                    "capabilities": {},
+                    "clientInfo": {
+                        "name": "strata",
+                        "title": "PolyStrata",
+                        "version": "1",
+                    },
+                },
+                timeout,
+            )
             t.protocol = str(res.get("protocolVersion") or PROTOCOL)
-            self.info = {k: v for k, v in (res.get("serverInfo") or {}).items() if k in ("name", "title", "version")}
+            self.info = {
+                k: v
+                for k, v in (res.get("serverInfo") or {}).items()
+                if k in ("name", "title", "version")
+            }
             self.info["protocol"] = t.protocol
             t.notify("notifications/initialized")
             tools, cursor = [], None
-            for _ in range(100):                         # pages; a server that never stops paging is cut off
+            for _ in range(100):  # pages; a server that never stops paging is cut off
                 try:
-                    page = t.request("tools/list", {"cursor": cursor} if cursor else {}, timeout)
+                    page = t.request(
+                        "tools/list", {"cursor": cursor} if cursor else {}, timeout
+                    )
                 except McpError as e:
-                    if "code -32601" in str(e) and not tools:   # a server without tools (prompts/resources only)
+                    if (
+                        "code -32601" in str(e) and not tools
+                    ):  # a server without tools (prompts/resources only)
                         break
                     raise
-                tools += [x for x in page.get("tools") or [] if isinstance(x, dict) and x.get("name")]
+                tools += [
+                    x
+                    for x in page.get("tools") or []
+                    if isinstance(x, dict) and x.get("name")
+                ]
                 cursor = page.get("nextCursor")
                 if not cursor:
                     break
             self.tools, self.status = tools, "ready"
-            names = ", ".join(x["name"] for x in tools[:8]) + (", ..." if len(tools) > 8 else "")
-            print(f"[strata] MCP server {self.name!r}: {len(tools)} tool{'s' * (len(tools) != 1)}"
-                  f"{' (' + names + ')' if tools else ''}", flush=True)
+            names = ", ".join(x["name"] for x in tools[:8]) + (
+                ", ..." if len(tools) > 8 else ""
+            )
+            print(
+                f"[strata] MCP server {self.name!r}: {len(tools)} tool{'s' * (len(tools) != 1)}"
+                f"{' (' + names + ')' if tools else ''}",
+                flush=True,
+            )
             return True
         except McpError as e:
             self.status, self.error, self.tools = "failed", str(e), []
             t.close()
-            print(f"[strata] MCP server {self.name!r} did not start: {e}. Its tools are left out; the chat works "
-                  "without them.", flush=True)
+            print(
+                f"[strata] MCP server {self.name!r} did not start: {e}. Its tools are left out; the chat works "
+                "without them.",
+                flush=True,
+            )
             return False
 
     def call(self, tool: str, arguments: dict, timeout: float, cancel=None) -> dict:
@@ -441,13 +568,22 @@ class McpServer:
                 # it stopped since its last call (a crash, an expired session): start it again; one that failed to
                 # start is tried again at most every 10 s, so a broken command does not run on every call
                 if self.status == "failed" and time.monotonic() - self.last_start < 10:
-                    raise McpError(f"the server is not running ({self.error or 'it stopped'})")
-                print(f"[strata] MCP server {self.name!r} had stopped; starting it again", flush=True)
+                    raise McpError(
+                        f"the server is not running ({self.error or 'it stopped'})"
+                    )
+                print(
+                    f"[strata] MCP server {self.name!r} had stopped; starting it again",
+                    flush=True,
+                )
                 if not self._start():
-                    raise McpError(f"the server could not be started again: {self.error}")
+                    raise McpError(
+                        f"the server could not be started again: {self.error}"
+                    )
             t = self.transport
         try:
-            return t.request("tools/call", {"name": tool, "arguments": arguments}, timeout, cancel)
+            return t.request(
+                "tools/call", {"name": tool, "arguments": arguments}, timeout, cancel
+            )
         except McpError as e:
             if not t.alive():
                 self.status, self.error = "stopped", str(e)
@@ -473,13 +609,23 @@ def result_text(result: dict) -> str:
             parts.append(str(block.get("text", "")))
         elif kind == "resource":
             res = block.get("resource") or {}
-            parts.append(str(res["text"]) if "text" in res else f"[resource {res.get('uri', '')} "
-                                                                  f"({res.get('mimeType', 'binary')}), not shown]")
+            parts.append(
+                str(res["text"])
+                if "text" in res
+                else f"[resource {res.get('uri', '')} "
+                f"({res.get('mimeType', 'binary')}), not shown]"
+            )
         elif kind == "resource_link":
-            parts.append(f"[resource link: {block.get('name') or ''} {block.get('uri', '')}]".replace("  ", " "))
-        elif kind in ("image", "audio"):
+            parts.append(
+                f"[resource link: {block.get('name') or ''} {block.get('uri', '')}]".replace(
+                    "  ", " "
+                )
+            )
+        elif kind in ("image", "audio", "video"):
             size = len(block.get("data") or "") * 3 // 4
-            parts.append(f"[{kind} ({block.get('mimeType', '?')}, {size:,} bytes): not shown to the model]")
+            parts.append(
+                f"[{kind} ({block.get('mimeType', '?')}, {size:,} bytes): not shown to the model]"
+            )
         else:
             parts.append(json.dumps(block, ensure_ascii=False))
     if not parts and result.get("structuredContent") is not None:
@@ -496,14 +642,18 @@ class McpHub:
 
     def __init__(self, servers: dict[str, dict], settings: dict | None = None):
         self.settings = {**DEFAULTS, **(settings or {})}
-        self.servers = {name: McpServer(name, cfg, self.settings) for name, cfg in servers.items()}
+        self.servers = {
+            name: McpServer(name, cfg, self.settings) for name, cfg in servers.items()
+        }
         self.threads: list[threading.Thread] = []
         self._routes: dict[str, tuple[McpServer, str]] = {}
 
     def start(self, wait: bool = False):
         """Start every server on its own thread (npx may download a package first: that must not delay the chat)."""
-        self.threads = [threading.Thread(target=s.start, daemon=True, name=f"mcp-{s.name}")
-                        for s in self.servers.values()]
+        self.threads = [
+            threading.Thread(target=s.start, daemon=True, name=f"mcp-{s.name}")
+            for s in self.servers.values()
+        ]
         for t in self.threads:
             t.start()
         if wait:
@@ -525,7 +675,7 @@ class McpHub:
             for t in s.tools:
                 name = f"{_clean(s.name)}__{_clean(t['name'])}"[:64]
                 n = 2
-                while name in out:                       # two names that differ only in cleaned characters
+                while name in out:  # two names that differ only in cleaned characters
                     name = f"{name[:60]}_{n}"
                     n += 1
                 out[name] = (s, t["name"])
@@ -540,15 +690,24 @@ class McpHub:
             if name in exclude:
                 continue
             t = next(x for x in s.tools if x["name"] == tool)
-            schema = t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else {}
-            out.append({"name": name, "description": str(t.get("description") or t.get("title") or ""),
-                        "parameters": schema or {"type": "object", "properties": {}}})
+            schema = (
+                t.get("inputSchema") if isinstance(t.get("inputSchema"), dict) else {}
+            )
+            out.append(
+                {
+                    "name": name,
+                    "description": str(t.get("description") or t.get("title") or ""),
+                    "parameters": schema or {"type": "object", "properties": {}},
+                }
+            )
         return out
 
     def openai_tools(self) -> list[dict]:
         return [{"type": "function", "function": t} for t in self.template_tools()]
 
-    def call(self, name: str, arguments: dict, cancel: threading.Event | None = None) -> dict:
+    def call(
+        self, name: str, arguments: dict, cancel: threading.Event | None = None
+    ) -> dict:
         """Run one tool -> {"ok", "text" (what the model reads, capped), "chars" (its full length), "truncated",
         "ms", "server", "tool"}.  Errors become text starting with "error:"; only McpCancelled is raised."""
         t0 = time.monotonic()
@@ -558,8 +717,12 @@ class McpHub:
             text, ok = f"error: there is no tool named {name!r}", False
         else:
             try:
-                res = server.call(tool, arguments if isinstance(arguments, dict) else {},
-                                  float(self.settings["timeout_s"]), cancel)
+                res = server.call(
+                    tool,
+                    arguments if isinstance(arguments, dict) else {},
+                    float(self.settings["timeout_s"]),
+                    cancel,
+                )
                 text, ok = result_text(res), not res.get("isError")
                 if not ok:
                     text = "error: " + (text or "the tool reported an error")
@@ -570,10 +733,17 @@ class McpHub:
         cap = int(self.settings["max_result_chars"])
         full = len(text)
         if cap > 0 and full > cap:
-            text = text[:cap] + (f"\n\n[... truncated: the tool returned {full:,} characters; only the first "
-                                 f"{cap:,} are shown]")
-        out.update(ok=ok, text=text, chars=full, truncated=cap > 0 and full > cap,
-                   ms=int((time.monotonic() - t0) * 1000))
+            text = text[:cap] + (
+                f"\n\n[... truncated: the tool returned {full:,} characters; only the first "
+                f"{cap:,} are shown]"
+            )
+        out.update(
+            ok=ok,
+            text=text,
+            chars=full,
+            truncated=cap > 0 and full > cap,
+            ms=int((time.monotonic() - t0) * 1000),
+        )
         return out
 
     def status(self) -> dict:
@@ -582,12 +752,31 @@ class McpHub:
         servers = []
         for s in self.servers.values():
             names = {tool: n for n, (srv, tool) in routes.items() if srv is s}
-            servers.append({"name": s.name, "transport": s.kind, "status": s.status, "error": s.error,
-                            "info": s.info,
-                            "tools": [{"name": names.get(t["name"], t["name"]), "tool": t["name"],
-                                       "description": str(t.get("description") or "")[:300]} for t in s.tools]})
-        return {"servers": servers, "tools": len(routes),
-                "settings": {k: self.settings[k] for k in ("timeout_s", "max_result_chars", "max_rounds")}}
+            servers.append(
+                {
+                    "name": s.name,
+                    "transport": s.kind,
+                    "status": s.status,
+                    "error": s.error,
+                    "info": s.info,
+                    "tools": [
+                        {
+                            "name": names.get(t["name"], t["name"]),
+                            "tool": t["name"],
+                            "description": str(t.get("description") or "")[:300],
+                        }
+                        for t in s.tools
+                    ],
+                }
+            )
+        return {
+            "servers": servers,
+            "tools": len(routes),
+            "settings": {
+                k: self.settings[k]
+                for k in ("timeout_s", "max_result_chars", "max_rounds")
+            },
+        }
 
     def close(self):
         for s in self.servers.values():
@@ -600,20 +789,32 @@ class McpHub:
 # ------------------------------------------------------------------------------------------------ config
 def _check_server(name, cfg, where) -> dict:
     if not isinstance(cfg, dict):
-        raise SystemExit(f"[strata] {where}: MCP server {name!r} must be an object with \"command\" or \"url\"")
+        raise SystemExit(
+            f'[strata] {where}: MCP server {name!r} must be an object with "command" or "url"'
+        )
     if cfg.get("url"):
         if cfg.get("type") == "sse":
-            raise SystemExit(f"[strata] {where}: MCP server {name!r} uses the old SSE transport (\"type\": \"sse\"); "
-                             "PolyStrata speaks Streamable HTTP - most servers offer it at /mcp")
+            raise SystemExit(
+                f'[strata] {where}: MCP server {name!r} uses the old SSE transport ("type": "sse"); '
+                "PolyStrata speaks Streamable HTTP - most servers offer it at /mcp"
+            )
         if not isinstance(cfg.get("headers") or {}, dict):
-            raise SystemExit(f"[strata] {where}: MCP server {name!r}: \"headers\" must be an object")
+            raise SystemExit(
+                f'[strata] {where}: MCP server {name!r}: "headers" must be an object'
+            )
         return cfg
     if not isinstance(cfg.get("command"), str) or not cfg["command"].strip():
-        raise SystemExit(f"[strata] {where}: MCP server {name!r} needs \"command\" (a program to start) or \"url\"")
+        raise SystemExit(
+            f'[strata] {where}: MCP server {name!r} needs "command" (a program to start) or "url"'
+        )
     if not isinstance(cfg.get("args") or [], list):
-        raise SystemExit(f"[strata] {where}: MCP server {name!r}: \"args\" must be a list")
+        raise SystemExit(
+            f'[strata] {where}: MCP server {name!r}: "args" must be a list'
+        )
     if not isinstance(cfg.get("env") or {}, dict):
-        raise SystemExit(f"[strata] {where}: MCP server {name!r}: \"env\" must be an object")
+        raise SystemExit(
+            f'[strata] {where}: MCP server {name!r}: "env" must be an object'
+        )
     return cfg
 
 
@@ -622,9 +823,14 @@ def servers_from(block, where: str) -> dict[str, dict]:
     if block is None:
         return {}
     if not isinstance(block, dict):
-        raise SystemExit(f"[strata] {where}: the MCP servers must be an object {{\"name\": {{...}}}}")
-    return {str(n): _check_server(n, c, where) for n, c in block.items()
-            if not (isinstance(c, dict) and c.get("disabled") is True)}
+        raise SystemExit(
+            f'[strata] {where}: the MCP servers must be an object {{"name": {{...}}}}'
+        )
+    return {
+        str(n): _check_server(n, c, where)
+        for n, c in block.items()
+        if not (isinstance(c, dict) and c.get("disabled") is True)
+    }
 
 
 def settings_from(cfg: dict) -> dict:
@@ -634,14 +840,20 @@ def settings_from(cfg: dict) -> dict:
         number = isinstance(value, (int, float)) and not isinstance(value, bool)
         if key in ("timeout_s", "start_timeout_s"):
             if not number or value <= 0:
-                raise SystemExit(f"[strata] config mcp.{key}={value!r}: expected a number of seconds > 0")
+                raise SystemExit(
+                    f"[strata] config mcp.{key}={value!r}: expected a number of seconds > 0"
+                )
             out[key] = float(value)
         elif key in ("max_result_chars", "max_rounds"):
             if not number or value != int(value) or value < 1:
-                raise SystemExit(f"[strata] config mcp.{key}={value!r}: expected a positive integer")
+                raise SystemExit(
+                    f"[strata] config mcp.{key}={value!r}: expected a positive integer"
+                )
             out[key] = int(value)
         else:
-            print(f"[strata] config mcp.{key}={value!r}: unknown key, ignored", flush=True)
+            print(
+                f"[strata] config mcp.{key}={value!r}: unknown key, ignored", flush=True
+            )
     return out
 
 
@@ -657,18 +869,26 @@ def hub_from_config(cfg: dict, mcp_config_path: str | None = None) -> McpHub | N
                 data = json.load(f)
         except (OSError, ValueError) as e:
             raise SystemExit(f"[strata] --mcp-config {mcp_config_path}: {e}") from None
-        block = data.get("mcpServers", data.get("mcp_servers")) if isinstance(data, dict) else None
+        block = (
+            data.get("mcpServers", data.get("mcp_servers"))
+            if isinstance(data, dict)
+            else None
+        )
         if block is None:
-            raise SystemExit(f"[strata] --mcp-config {mcp_config_path}: expected {{\"mcpServers\": {{...}}}}")
+            raise SystemExit(
+                f'[strata] --mcp-config {mcp_config_path}: expected {{"mcpServers": {{...}}}}'
+            )
         servers.update(servers_from(block, f"--mcp-config {mcp_config_path}"))
     if not servers:
         return None
     return McpHub(servers, settings_from(cfg))
 
 
-if __name__ == "__main__":                               # python -m serve.mcp config.json: list what a config offers
-    hub = hub_from_config(json.load(open(sys.argv[1], encoding="utf-8-sig")) if len(sys.argv) > 1 else {},
-                          sys.argv[2] if len(sys.argv) > 2 else None)
+if __name__ == "__main__":  # python -m serve.mcp config.json: list what a config offers
+    hub = hub_from_config(
+        json.load(open(sys.argv[1], encoding="utf-8-sig")) if len(sys.argv) > 1 else {},
+        sys.argv[2] if len(sys.argv) > 2 else None,
+    )
     if hub is None:
         sys.exit("no MCP servers configured")
     hub.start(wait=True)

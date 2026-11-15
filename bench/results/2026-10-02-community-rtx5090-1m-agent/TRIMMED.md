@@ -5,6 +5,6 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 1 files, 0.0 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file                | bytes | why          |
+| ------------------- | ----: | ------------ |
 | `agent_bench.jsonl` | 5,264 | log/raw dump |

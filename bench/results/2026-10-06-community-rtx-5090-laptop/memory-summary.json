@@ -17,8 +17,5 @@
     "peak": 191.84
   },
   "gpu_temperature_c_peak": 83,
-  "pcie_link_seen": [
-    "Gen2 x8",
-    "Gen4 x8"
-  ]
+  "pcie_link_seen": ["Gen2 x8", "Gen4 x8"]
 }

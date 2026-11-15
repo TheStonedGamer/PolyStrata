@@ -10,12 +10,12 @@ machines: a Windows laptop whose card has 8 GB, and a Linux workstation with a 3
 
 ## The sizes
 
-| Size | From | Download | Experts | RAM beside an 8 GB card (setup's estimate) |
-| --- | --- | ---: | ---: | ---: |
-| **UD-Q4_K_XL** | [Unsloth](https://huggingface.co/unsloth/flint-GGUF): experts in IQ4_XS and Q5_K | 25.1 GB | 23.1 GB | about 29 GB |
-| **UD-Q3_K_XL** | Unsloth: experts in IQ3_XXS and IQ3_S, IQ4_XS where they write | 18.5 GB | 16.5 GB | about 22 GB |
-| **UD-Q6_K_XL** | Unsloth: experts in Q6_K, Q8_0 where they write | 36.3 GB | 34.2 GB | about 40 GB |
-| **Q8_0** | Unsloth: 8-bit throughout | 42.3 GB | 40.2 GB | about 46 GB |
+| Size           | From                                                                             | Download | Experts | RAM beside an 8 GB card (setup's estimate) |
+| -------------- | -------------------------------------------------------------------------------- | -------: | ------: | -----------------------------------------: |
+| **UD-Q4_K_XL** | [Unsloth](https://huggingface.co/unsloth/flint-GGUF): experts in IQ4_XS and Q5_K |  25.1 GB | 23.1 GB |                                about 29 GB |
+| **UD-Q3_K_XL** | Unsloth: experts in IQ3_XXS and IQ3_S, IQ4_XS where they write                   |  18.5 GB | 16.5 GB |                                about 22 GB |
+| **UD-Q6_K_XL** | Unsloth: experts in Q6_K, Q8_0 where they write                                  |  36.3 GB | 34.2 GB |                                about 40 GB |
+| **Q8_0**       | Unsloth: 8-bit throughout                                                        |  42.3 GB | 40.2 GB |                                about 46 GB |
 
 Setup takes UD-Q4_K_XL where the PC has about 15 GB of RAM past that estimate (about 40 GB beside an 8 GB card),
 else UD-Q3_K_XL; the others are chosen by name (`--model Q8_0`). Every file is pinned to the repository's commit of
@@ -33,12 +33,12 @@ two below, with the run configs setup writes for each machine.
 An RTX 4070 Laptop with 8 GB, an i7-14700HX, 32 GB of RAM, Windows 10, CUDA 13.0. A context of 32,768 and 13 threads
 for the experts the card does not hold, and a prompt read 2,048 tokens at a time. The prompt came to 29,165 tokens.
 
-| Size | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| UD-Q4_K_XL | 20.6 to 22.4 | 1,310 to 1,425 | 20 to 29 | 46 to 50 | 39% | 31.5 to 31.7 |
-| UD-Q3_K_XL | 14.6 to 14.7 | 1,999 to 2,006 | 61 to 63 | 49 | 49% | 28.0 to 28.2 |
-| UD-Q6_K_XL | 31.1 to 36.2 | 827 to 945 | 6 to 7 | 8 to 10 | 29% to 31% | 31.5 to 31.6 |
-| Q8_0 | 37.2 to 38.3 | 767 to 790 | 3 to 4 | 5 to 6 | 26% | 31.5 to 31.6 |
+| Size       | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
+| ---------- | -------------: | --------------: | ------------------: | ----------------------: | ----------------: | -----------------: |
+| UD-Q4_K_XL |   20.6 to 22.4 |  1,310 to 1,425 |            20 to 29 |                46 to 50 |               39% |       31.5 to 31.7 |
+| UD-Q3_K_XL |   14.6 to 14.7 |  1,999 to 2,006 |            61 to 63 |                      49 |               49% |       28.0 to 28.2 |
+| UD-Q6_K_XL |   31.1 to 36.2 |      827 to 945 |              6 to 7 |                 8 to 10 |        29% to 31% |       31.5 to 31.6 |
+| Q8_0       |   37.2 to 38.3 |      767 to 790 |              3 to 4 |                  5 to 6 |               26% |       31.5 to 31.6 |
 
 Only UD-Q3_K_XL stays in the laptop's RAM beside the desktop's programs. The other three fill the 32 GB, and the
 experts that drop out of the OS file cache are read from the SSD again while the model answers: UD-Q4_K_XL's short
@@ -51,11 +51,11 @@ An RTX 5090 (32 GB), 25 vCPU of a Xeon Platinum 8470Q, 90 GB of RAM for the cont
 holds every expert of UD-Q3_K_XL and UD-Q4_K_XL; of Q8_0 it holds 8,447 of the 12,032 at a 32K context, and the CPU
 runs the rest. A prompt is read 2,048 tokens at a time. The prompt came to 28,827 tokens.
 
-| Size | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| UD-Q4_K_XL | 2.3 | 12,897 to 12,899 | 251 to 252 | 213 | 100% |
-| UD-Q3_K_XL | 2.3 | 13,075 to 13,196 | 260 to 264 | 225 | 100% |
-| Q8_0 | 4.3 to 4.4 | 6,737 to 6,969 | 158 to 160 | 140 to 166 | 88% to 89% |
+| Size       | First token, s |  Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| ---------- | -------------: | ---------------: | ------------------: | ----------------------: | ----------------: |
+| UD-Q4_K_XL |            2.3 | 12,897 to 12,899 |          251 to 252 |                     213 |              100% |
+| UD-Q3_K_XL |            2.3 | 13,075 to 13,196 |          260 to 264 |                     225 |              100% |
+| Q8_0       |     4.3 to 4.4 |   6,737 to 6,969 |          158 to 160 |              140 to 166 |        88% to 89% |
 
 UD-Q6_K_XL did not fit on the workstation's disk beside the other three, and was not run there.
 
@@ -64,11 +64,11 @@ UD-Q6_K_XL did not fit on the workstation's disk beside the other three, and was
 On the workstation, `llama-bench` of llama.cpp a37cc46104 (the first with Flint), every layer on the card and flash
 attention on, UD-Q4_K_XL; PolyStrata's engine with the same tokens, one at a time (`--window 1`):
 
-| | PolyStrata | llama.cpp, batch of 512 (its default) | llama.cpp, batch of 2,048 |
-| --- | ---: | ---: | ---: |
-| Reads 29,816 tokens | 12,906 to 12,936 tokens/s (10,326 to 10,374 with a batch of 1,024) | 7,794 | 12,470 |
-| Writes, one token at a time | 249 to 256 tokens/s | 222 | |
-| Writes after 29,816 tokens, one at a time | 212 to 213 tokens/s | 188 | |
+|                                           |                                                         PolyStrata | llama.cpp, batch of 512 (its default) | llama.cpp, batch of 2,048 |
+| ----------------------------------------- | -----------------------------------------------------------------: | ------------------------------------: | ------------------------: |
+| Reads 29,816 tokens                       | 12,906 to 12,936 tokens/s (10,326 to 10,374 with a batch of 1,024) |                                 7,794 |                    12,470 |
+| Writes, one token at a time               |                                                249 to 256 tokens/s |                                   222 |                           |
+| Writes after 29,816 tokens, one at a time |                                                212 to 213 tokens/s |                                   188 |                           |
 
 PolyStrata reads the prompt 3% to 4% faster than llama.cpp with a batch of 2,048 (11,843 in its first run after the
 build) and 1.66 times as fast as with llama.cpp's default. One token at a time it writes 12% to 15% faster after a
@@ -77,12 +77,12 @@ short prompt and 13% faster after 29,816 tokens.
 On the laptop, UD-Q3_K_XL through each server with the same prompts
 ([the runs](../bench/results/2026-10-24-laptop-flint-llamacpp-a37cc46/README.md)):
 
-| | PolyStrata | llama.cpp a37cc46104, `--fit on` | llama.cpp, `--n-cpu-moe 36` |
-| --- | ---: | ---: | ---: |
-| Reads 3,566 tokens | 1,682 to 1,773 tokens/s | 402 to 406 | 392 to 409 |
-| Writes after them | 63 to 69 tokens/s | 42.3 to 43.2 | 39.6 to 43.9 |
-| Reads 29,442 tokens | 1,946 to 2,012 tokens/s | 390 to 391 | 379 to 394 |
-| Writes after them | 49 to 52 tokens/s | 35.3 to 35.4 | 31.9 to 35.6 |
+|                     |              PolyStrata | llama.cpp a37cc46104, `--fit on` | llama.cpp, `--n-cpu-moe 36` |
+| ------------------- | ----------------------: | -------------------------------: | --------------------------: |
+| Reads 3,566 tokens  | 1,682 to 1,773 tokens/s |                       402 to 406 |                  392 to 409 |
+| Writes after them   |       63 to 69 tokens/s |                     42.3 to 43.2 |                39.6 to 43.9 |
+| Reads 29,442 tokens | 1,946 to 2,012 tokens/s |                       390 to 391 |                  379 to 394 |
+| Writes after them   |       49 to 52 tokens/s |                     35.3 to 35.4 |                31.9 to 35.6 |
 
 `--fit on` was the fastest of the three settings tried for llama.cpp there; `--n-cpu-moe 40` was slower still.
 
@@ -90,12 +90,12 @@ On the laptop, UD-Q3_K_XL through each server with the same prompts
 
 UD-Q4_K_XL reading 29,816 tokens on the RTX 5090, tokens/s, and UD-Q3_K_XL's README pass on the laptop:
 
-| Commit | Change | Effect |
-| --- | --- | --- |
-| 5ff592f1 | the model runs | 7,465 to 7,530 through the server, a prompt batch of 1,024 |
-| c914fcf0 | setup's config reads 2,048 tokens at a time | 8,283 to 8,316; the laptop 1,155 instead of 840 to 901 |
+| Commit   | Change                                                                                                                                            | Effect                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 5ff592f1 | the model runs                                                                                                                                    | 7,465 to 7,530 through the server, a prompt batch of 1,024                          |
+| c914fcf0 | setup's config reads 2,048 tokens at a time                                                                                                       | 8,283 to 8,316; the laptop 1,155 instead of 840 to 901                              |
 | 372f4ece | a prompt batch's attention of heads of 128 values in registers (attn_flash128_kernel), and a few tokens' in blocks of 64 rows a launch block each | 11,864 to 12,025; one token at a time after 29,816 tokens 212 instead of 132 to 135 |
-| 3863358e | the router's product in tiles of 4 tokens by 4 outputs a thread, the same bits | 12,929 to 12,936; the laptop 1,999 to 2,006 |
+| 3863358e | the router's product in tiles of 4 tokens by 4 outputs a thread, the same bits                                                                    | 12,929 to 12,936; the laptop 1,999 to 2,006                                         |
 
 ## Long contexts
 
@@ -107,12 +107,12 @@ the three sentences before it answered; it wrote 170 tokens in all.
 
 On the 8 GB laptop, PolyStrata's benchmark with the context raised in setup's run config, twice each:
 
-| Size | Context | Prompt | First token, s | Reads, tokens/s | Writes after it |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| UD-Q3_K_XL | 65,536 | 62,744 tokens | 39.7 to 40.2 | 1,567 to 1,585 | 37 to 38 |
-| UD-Q3_K_XL | 131,072 | 126,188 tokens | 118 to 128 | 987 to 1,069 | 23.5 to 24.7 |
-| UD-Q4_K_XL | 65,536 | 62,744 tokens | 47.3 to 47.5 | 1,326 to 1,332 | 21 to 28 |
-| UD-Q4_K_XL | 131,072 | 126,188 tokens | 126 to 133 | 953 to 1,007 | 17 to 21 |
+| Size       | Context |         Prompt | First token, s | Reads, tokens/s | Writes after it |
+| ---------- | ------: | -------------: | -------------: | --------------: | --------------: |
+| UD-Q3_K_XL |  65,536 |  62,744 tokens |   39.7 to 40.2 |  1,567 to 1,585 |        37 to 38 |
+| UD-Q3_K_XL | 131,072 | 126,188 tokens |     118 to 128 |    987 to 1,069 |    23.5 to 24.7 |
+| UD-Q4_K_XL |  65,536 |  62,744 tokens |   47.3 to 47.5 |  1,326 to 1,332 |        21 to 28 |
+| UD-Q4_K_XL | 131,072 | 126,188 tokens |     126 to 133 |    953 to 1,007 |        17 to 21 |
 
 A 128K context takes 3.5 GiB of the card's 8 for its rows, so nearly every expert runs on the CPU there; UD-Q4_K_XL's
 file also does not stay in RAM. Setup's context menu shows UD-Q3_K_XL's numbers.
@@ -139,11 +139,11 @@ a story, a question in Chinese); each other size then followed those tokens, and
 likely token is Q8_0's was counted. Q8_0 stands in for the model as trained here. UD-Q4_K_XL and UD-Q3_K_XL were
 compared on the workstation; UD-Q6_K_XL, which did not fit there, on the laptop against the laptop's own run of Q8_0.
 
-| Size | Same most likely token as Q8_0 | Mean probability of Q8_0's token |
-| --- | ---: | ---: |
-| UD-Q6_K_XL | 97.8% (1,252 of 1,280) | 0.870 |
-| UD-Q4_K_XL | 95.9% (1,228 of 1,280) | 0.854 |
-| UD-Q3_K_XL | 94.0% (1,203 of 1,280) | 0.844 |
+| Size       | Same most likely token as Q8_0 | Mean probability of Q8_0's token |
+| ---------- | -----------------------------: | -------------------------------: |
+| UD-Q6_K_XL |         97.8% (1,252 of 1,280) |                            0.870 |
+| UD-Q4_K_XL |         95.9% (1,228 of 1,280) |                            0.854 |
+| UD-Q3_K_XL |         94.0% (1,203 of 1,280) |                            0.844 |
 
 Q8_0 gives its own tokens 0.861 on average on the workstation and 0.872 on the laptop.
 

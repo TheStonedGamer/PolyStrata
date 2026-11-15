@@ -1,7 +1,8 @@
 """#25: "preserve_thinking" keeps the thinking of earlier turns in the prompt of a template that drops it by default.
 
-    python -m unittest serve.test_preserve_thinking -v
+python -m unittest serve.test_preserve_thinking -v
 """
+
 import tempfile
 import threading
 import unittest
@@ -14,9 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 # Qwen3.6's template is Qwen3.8's but for one line: it keeps an earlier turn's thinking only when told to
 KEEPS = "{%- if preserve_thinking is undefined or preserve_thinking is true or loop.index0 > ns.last_query_index %}"
 ASKS = "{%- if (preserve_thinking is defined and preserve_thinking is true) or (loop.index0 > ns.last_query_index) %}"
-CHAT = [{"role": "user", "content": "Think of two numbers, tell me the second."},
-        {"role": "assistant", "reasoning_content": "first 4821930571, second 9917263540", "content": "9917263540"},
-        {"role": "user", "content": "Now the other one."}]
+CHAT = [
+    {"role": "user", "content": "Think of two numbers, tell me the second."},
+    {
+        "role": "assistant",
+        "reasoning_content": "first 4821930571, second 9917263540",
+        "content": "9917263540",
+    },
+    {"role": "user", "content": "Now the other one."},
+]
 
 
 class PreserveThinking(unittest.TestCase):
@@ -49,16 +56,30 @@ class PreserveThinking(unittest.TestCase):
         self.assertIn("4821930571", self.prompt())
 
     def test_a_request_can_ask_for_it(self):
-        self.assertIn("4821930571", self.prompt({"messages": CHAT,
-                                                 "chat_template_kwargs": {"preserve_thinking": True}}))
+        self.assertIn(
+            "4821930571",
+            self.prompt(
+                {"messages": CHAT, "chat_template_kwargs": {"preserve_thinking": True}}
+            ),
+        )
 
     def test_a_request_can_turn_the_default_off(self):
         self.svc.preserve_thinking = True
-        self.assertNotIn("4821930571", self.prompt({"messages": CHAT,
-                                                    "chat_template_kwargs": {"preserve_thinking": False}}))
+        self.assertNotIn(
+            "4821930571",
+            self.prompt(
+                {"messages": CHAT, "chat_template_kwargs": {"preserve_thinking": False}}
+            ),
+        )
 
     def test_with_thinking_off_too(self):
-        req = {"messages": CHAT, "chat_template_kwargs": {"enable_thinking": False, "preserve_thinking": True}}
+        req = {
+            "messages": CHAT,
+            "chat_template_kwargs": {
+                "enable_thinking": False,
+                "preserve_thinking": True,
+            },
+        }
         self.assertIn("4821930571", self.prompt(req))
 
 
@@ -69,8 +90,13 @@ class RememberedThinking(unittest.TestCase):
     def setUp(self):
         tok = ByteTokenizer()
         self.tok = tok
-        self.svc = Service(MockEngine(tok, "first 4821930571, second 9917263540</think>\n\n9917263540"), tok,
-                           ChatTemplate(PreserveThinking.path))
+        self.svc = Service(
+            MockEngine(
+                tok, "first 4821930571, second 9917263540</think>\n\n9917263540"
+            ),
+            tok,
+            ChatTemplate(PreserveThinking.path),
+        )
         self.svc.preserve_thinking = True
 
     @classmethod

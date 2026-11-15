@@ -6,13 +6,13 @@ split over two GPUs. Numbers are not directly comparable to single-GPU entries.
 
 ## Hardware
 
-| | |
-| --- | --- |
-| GPU | 2x NVIDIA RTX PRO 4500 Blackwell, 32 GB GDDR7 each (GB203, 200 W limit), no NVLink |
-| PCIe | Gen 5 x16 to each card (read from `nvidia-smi` under load) |
-| CPU | AMD Ryzen Threadripper 7960X, 24 cores / 48 threads |
-| RAM | 64 GB DDR5 (61 GiB usable) |
-| Board | Gigabyte TRX50 AERO D |
+|         |                                                                                                                                                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GPU     | 2x NVIDIA RTX PRO 4500 Blackwell, 32 GB GDDR7 each (GB203, 200 W limit), no NVLink                                                                                                                                                    |
+| PCIe    | Gen 5 x16 to each card (read from `nvidia-smi` under load)                                                                                                                                                                            |
+| CPU     | AMD Ryzen Threadripper 7960X, 24 cores / 48 threads                                                                                                                                                                                   |
+| RAM     | 64 GB DDR5 (61 GiB usable)                                                                                                                                                                                                            |
+| Board   | Gigabyte TRX50 AERO D                                                                                                                                                                                                                 |
 | Storage | Model on a 3.7 TB NVMe at PCIe 4.0 x4 (`/mnt/models`). Disk only matters at startup: during generation the server read 23 MiB for 400 tokens (experts are resident in RAM/VRAM, 100% expert cache hits). Cold start was not measured. |
 
 ## Software
@@ -57,12 +57,12 @@ The full serve settings file is `settings.json` in this folder (paths are ours, 
 
 ## Results (median, range of 3 runs)
 
-| Length | Prompt tokens | Prompt tok/s | Output tok/s | Draft accept |
-| --- | ---: | ---: | ---: | ---: |
-| 1k | 1,023 | 903 (898-908) | 124.0 (122.1-124.5) | 69% |
-| 4k | 4,233 | 1,428 (1,428-1,429) | 115.4 (113.8-119.4) | 70% |
-| 32k | 30,793 | 2,454 (2,449-2,463) | 120.0 (110.6-120.7) | 68% |
-| 128k | 120,605 | 2,785 (2,784-2,794) | 93.0 (90.2-98.4) | 55% |
+| Length | Prompt tokens |        Prompt tok/s |        Output tok/s | Draft accept |
+| ------ | ------------: | ------------------: | ------------------: | -----------: |
+| 1k     |         1,023 |       903 (898-908) | 124.0 (122.1-124.5) |          69% |
+| 4k     |         4,233 | 1,428 (1,428-1,429) | 115.4 (113.8-119.4) |          70% |
+| 32k    |        30,793 | 2,454 (2,449-2,463) | 120.0 (110.6-120.7) |          68% |
+| 128k   |       120,605 | 2,785 (2,784-2,794) |    93.0 (90.2-98.4) |          55% |
 
 Needle recall (`tools/needle_bench.py`, 32K (2-GPU split) and 128K at depths 10/50/90): **6 of 6 found** (`needles.json`).
 
@@ -70,12 +70,12 @@ Needle recall (`tools/needle_bench.py`, 32K (2-GPU split) and 128K at depths 10/
 
 Same bench idea, one server run per N, 3 runs per cell, output tok/s median:
 
-| `--spec` | short code prompt | 4K | 32K |
-| ---: | ---: | ---: | ---: |
-| 3 | 114.8 | 112.1 | 117.2 |
-| 4 | 122.2 | 110.7 | 118.6 |
-| 5 | 132.4 | 113.9 | 121.3 |
-| 6 | 116.2 | 112.1 | 121.0 |
+| `--spec` | short code prompt |    4K |   32K |
+| -------: | ----------------: | ----: | ----: |
+|        3 |             114.8 | 112.1 | 117.2 |
+|        4 |             122.2 | 110.7 | 118.6 |
+|        5 |             132.4 | 113.9 | 121.3 |
+|        6 |             116.2 | 112.1 | 121.0 |
 
 The spread between runs is 3-5%, so N = 5 is at most a small gain (about +8% on the short prompt, +2% at 32K).
 N = 6 lowers the accepted-draft share (67% against 74-76%). `sweep.py` (2-GPU split) and its raw output are in `spec-sweep/`.

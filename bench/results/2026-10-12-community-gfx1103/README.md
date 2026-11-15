@@ -12,7 +12,7 @@ one 780M with every cited configuration run interleaved against the base. Everyt
 - ROCm 10.1 (`rocm/dev-ubuntu-24.04:10.1.0-full`, HIP 7.16.26385, hipBLASLt 1.4.1 = `100401`, clang 24), engine built
   by hand into `build-780m`:
   `cmake -B build-780m -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_HIP=ON -DSTRATA_ENABLE_CUDA=OFF
-  -DSTRATA_PREFILL_MMQ=ON -DCMAKE_HIP_ARCHITECTURES=gfx1103`.
+-DSTRATA_PREFILL_MMQ=ON -DCMAKE_HIP_ARCHITECTURES=gfx1103`.
 - Model: Qwen3.8-Flash-Next GSQ-RCO Q2_0 (ISTA-DASLab, revision `ed59f920`), a native pack with the experts read
   from the GGUF in place (`--mmap-experts`), the PLE table on the SSD (`--ple-io direct`), Int8 KV, 32K context.
   MTP draft layer built by `tools/mtp_fetch.py` + `mtp_pack.py` + `mtp_rt.py`.
@@ -37,24 +37,24 @@ one 780M with every cited configuration run interleaved against the base. Everyt
 
 The 780M at 4K and 32K, one round, temperature 0 and 0.7:
 
-| arm | cell | prompt tok/s | decode tok/s | TTFT s |
-| --- | --- | ---: | ---: | ---: |
-| base (no table, no opt-ins) | 4K | 90 | 13.1 | 44.9 |
-| base (no table, no opt-ins) | 32K | 90 | 13.1 | 351 |
-| table + all opt-ins | 4K | 277 | 13.9 | 14.6 |
-| table + WMMA set | 32K | 272 | 14.3 | 118 |
+| arm                         | cell | prompt tok/s | decode tok/s | TTFT s |
+| --------------------------- | ---- | -----------: | -----------: | -----: |
+| base (no table, no opt-ins) | 4K   |           90 |         13.1 |   44.9 |
+| base (no table, no opt-ins) | 32K  |           90 |         13.1 |    351 |
+| table + all opt-ins         | 4K   |          277 |         13.9 |   14.6 |
+| table + WMMA set            | 32K  |          272 |         14.3 |    118 |
 
 Switch screening at 4K (medians of 4 requests; each arm is the arm above plus the named set; the screening ran with
 the first calibration pass, and the merged table re-measured 187 tok/s at 4K, see "The table"):
 
-| arm | prompt tok/s | decode tok/s |
-| --- | ---: | ---: |
-| base (no table) | 91 | 13.1 |
-| + hipBLASLt table | 186 | 13.9 |
-| + the 17 exact switches | 211 | 13.4 |
-| + WMMA set (`HIP_WMMA`, `PF_GEMM`, `PA_FAST`, `SELECT_WMMA`) | 248 | 13.4 |
-| + `PF_FUSED` | 246 | 12.8 |
-| + all of the above + `HC_UPMIX` | 277 | 13.7 |
+| arm                                                          | prompt tok/s | decode tok/s |
+| ------------------------------------------------------------ | -----------: | -----------: |
+| base (no table)                                              |           91 |         13.1 |
+| + hipBLASLt table                                            |          186 |         13.9 |
+| + the 17 exact switches                                      |          211 |         13.4 |
+| + WMMA set (`HIP_WMMA`, `PF_GEMM`, `PA_FAST`, `SELECT_WMMA`) |          248 |         13.4 |
+| + `PF_FUSED`                                                 |          246 |         12.8 |
+| + all of the above + `HC_UPMIX`                              |          277 |         13.7 |
 
 Decode (greedy, 640 tokens, 3 interleaved pairs, short prompt): the 11 decode exact switches 16.63 -> 17.17 tok/s
 median (+3.2%, every pair).
@@ -64,16 +64,16 @@ median (+3.2%, every pair).
 Draft-layer flags, `strata` in generate mode, 4K prompt, 256 greedy tokens, restarts per arm, 3 interleaved reps
 (2 for `--mtp-window`, which used the 32K prompt):
 
-| arm | decode tok/s (reps) |
-| --- | --- |
-| `--spec 2` (default) | 15.93 / 15.65 / 15.65 |
-| `--spec 3` | 15.38 / 15.89 / 15.69 |
+| arm                                   | decode tok/s (reps)   |
+| ------------------------------------- | --------------------- |
+| `--spec 2` (default)                  | 15.93 / 15.65 / 15.65 |
+| `--spec 3`                            | 15.38 / 15.89 / 15.69 |
 | `--spec 4` (the gfx1150-style config) | 13.98 / 14.18 / 14.21 |
-| `--spec 6` | 11.16 / 11.16 / 10.85 |
-| `--spec 2 --spec-min-p 0.5` | 14.71 / 14.94 / 14.98 |
-| `--spec 2 --mtp-q4 all` | 15.73 / 15.39 / 15.63 |
-| `--spec 2 --mtp-q4 proj` | 15.71 / 15.88 / 15.74 |
-| `--spec 2 --lookup-chain 4` | 16.01 / 16.37 / 15.72 |
+| `--spec 6`                            | 11.16 / 11.16 / 10.85 |
+| `--spec 2 --spec-min-p 0.5`           | 14.71 / 14.94 / 14.98 |
+| `--spec 2 --mtp-q4 all`               | 15.73 / 15.39 / 15.63 |
+| `--spec 2 --mtp-q4 proj`              | 15.71 / 15.88 / 15.74 |
+| `--spec 2 --lookup-chain 4`           | 16.01 / 16.37 / 15.72 |
 
 `--spec 2` is the best window on this chip (15.65 median against 14.18 at `--spec 4` and 11.16 at `--spec 6`);
 `--spec-min-p 0.5` is 4.5% slower here than the engine default; `--mtp-q4` is neutral; `--lookup-chain 4` is +2.3%
@@ -88,25 +88,25 @@ from this checkout's own documentation (676K tokens of it). Prefill is the serve
 whole read, decode its `predicted_per_second`:
 
 | prompt tokens | prefill tok/s | decode tok/s | draft acceptance |
-|---:|---:|---:|---:|
-| 4,089 | 276.7 | 16.4 | 57/73 |
-| 8,090 | 314.3 | 15.9 | 55/75 |
-| 16,090 | 314.6 | 16.2 | 57/74 |
-| 32,091 | 308.7 | 15.5 | 56/77 |
-| 64,091 | 258.2 | 12.1 | 57/83 |
-| 96,095 | 215.5 | 9.9 | 55/81 |
-| 128,097 | 198.5 | 9.8 | 55/86 |
+| ------------: | ------------: | -----------: | ---------------: |
+|         4,089 |         276.7 |         16.4 |            57/73 |
+|         8,090 |         314.3 |         15.9 |            55/75 |
+|        16,090 |         314.6 |         16.2 |            57/74 |
+|        32,091 |         308.7 |         15.5 |            56/77 |
+|        64,091 |         258.2 |         12.1 |            57/83 |
+|        96,095 |         215.5 |          9.9 |            55/81 |
+|       128,097 |         198.5 |          9.8 |            55/86 |
 
 So ~200 tok/s is the **average over the full 128K read**; the early-to-mid context reads faster (~310 tok/s to
 32K). To see the rate at depth, a second request appended 256 tokens to the same prompt and let the server reuse
 its cached prefix (the checkpoints are 16K apart, so the fresh part is 13-16K tokens ending at that depth):
 
 | depth | fresh tail tokens | tail prefill tok/s (cached prefix) |
-|---:|---:|---:|
-| 32K | 15,964 | 297.2 |
-| 64K | 15,196 | 207.6 |
-| 96K | 14,433 | 211.9 |
-| 128K | 13,665 | 206.2 |
+| ----: | ----------------: | ---------------------------------: |
+|   32K |            15,964 |                              297.2 |
+|   64K |            15,196 |                              207.6 |
+|   96K |            14,433 |                              211.9 |
+|  128K |            13,665 |                              206.2 |
 
 The tail at 128K depth reads at ~206 tok/s, and a second full 128K run measured 221.4 (198.5 and 221.4 are two
 samples), so ~200 tok/s holds both as the full-read average and as the local rate near the end. Decode falls with

@@ -1,4 +1,5 @@
 """#1229: a phone JPEG stored turned (EXIF Orientation 6 or 8) is turned upright before the vision encoder reads it."""
+
 import io
 import unittest
 
@@ -6,7 +7,7 @@ from serve.server import Vision
 
 try:
     from PIL import Image
-except ImportError:                 # Pillow is optional: the image then goes through as it was
+except ImportError:  # Pillow is optional: the image then goes through as it was
     Image = None
 
 

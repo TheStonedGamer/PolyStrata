@@ -33,18 +33,18 @@ Model loading is not included. Three prompts:
 
 All experts were resident in VRAM on both cards in both runs (engine line `layer split: 100% of the experts resident`), so `STRATA_VERIFY_NO_HOST=1` was set.
 
-| Configuration | Prompt tokens (fresh) | Reused | Generated | Requests | Prompt tok/s | Decode tok/s | Drafts accepted |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| Coder IQ1_M, short | 23 / 7 | 0 / 16 | 159 | 3 | 50.4 cold, 74-80 | 52.8 first, 56.6 and 56.6 | 112/138, 114/133 |
-| Coder IQ1_M, 2K code | 1,922 | 0 | 256 | 1 | 425.3 | 57.2 | 186/208 |
-| Coder IQ1_M, 2K code, next turn | 21 | 2,178 | 256 | 1 | 61.4 | 71.4 | 209/212 |
-| Coder IQ1_M, 2K prose | 2,129 | 0 | 128 | 1 | 427.9 | 40.1 | 70/98 |
-| Coder IQ1_M, 2K prose, repeat | 7 | 2,122 | 128 | 1 | 78.1 | 41.3 | 70/98 |
-| IQ2_XS, short | 23 / 7 | 0 / 16 | 112 | 2 | 50.4 cold, 81.7 | 58.6 and 61.3 | 84/88, 84/89 |
-| IQ2_XS, 2K code | 1,922 | 0 | 256 | 1 | 445.1 | 55.5 | 183/213 |
-| IQ2_XS, 2K code, next turn | 284 | 1,915 | 256 | 1 | 177.0 | 72.5 | 211/217 |
-| IQ2_XS, 2K prose | 2,129 | 0 | 104 | 1 | 436.4 | 38.8 | 56/87 |
-| IQ2_XS, 2K prose, repeat | 7 | 2,122 | 104 | 1 | 79.3 | 40.0 | 56/87 |
+| Configuration                   | Prompt tokens (fresh) | Reused | Generated | Requests | Prompt tok/s     | Decode tok/s              | Drafts accepted  |
+| ------------------------------- | --------------------: | -----: | --------: | -------: | ---------------- | ------------------------- | ---------------- |
+| Coder IQ1_M, short              |                23 / 7 | 0 / 16 |       159 |        3 | 50.4 cold, 74-80 | 52.8 first, 56.6 and 56.6 | 112/138, 114/133 |
+| Coder IQ1_M, 2K code            |                 1,922 |      0 |       256 |        1 | 425.3            | 57.2                      | 186/208          |
+| Coder IQ1_M, 2K code, next turn |                    21 |  2,178 |       256 |        1 | 61.4             | 71.4                      | 209/212          |
+| Coder IQ1_M, 2K prose           |                 2,129 |      0 |       128 |        1 | 427.9            | 40.1                      | 70/98            |
+| Coder IQ1_M, 2K prose, repeat   |                     7 |  2,122 |       128 |        1 | 78.1             | 41.3                      | 70/98            |
+| IQ2_XS, short                   |                23 / 7 | 0 / 16 |       112 |        2 | 50.4 cold, 81.7  | 58.6 and 61.3             | 84/88, 84/89     |
+| IQ2_XS, 2K code                 |                 1,922 |      0 |       256 |        1 | 445.1            | 55.5                      | 183/213          |
+| IQ2_XS, 2K code, next turn      |                   284 |  1,915 |       256 |        1 | 177.0            | 72.5                      | 211/217          |
+| IQ2_XS, 2K prose                |                 2,129 |      0 |       104 |        1 | 436.4            | 38.8                      | 56/87            |
+| IQ2_XS, 2K prose, repeat        |                     7 |  2,122 |       104 |        1 | 79.3             | 40.0                      | 56/87            |
 
 The two prose rows are slower because fewer drafts were accepted (71% and 64%), not because of the context: the 256-token code reply at the same context ran 57.2 and 55.5.
 Time to first token was not measured separately.

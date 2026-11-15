@@ -3,6 +3,7 @@ the same text is more tokens for one tokenizer than for another.  No server and 
 
     python -m unittest tools.test_benchmark_prompt
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,9 @@ import polystrata  # noqa: E402
 
 
 def refused(code):
-    return urllib.error.HTTPError("http://x/v1/chat/completions", code, "refused", None, None)
+    return urllib.error.HTTPError(
+        "http://x/v1/chat/completions", code, "refused", None, None
+    )
 
 
 class LongPrompt(unittest.TestCase):
@@ -38,12 +41,22 @@ class LongPrompt(unittest.TestCase):
             return {"prompt": name}
 
         entry = {"id": "m", "backend": "b", "quantization": "q", "context": 32768}
-        a = argparse.Namespace(model="m", port=None, api_key="", max_tokens=256, prompt_tokens=[24000], json=None)
+        a = argparse.Namespace(
+            model="m",
+            port=None,
+            api_key="",
+            max_tokens=256,
+            prompt_tokens=[24000],
+            json=None,
+        )
         out = io.StringIO()
-        with mock.patch.object(polystrata, "entry_of", lambda m: entry), \
-                mock.patch.object(polystrata, "port_of", lambda e, p: 1), \
-                mock.patch.object(polystrata, "Server", mock.Mock()), \
-                mock.patch.object(polystrata, "run_once", run_once), contextlib.redirect_stdout(out):
+        with (
+            mock.patch.object(polystrata, "entry_of", lambda m: entry),
+            mock.patch.object(polystrata, "port_of", lambda e, p: 1),
+            mock.patch.object(polystrata, "Server", mock.Mock()),
+            mock.patch.object(polystrata, "run_once", run_once),
+            contextlib.redirect_stdout(out),
+        ):
             polystrata.benchmark(a)
         return sent, out.getvalue()
 
@@ -58,7 +71,9 @@ class LongPrompt(unittest.TestCase):
         self.assertGreater(sent[0], sent[1])
         self.assertGreater(sent[1], sent[2])
         self.assertAlmostEqual(sent[2] / sent[0], 0.9, places=2)
-        self.assertIn("the 24000-token prompt does not fit the context: trying 95% of it", out)
+        self.assertIn(
+            "the 24000-token prompt does not fit the context: trying 95% of it", out
+        )
 
     def test_another_error_is_not_tried_again(self):
         with self.assertRaises(urllib.error.HTTPError):

@@ -12,7 +12,7 @@ This is the follow-up of [2026-10-07-community-rtx4090-iq3xxs-200k-code](../2026
 - Storage: models, packs and the expert profile are on a 1.9 TB NVMe drive (ADATA LEGEND 960, ext4, mounted at `/`). No network storage is in the measured path.
 - Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic; NVIDIA driver 610.57.04; nvcc release 13.4, V13.4.92.
 - Strata commit `d5ea7133741e67743c0e886bb426c0ce8d69cf6c` (tag `v0.1.40.3`), branch `main`; engine 0.1.40.3 **compiled from source on this machine** (`engine/BUILD.json` records `"source": "local"`, `archs: [89]`, nvcc from `/usr/local/cuda`). No ready-made Linux engine is published for this tag either (the release publishes Windows archives only), so a source build is the only path here; it is the same build `./update.sh` runs. The previous version in the comparison was built the same way.
-- Background workloads: a dsh/Authentik/Caddy web stack and stock Ubuntu services; the GPU was dedicated to Strata but the operating system was not isolated. This server also serves an interactive agent session; no request from it was issued while the measured runs were running (see *Correctness and limitations*).
+- Background workloads: a dsh/Authentik/Caddy web stack and stock Ubuntu services; the GPU was dedicated to Strata but the operating system was not isolated. This server also serves an interactive agent session; no request from it was issued while the measured runs were running (see _Correctness and limitations_).
 - PCIe link speed and width: not measured - `nvidia-smi -q -d BUS` answers "Failed to parse --display/-d flags" on this driver, and `lspci` link status was not collected.
 
 ## Model and configuration
@@ -44,12 +44,12 @@ Full server config: [config.json](config.json) (was at /home/dgbox/Strata/strata
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT s median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4096-prompt | 3971 | 0 | 256 | 3 | 2146.4 (range 2146.1-2161.8, n=3) | 128.2 (range 124.6-138.1, n=3) | 1.87 s (range 1.86-1.87, n=3) |
-| 32768-prompt | 31307 | 0 | 256 | 3 | 3341.8 (range 3316.0-3350.9, n=3) | 138.4 (range 136.2-138.9, n=3) | 9.46 s (range 9.43-9.53, n=3) |
-| 131072-prompt | 125011 | 0 | 142/256/256 | 3 | 3292.3 (range 3278.1-3313.8, n=3) | 121.7 (range 110.3-125.6, n=3) | 38.27 s (range 38.02-38.43, n=3) |
-| gen-only | 163 | 0 | 1024 | 3 | 218.3 (range 211.6-225.4, n=3) | 143.3 (range 139.6-145.2, n=3) | 0.77 s (range 0.74-0.79, n=3) |
+| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range     | Decode tok/s median and range  | TTFT s median and range          |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------------- | ------------------------------ | -------------------------------- |
+| 4096-prompt   |                 3971 |             0 |              256 |    3 | 2146.4 (range 2146.1-2161.8, n=3) | 128.2 (range 124.6-138.1, n=3) | 1.87 s (range 1.86-1.87, n=3)    |
+| 32768-prompt  |                31307 |             0 |              256 |    3 | 3341.8 (range 3316.0-3350.9, n=3) | 138.4 (range 136.2-138.9, n=3) | 9.46 s (range 9.43-9.53, n=3)    |
+| 131072-prompt |               125011 |             0 |      142/256/256 |    3 | 3292.3 (range 3278.1-3313.8, n=3) | 121.7 (range 110.3-125.6, n=3) | 38.27 s (range 38.02-38.43, n=3) |
+| gen-only      |                  163 |             0 |             1024 |    3 | 218.3 (range 211.6-225.4, n=3)    | 143.3 (range 139.6-145.2, n=3) | 0.77 s (range 0.74-0.79, n=3)    |
 
 - Total latency (client, wall): 4096-prompt - 3.86 s (range 3.7-3.92, n=3); 32768-prompt - 11.29 s (range 11.26-11.39, n=3); 131072-prompt - 40.05 s (range 39.55-40.52, n=3); gen-only - 7.92 s (range 7.8-8.06, n=3).
 - Draft acceptance (accepted/total, all runs of a case): 4096-prompt 492/662; 32768-prompt 502/658; 131072-prompt 412/547; gen-only 2061/2624.
@@ -68,11 +68,11 @@ Three reference runs are included so the comparison is self-contained:
 - [runs-0.1.40.1-control.json](runs-0.1.40.1-control.json) - a full repeat of the sweep on **the identical engine binary** (0.1.40.1 changed only the Python server; `engine/strata` was not rebuilt). This is the noise band of the method on this machine, and it is what decides whether a difference is a change.
 
 | Configuration | Prompt tok/s 0.1.40.2 -> 0.1.40.3 | Decode tok/s 0.1.40.2 -> 0.1.40.3 | TTFT s 0.1.40.2 -> 0.1.40.3 | Noise band (same binary): prompt / decode |
-| --- | --- | --- | --- | --- |
-| 4096-prompt | 2180.0 -> 2146.4 (-1.5%) | 133.5 -> 128.2 (-4.0%) | 1.84 -> 1.87 | -1.8% / -5.0% |
-| 32768-prompt | 3367.3 -> 3341.8 (-0.8%) | 133.7 -> 138.4 (+3.5%) | 9.38 -> 9.46 | -2.0% / -3.4% |
-| 131072-prompt | 3312.6 -> 3292.3 (-0.6%) | 128.1 -> 121.7 (-5.0%) | 38.03 -> 38.27 | -1.1% / -5.6% |
-| gen-only | 224.6 -> 218.3 (-2.8%) | 141.7 -> 143.3 (+1.1%) | 0.74 -> 0.77 | -6.6% / -3.1% |
+| ------------- | --------------------------------- | --------------------------------- | --------------------------- | ----------------------------------------- |
+| 4096-prompt   | 2180.0 -> 2146.4 (-1.5%)          | 133.5 -> 128.2 (-4.0%)            | 1.84 -> 1.87                | -1.8% / -5.0%                             |
+| 32768-prompt  | 3367.3 -> 3341.8 (-0.8%)          | 133.7 -> 138.4 (+3.5%)            | 9.38 -> 9.46                | -2.0% / -3.4%                             |
+| 131072-prompt | 3312.6 -> 3292.3 (-0.6%)          | 128.1 -> 121.7 (-5.0%)            | 38.03 -> 38.27              | -1.1% / -5.6%                             |
+| gen-only      | 224.6 -> 218.3 (-2.8%)            | 141.7 -> 143.3 (+1.1%)            | 0.74 -> 0.77                | -6.6% / -3.1%                             |
 
 - **No measurable change from 0.1.40.2 to 0.1.40.3.** Every prompt delta (-0.6…-2.8%) is inside the same-binary band (-1.1…-6.6%), every decode delta (-5.0…+3.5%) is inside its band (-5.6…-3.1%), and TTFT moved by 0.03-0.24 s. The honest reading is "the same speed", not "-1%".
 - **That is what the release predicts for this machine.** The 0.1.40.3 diff touches four engine files: `src/core/mtp.cpp` adds a `n_expert == 512 && K == 10` guard to the drafter's per-token router call - this model has `expert_count = 512` and `expert_used_count = 10` in its GGUF metadata, so the guarded native path is the one already taken; `src/program/generate.cpp` adds HIP/Windows-only diagnostics behind `#if defined(_WIN32) || defined(STRATA_USE_HIP)`; `src/kernels/native_multi_parity.cpp` adds a self-test, not runtime code; and the commit that made `STRATA_MMVQ_IL` opt-in is reverted in the same release, so the interleaved q8_1 projections stay on by default exactly as in 0.1.40.2. The rest of the release is Intel Arc setup, Windows AMD packaging, Docker, the web app and the tokenizer.

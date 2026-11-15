@@ -1,4 +1,5 @@
 """Split a launcher's allowed physical cores between independent Linux instances."""
+
 from __future__ import annotations
 
 import argparse
@@ -7,8 +8,12 @@ from pathlib import Path
 import sys
 
 
-def partition_cpu_sets(count: int, allowed: set[int], reserved: set[int] | None = None,
-                       sys_root: Path = Path("/sys")) -> list[list[int]]:
+def partition_cpu_sets(
+    count: int,
+    allowed: set[int],
+    reserved: set[int] | None = None,
+    sys_root: Path = Path("/sys"),
+) -> list[list[int]]:
     if count < 1:
         raise ValueError("the instance count must be positive")
     if not allowed:
@@ -20,15 +25,21 @@ def partition_cpu_sets(count: int, allowed: set[int], reserved: set[int] | None 
     for cpu in sorted(allowed | (reserved or set())):
         topology = sys_root / "devices/system/cpu" / f"cpu{cpu}" / "topology"
         try:
-            key = (int((topology / "physical_package_id").read_text()),
-                   int((topology / "core_id").read_text()))
+            key = (
+                int((topology / "physical_package_id").read_text()),
+                int((topology / "core_id").read_text()),
+            )
         except (OSError, ValueError) as error:
-            raise ValueError(f"cannot read physical-core topology for CPU {cpu}: {error}") from error
+            raise ValueError(
+                f"cannot read physical-core topology for CPU {cpu}: {error}"
+            ) from error
         if cpu in allowed:
             cores.setdefault(key, []).append(cpu)
         if reserved and cpu in reserved:
             occupied.add(key)
-    available = sorted((cpus for key, cpus in cores.items() if key not in occupied), key=min)
+    available = sorted(
+        (cpus for key, cpus in cores.items() if key not in occupied), key=min
+    )
     if len(available) < count:
         raise ValueError(
             f"{count} instances need at least {count} free physical cores, but only {len(available)} "
@@ -38,7 +49,9 @@ def partition_cpu_sets(count: int, allowed: set[int], reserved: set[int] | None 
     result, start = [], 0
     for index in range(count):
         end = start + size + (index < extra)
-        result.append(sorted(cpu for siblings in available[start:end] for cpu in siblings))
+        result.append(
+            sorted(cpu for siblings in available[start:end] for cpu in siblings)
+        )
         start = end
     return result
 
@@ -55,7 +68,9 @@ def main() -> int:
                 reserved.update(os.sched_getaffinity(pid))
             except ProcessLookupError:
                 continue
-        groups = partition_cpu_sets(options.instances, os.sched_getaffinity(0), reserved)
+        groups = partition_cpu_sets(
+            options.instances, os.sched_getaffinity(0), reserved
+        )
     except (OSError, ValueError) as error:
         print(f"CPU affinity: {error}", file=sys.stderr)
         return 1

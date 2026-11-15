@@ -29,16 +29,16 @@ An ablation found only two parts that matter: the down projection split by colum
 instead of three. Prefetching the up weights (into registers, or touching them into L2 / Infinity Cache across the
 barrier) and prefetching the epilogue inputs measured 0 and were removed - the 13 MB are read from VRAM once either way.
 
-| tokens | default read, us | persistent, us | |
-|---|---|---|---|
-| 1 | 51.6 | 38.1 | 1.35x |
-| 2 | 55.1 | 38.9 | 1.41x |
-| 3 | 60.0 | 40.5 | 1.48x |
-| 4 | 63.9 | 43.6 | 1.46x |
-| 5 | 67.6 | 43.1 | 1.57x |
-| 6 | 71.5 | 46.1 | 1.55x |
-| 7 | 96.4 | 46.3 | 2.08x |
-| 8 | 104.4 | 49.7 | 2.10x |
+| tokens | default read, us | persistent, us |       |
+| ------ | ---------------- | -------------- | ----- |
+| 1      | 51.6             | 38.1           | 1.35x |
+| 2      | 55.1             | 38.9           | 1.41x |
+| 3      | 60.0             | 40.5           | 1.48x |
+| 4      | 63.9             | 43.6           | 1.46x |
+| 5      | 67.6             | 43.1           | 1.57x |
+| 6      | 71.5             | 46.1           | 1.55x |
+| 7      | 96.4             | 46.3           | 2.08x |
+| 8      | 104.4            | 49.7           | 2.10x |
 
 (`hc_persist_bench.cpp`, one card, a graph of 48 reads over 40 weight sets so the weights are cold, best of 3.)
 
@@ -62,12 +62,12 @@ relative difference 1.8e-07)
 Smaller cards, simulated on one 6900 XT with `HSA_CU_MASK` (`ROCR_VISIBLE_DEVICES=1`), both with ROCm 10.0 and with
 the HIP 7.1 runtime (the same numbers within 0.2 us):
 
-| WGPs (CU mask) | like | tokens | persistent vs default |
-|---|---|---|---|
-| 40 | 6900 XT | 1-8 | 1.35-2.10x |
-| 30 (`0:0-59`) | 6800 | 1-8 | 1.36-1.84x |
-| 20 (`0:0-39`) | 6700 XT's CU count | 1-8 | 1.38-2.07x |
-| 5 (`0:0-9`), 1 (`0:0-1`) | - | - | check timed out, default read, no hang |
+| WGPs (CU mask)           | like               | tokens | persistent vs default                  |
+| ------------------------ | ------------------ | ------ | -------------------------------------- |
+| 40                       | 6900 XT            | 1-8    | 1.35-2.10x                             |
+| 30 (`0:0-59`)            | 6800               | 1-8    | 1.36-1.84x                             |
+| 20 (`0:0-39`)            | 6700 XT's CU count | 1-8    | 1.38-2.07x                             |
+| 5 (`0:0-9`), 1 (`0:0-1`) | -                  | -      | check timed out, default read, no hang |
 
 The mask keeps Navi 21's 256-bit bus and 128 MB Infinity Cache; a real 6700 XT / 6600 (narrower bus, smaller cache)
 is not simulated by it.
@@ -79,12 +79,12 @@ is not simulated by it.
 binary, cold server per arm, the variable unset (default) and set alternating, 6 rounds, two 4K and two 32K requests
 per arm (256 tokens out), ms per verify window from `STRATA_DECODE_TIMING`:
 
-| | default read | `STRATA_HC_PERSIST=1` | | rounds |
-|---|---|---|---|---|
-| 4K, ms per window | 25.81 | 24.73 | **-4.2 %** | -4.3 / -2.6 / -3.6 / -3.4 / -5.8 / -5.2 |
-| 32K, ms per window | 24.40 | 23.72 | **-2.8 %** | -2.8 / -2.1 / -5.6 / -2.7 / -1.3 / -2.1 |
-| tokens per window | 1.93 / 1.94 | 1.92 / 1.94 | | |
-| prompt, tok/s (4K / 32K) | 848 / 1,636 | 850 / 1,632 | | |
+|                          | default read | `STRATA_HC_PERSIST=1` |            | rounds                                  |
+| ------------------------ | ------------ | --------------------- | ---------- | --------------------------------------- |
+| 4K, ms per window        | 25.81        | 24.73                 | **-4.2 %** | -4.3 / -2.6 / -3.6 / -3.4 / -5.8 / -5.2 |
+| 32K, ms per window       | 24.40        | 23.72                 | **-2.8 %** | -2.8 / -2.1 / -5.6 / -2.7 / -1.3 / -2.1 |
+| tokens per window        | 1.93 / 1.94  | 1.92 / 1.94           |            |                                         |
+| prompt, tok/s (4K / 32K) | 848 / 1,636  | 850 / 1,632           |            |                                         |
 
 Run-to-run noise in ms per window is about +-3 % per round here, which is why the rounds alternate. An earlier version
 of the kernel (the up weights prefetched into registers, since removed) measured -2.8 % / -2.0 % against the default read (two builds, 6 rounds) on
@@ -98,10 +98,10 @@ Unsloth UD-Q4_K_XL (`STRATA_MMQ_KQUANTS=ON`, 0.1.42); this version was not re-me
 ...), one 4K and one 32K request per server, 256 tokens out. Each server's log carries the `STRATA_HC_PERSIST=1`
 line on both cards when set and not when unset (checked per arm).
 
-| ms per verify window | unset (median) | set (median) | per-pair median | pairs faster | the ten pairs |
-|---|---|---|---|---|---|
-| 4K | 27.08 | 25.26 | **-6.6 %** | **10 / 10** | -3.5 -8.5 -6.1 -7.1 -1.3 -8.0 -5.7 -4.2 -8.2 -10.3 |
-| 32K | 26.37 | 25.15 | **-4.4 %** | **10 / 10** | -6.2 -5.8 -1.9 -2.9 -4.7 -2.1 -5.3 -9.2 -3.4 -4.1 |
+| ms per verify window | unset (median) | set (median) | per-pair median | pairs faster | the ten pairs                                      |
+| -------------------- | -------------- | ------------ | --------------- | ------------ | -------------------------------------------------- |
+| 4K                   | 27.08          | 25.26        | **-6.6 %**      | **10 / 10**  | -3.5 -8.5 -6.1 -7.1 -1.3 -8.0 -5.7 -4.2 -8.2 -10.3 |
+| 32K                  | 26.37          | 25.15        | **-4.4 %**      | **10 / 10**  | -6.2 -5.8 -1.9 -2.9 -4.7 -2.1 -5.3 -9.2 -3.4 -4.1  |
 
 Without the other switches the default read is a larger share of the window, so the gain is larger than in the
 6-round table above.
@@ -114,9 +114,9 @@ first two differ in all positions between two runs of the same binary), so it is
 `STRATA_HC_PERSIST=3` is a reference that accumulates the same kernel in double.
 
 | 106K chat, against the double reference | KL mean | argmax same |
-|---|---|---|
-| default read | 0.0136 | 95.0 % |
-| `STRATA_HC_PERSIST=1` | 0.0131 | 96.3 % |
+| --------------------------------------- | ------- | ----------- |
+| default read                            | 0.0136  | 95.0 %      |
+| `STRATA_HC_PERSIST=1`                   | 0.0131  | 96.3 %      |
 
 On 0.1.42 the same comparison gave 0.047 (default) and 0.038 (the earlier version of the kernel).
 

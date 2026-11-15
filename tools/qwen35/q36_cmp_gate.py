@@ -1,5 +1,7 @@
 """q36_cmp_gate.py A.json B.json : per prompt identical or the first differing index."""
+
 import json, sys
+
 a, b = json.load(open(sys.argv[1]))["tokens"], json.load(open(sys.argv[2]))["tokens"]
 same = 0
 for i, (x, y) in enumerate(zip(a, b)):

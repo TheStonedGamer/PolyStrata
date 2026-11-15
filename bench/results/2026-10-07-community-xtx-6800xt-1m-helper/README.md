@@ -69,12 +69,12 @@ All rates below are single-stream engine timings in tokens/s; reasoning tokens
 are included. Coding/prose use medium thinking, temperature 1, top_p .95, top_k 20,
 min_p 0, presence_penalty 0, seed 314159. Each long request has an 8192 output cap.
 
-| Long coding arm | Individual rates | Actual output tokens | Repetitions |
-|---|---|---|---|
-| 0.1.40.2 helper control,interleaving off |82.5 /83.9|8192 each|2|
-| Generic HIP interleaved port,row1 |84.8 /84.1|8192 each|2|
-| Q8 extension,row1,otherwise same helper settings |82.2 /81.3|8192 each|2|
-| Final combined15worker/spec8 arm |97.2 /96.7 /97.0|8192 each|3|
+| Long coding arm                                  | Individual rates | Actual output tokens | Repetitions |
+| ------------------------------------------------ | ---------------- | -------------------- | ----------- |
+| 0.1.40.2 helper control,interleaving off         | 82.5 /83.9       | 8192 each            | 2           |
+| Generic HIP interleaved port,row1                | 84.8 /84.1       | 8192 each            | 2           |
+| Q8 extension,row1,otherwise same helper settings | 82.2 /81.3       | 8192 each            | 2           |
+| Final combined15worker/spec8 arm                 | 97.2 /96.7 /97.0 | 8192 each            | 3           |
 
 Final coding median 97.0, range 96.7–97.2. Final long prose 65.0/63.9, with 4820/3911
 actual output tokens: the second ended before the campaign's 4096 token minimum.
@@ -83,17 +83,18 @@ kept separate: baseline coding median 76.2, n3; final 78.3, n1. Baseline prose
 median 62.3, n3; final 65.5, n1. No paired confidence interval is claimed.
 
 | Cold prompt fixture | Baseline PP | Final PP | Fresh input | Outputs |
-|---|---:|---:|---:|---:|
-| Nominal50K |1348.8|1350.1|47641|768|
-| Nominal130K |1286.6|1294.2|123747|768|
-| Full usable1M |587.4|591.7|1048064|504|
+| ------------------- | ----------: | -------: | ----------: | ------: |
+| Nominal50K          |      1348.8 |   1350.1 |       47641 |     768 |
+| Nominal130K         |      1286.6 |   1294.2 |      123747 |     768 |
+| Full usable1M       |       587.4 |    591.7 |     1048064 |     504 |
 
 Cold/depth tests are greedy,thinking off; cached-prefix tokens are0. Full-depth
 decode 39.3 baseline / 39.2 final. The full request exercises 1048064 input + 504 output
-+ 8 API-reserved = 1048576 configured tokens. All three recall markers were found.
-Markers were inserted at 10/50/90% of the initial character haystack,then the tail
-was adjusted to capacity; these are not claims of exact token-percent depths.
-Details are in [full-context.json](full-context.json).
+
+- 8 API-reserved = 1048576 configured tokens. All three recall markers were found.
+  Markers were inserted at 10/50/90% of the initial character haystack,then the tail
+  was adjusted to capacity; these are not claims of exact token-percent depths.
+  Details are in [full-context.json](full-context.json).
 
 First 200 HellaSwag and 200 WinoGrande items in the local files' order, greedy with
 thinking off: baseline 181/200 and 173/200; final 181/200 and 175/200; zero unparseable

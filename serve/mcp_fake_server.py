@@ -8,6 +8,7 @@ die (the process exits mid-call), add (two integers).  tools/list pages two tool
 client's pagination is exercised.  `--crash-at-start` exits before answering anything.  With FAKE_MCP_LOG set, the
 server appends what it saw (calls, cancellations) to that file, one JSON line each.
 """
+
 from __future__ import annotations
 
 import json
@@ -18,16 +19,46 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOOLS = [
-    {"name": "echo", "description": "Returns the text it is given.",
-     "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}},
-    {"name": "fail", "description": "Always fails.", "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "sleep", "description": "Waits, then answers.",
-     "inputSchema": {"type": "object", "properties": {"seconds": {"type": "number"}}}},
-    {"name": "big", "description": "Returns n characters.",
-     "inputSchema": {"type": "object", "properties": {"n": {"type": "integer"}}}},
-    {"name": "die", "description": "Ends the server.", "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "add", "description": "Adds two integers.",
-     "inputSchema": {"type": "object", "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}}},
+    {
+        "name": "echo",
+        "description": "Returns the text it is given.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"text": {"type": "string"}},
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "fail",
+        "description": "Always fails.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "sleep",
+        "description": "Waits, then answers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"seconds": {"type": "number"}},
+        },
+    },
+    {
+        "name": "big",
+        "description": "Returns n characters.",
+        "inputSchema": {"type": "object", "properties": {"n": {"type": "integer"}}},
+    },
+    {
+        "name": "die",
+        "description": "Ends the server.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "add",
+        "description": "Adds two integers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}},
+        },
+    },
 ]
 PAGE = 2
 cancelled: set = set()
@@ -53,12 +84,18 @@ def handle(msg: dict):
             log({"cancelled": params.get("requestId")})
         return None
     if method == "initialize":
-        return {"jsonrpc": "2.0", "id": rid, "result": {
-            "protocolVersion": params.get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}},
-            "serverInfo": {"name": "fake", "version": "0.1"}}}
+        return {
+            "jsonrpc": "2.0",
+            "id": rid,
+            "result": {
+                "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "fake", "version": "0.1"},
+            },
+        }
     if method == "tools/list":
         start = int(params.get("cursor") or 0)
-        page = {"tools": TOOLS[start:start + PAGE]}
+        page = {"tools": TOOLS[start : start + PAGE]}
         if start + PAGE < len(TOOLS):
             page["nextCursor"] = str(start + PAGE)
         return {"jsonrpc": "2.0", "id": rid, "result": page}
@@ -81,13 +118,25 @@ def handle(msg: dict):
         elif name == "add":
             result = text(str(int(args.get("a", 0)) + int(args.get("b", 0))))
         else:
-            return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": f"unknown tool {name}"}}
+            return {
+                "jsonrpc": "2.0",
+                "id": rid,
+                "error": {"code": -32602, "message": f"unknown tool {name}"},
+            }
         return {"jsonrpc": "2.0", "id": rid, "result": result}
-    return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"no method {method}"}}
+    return {
+        "jsonrpc": "2.0",
+        "id": rid,
+        "error": {"code": -32601, "message": f"no method {method}"},
+    }
 
 
 def stdio():
-    for f in (sys.stdin, sys.stdout, sys.stderr):      # MCP's stdio is UTF-8, whatever the Windows code page is
+    for f in (
+        sys.stdin,
+        sys.stdout,
+        sys.stderr,
+    ):  # MCP's stdio is UTF-8, whatever the Windows code page is
         f.reconfigure(encoding="utf-8")
     out = threading.Lock()
 
@@ -102,7 +151,9 @@ def stdio():
         if not line.strip():
             continue
         msg = json.loads(line)
-        if msg.get("method") == "tools/call":           # calls on threads: a slow one must not block cancellation
+        if (
+            msg.get("method") == "tools/call"
+        ):  # calls on threads: a slow one must not block cancellation
             threading.Thread(target=answer, args=(msg,), daemon=True).start()
         else:
             answer(msg)
@@ -120,8 +171,13 @@ def http_server(port: int = 0) -> ThreadingHTTPServer:
             pass
 
         def do_POST(self):
-            msg = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-            if msg.get("method") != "initialize" and self.headers.get("Mcp-Session-Id") not in sessions:
+            msg = json.loads(
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            )
+            if (
+                msg.get("method") != "initialize"
+                and self.headers.get("Mcp-Session-Id") not in sessions
+            ):
                 self.send_response(400)
                 self.end_headers()
                 return
@@ -134,9 +190,17 @@ def http_server(port: int = 0) -> ThreadingHTTPServer:
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.end_headers()
-                note = {"jsonrpc": "2.0", "method": "notifications/progress", "params": {"progress": 1}}
-                self.wfile.write(b"event: message\ndata: " + json.dumps(note).encode() + b"\n\n")
-                self.wfile.write(b"event: message\ndata: " + json.dumps(r).encode() + b"\n\n")
+                note = {
+                    "jsonrpc": "2.0",
+                    "method": "notifications/progress",
+                    "params": {"progress": 1},
+                }
+                self.wfile.write(
+                    b"event: message\ndata: " + json.dumps(note).encode() + b"\n\n"
+                )
+                self.wfile.write(
+                    b"event: message\ndata: " + json.dumps(r).encode() + b"\n\n"
+                )
                 return
             body = json.dumps(r).encode()
             self.send_response(200)
@@ -167,6 +231,8 @@ if __name__ == "__main__":
         sys.exit(2)
     if "--http" in sys.argv:
         server = http_server(int(sys.argv[sys.argv.index("--http") + 1]))
-        print(f"listening on http://127.0.0.1:{server.server_address[1]}/mcp", flush=True)
+        print(
+            f"listening on http://127.0.0.1:{server.server_address[1]}/mcp", flush=True
+        )
         threading.Event().wait()
     stdio()

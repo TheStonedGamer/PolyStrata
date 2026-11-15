@@ -3,6 +3,7 @@ the card with the most VRAM - a Tesla V100 beside two RTX 4090s made ./update.sh
 
     python -m unittest tools.test_setup_update_gpu -v
 """
+
 import json
 import sys
 import tempfile
@@ -13,8 +14,20 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import setup  # noqa: E402
 
-V100 = {"index": 1, "name": "Tesla V100-PCIE-32GB", "vram_gb": 32.0, "arch": "70", "driver": "580"}
-R4090 = lambda i: {"index": i, "name": "RTX 4090", "vram_gb": 24.0, "arch": "89", "driver": "580"}  # noqa: E731
+V100 = {
+    "index": 1,
+    "name": "Tesla V100-PCIE-32GB",
+    "vram_gb": 32.0,
+    "arch": "70",
+    "driver": "580",
+}
+R4090 = lambda i: {
+    "index": i,
+    "name": "RTX 4090",
+    "vram_gb": 24.0,
+    "arch": "89",
+    "driver": "580",
+}  # noqa: E731
 
 
 class UpdateEngineGpu(unittest.TestCase):
@@ -26,13 +39,17 @@ class UpdateEngineGpu(unittest.TestCase):
             p = Path(tmp.name) / f"strata-{n}.json"
             p.write_text(json.dumps(cfg))
             paths.append(p)
-        with mock.patch.object(setup, "gpus", return_value=found), \
-                mock.patch.object(setup, "installed_configs", return_value=paths), \
-                mock.patch.object(setup, "GPU_PICK", pinned):
+        with (
+            mock.patch.object(setup, "gpus", return_value=found),
+            mock.patch.object(setup, "installed_configs", return_value=paths),
+            mock.patch.object(setup, "GPU_PICK", pinned),
+        ):
             return setup.update_engine_gpu(toolkit)
 
     def test_the_models_cards_not_the_biggest_one(self):
-        g = self.pick([R4090(0), V100, R4090(2)], [{"exe": "x", "args": [], "gpu": [0, 2]}])
+        g = self.pick(
+            [R4090(0), V100, R4090(2)], [{"exe": "x", "args": [], "gpu": [0, 2]}]
+        )
         self.assertEqual(g["arch"], "89")
         self.assertEqual(g["count"], 3)
 

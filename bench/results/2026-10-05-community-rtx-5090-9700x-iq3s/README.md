@@ -54,7 +54,7 @@ doing differ, so the two folders are separate measurements.
   lookup enabled it keeps a 4-token MTP draft and widens the verify window
   by 2, up to 8.
 - `STRATA_PF_FUSED=1`. The startup log printed `prompt experts on the fused
-  int8 kernels`. Prompts long enough for that path use it. The flag is read
+int8 kernels`. Prompts long enough for that path use it. The flag is read
   once at process start.
 - `"parallel": 2`. The engine reserved 2 slot sessions, 0.95 GiB each, 1.90
   GiB together. These requests were sent one at a time, so each one used the
@@ -113,11 +113,11 @@ haystack is the longer cut.
 ## Results
 
 | Prompt tokens | Reused | Generated | Runs | Prompt tok/s median (min–max) | Decode tok/s median (min–max) | TTFT seconds median (min–max) |
-| ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4096 | 0 | 256 | 3 | 3072 (3056–3080) | 164.3 (116.6–178.5) | 1.36 (1.35–1.37) |
-| 32768 | 0 | 256 | 3 | 5963 (5925–5973) | 161.3 (156.0–179.0) | 5.55 (5.54–5.60) |
-| 128000 | 0 | 256 | 3 | 5803 (5794–5914) | 168.4 (153.2–178.9) | 22.25 (21.81–22.28) |
-| 261880 | 0 | 256 | 3 | 5535 (5522–5600) | 170.5 (166.6–173.2) | 47.67 (47.11–47.77) |
+| ------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+|          4096 |      0 |       256 |    3 | 3072 (3056–3080)              | 164.3 (116.6–178.5)           | 1.36 (1.35–1.37)              |
+|         32768 |      0 |       256 |    3 | 5963 (5925–5973)              | 161.3 (156.0–179.0)           | 5.55 (5.54–5.60)              |
+|        128000 |      0 |       256 |    3 | 5803 (5794–5914)              | 168.4 (153.2–178.9)           | 22.25 (21.81–22.28)           |
+|        261880 |      0 |       256 |    3 | 5535 (5522–5600)              | 170.5 (166.6–173.2)           | 47.67 (47.11–47.77)           |
 
 The first 4,096-token run is the slow end of that row: decode 116.6 tok/s
 versus 164.3 and 178.5, expert-cache hit rate 91.4% versus 96.9% and 97.6%,
@@ -129,17 +129,17 @@ Drafts accepted / offered on the twelve timed runs, in the order above:
 145/237, 154/238, 159/227, 143/213, 142/220, 159/220, 149/235, 150/207,
 160/207, 154/206, 148/219, 149/228.
 
-| Needle | Prompt tokens | Wall seconds | Answer |
-| --- | ---: | ---: | --- |
-| 32k depth 10 | 32171 | 6.9 | exact |
-| 32k depth 50 | 32171 | 5.6 | exact |
-| 32k depth 90 | 32172 | 3.1 | exact |
-| 128k depth 10 | 125451 | 23.3 | exact |
-| 128k depth 50 | 125449 | 20.4 | exact |
-| 128k depth 90 | 125449 | 20.1 | exact |
-| 256k depth 10 | 250574 | 43.6 | exact |
-| 256k depth 50 | 250574 | 30.1 | exact |
-| 256k depth 90 | 250575 | 44.6 | exact |
+| Needle        | Prompt tokens | Wall seconds | Answer |
+| ------------- | ------------: | -----------: | ------ |
+| 32k depth 10  |         32171 |          6.9 | exact  |
+| 32k depth 50  |         32171 |          5.6 | exact  |
+| 32k depth 90  |         32172 |          3.1 | exact  |
+| 128k depth 10 |        125451 |         23.3 | exact  |
+| 128k depth 50 |        125449 |         20.4 | exact  |
+| 128k depth 90 |        125449 |         20.1 | exact  |
+| 256k depth 10 |        250574 |         43.6 | exact  |
+| 256k depth 50 |        250574 |         30.1 | exact  |
+| 256k depth 90 |        250575 |         44.6 | exact  |
 
 The needle wall times include prompt read and the short answer. `262k` was
 skipped by the tool, as described above. The 261,880-token rows are the

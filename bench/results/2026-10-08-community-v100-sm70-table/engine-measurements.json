@@ -43,10 +43,50 @@
     "B": "STRATA_SM70_TABLE=1 (native_mmvq_il + Volta rows table, expert mode 8, gr_up_fast)"
   },
   "paired_runs": {
-    "pair1_A": {"decode_tok_s": 28.16, "prefill_tok_s": 1626.79, "ttft_s": 5.91, "mtp_accept": 0.612, "tokens_per_round": 2.23, "pool_ms_round": 46.548, "host_ms_round": 19.075, "cpu_experts_per_layer": 2.88, "slots": 9203},
-    "pair1_B": {"decode_tok_s": 30.92, "prefill_tok_s": 1633.11, "ttft_s": 5.87, "mtp_accept": 0.612, "tokens_per_round": 2.23, "pool_ms_round": 39.859, "host_ms_round": 12.571, "cpu_experts_per_layer": 2.88, "slots": 9203},
-    "pair2_B": {"decode_tok_s": 32.94, "prefill_tok_s": 1618.99, "ttft_s": 5.81, "mtp_accept": 0.612, "tokens_per_round": 2.23, "pool_ms_round": 37.338, "host_ms_round": 18.207, "cpu_experts_per_layer": 2.88, "slots": 9203},
-    "pair2_A": {"decode_tok_s": 28.64, "prefill_tok_s": 1629.30, "ttft_s": 5.99, "mtp_accept": 0.612, "tokens_per_round": 2.23, "pool_ms_round": 45.782, "host_ms_round": 18.568, "cpu_experts_per_layer": 2.88, "slots": 9203}
+    "pair1_A": {
+      "decode_tok_s": 28.16,
+      "prefill_tok_s": 1626.79,
+      "ttft_s": 5.91,
+      "mtp_accept": 0.612,
+      "tokens_per_round": 2.23,
+      "pool_ms_round": 46.548,
+      "host_ms_round": 19.075,
+      "cpu_experts_per_layer": 2.88,
+      "slots": 9203
+    },
+    "pair1_B": {
+      "decode_tok_s": 30.92,
+      "prefill_tok_s": 1633.11,
+      "ttft_s": 5.87,
+      "mtp_accept": 0.612,
+      "tokens_per_round": 2.23,
+      "pool_ms_round": 39.859,
+      "host_ms_round": 12.571,
+      "cpu_experts_per_layer": 2.88,
+      "slots": 9203
+    },
+    "pair2_B": {
+      "decode_tok_s": 32.94,
+      "prefill_tok_s": 1618.99,
+      "ttft_s": 5.81,
+      "mtp_accept": 0.612,
+      "tokens_per_round": 2.23,
+      "pool_ms_round": 37.338,
+      "host_ms_round": 18.207,
+      "cpu_experts_per_layer": 2.88,
+      "slots": 9203
+    },
+    "pair2_A": {
+      "decode_tok_s": 28.64,
+      "prefill_tok_s": 1629.3,
+      "ttft_s": 5.99,
+      "mtp_accept": 0.612,
+      "tokens_per_round": 2.23,
+      "pool_ms_round": 45.782,
+      "host_ms_round": 18.568,
+      "cpu_experts_per_layer": 2.88,
+      "slots": 9203
+    }
   },
   "paired_summary": {
     "pair1_B_over_A_pct": 9.8,
@@ -65,15 +105,49 @@
   },
   "ab_engine_tool_medians_3_rounds": {
     "_note": "tools/ab_engine.py, arms alternating per round; raw rows in ab-engine.jsonl. The three short chats are below this machine's noise floor (per-round decode within one arm spans 20.9-37.2 tok/s); the long arm is the informative one.",
-    "chat0": {"prompt_tokens": 34, "A_decode": 26.2, "B_decode": 21.5, "A_prompt": 34.9, "B_prompt": 31.1},
-    "chat1": {"prompt_tokens": 27, "A_decode": 31.4, "B_decode": 30.3, "A_prompt": 33.0, "B_prompt": 30.2},
-    "chat2": {"prompt_tokens": 29, "A_decode": 27.2, "B_decode": 26.4, "A_prompt": 29.7, "B_prompt": 30.6},
-    "long":   {"prompt_tokens": 6345, "A_decode": 30.2, "B_decode": 31.7, "A_prompt": 291.9, "B_prompt": 287.9}
+    "chat0": {
+      "prompt_tokens": 34,
+      "A_decode": 26.2,
+      "B_decode": 21.5,
+      "A_prompt": 34.9,
+      "B_prompt": 31.1
+    },
+    "chat1": {
+      "prompt_tokens": 27,
+      "A_decode": 31.4,
+      "B_decode": 30.3,
+      "A_prompt": 33.0,
+      "B_prompt": 30.2
+    },
+    "chat2": {
+      "prompt_tokens": 29,
+      "A_decode": 27.2,
+      "B_decode": 26.4,
+      "A_prompt": 29.7,
+      "B_prompt": 30.6
+    },
+    "long": {
+      "prompt_tokens": 6345,
+      "A_decode": 30.2,
+      "B_decode": 31.7,
+      "A_prompt": 291.9,
+      "B_prompt": 287.9
+    }
   },
   "version_context": {
     "_note": "single runs, different sessions - for context only, not a paired comparison",
-    "UD-IQ4_XS_0.1.39": {"decode_tok_s": 29.82, "engine": "6f32ec0 / 0.1.39"},
-    "Q2_0_0.1.39": {"decode_tok_s": 65.16, "prefill_tok_s": 1571.79, "kv": "fp16", "prefill": 8192},
-    "Q2_0_0.1.41_SM70": {"decode_tok_s": 69.70, "prefill_tok_s": 1561.51, "kv": "fp16", "prefill": 8192}
+    "UD-IQ4_XS_0.1.39": { "decode_tok_s": 29.82, "engine": "6f32ec0 / 0.1.39" },
+    "Q2_0_0.1.39": {
+      "decode_tok_s": 65.16,
+      "prefill_tok_s": 1571.79,
+      "kv": "fp16",
+      "prefill": 8192
+    },
+    "Q2_0_0.1.41_SM70": {
+      "decode_tok_s": 69.7,
+      "prefill_tok_s": 1561.51,
+      "kv": "fp16",
+      "prefill": 8192
+    }
   }
 }

@@ -1,5 +1,6 @@
 """#38: serve/model_gate.py - the leases requests hold on the loaded model, and the switch to another one, with threads
 and no engine.  python -m unittest serve.test_model_gate -v"""
+
 import threading
 import time
 import unittest
@@ -20,9 +21,9 @@ class Gate(unittest.TestCase):
     def setUp(self):
         self.loaded = "a"
         self.gate = ModelGate(lambda: self.loaded)
-        self.log = []                              # what happened, in order
-        self.fail = {}                             # a model whose switch raises this
-        self.hold_switch = None                    # an event a switch waits for
+        self.log = []  # what happened, in order
+        self.fail = {}  # a model whose switch raises this
+        self.hold_switch = None  # an event a switch waits for
 
     def switch_to(self, target):
         def switch():
@@ -32,19 +33,24 @@ class Gate(unittest.TestCase):
             if target in self.fail:
                 raise self.fail[target]
             self.loaded = target
+
         return switch
 
-    def request(self, name, target, release: threading.Event, cancel=None, timeout=None):
+    def request(
+        self, name, target, release: threading.Event, cancel=None, timeout=None
+    ):
         """A request in a thread: enters (logs "<name> in"), holds its lease until `release`, then logs "<name> out"
         - or logs "<name> <error>" when it does not get in."""
+
         def run():
             try:
                 with self.gate.use(target, self.switch_to(target), cancel, timeout):
                     self.log.append(f"{name} in {self.loaded}")
                     release.wait(5)
                 self.log.append(f"{name} out")
-            except Exception as e:                 # noqa: BLE001 - the test reads it from the log
+            except Exception as e:  # noqa: BLE001 - the test reads it from the log
                 self.log.append(f"{name} {type(e).__name__}")
+
         t = threading.Thread(target=run, daemon=True)
         t.start()
         return t
@@ -65,7 +71,7 @@ class Gate(unittest.TestCase):
         self.assertTrue(until(lambda: self.gate.users == 1))
         tb = self.request("b1", "b", b)
         time.sleep(0.4)
-        self.assertEqual(self.log, ["a1 in a"])        # b1 waits: a1 still runs on a
+        self.assertEqual(self.log, ["a1 in a"])  # b1 waits: a1 still runs on a
         a.set()
         self.assertTrue(until(lambda: "b1 in b" in self.log))
         self.assertEqual(self.log, ["a1 in a", "a1 out", "switch b", "b1 in b"])
@@ -81,30 +87,50 @@ class Gate(unittest.TestCase):
         self.assertTrue(until(lambda: len(self.gate._queue) == 1))
         self.request("a2", "a", a2)
         time.sleep(0.4)
-        self.assertEqual(self.log, ["a1 in a"])        # a2 did not slip in on the loaded model
+        self.assertEqual(
+            self.log, ["a1 in a"]
+        )  # a2 did not slip in on the loaded model
         a1.set()
         self.assertTrue(until(lambda: "b1 in b" in self.log))
         b1.set()
         self.assertTrue(until(lambda: "a2 in a" in self.log))
         a2.set()
         self.assertTrue(until(lambda: "a2 out" in self.log))
-        self.assertEqual(self.log, ["a1 in a", "a1 out", "switch b", "b1 in b", "b1 out", "switch a", "a2 in a", "a2 out"])
+        self.assertEqual(
+            self.log,
+            [
+                "a1 in a",
+                "a1 out",
+                "switch b",
+                "b1 in b",
+                "b1 out",
+                "switch a",
+                "a2 in a",
+                "a2 out",
+            ],
+        )
 
     def test_requests_for_the_new_model_go_together(self):
         """b1, c1, b2 wait in that order: b2 goes with b1 (one switch, not three), c1 after both."""
         a1, b, c1 = threading.Event(), threading.Event(), threading.Event()
         self.request("a1", "a", a1)
         self.assertTrue(until(lambda: self.gate.users == 1))
-        for i, (name, target, ev) in enumerate((("b1", "b", b), ("c1", "c", c1), ("b2", "b", b))):
+        for i, (name, target, ev) in enumerate(
+            (("b1", "b", b), ("c1", "c", c1), ("b2", "b", b))
+        ):
             self.request(name, target, ev)
-            self.assertTrue(until(lambda: len(self.gate._queue) == i + 1))   # queued in this order
+            self.assertTrue(
+                until(lambda: len(self.gate._queue) == i + 1)
+            )  # queued in this order
         a1.set()
         self.assertTrue(until(lambda: "b1 in b" in self.log and "b2 in b" in self.log))
         self.assertNotIn("c1 in c", self.log)
         b.set()
         self.assertTrue(until(lambda: "c1 in c" in self.log))
         c1.set()
-        self.assertEqual([x for x in self.log if x.startswith("switch")], ["switch b", "switch c"])
+        self.assertEqual(
+            [x for x in self.log if x.startswith("switch")], ["switch b", "switch c"]
+        )
 
     def test_a_failed_switch_fails_every_request_waiting_for_that_model(self):
         self.fail["b"] = RuntimeError("no VRAM")
@@ -120,8 +146,12 @@ class Gate(unittest.TestCase):
         self.assertTrue(until(lambda: "c1 out" in self.log))
         self.assertIn("b1 RuntimeError", self.log)
         self.assertIn("b2 RuntimeError", self.log)
-        self.assertEqual([x for x in self.log if x.startswith("switch")], ["switch b", "switch c"])   # b tried once
-        self.assertEqual((self.loaded, self.gate.users, self.gate.switching), ("c", 0, None))
+        self.assertEqual(
+            [x for x in self.log if x.startswith("switch")], ["switch b", "switch c"]
+        )  # b tried once
+        self.assertEqual(
+            (self.loaded, self.gate.users, self.gate.switching), ("c", 0, None)
+        )
 
     def test_a_request_whose_client_left_gives_its_place_up(self):
         a1, cancel = threading.Event(), threading.Event()
@@ -171,7 +201,9 @@ class Gate(unittest.TestCase):
         b1, a2 = threading.Event(), threading.Event()
         self.request("b1", "b", b1)
         self.assertTrue(until(lambda: self.gate.switching == "b"))
-        self.request("a2", "a", a2)                    # the model still loaded is a, but it is being switched away
+        self.request(
+            "a2", "a", a2
+        )  # the model still loaded is a, but it is being switched away
         self.request("b2", "b", b1)
         time.sleep(0.4)
         self.assertEqual((self.gate.users, self.log), (0, ["switch b"]))

@@ -14,19 +14,19 @@ estación de trabajo cuya tarjeta tiene el modelo entero.
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB de RAM</th><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 120 GB de RAM</th></tr>
 <tr><td>
 
-| Tamaño | Escribe respuestas | Lee tu prompt |
-| --- | ---: | ---: |
-| **UD-Q3_K_M** | 94-100 tokens/s | 1,690 tokens/s |
-| **UD-Q2_K_XL** | 123-124 tokens/s | 1,590 tokens/s |
-| **UD-Q4_K_M** | 82-86 tokens/s | 1,560-1,570 tokens/s |
+| Tamaño         | Escribe respuestas |        Lee tu prompt |
+| -------------- | -----------------: | -------------------: |
+| **UD-Q3_K_M**  |    94-100 tokens/s |       1,690 tokens/s |
+| **UD-Q2_K_XL** |   123-124 tokens/s |       1,590 tokens/s |
+| **UD-Q4_K_M**  |     82-86 tokens/s | 1,560-1,570 tokens/s |
 
 </td><td>
 
-| Tamaño | Escribe respuestas | Lee tu prompt |
-| --- | ---: | ---: |
-| **UD-Q3_K_M** | 394-395 tokens/s | 7,800-7,810 tokens/s |
-| **UD-Q2_K_XL** | 450 tokens/s | 7,720-7,740 tokens/s |
-| **UD-Q4_K_M** | 395-396 tokens/s | 8,070-8,080 tokens/s |
+| Tamaño         | Escribe respuestas |        Lee tu prompt |
+| -------------- | -----------------: | -------------------: |
+| **UD-Q3_K_M**  |   394-395 tokens/s | 7,800-7,810 tokens/s |
+| **UD-Q2_K_XL** |       450 tokens/s | 7,720-7,740 tokens/s |
+| **UD-Q4_K_M**  |   395-396 tokens/s | 8,070-8,080 tokens/s |
 
 </td></tr>
 </table>
@@ -38,12 +38,12 @@ estación limitada a 8 GB, un sustituto de antes de medir en el portátil, está
 
 ## Qué necesitas
 
-| | |
-| --- | --- |
+|                     |                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Tarjeta gráfica** | Una tarjeta **NVIDIA** GeForce RTX serie 20 o más nueva con **8 GB de VRAM o más**. Unos 5 GB se ocupan antes del primer experto. Ha funcionado en una tarjeta de 32 GB, en esa tarjeta limitada a 8 GB y en la tarjeta de 8 GB de un portátil. En una tarjeta AMD también lo ejecuta, en beta, en Linux y en Windows: el instalador compila el motor en tu PC; probado hasta ahora con Qwen3.6 y Ornith en una RX 7600. |
-| **RAM** | Unos **17, 21 o 27 GB** junto a una tarjeta de 8 GB para los tres tamaños, según la estimación del instalador. Una tarjeta de 24 GB guarda enteros los dos tamaños más pequeños. Los tres tamaños han funcionado en un portátil con 32 GB. |
-| **Disco** | 13, 17 o 23 GB para el archivo del modelo, 1 GB más para leer imágenes. |
-| **Sistema** | Linux o Windows 10 / 11, y un controlador de NVIDIA actual. |
+| **RAM**             | Unos **17, 21 o 27 GB** junto a una tarjeta de 8 GB para los tres tamaños, según la estimación del instalador. Una tarjeta de 24 GB guarda enteros los dos tamaños más pequeños. Los tres tamaños han funcionado en un portátil con 32 GB.                                                                                                                                                                               |
+| **Disco**           | 13, 17 o 23 GB para el archivo del modelo, 1 GB más para leer imágenes.                                                                                                                                                                                                                                                                                                                                                  |
+| **Sistema**         | Linux o Windows 10 / 11, y un controlador de NVIDIA actual.                                                                                                                                                                                                                                                                                                                                                              |
 
 El instalador se encarga de todo lo demás, como con GLM 5.3 Flash. En Windows descarga el motor ya compilado de la
 última versión publicada. En un procesador sin AVX2, o en una copia cuyo motor cambió después de esa versión, lo
@@ -61,11 +61,11 @@ en inglés). Los tamaños más pequeños, para tarjetas de 8 GB, siguen en strat
 
 Tres tamaños por ahora. El instalador toma UD-Q3_K_M, o UD-Q2_K_XL en un PC con menos RAM. UD-Q4_K_M se elige por su nombre: `--model UD-Q4_K_M`.
 
-| Tamaño | Qué es | Descarga | RAM junto a una tarjeta de 8 GB |
-| --- | --- | ---: | ---: |
-| **UD-Q3_K_M** | el modelo entero con expertos de 3 bits ([Unsloth](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF)) | 17 GB | unos 21 GB |
-| **UD-Q2_K_XL** | el mismo con expertos de 2 y 3 bits: el que menos RAM pide | 13 GB | unos 17 GB |
-| **UD-Q4_K_M** | el mismo con expertos de 4 bits | 23 GB | unos 27 GB |
+| Tamaño         | Qué es                                                                                                       | Descarga | RAM junto a una tarjeta de 8 GB |
+| -------------- | ------------------------------------------------------------------------------------------------------------ | -------: | ------------------------------: |
+| **UD-Q3_K_M**  | el modelo entero con expertos de 3 bits ([Unsloth](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF)) |    17 GB |                      unos 21 GB |
+| **UD-Q2_K_XL** | el mismo con expertos de 2 y 3 bits: el que menos RAM pide                                                   |    13 GB |                      unos 17 GB |
+| **UD-Q4_K_M**  | el mismo con expertos de 4 bits                                                                              |    23 GB |                      unos 27 GB |
 
 Una tarjeta más grande guarda más parte del modelo y necesita menos RAM: con UD-Q3_K_M, unos 17 GB junto a una tarjeta de 12 GB, 13 GB junto a una de 16 GB y 10 GB cuando la tarjeta lo guarda todo. Son estimaciones del instalador. No se
 han comprobado en un PC así.

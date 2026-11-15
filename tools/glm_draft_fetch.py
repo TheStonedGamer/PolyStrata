@@ -14,6 +14,7 @@ runs a model.
 A mirror or proxy that ignores the Range header answers with the file's start, so a range read needs a 206 with
 the range that was asked for (mtp_fetch.check_range, #327), and the finished file is checked against SHA256.
 """
+
 import argparse
 import os
 import struct
@@ -26,18 +27,36 @@ from mtp_fetch import BAD, get, sha256_of
 # A fixed commit of the repository, so every install reads the same bytes; STRATA_GLM_DRAFT_REVISION overrides it.
 PINNED_REVISION = "621d456e93e926e4b52f85cff5f634358c1828f9"
 REVISION = os.environ.get("STRATA_GLM_DRAFT_REVISION") or PINNED_REVISION
-HF_ENDPOINT = (os.environ.get("HF_ENDPOINT") or "").strip().rstrip("/") or "https://huggingface.co"
+HF_ENDPOINT = (os.environ.get("HF_ENDPOINT") or "").strip().rstrip(
+    "/"
+) or "https://huggingface.co"
 REPO = HF_ENDPOINT + "/unsloth/GLM-5.3-Flash-GGUF/resolve/%s/" % REVISION
-SOURCE = "unsloth/GLM-5.3-Flash-GGUF@%s UD-IQ2_XXS" % REVISION    # written into the file: the same from any mirror
+SOURCE = (
+    "unsloth/GLM-5.3-Flash-GGUF@%s UD-IQ2_XXS" % REVISION
+)  # written into the file: the same from any mirror
 # the numbered files of this size: the block is at the model's end, and the cut between two files goes through it
-SHARDS = ["UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-%05d-of-00004.gguf" % i for i in range(1, 5)]
+SHARDS = [
+    "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-%05d-of-00004.gguf" % i for i in range(1, 5)
+]
 # of the file `fetch` writes from PINNED_REVISION, 2,787,998,016 bytes
 SHA256 = "91a04445b42bcd7a99980b9eab3c3b66734efb17093f20d0b6c21a320a6e3218"
 ALIGN = 32
-PIECE = 32 << 20              # one range request
-WORKERS = 4                   # requests at a time: a mirror gives one connection a few MB/s
+PIECE = 32 << 20  # one range request
+WORKERS = 4  # requests at a time: a mirror gives one connection a few MB/s
 # the GGUF metadata value types that are numbers, as struct formats; 8 is a string, 9 an array
-NUMBER = {0: "B", 1: "b", 2: "H", 3: "h", 4: "I", 5: "i", 6: "f", 7: "?", 10: "Q", 11: "q", 12: "d"}
+NUMBER = {
+    0: "B",
+    1: "b",
+    2: "H",
+    3: "h",
+    4: "I",
+    5: "i",
+    6: "f",
+    7: "?",
+    10: "Q",
+    11: "q",
+    12: "d",
+}
 
 
 class Short(Exception):
@@ -52,7 +71,7 @@ class Reader:
         if self.at + n > len(self.data):
             raise Short()
         self.at += n
-        return self.data[self.at - n:self.at]
+        return self.data[self.at - n : self.at]
 
     def num(self, fmt):
         return struct.unpack("<" + fmt, self.take(struct.calcsize("<" + fmt)))[0]
@@ -105,19 +124,33 @@ def block_of(files):
     tensors [(name, dims, type, url, first byte in that file, bytes)], and what the engine needs from the model's
     metadata to run it, [(key, value)].  It is the block that has `nextn` tensors.  A tensor ends where the next
     one in its file starts."""
-    blocks = {n.split(".")[1] for _, tensors, _, _, _ in files for n, _, _, _ in tensors
-              if n.startswith("blk.") and ".nextn." in n}
+    blocks = {
+        n.split(".")[1]
+        for _, tensors, _, _, _ in files
+        for n, _, _, _ in tensors
+        if n.startswith("blk.") and ".nextn." in n
+    }
     if len(blocks) != 1:
         return [], []
     index = int(blocks.pop())
     prefix, out = "blk.%d." % index, []
     for url, tensors, data_start, size, _ in files:
         ends = sorted(o for _, _, _, o in tensors) + [size - data_start]
-        out += [(n, d, t, url, data_start + o, ends[ends.index(o) + 1] - o) for n, d, t, o in tensors
-                if n.startswith(prefix)]
+        out += [
+            (n, d, t, url, data_start + o, ends[ends.index(o) + 1] - o)
+            for n, d, t, o in tensors
+            if n.startswith(prefix)
+        ]
     # The SwiGLU limits are kept a block: the model's file has them for its own blocks, so the draft block's go
     # with it, under the names the model's file gives them.
-    meta = next((m for _, _, _, _, m in files if isinstance(m.get("general.architecture"), str)), {})
+    meta = next(
+        (
+            m
+            for _, _, _, _, m in files
+            if isinstance(m.get("general.architecture"), str)
+        ),
+        {},
+    )
     arch = meta.get("general.architecture", "")
     kv = [("general.architecture", arch)] if arch else []
     for key in sorted(meta):
@@ -130,17 +163,29 @@ def block_of(files):
 def header(block, kv, source):
     """The start of a GGUF that holds `block` and nothing else, and each tensor's first byte in that file.  kv:
     metadata beside its name and source, strings and floats."""
+
     def text(s):
         b = s.encode("utf-8")
         return struct.pack("<Q", len(b)) + b
 
-    kv = [("general.name", "GLM 5.3 Flash draft block"), ("general.source", source)] + kv
+    kv = [
+        ("general.name", "GLM 5.3 Flash draft block"),
+        ("general.source", source),
+    ] + kv
     out = b"GGUF" + struct.pack("<IQQ", 3, len(block), len(kv))
     for key, v in kv:
-        out += text(key) + (struct.pack("<I", 8) + text(v) if isinstance(v, str) else struct.pack("<If", 6, v))
+        out += text(key) + (
+            struct.pack("<I", 8) + text(v)
+            if isinstance(v, str)
+            else struct.pack("<If", 6, v)
+        )
     at, starts = 0, []
     for name, dims, kind, _, _, size in block:
-        out += text(name) + struct.pack("<I", len(dims)) + struct.pack("<%dQ" % len(dims), *dims)
+        out += (
+            text(name)
+            + struct.pack("<I", len(dims))
+            + struct.pack("<%dQ" % len(dims), *dims)
+        )
         out += struct.pack("<IQ", kind, at)
         starts.append(at)
         at += (size + ALIGN - 1) // ALIGN * ALIGN
@@ -149,7 +194,9 @@ def header(block, kv, source):
 
 
 def size_of(url):
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "strata-mtp-fetch"})
+    req = urllib.request.Request(
+        url, method="HEAD", headers={"User-Agent": "strata-mtp-fetch"}
+    )
     with urllib.request.urlopen(req, timeout=120) as r:
         return int(r.headers["Content-Length"])
 
@@ -193,9 +240,13 @@ def fetch(out, read=get, size=size_of):
             todo = [(at, min(PIECE, n - at)) for at in range(0, n, PIECE)]
             todo = [(at, m) for at, m in todo if dst + at + m > have]
             for i in range(0, len(todo), WORKERS):
-                group = todo[i:i + WORKERS]
-                for (at, _), data in zip(group, pool.map(lambda p: read(url, src + p[0], src + p[0] + p[1] - 1),
-                                                         group)):
+                group = todo[i : i + WORKERS]
+                for (at, _), data in zip(
+                    group,
+                    pool.map(
+                        lambda p: read(url, src + p[0], src + p[0] + p[1] - 1), group
+                    ),
+                ):
                     f.seek(dst + at)
                     f.write(data)
                 f.flush()
@@ -203,8 +254,10 @@ def fetch(out, read=get, size=size_of):
         f.truncate(total)
     if SHA256 and REVISION == PINNED_REVISION and sha256_of(part) != SHA256:
         os.remove(part)
-        sys.exit("the draft block that was read is not the pinned revision's (SHA256): a mirror or proxy changed "
-                 "it; run the setup again")
+        sys.exit(
+            "the draft block that was read is not the pinned revision's (SHA256): a mirror or proxy changed "
+            "it; run the setup again"
+        )
     os.replace(part, out)
     print("draft block: %s, %.2f GB" % (out, total / 1e9))
 
@@ -229,7 +282,9 @@ def verify(out):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("command", choices=["fetch", "verify"])
     ap.add_argument("--out", required=True, help="the GGUF to write or check")
     a = ap.parse_args()

@@ -18,10 +18,6 @@ a `--serve` engine, with a layer split, with helper caches on other GPUs, with a
 (NVIDIA only). If the driver offers no virtual memory management the start fails with an error naming it **(code)**.
 Without the flag nothing changes: the same answers as without it.
 
-This page is about the Strata project's engine (Qwen3.8). strata-poly, the engine of the models PolyStrata adds, has no flag for
-it: its expert cache takes `POST /v1/vram` as it is, and the server does not pass the config's `"vram_elastic"` on to
-it (strata-poly ends at an option it does not know). A reserve of 0 leaves strata-poly its smallest one, 256 MiB.
-
 ## The request
 
 ```
@@ -39,15 +35,15 @@ Content-Type: application/json          (anything else: 415)
 
 ## What comes back
 
-| Case | Status | Body |
-|---|---|---|
-| Done (or nothing to do) | 200 | `{"status": "ok", "reserve_mib", "expert_slots", "expert_slots_full", "expert_cache_mib", "expert_cache_full_mib", "vram_free_mib", "prompt_chunk"}` |
-| The model is unloaded | 200 | `{"status": "not loaded", "reserve_mib": N, "note": "applied when the model loads"}` |
-| Bad `reserve_mib` | 400 | `invalid_request_error` |
-| The engine refuses the command | 400 | `invalid_request_error`, the engine's reason in `message`. The engine stays up. |
-| Not from PolyStrata's own page, or wrong content type | 403 / 415 | |
-| A request is still running or queued (waited up to 300 s) | 409 | `model_busy` |
-| The engine ended, or did not answer in 120 s | 503 | `server_error` |
+| Case                                                      | Status    | Body                                                                                                                                                 |
+| --------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Done (or nothing to do)                                   | 200       | `{"status": "ok", "reserve_mib", "expert_slots", "expert_slots_full", "expert_cache_mib", "expert_cache_full_mib", "vram_free_mib", "prompt_chunk"}` |
+| The model is unloaded                                     | 200       | `{"status": "not loaded", "reserve_mib": N, "note": "applied when the model loads"}`                                                                 |
+| Bad `reserve_mib`                                         | 400       | `invalid_request_error`                                                                                                                              |
+| The engine refuses the command                            | 400       | `invalid_request_error`, the engine's reason in `message`. The engine stays up.                                                                      |
+| Not from PolyStrata's own page, or wrong content type     | 403 / 415 |                                                                                                                                                      |
+| A request is still running or queued (waited up to 300 s) | 409       | `model_busy`                                                                                                                                         |
+| The engine ended, or did not answer in 120 s              | 503       | `server_error`                                                                                                                                       |
 
 **Partial success is a 200.** The JSON does not say the reserve was missed; compare `vram_free_mib` with your
 `reserve_mib` (and `expert_cache_mib` with `expert_cache_full_mib`):
@@ -100,7 +96,7 @@ expert outside the cache), but I have not run a fault-injection test of these tw
 
 - The server remembers the last `reserve_mib` **in memory** and sends it again after the engine has started again
   (idle unload, `POST /load`, or a restart after a crash). The engine sizes its cache at that start from what is free
-  *then*, and the reserve is applied only after it is up. If it fails, the server window says
+  _then_, and the reserve is applied only after it is up. If it fails, the server window says
   `the VRAM reserve (N MiB) was not applied: ...` and the engine runs with the cache it got.
 - If another program holds the VRAM at load time, `min_free_vram_mib` (config) decides: the load waits up to 15 s for
   that much to be free, then answers 503 `the GPU is in use by another program` and the model stays unloaded.
@@ -113,9 +109,6 @@ expert outside the cache), but I have not run a fault-injection test of these tw
 
 An encoder on the CPU (`"gpu": false` in the `"vision"` section) starts with the first picture and stops when idle by
 default, as below but without the `VRAM` commands: it takes no VRAM. `"elastic": false` keeps it running.
-
-With strata-poly a GPU encoder starts with the model whatever `"elastic"` says, and the server says so: the turns
-below ask for a reserve of 0, which strata-poly reads another way (above). Its CPU encoder is on demand as here.
 
 With `"elastic": true` in the config's `"vision"` section (and `"vram_elastic": true`; without it the server says so
 and starts the encoder with the model, as before) the GPU encoder is not started with the server or with a load:

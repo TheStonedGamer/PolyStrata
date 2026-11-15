@@ -37,6 +37,7 @@ This report adds a **Windows / MSVC / CUDA 12.6** data point and the **quantizat
   CUDA 12.6's nvcc does not recognise MSVC 19.44. The MSVC + static-CUDA-runtime `LNK1169` problem
   (#585) does not appear: with `STRATA_EXPERIMENTAL_SM60=ON` the build already selects the shared
   runtime. The engine logs `GPU 0: Tesla V100-SXM2-32GB, compute capability 7.0` at startup.
+
 - **Other services:** the machine's usual desktop services kept running (browser, chat apps);
   nothing else used the V100.
 
@@ -44,11 +45,11 @@ This report adds a **Windows / MSVC / CUDA 12.6** data point and the **quantizat
 
 Three complete model sets, all packed with the repository's own `tools/iq_pack.py`:
 
-| Model | Source | Size | Pack |
-| --- | --- | --- | --- |
-| **Q2_0** | ISTA-DASLab GSQ-RCO (2 shards) | 66 GB | `--gguf shard1` |
-| **IQ2_XS** | ISTA-DASLab GSQ-RCO (2 shards) | 68 GB | `--gguf shard1` |
-| **UD-IQ4_XS** | unsloth (merged, single file) | 87 GB | `--compat-bf16` |
+| Model         | Source                         | Size  | Pack            |
+| ------------- | ------------------------------ | ----- | --------------- |
+| **Q2_0**      | ISTA-DASLab GSQ-RCO (2 shards) | 66 GB | `--gguf shard1` |
+| **IQ2_XS**    | ISTA-DASLab GSQ-RCO (2 shards) | 68 GB | `--gguf shard1` |
+| **UD-IQ4_XS** | unsloth (merged, single file)  | 87 GB | `--compat-bf16` |
 
 For the two GSQ-RCO models `--native` is shard 1 (the experts) and `--ple-gguf` is shard 2
 (`per_layer_token_embd.weight`). The UD file is single, so both options point at it.
@@ -64,12 +65,12 @@ Protocol: an **8,000-token prompt**, **256 generated tokens**, one run per confi
 itself reports about ±20% between runs; see the limits). These are engine-side numbers from the
 `decode` / `prefill` lines, not client timings.
 
-| Model | context | decode tok/s | prefill tok/s | VRAM expert cache |
-| --- | ---: | ---: | ---: | --- |
-| **Q2_0** | 32,768 | **76.4** | **1,268** | ~18,900 slots, 24.4 GiB |
-| IQ2_XS | 32,768 | 71.2 | 1,183 | ~18,200 slots, 24.4 GiB |
-| IQ2_XS | 262,144 | 75.7 | 1,165 | ~14,200 slots, 18.3 GiB |
-| UD-IQ4_XS | 32,768 | 26.3 | 665 | 10,078 slots, 22.7 GiB |
+| Model     | context | decode tok/s | prefill tok/s | VRAM expert cache       |
+| --------- | ------: | -----------: | ------------: | ----------------------- |
+| **Q2_0**  |  32,768 |     **76.4** |     **1,268** | ~18,900 slots, 24.4 GiB |
+| IQ2_XS    |  32,768 |         71.2 |         1,183 | ~18,200 slots, 24.4 GiB |
+| IQ2_XS    | 262,144 |         75.7 |         1,165 | ~14,200 slots, 18.3 GiB |
+| UD-IQ4_XS |  32,768 |         26.3 |           665 | 10,078 slots, 22.7 GiB  |
 
 The 2-bit files are ~3x faster for a structural reason: an expert is about half the bytes, so nearly
 twice as many fit in the same VRAM, and the number of experts per layer left to the CPU falls from
@@ -90,10 +91,10 @@ to the experts.
 
 The same machine, the same 30,000-token prompt, the same model, two different PCIe link widths:
 
-| Link | engine's probe | prefill tok/s | time to first token |
-| --- | ---: | ---: | ---: |
-| Gen3 **x4** | 3.3 GB/s (`pcie_frac 0.00`) | 179 | 168 s |
-| Gen3 **x16** | 13.1 GB/s (`pcie_frac 0.28`) | **682** | **45 s** |
+| Link         |               engine's probe | prefill tok/s | time to first token |
+| ------------ | ---------------------------: | ------------: | ------------------: |
+| Gen3 **x4**  |  3.3 GB/s (`pcie_frac 0.00`) |           179 |               168 s |
+| Gen3 **x16** | 13.1 GB/s (`pcie_frac 0.28`) |       **682** |            **45 s** |
 
 **3.8x** from the slot alone. The engine adapts: at 3.3 GB/s it decides to keep every expert on the
 CPU, at 13.1 GB/s it offloads a third. If a V100 looks far slower than these numbers, check
@@ -106,13 +107,13 @@ report is from `6f32ec0`. The link was the only thing that changed between them.
 
 Five prompts with checkable answers, greedy, 1024-token cap, through the resident server:
 
-| Question | Q2_0 | IQ2_XS |
-| --- | --- | --- |
+| Question                                            | Q2_0                  | IQ2_XS                        |
+| --------------------------------------------------- | --------------------- | ----------------------------- |
 | Wolf, goat, cabbage (the classical 7-step solution) | **correct, complete** | hit the token cap mid-thought |
-| Reverse arithmetic (answer 10) | correct, with a check | correct, with a check |
-| Measure 4 L with 3 L and 5 L jugs | correct (7 steps) | correct (6 steps) |
-| Chickens and rabbits (23 / 12) | correct | correct |
-| `two_sum` in O(n) | correct | correct |
+| Reverse arithmetic (answer 10)                      | correct, with a check | correct, with a check         |
+| Measure 4 L with 3 L and 5 L jugs                   | correct (7 steps)     | correct (6 steps)             |
+| Chickens and rabbits (23 / 12)                      | correct               | correct                       |
+| `two_sum` in O(n)                                   | correct               | correct                       |
 
 Both answered every question they finished. The difference is **verbosity of the thinking block**:
 `Q2_0` finished the wolf problem in 983 tokens, `IQ2_XS` spent its whole budget re-deriving and
@@ -141,7 +142,7 @@ is the practical escape.
 ## Windows notes (not Volta-specific)
 
 1. **Batch files must be ASCII-only.** Under a GBK console code page cmd.exe mis-parses a batch file
-   that contains non-ASCII bytes: it eats a fixed number of characters from the start of *every*
+   that contains non-ASCII bytes: it eats a fixed number of characters from the start of _every_
    line, so `rem Rebuild` executes as `build` and `set "ROOT` becomes `OOT`.
 2. **`taskkill` does not reliably kill the engine.** `taskkill /PID <engine> /F` answers
    `Access denied` and leaves it running, still holding ~34 GB of pinned RAM. `TerminateProcess`

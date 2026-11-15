@@ -20,11 +20,11 @@ it with the same helper (`strata-vision`, llama.cpp's `mtmd`), so the encoder ch
 and `--vision-tokens N` work as there. A card under 16 GB is recommended the CPU encoder (the GPU one takes room from the experts);
 `--vision gpu` is kept as asked, with a note.
 
-| Encoder | Time per picture (640x400 = 260 tokens / 800x450 = 350 tokens) | VRAM |
-| --- | --- | --- |
-| GPU, RTX 3060 | 0.10 s / 0.15 s | 1,179 MiB at up to 1,024 tokens (1,337 MiB at 2,048), CUDA context included |
-| CPU, 32 threads (R9700 box) | 0.9 s / 1.1 s | none |
-| CPU, 10 threads (3060 box) | 1.6 s / 2.1 s | none |
+| Encoder                     | Time per picture (640x400 = 260 tokens / 800x450 = 350 tokens) | VRAM                                                                        |
+| --------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| GPU, RTX 3060               | 0.10 s / 0.15 s                                                | 1,179 MiB at up to 1,024 tokens (1,337 MiB at 2,048), CUDA context included |
+| CPU, 32 threads (R9700 box) | 0.9 s / 1.1 s                                                  | none                                                                        |
+| CPU, 10 threads (3060 box)  | 1.6 s / 2.1 s                                                  | none                                                                        |
 
 A picture becomes up to 1,024 tokens of the context (the CPU default is 300). The engine puts the encoder's rows where the prompt has
 `<|image_pad|>` tokens and gives every row its 2-D position, interleaved M-RoPE exactly as llama.cpp does for this model (rotary sections
@@ -34,14 +34,14 @@ A picture becomes up to 1,024 tokens of the context (the CPU default is 300). Th
 llama.cpp gives fed to both so the logits are compared step by step, 24 steps; the "floor" is llama.cpp's CPU backend against its own
 HIP run, the noise two correct engines have on this model):
 
-| Picture and question | Prompt tokens | First token | Mean KL, llama.cpp HIP vs PolyStrata | Floor (llama.cpp CPU vs HIP) |
-| --- | ---: | --- | ---: | ---: |
-| 640x400, text in the image | 288 | same | 0.029 | 0.056 |
-| 640x400, list the shapes | 294 | same | 0.035 | 0.039 |
-| 800x450, text in the image | 378 | same | 0.021 | 0.031 |
-| 800x450, describe the shapes | 381 | same | 0.0005 | 0.0019 |
-| 1024x1024, the title (1,024 image tokens, read in 3 chunks) | 1,042 | same | 0.0022 | 0.0026 |
-| two pictures in one request, the text in each | 655 | differs (a near tie: the floor's KL at this step is 0.16 too) | 0.014 | 0.022 |
+| Picture and question                                        | Prompt tokens | First token                                                   | Mean KL, llama.cpp HIP vs PolyStrata | Floor (llama.cpp CPU vs HIP) |
+| ----------------------------------------------------------- | ------------: | ------------------------------------------------------------- | -----------------------------------: | ---------------------------: |
+| 640x400, text in the image                                  |           288 | same                                                          |                                0.029 |                        0.056 |
+| 640x400, list the shapes                                    |           294 | same                                                          |                                0.035 |                        0.039 |
+| 800x450, text in the image                                  |           378 | same                                                          |                                0.021 |                        0.031 |
+| 800x450, describe the shapes                                |           381 | same                                                          |                               0.0005 |                       0.0019 |
+| 1024x1024, the title (1,024 image tokens, read in 3 chunks) |         1,042 | same                                                          |                               0.0022 |                       0.0026 |
+| two pictures in one request, the text in each               |           655 | differs (a near tie: the floor's KL at this step is 0.16 too) |                                0.014 |                        0.022 |
 
 The answers are the same text as llama.cpp's: `STRATA 42` (with llama.cpp's own spelling ` STRATA42`), `CODE 4217`, `Red circle / Blue square
 / Green triangle`, `A red square is positioned on the left ... A blue circle is positioned on the right ...`. With the picture options on,
@@ -68,21 +68,21 @@ Aggregate decode speed, N requests at once, same prompts, greedy, 128 new tokens
 answer, **R9700 32 GB, UD-Q4_K_XL, llama.cpp `llama-server -np N`** (5 interleaved pairs, median; PolyStrata `--batch 8 --mtp 0`):
 
 | Requests at once | PolyStrata | llama.cpp | Ratio | Pairs faster |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 83.9 tok/s | 73.8 | 1.14 | 5/5 |
-| 2 | 173.5 | 107.4 | 1.61 | 5/5 |
-| 4 | 252.0 | 165.0 | 1.53 | 5/5 |
-| 8 | 325.4 | 208.1 | 1.56 | 5/5 |
+| ---------------: | ---------: | --------: | ----: | -----------: |
+|                1 | 83.9 tok/s |      73.8 |  1.14 |          5/5 |
+|                2 |      173.5 |     107.4 |  1.61 |          5/5 |
+|                4 |      252.0 |     165.0 |  1.53 |          5/5 |
+|                8 |      325.4 |     208.1 |  1.56 |          5/5 |
 
 **RTX 3060 12 GB, UD-Q4_K_XL in the hybrid mode** (each engine with the slots it needs: `--batch N` takes room from the expert slots; llama.cpp
 `llama-server -np N -ncmoe 28 -t 8`, the best split of a sweep on this card; 5 interleaved pairs, medians; the box was shared with other
 jobs between runs, never during one):
 
 | Requests at once | PolyStrata | llama.cpp | Ratio | Pairs faster |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 64.0 tok/s | 41.1 | 1.56 | 5/5 |
-| 2 | 85.1 | 52.5 | 1.62 | 5/5 |
-| 4 | 99.3 | 63.0 | 1.58 | 5/5 |
+| ---------------: | ---------: | --------: | ----: | -----------: |
+|                1 | 64.0 tok/s |      41.1 |  1.56 |          5/5 |
+|                2 |       85.1 |      52.5 |  1.62 |          5/5 |
+|                4 |       99.3 |      63.0 |  1.58 |          5/5 |
 
 Every slot's tokens equal the tokens of the same request alone (the base engine's), at 2, 4 and 8 slots, with a 2.5K-token prompt read beside
 decoding slots, with slots reused for later requests, with pictures and with sampling (same seed). Through the server: four concurrent chat
@@ -93,12 +93,12 @@ several requests the batch window has no drafts unless `--batch-mtp` is in the c
 carries the proposal its MTP block made (one per slot, up to the rows to spare in the 8-row window) and a confirmed proposal moves two
 tokens in the window. Same prompts, 5 interleaved pairs, R9700:
 
-| Requests at once | `--mtp 0` | `--mtp 2 --batch-mtp` | Ratio | Pairs faster |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 83.7 tok/s | 134.0 | 1.60 | 5/5 |
-| 2 | 173.1 | 207.0 | 1.20 | 5/5 |
-| 4 | 251.0 | 275.0 | 1.10 | 5/5 |
-| 8 | 324.0 | 320.5 | 0.99 | 0/5 (no row to spare: no proposals) |
+| Requests at once |  `--mtp 0` | `--mtp 2 --batch-mtp` | Ratio |                        Pairs faster |
+| ---------------: | ---------: | --------------------: | ----: | ----------------------------------: |
+|                1 | 83.7 tok/s |                 134.0 |  1.60 |                                 5/5 |
+|                2 |      173.1 |                 207.0 |  1.20 |                                 5/5 |
+|                4 |      251.0 |                 275.0 |  1.10 |                                 5/5 |
+|                8 |      324.0 |                 320.5 |  0.99 | 0/5 (no row to spare: no proposals) |
 
 The text is the same with and without it (every slot equal to its solo tokens).
 
@@ -112,11 +112,11 @@ depends on the context you chose (12 GB: 4 slots at 8K, none at 32K; 16 GB: 2 sl
 interleaved pairs, `--mtp 2` as setup writes it; "together" = total tokens per second of N simultaneous requests, against ONE request at a time
 with the draft layer):
 
-| card, context | slots | one request alone, vs 1 slot | N together, vs one at a time |
-| --- | ---: | ---: | ---: |
-| RTX 3060 12 GB, 8K | 2 / 4 / 8 | -3.5% / -4.3% / -12% | 0.99x / 1.15x / 1.10x |
-| RTX A4000 16 GB, 32K | 2 / 4 | -10.6% / -29.9% | 1.03x / 0.76x |
-| Tesla P100 16 GB, 32K | 2 / 4 | -7% / -23% | 0.98x / 0.81x |
+| card, context         |     slots | one request alone, vs 1 slot | N together, vs one at a time |
+| --------------------- | --------: | ---------------------------: | ---------------------------: |
+| RTX 3060 12 GB, 8K    | 2 / 4 / 8 |         -3.5% / -4.3% / -12% |        0.99x / 1.15x / 1.10x |
+| RTX A4000 16 GB, 32K  |     2 / 4 |              -10.6% / -29.9% |                1.03x / 0.76x |
+| Tesla P100 16 GB, 32K |     2 / 4 |                   -7% / -23% |                0.98x / 0.81x |
 
 Without the draft layer (`--mtp 0`) the same slots give 1.26-1.64x together (3060 at 8K: 4 slots 1.64x for -5.5% alone), but a single request
 with drafts is already about 1.6x as fast as one without, so on a small card the main gain is that a second user starts at once; the
@@ -146,12 +146,12 @@ The prompt's GDN conv runs in tiles of 16 tokens side by side and the delta rule
 R9700 32 GB (p620, HIP gfx1201), UD-Q4_K_XL, base = the engine before this work, 5 interleaved pairs, 3 repetitions each, medians; llama.cpp
 972b5fc HIP on the same file (`-fa 1`, best of `-ub` 512 / 2048):
 
-| | base | 0.1.45 | ratio | pairs faster | llama.cpp |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| decode tg128 | 83.2 tok/s | 117.8 | 1.42 | 5/5 | 81.9-82.1 |
-| prompt pp4096 | 3,453 | 6,220 (chunk 4096) | 1.80 | 5/5 | 3,794 (-ub 2048) / 3,042 (-ub 512) |
-| `--mtp 2`, 10 prompts greedy 128 | 167.7 | 183.7 | 1.10 | 3/3 | 129 (draft-mtp, n-max 2, earlier run) |
-| 1 / 2 / 4 / 8 requests at once (`--batch 8 --mtp 0`) | 85.2 / 182.4 / 271.9 / 361.1 | 122.4 / 205.1 / 303.3 / 386.9 | 1.44 / 1.12 / 1.12 / 1.07 | 5/5 | |
+|                                                      |                         base |                        0.1.45 |                     ratio | pairs faster |                             llama.cpp |
+| ---------------------------------------------------- | ---------------------------: | ----------------------------: | ------------------------: | -----------: | ------------------------------------: |
+| decode tg128                                         |                   83.2 tok/s |                         117.8 |                      1.42 |          5/5 |                             81.9-82.1 |
+| prompt pp4096                                        |                        3,453 |            6,220 (chunk 4096) |                      1.80 |          5/5 |    3,794 (-ub 2048) / 3,042 (-ub 512) |
+| `--mtp 2`, 10 prompts greedy 128                     |                        167.7 |                         183.7 |                      1.10 |          3/3 | 129 (draft-mtp, n-max 2, earlier run) |
+| 1 / 2 / 4 / 8 requests at once (`--batch 8 --mtp 0`) | 85.2 / 182.4 / 271.9 / 361.1 | 122.4 / 205.1 / 303.3 / 386.9 | 1.44 / 1.12 / 1.12 / 1.07 |          5/5 |                                       |
 
 UD-Q6_K_XL on the same card (every main layer's experts in VRAM, so the prompt chunk stays 512): decode 80.4 -> 106.9 tok/s (1.33), pp4096
 2,160 -> 2,200 (llama.cpp 3,486 at -ub 2048, 2,738 at -ub 512; decode 81.1), `--mtp 2` 154.7 -> 167.3. `--chunk 2048` there moves the experts

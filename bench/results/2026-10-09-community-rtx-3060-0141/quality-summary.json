@@ -99,9 +99,7 @@
         "attempted": 12,
         "graded": 12,
         "pass": 8,
-        "graded_contexts": [
-          8192
-        ],
+        "graded_contexts": [8192],
         "http_errors": 0
       },
       "tool": {
@@ -109,9 +107,7 @@
         "attempted": 8,
         "graded": 8,
         "pass": 8,
-        "graded_contexts": [
-          8192
-        ],
+        "graded_contexts": [8192],
         "http_errors": 0
       },
       "common_base_pass": 39,
@@ -172,9 +168,7 @@
         "attempted": 13,
         "graded": 12,
         "pass": 11,
-        "graded_contexts": [
-          8192
-        ],
+        "graded_contexts": [8192],
         "http_errors": 1
       },
       "tool": {
@@ -182,9 +176,7 @@
         "attempted": 8,
         "graded": 8,
         "pass": 8,
-        "graded_contexts": [
-          8192
-        ],
+        "graded_contexts": [8192],
         "http_errors": 0
       },
       "common_base_pass": 36,
@@ -245,9 +237,7 @@
         "attempted": 12,
         "graded": 12,
         "pass": 11,
-        "graded_contexts": [
-          131072
-        ],
+        "graded_contexts": [131072],
         "http_errors": 0
       },
       "tool": {
@@ -255,9 +245,7 @@
         "attempted": 8,
         "graded": 8,
         "pass": 8,
-        "graded_contexts": [
-          131072
-        ],
+        "graded_contexts": [131072],
         "http_errors": 0
       },
       "common_base_pass": 38,
@@ -318,9 +306,7 @@
         "attempted": 12,
         "graded": 12,
         "pass": 11,
-        "graded_contexts": [
-          131072
-        ],
+        "graded_contexts": [131072],
         "http_errors": 0
       },
       "tool": {
@@ -328,9 +314,7 @@
         "attempted": 8,
         "graded": 8,
         "pass": 8,
-        "graded_contexts": [
-          131072
-        ],
+        "graded_contexts": [131072],
         "http_errors": 0
       },
       "common_base_pass": 35,

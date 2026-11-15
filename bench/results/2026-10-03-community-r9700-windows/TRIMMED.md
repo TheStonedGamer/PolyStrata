@@ -5,7 +5,7 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 2 files, 0.1 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `engine-0.1.38.log` | 77,494 | log/raw dump |
-| `pilot-0.1.36-engine-startup.log` | 1,327 | log/raw dump |
+| file                              |  bytes | why          |
+| --------------------------------- | -----: | ------------ |
+| `engine-0.1.38.log`               | 77,494 | log/raw dump |
+| `pilot-0.1.36-engine-startup.log` |  1,327 | log/raw dump |

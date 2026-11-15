@@ -30,7 +30,7 @@ output cap. They do not establish general answer quality or performance on other
   `src/kernels/cuda/iq_kernels.cu:1039` and `:1107`, so the 7.0 image did not build.
 - **Source:** `main` at 6f32ec0, engine 0.1.39, unmodified. The container is built from a new `Dockerfile.hip` (not in this
   pull request). It compiles the engine with the system ROCm for `gfx1030;gfx1031` (`-DSTRATA_ENABLE_HIP=ON
-  -DSTRATA_PREFILL_MMQ=ON`, llama.cpp at the pinned commit) and writes `engine/BUILD.json` ([BUILD.json](BUILD.json)).
+-DSTRATA_PREFILL_MMQ=ON`, llama.cpp at the pinned commit) and writes `engine/BUILD.json` ([BUILD.json](BUILD.json)).
 - **Other services:** an ordinary desktop session. The coding agent (pi) that used this server for about three hours
   before the run was idle and not connected during it. This was not an isolated machine.
 
@@ -113,11 +113,11 @@ python tools/needle_bench.py --url http://127.0.0.1:8080 --lengths 32k,128k --de
 Each cell is the median **[minimum-maximum]** of three runs. Every request generated 256 tokens and stopped at the
 output limit (`finish: length`). No speed request failed or was cancelled.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 301.6 [299.7-301.8] | 32.1 [27.7-34.1] | 13.64 [13.63-13.73] | 21.65 [21.09-22.85] |
-| 32,768 | 0 | 309.4 [308.8-310.3] | 30.7 [24.2-32.8] | 106.02 [105.72-106.26] | 114.02 [113.79-116.77] |
-| 128,000 | 0 | 298.2 [296.4-298.4] | 30.2 [22.8-31.0] | 429.52 [429.21-432.11] | 437.74 [437.63-443.27] |
+| Prompt tokens | Reused |        Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------: | ---------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 301.6 [299.7-301.8] | 32.1 [27.7-34.1] |    13.64 [13.63-13.73] |    21.65 [21.09-22.85] |
+|        32,768 |      0 | 309.4 [308.8-310.3] | 30.7 [24.2-32.8] | 106.02 [105.72-106.26] | 114.02 [113.79-116.77] |
+|       128,000 |      0 | 298.2 [296.4-298.4] | 30.2 [22.8-31.0] | 429.52 [429.21-432.11] | 437.74 [437.63-443.27] |
 
 Decode speed varied between runs of the same prompt (27.7-34.1, 24.2-32.8 and 22.8-31.0 tok/s). The draft layer's
 acceptance was 75-85% (131-148 of 162-183 offered guesses; the counts for every run are in
@@ -125,9 +125,9 @@ acceptance was 75-85% (131-148 of 162-183 offered guesses; the counts for every 
 
 **Needle recall** ([needles.json](needles.json), `tools/needle_bench.py`): **6 of 6 found**.
 
-| Length | Depth 10% | Depth 50% | Depth 90% |
-| --- | --- | --- | --- |
-| 32K (32,171-32,172 tokens) | found, 105 s | found, 105 s | found, 53 s |
+| Length                        | Depth 10%    | Depth 50%    | Depth 90%    |
+| ----------------------------- | ------------ | ------------ | ------------ |
+| 32K (32,171-32,172 tokens)    | found, 105 s | found, 105 s | found, 53 s  |
 | 128K (125,449-125,451 tokens) | found, 422 s | found, 424 s | found, 371 s |
 
 **Memory** (whole-machine values from the telemetry, speed run; the needle run was within 0.3 GiB): RAM in use

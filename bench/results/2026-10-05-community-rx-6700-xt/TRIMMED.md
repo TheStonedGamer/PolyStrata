@@ -5,11 +5,11 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 6 files, 1.2 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `benchmark-attempt1-failed.log` | 468 | log/raw dump |
-| `benchmark.log` | 7,323 | log/raw dump |
-| `engine.log` | 184,197 | log/raw dump |
-| `needles.log` | 359 | log/raw dump |
-| `telemetry-needles.jsonl` | 450,648 | log/raw dump |
-| `telemetry.jsonl` | 532,272 | log/raw dump |
+| file                            |   bytes | why          |
+| ------------------------------- | ------: | ------------ |
+| `benchmark-attempt1-failed.log` |     468 | log/raw dump |
+| `benchmark.log`                 |   7,323 | log/raw dump |
+| `engine.log`                    | 184,197 | log/raw dump |
+| `needles.log`                   |     359 | log/raw dump |
+| `telemetry-needles.jsonl`       | 450,648 | log/raw dump |
+| `telemetry.jsonl`               | 532,272 | log/raw dump |

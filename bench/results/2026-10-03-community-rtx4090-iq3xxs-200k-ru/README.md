@@ -34,12 +34,12 @@ Full server config: [config.json](config.json) (was at /home/dgbox/Strata/strata
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT s median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4096-prompt | 4028 | 0 | 142 | 3 | 1823.8 (range 1797.2-1892.1, n=3) | 94.2 (range 80.1-95.2, n=3) | 2.24 s (range 2.16-2.27, n=3) |
-| 32768-prompt | 31828 | 0 | 256 | 3 | 2912.0 (range 2793.9-2962.9, n=3) | 85.6 (range 74.9-86.8, n=3) | 11.06 s (range 10.87-11.52, n=3) |
-| 131072-prompt | 127228 | 0 | 119 | 3 | 2984.2 (range 2957.9-2986.1, n=3) | 90.3 (range 86.2-102.8, n=3) | 43.11 s (range 43.08-43.5, n=3) |
-| gen-only | 228 | 0 | 450 | 3 | 279.7 (range 274.0-297.8, n=3) | 82.9 (range 82.8-85.8, n=3) | 0.83 s (range 0.78-0.85, n=3) |
+| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range     | Decode tok/s median and range | TTFT s median and range          |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------------- | ----------------------------- | -------------------------------- |
+| 4096-prompt   |                 4028 |             0 |              142 |    3 | 1823.8 (range 1797.2-1892.1, n=3) | 94.2 (range 80.1-95.2, n=3)   | 2.24 s (range 2.16-2.27, n=3)    |
+| 32768-prompt  |                31828 |             0 |              256 |    3 | 2912.0 (range 2793.9-2962.9, n=3) | 85.6 (range 74.9-86.8, n=3)   | 11.06 s (range 10.87-11.52, n=3) |
+| 131072-prompt |               127228 |             0 |              119 |    3 | 2984.2 (range 2957.9-2986.1, n=3) | 90.3 (range 86.2-102.8, n=3)  | 43.11 s (range 43.08-43.5, n=3)  |
+| gen-only      |                  228 |             0 |              450 |    3 | 279.7 (range 274.0-297.8, n=3)    | 82.9 (range 82.8-85.8, n=3)   | 0.83 s (range 0.78-0.85, n=3)    |
 
 - Total latency (client, wall): 4096-prompt - 3.75 s (range 3.73-3.86, n=3); 32768-prompt - 14.04 s (range 13.6-14.93, n=3); 131072-prompt - 44.52 s (range 44.26-44.86, n=3); gen-only - 6.27 s (range 5.08-9.74, n=3).
 - Memory: {"start_snapshot": {"vram_used_mib": 22022, "ram_used_kib": 5819728}, "peak_vram_used_mib": 22022, "peak_ram_used_kib": 6529600, "note": "пик — максимум опросов каждые 2 с во время замеров"}

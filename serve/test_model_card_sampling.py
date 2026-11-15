@@ -6,6 +6,7 @@ presence_penalty 1.5.  The request's own fields win, then the Chat settings shar
 
     python -m unittest serve.test_model_card_sampling -v
 """
+
 from __future__ import annotations
 
 import json
@@ -16,7 +17,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from serve.frontend import ChatTemplate  # noqa: E402
-from serve.server import ByteTokenizer, MockEngine, Service, StrataEngine, model_card_sampling, serve  # noqa: E402
+from serve.server import (
+    ByteTokenizer,
+    MockEngine,
+    Service,
+    StrataEngine,
+    model_card_sampling,
+    serve,
+)  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +40,9 @@ class ModelCardSampling(unittest.TestCase):
     def setUpClass(cls):
         cls.tok = ByteTokenizer()
         cls.engine = Recording(cls.tok, "<think>\nhm\n</think>\n\nok", max_context=8192)
-        cls.svc = Service(cls.engine, cls.tok, ChatTemplate(ROOT / "serve/chat_template.jinja"))
+        cls.svc = Service(
+            cls.engine, cls.tok, ChatTemplate(ROOT / "serve/chat_template.jinja")
+        )
         cls.httpd = serve(cls.svc, port=0)
         cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
 
@@ -51,18 +61,33 @@ class ModelCardSampling(unittest.TestCase):
         self.svc.model_arch = None
 
     def keys(self, **body):
-        body = {"model": "m", "messages": [{"role": "user", "content": "hi"}], "max_tokens": 8, **body}
+        body = {
+            "model": "m",
+            "messages": [{"role": "user", "content": "hi"}],
+            "max_tokens": 8,
+            **body,
+        }
         self.engine.sampling = {}
-        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(
+            self.base + "/v1/chat/completions",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        )
         urllib.request.urlopen(req, timeout=10).read()
         return StrataEngine.sampling_keys(self.engine.sampling)
 
     def test_tables(self):
-        self.assertEqual(model_card_sampling("qwen4exp", True), {"temperature": 1.0, "top_p": 0.95, "top_k": 20})
-        self.assertEqual(model_card_sampling("qwen4exp", False),
-                         {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5})
-        self.assertEqual(model_card_sampling("qwen35moe", True)["presence_penalty"], 1.5)
+        self.assertEqual(
+            model_card_sampling("qwen4exp", True),
+            {"temperature": 1.0, "top_p": 0.95, "top_k": 20},
+        )
+        self.assertEqual(
+            model_card_sampling("qwen4exp", False),
+            {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5},
+        )
+        self.assertEqual(
+            model_card_sampling("qwen35moe", True)["presence_penalty"], 1.5
+        )
         self.assertEqual(model_card_sampling(None, True), {})
         self.assertEqual(model_card_sampling("unknown", False), {})
 
@@ -97,7 +122,9 @@ class ModelCardSampling(unittest.TestCase):
         self.assertIn("temperature=0.2", self.keys())
         self.svc.sampling_defaults = {"temperature": 0}
         self.svc.shared = {}
-        self.assertNotIn("temperature", self.keys())     # a config that asks for greedy gets it
+        self.assertNotIn(
+            "temperature", self.keys()
+        )  # a config that asks for greedy gets it
 
     def test_no_family_no_defaults(self):
         self.svc.model_arch = None

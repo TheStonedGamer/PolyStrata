@@ -12,21 +12,21 @@ Gemessen von [Strata](https://github.com/Niko1221/Strata) auf zwei ganz normalen
 <tr><th>NVIDIA: RTX 5070 (12 GB), Ryzen 5 7600, 64 GB RAM</th><th>AMD: RX 9070 XT (16 GB), Ryzen 9 3900X, 47 GB RAM</th></tr>
 <tr><td>
 
-| Größe | Schreibt Antworten | Liest deinen Prompt |
-| --- | ---: | ---: |
-| **Q2_0** | 94 Tokens/s | 2,650 Tokens/s |
-| **IQ2_XS** | 79 Tokens/s | 2,090 Tokens/s |
-| **IQ3_XXS** | 62 Tokens/s | 1,750 Tokens/s |
-| **IQ3_S** | 53 Tokens/s | 1,620 Tokens/s |
-| **Coder** | 55 Tokens/s | 2,180 Tokens/s |
+| Größe       | Schreibt Antworten | Liest deinen Prompt |
+| ----------- | -----------------: | ------------------: |
+| **Q2_0**    |        94 Tokens/s |      2,650 Tokens/s |
+| **IQ2_XS**  |        79 Tokens/s |      2,090 Tokens/s |
+| **IQ3_XXS** |        62 Tokens/s |      1,750 Tokens/s |
+| **IQ3_S**   |        53 Tokens/s |      1,620 Tokens/s |
+| **Coder**   |        55 Tokens/s |      2,180 Tokens/s |
 
 </td><td>
 
-| Größe | Schreibt Antworten | Liest deinen Prompt |
-| --- | ---: | ---: |
-| **Q2_0** | 60 Tokens/s | 1,160 Tokens/s |
-| **IQ2_XS** | 52 Tokens/s | 1,110 Tokens/s |
-| **Coder** | 44 Tokens/s | 1,420 Tokens/s |
+| Größe      | Schreibt Antworten | Liest deinen Prompt |
+| ---------- | -----------------: | ------------------: |
+| **Q2_0**   |        60 Tokens/s |      1,160 Tokens/s |
+| **IQ2_XS** |        52 Tokens/s |      1,110 Tokens/s |
+| **Coder**  |        44 Tokens/s |      1,420 Tokens/s |
 
 </td></tr>
 </table>
@@ -38,12 +38,12 @@ RTX 3090 (24 GB) sollte etwa 100-140 Tokens pro Sekunde schreiben. Lange Chats u
 
 ## Was du brauchst
 
-| | |
-| --- | --- |
+|                 |                                                                                                                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Grafikkarte** | **NVIDIA** GeForce RTX 20, 30, 40 oder 50 Serie, oder **AMD** Radeon RX 7900 XT / XTX, RX 7800 XT / 7700 XT, RX 9060 XT, RX 9070 / 9070 XT, Radeon AI PRO R9700 oder RX 6800 / 6900 Serie. Sie braucht **12 GB VRAM oder mehr**. |
-| **RAM** | 32 GB oder mehr. Dein RAM entscheidet, [welches Modell](#welches-modell-soll-ich-nehmen) passt. Mit 64 GB laufen alle Größen. |
-| **Festplatte** | Etwa 80 GB frei. Nimm wenn möglich eine SSD: Der erste Start geht dann viel schneller. |
-| **System** | Windows 10 / 11 oder Linux und ein aktueller Grafiktreiber von NVIDIA oder AMD. |
+| **RAM**         | 32 GB oder mehr. Dein RAM entscheidet, [welches Modell](#welches-modell-soll-ich-nehmen) passt. Mit 64 GB laufen alle Größen.                                                                                                    |
+| **Festplatte**  | Etwa 80 GB frei. Nimm wenn möglich eine SSD: Der erste Start geht dann viel schneller.                                                                                                                                           |
+| **System**      | Windows 10 / 11 oder Linux und ein aktueller Grafiktreiber von NVIDIA oder AMD.                                                                                                                                                  |
 
 Alles andere richtet der Installer ein. Zwei oder drei Karten können sich das Modell teilen ([Multi-GPU](../MULTI_GPU.md)).
 
@@ -61,12 +61,12 @@ Die vollständige Liste: [docs/INSTALL.md](../INSTALL.md#what-you-need).
 Der Installer empfiehlt eins passend zu deinem RAM. Dasselbe Modell gibt es in mehreren Größen, mehr oder weniger
 stark komprimiert. Kleinere Größen sind schneller. Größere sind etwas klüger.
 
-| Dein RAM | Nimm | Warum |
-| --- | --- | --- |
-| **32 GB** | **Coder** | passt in 32 GB und ist für Code gemacht (mit einer 24-GB-Karte laufen auch Q2_0 und IQ2_XS) |
-| **48 GB** | **IQ2_XS** (oder Q2_0, das schnellste) | die größeren Größen passen nicht |
-| **64 GB** | **IQ2_XS** (empfohlen) oder IQ3_XXS / IQ3_S | alle Größen passen; IQ3_S ist das beste und das langsamste |
-| **96 GB oder mehr** | **IQ3_S** oder Unsloths UD-IQ4_XS (~4 Bit) | Platz für die größten Größen, auch wenn alles andere offen ist |
+| Dein RAM            | Nimm                                        | Warum                                                                                       |
+| ------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **32 GB**           | **Coder**                                   | passt in 32 GB und ist für Code gemacht (mit einer 24-GB-Karte laufen auch Q2_0 und IQ2_XS) |
+| **48 GB**           | **IQ2_XS** (oder Q2_0, das schnellste)      | die größeren Größen passen nicht                                                            |
+| **64 GB**           | **IQ2_XS** (empfohlen) oder IQ3_XXS / IQ3_S | alle Größen passen; IQ3_S ist das beste und das langsamste                                  |
+| **96 GB oder mehr** | **IQ3_S** oder Unsloths UD-IQ4_XS (~4 Bit)  | Platz für die größten Größen, auch wenn alles andere offen ist                              |
 
 - **[Coder](../MODELS.md#coder):** eine Version für Code, bei der die Hälfte der Experten entfernt wurde. Sie
   erreicht 91 % des SWE-bench-Verified-Werts des vollen Modells (von ihren Autoren gemessen) und passt in 32 GB RAM.

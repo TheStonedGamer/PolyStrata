@@ -135,66 +135,24 @@
       "baseline": {}
     },
     "depth": 32768,
-    "modes": [
-      "greedy",
-      "sampled"
-    ],
+    "modes": ["greedy", "sampled"],
     "rounds": 3,
     "max_tokens": 512,
     "grid": [
-      [
-        0.35,
-        0.3
-      ],
-      [
-        0.35,
-        0.5
-      ],
-      [
-        0.35,
-        0.7
-      ],
-      [
-        0.55,
-        0.3
-      ],
-      [
-        0.55,
-        0.5
-      ],
-      [
-        0.55,
-        0.7
-      ],
-      [
-        0.75,
-        0.3
-      ],
-      [
-        0.75,
-        0.5
-      ],
-      [
-        0.75,
-        0.7
-      ],
-      [
-        0.9,
-        0.3
-      ],
-      [
-        0.9,
-        0.5
-      ],
-      [
-        0.9,
-        0.7
-      ]
+      [0.35, 0.3],
+      [0.35, 0.5],
+      [0.35, 0.7],
+      [0.55, 0.3],
+      [0.55, 0.5],
+      [0.55, 0.7],
+      [0.75, 0.3],
+      [0.75, 0.5],
+      [0.75, 0.7],
+      [0.9, 0.3],
+      [0.9, 0.5],
+      [0.9, 0.7]
     ],
-    "baseline": [
-      0.55,
-      0.5
-    ],
+    "baseline": [0.55, 0.5],
     "catalog_sha256": "316dc6098112372c102d27110b63618eb8c9daebf02211ffb3ea98f5b9d68315",
     "overlay_sha256": "e22c7a5ca62ecf643866c813f28389ac293cb6a61963536f3c4239f5c6a39362",
     "tokenizer_hashes": {
@@ -205,10 +163,7 @@
     },
     "bounded_request_count": 78,
     "cached_prefix_requirement": 0.999,
-    "request_override_keys": [
-      "pcie_frac",
-      "spec_min_p"
-    ]
+    "request_override_keys": ["pcie_frac", "spec_min_p"]
   },
   "requests": [
     {

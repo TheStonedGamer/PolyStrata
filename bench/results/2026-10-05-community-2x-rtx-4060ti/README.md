@@ -61,14 +61,14 @@ Per-run results with the engine metrics and the generated text are in `*/results
 
 ## Results
 
-| Configuration | Prompt tokens | Reused | Generated | Runs | Prompt tok/s median [range] | Decode tok/s median [range] | TTFT s median [range] |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| prod (Italian draft vocab) | 4,096 | 0 | 256 | 3 | 880 [821-881] | 54.4 [52.4-55.0] | 4.7 [4.7-5.0] |
-| prod | 32,768 | 0 | 256 | 3 | 1,917 [1,904-1,928] | 56.6 [55.4-57.4] | 17.2 [17.1-17.3] |
-| prod | 128,000 | 0 | 256 | 3 | 2,221 [2,220-2,245] | 54.7 [54.0-56.2] | 58.0 [57.3-58.0] |
-| stock (default draft vocab) | 4,096 | 0 | 256 | 3 | 906 [870-911] | 51.9 [51.2-52.4] | 4.6 [4.5-4.7] |
-| stock | 32,768 | 0 | 256 | 3 | 1,934 [1,932-1,944] | 55.3 [53.6-56.1] | 17.0 [17.0-17.1] |
-| stock | 128,000 | 0 | 256 | 3 | 2,234 [2,198-2,247] | 55.7 [55.4-55.9] | 57.6 [57.3-58.6] |
+| Configuration               | Prompt tokens | Reused | Generated | Runs | Prompt tok/s median [range] | Decode tok/s median [range] | TTFT s median [range] |
+| --------------------------- | ------------: | -----: | --------: | ---: | --------------------------- | --------------------------- | --------------------- |
+| prod (Italian draft vocab)  |         4,096 |      0 |       256 |    3 | 880 [821-881]               | 54.4 [52.4-55.0]            | 4.7 [4.7-5.0]         |
+| prod                        |        32,768 |      0 |       256 |    3 | 1,917 [1,904-1,928]         | 56.6 [55.4-57.4]            | 17.2 [17.1-17.3]      |
+| prod                        |       128,000 |      0 |       256 |    3 | 2,221 [2,220-2,245]         | 54.7 [54.0-56.2]            | 58.0 [57.3-58.0]      |
+| stock (default draft vocab) |         4,096 |      0 |       256 |    3 | 906 [870-911]               | 51.9 [51.2-52.4]            | 4.6 [4.5-4.7]         |
+| stock                       |        32,768 |      0 |       256 |    3 | 1,934 [1,932-1,944]         | 55.3 [53.6-56.1]            | 17.0 [17.0-17.1]      |
+| stock                       |       128,000 |      0 |       256 |    3 | 2,234 [2,198-2,247]         | 55.7 [55.4-55.9]            | 57.6 [57.3-58.6]      |
 
 - Every measured run ended at the 256-token cap (`finish: length`). No request failed or stalled.
 - Decode expert-cache hit rate 0.80-0.90 (the first 4,096-token run of each configuration is the lowest).

@@ -58,4 +58,10 @@ add_subdirectory(${LLAMA_DIR} llama EXCLUDE_FROM_ALL)
 add_executable(strata-vision strata_vision.cpp)
 target_link_libraries(strata-vision PRIVATE mtmd llama)
 target_compile_features(strata-vision PRIVATE cxx_std_17)
+# MTMD_VIDEO is a private definition of the mtmd target, so the tool needs it too to read the video code path that
+# is compiled into the library (the video helper runs ffmpeg/ffprobe, which the tool finds on PATH or in
+# --ffmpeg-bin-dir).  LLAMA_SUBPROCESS must be ON for mtmd to build that path at all.
+if (MTMD_VIDEO)
+  target_compile_definitions(strata-vision PRIVATE MTMD_VIDEO)
+endif()
 set_target_properties(strata-vision PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)

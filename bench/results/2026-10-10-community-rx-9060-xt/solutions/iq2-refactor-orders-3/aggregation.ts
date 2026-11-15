@@ -1,4 +1,4 @@
-import type { Order, Summary } from './orders.ts';
+import type { Order, Summary } from "./orders.ts";
 
 export function aggregateOrders(orders: Order[]): Summary[] {
   const groups = new Map<string, Summary>();
@@ -12,5 +12,7 @@ export function aggregateOrders(orders: Order[]): Summary[] {
     s.totalCents += o.priceCents * o.quantity;
     s.units += o.quantity;
   }
-  return [...groups.values()].sort((a, b) => (a.customer < b.customer ? -1 : a.customer > b.customer ? 1 : 0));
+  return [...groups.values()].sort((a, b) =>
+    a.customer < b.customer ? -1 : a.customer > b.customer ? 1 : 0,
+  );
 }

@@ -3,21 +3,21 @@
 One Tesla P40 with IQ3_S. The card is the bottleneck of the prompt and of the decode, so the profile was read first
 and four things were changed where it pointed. Each gives exactly the bits of what it replaces.
 
-| What | Was on sm_61 | Now on sm_61 | Switch |
-| --- | --- | --- | --- |
-| Dequantization of the dense weights for the prompt GEMMs (Q4_K / Q5_K / Q6_K / IQ4_XS) | a thread per 32 values, byte loads, 2-byte stores 64 bytes apart | a thread per 8 values, 16-bit loads, one 16-byte store | on by default, `STRATA_DEQUANT_WIDE=0` |
-| The large dense prompt GEMMs (qkv, query, gate and output projections) | `cublasGemmEx` on FP16 operands | `cublasSgemm` on FP32 copies | **opt-in**, `STRATA_DENSE_F32=1` |
-| Routed experts in VRAM (`native_expert_grouped`) | the CUDA layout (mode 0) | mode 8 | on by default, `STRATA_SM61_TABLE=0` |
-| Dense 1-4 column GEMVs and the head (`native_mmvq_il`) | `native_mmvq` | the interleaved kernel with a table read off the P40 (`kIlRows_61`, `kIl1Rows_61`) | on by default, `STRATA_SM61_TABLE=0` |
+| What                                                                                   | Was on sm_61                                                     | Now on sm_61                                                                       | Switch                                 |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| Dequantization of the dense weights for the prompt GEMMs (Q4_K / Q5_K / Q6_K / IQ4_XS) | a thread per 32 values, byte loads, 2-byte stores 64 bytes apart | a thread per 8 values, 16-bit loads, one 16-byte store                             | on by default, `STRATA_DEQUANT_WIDE=0` |
+| The large dense prompt GEMMs (qkv, query, gate and output projections)                 | `cublasGemmEx` on FP16 operands                                  | `cublasSgemm` on FP32 copies                                                       | **opt-in**, `STRATA_DENSE_F32=1`       |
+| Routed experts in VRAM (`native_expert_grouped`)                                       | the CUDA layout (mode 0)                                         | mode 8                                                                             | on by default, `STRATA_SM61_TABLE=0`   |
+| Dense 1-4 column GEMVs and the head (`native_mmvq_il`)                                 | `native_mmvq`                                                    | the interleaved kernel with a table read off the P40 (`kIlRows_61`, `kIl1Rows_61`) | on by default, `STRATA_SM61_TABLE=0`   |
 
 Through the server, medians of 3 requests, two runs per build alternated, every run started with the card at 65 C:
 
-| | `a0116b2` | this change (defaults) | this change + `STRATA_DENSE_F32=1` |
-| --- | ---: | ---: | ---: |
-| 565-token prompt, tok/s | 203 / 205 and 205 / 210 | 256 / 255 | 254 / 252 |
-| 7,047-token prompt, tok/s | 360-365 or 430-432, by the token count (below) | 369-374 or 437-443, by the token count | 464-474 at every count |
-| decode after the short prompt, tok/s | 35.0 / 34.2 and 35.4 / 34.4 | 38.2 / 37.2 | 37.7 / 37.9 |
-| decode after the long prompt, tok/s | 33.1 / 33.3 and 32.1 / 33.4 | 33.5 / 35.6 | 35.9 / 34.0 |
+|                                      |                                      `a0116b2` |                 this change (defaults) | this change + `STRATA_DENSE_F32=1` |
+| ------------------------------------ | ---------------------------------------------: | -------------------------------------: | ---------------------------------: |
+| 565-token prompt, tok/s              |                        203 / 205 and 205 / 210 |                              256 / 255 |                          254 / 252 |
+| 7,047-token prompt, tok/s            | 360-365 or 430-432, by the token count (below) | 369-374 or 437-443, by the token count |             464-474 at every count |
+| decode after the short prompt, tok/s |                    35.0 / 34.2 and 35.4 / 34.4 |                            38.2 / 37.2 |                        37.7 / 37.9 |
+| decode after the long prompt, tok/s  |                    33.1 / 33.3 and 32.1 / 33.4 |                            33.5 / 35.6 |                        35.9 / 34.0 |
 
 The decode gain is small (+6-10% after the short prompt) and inside the spread of single requests; it is the same
 size in the GPU stage profile (49.1 -> 45.6 ms per window), which is the steadier measurement.
@@ -32,8 +32,8 @@ size in the GPU stage profile (49.1 -> 45.6 ms per window), which is the steadie
   unchanged ("base") and with this change. The server and everything else unchanged.
 - Model: setup's IQ3_S (`ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`, both shards, the native pack, the shipped
   expert profile and MTP head). Setup's config after `setup.sh --calibrate`: `--expert-cache auto --prefill auto
-  --spec 4 --spec-min-p 0.70 --mtp --max-context 262144 --kv int8 --kv-resident 32768 --vision --vram-reserve-mib 700
-  --pcie-frac 0.00 --conversation-cache-mib 8192 --conversation-cache-slots 4`, **with the experimental speed
+--spec 4 --spec-min-p 0.70 --mtp --max-context 262144 --kv int8 --kv-resident 32768 --vision --vram-reserve-mib 700
+--pcie-frac 0.00 --conversation-cache-mib 8192 --conversation-cache-slots 4`, **with the experimental speed
   projection on** (layers 4-44, project mode). 8,225 expert slots in VRAM (15.6 GiB), 46.8 GiB of experts in RAM,
   19 pool workers, prompt chunks of up to 8,192 tokens.
 - Requests: `bench.py` (here): a ~565-token prompt with 200 new tokens and a ~7,047-token prompt with 60, three
@@ -62,24 +62,24 @@ dequant kernel reaches (227 GB/s). No larger kernel lever was found.
 **Dequantization**, `dequant_wide_parity --bench` ([dequant-wide-parity.txt](dequant-wide-parity.txt)): 360 cases
 bitwise (FP16, BF16, FP32 out, a padded row stride, row slices; sane blocks and raw random bytes), FP16 out:
 
-| Shape | per-group | wide | |
-| --- | ---: | ---: | ---: |
-| Q6_K 10240 x 2560 | 7.25 ms (10 GB/s) | 0.33 ms (227 GB/s) | 22.3x |
-| Q6_K 2560 x 6144 | 4.45 ms | 0.20 ms | 22.5x |
-| Q4_K 10240 x 2560 | 1.67 ms | 0.32 ms | 5.2x |
-| Q5_K 10240 x 2560 | 1.24 ms | 0.33 ms | 3.8x |
-| IQ4_XS 10240 x 2560 | 1.21 ms | 0.34 ms | 3.6x |
+| Shape               |         per-group |               wide |       |
+| ------------------- | ----------------: | -----------------: | ----: |
+| Q6_K 10240 x 2560   | 7.25 ms (10 GB/s) | 0.33 ms (227 GB/s) | 22.3x |
+| Q6_K 2560 x 6144    |           4.45 ms |            0.20 ms | 22.5x |
+| Q4_K 10240 x 2560   |           1.67 ms |            0.32 ms |  5.2x |
+| Q5_K 10240 x 2560   |           1.24 ms |            0.33 ms |  3.8x |
+| IQ4_XS 10240 x 2560 |           1.21 ms |            0.34 ms |  3.6x |
 
 **The FP16-operand GEMM**, a sweep of the chunk size T ([gemm-sweep.txt](gemm-sweep.txt), `gemm_sweep.cu`, cuBLAS
 only). cuBLAS 12.4 has two kernels for FP16 operands with FP32 sums on this card, `maxwell_sgemm_fp16_64x64_tn` and
 `_32x128_tn`, and for most T it picks the slower one:
 
-| Shape | `cublasGemmEx` FP16 operands | `cublasSgemm` FP32 copies |
-| --- | --- | --- |
-| qkv 10240 x 2560 | 7.6 TFLOPS at 27 of the 76 sizes sampled from T 256 (T 7,030-7,040 among them), **4.3-4.6 at the others** (49 -> 85 ms from T 7,040 to 7,041) | 6.8-10.0 from T 256, 8.4-9.6 from 512 (39-42 ms at 7K) |
-| query 12288 x 2560 | 7.5 at 24 of the 76 sizes, 3.8-4.7 at the others (103 ms at 7,041) | 6.7-9.8 from 256, 8.4-9.8 from 512 (47-50 ms at 7K) |
-| gate 6144 x 2560 | 7.3-7.8 at 26 of the 65 sizes from T 512 (up to ~1,100, and 7,030-7,040), 4.5-6.1 at the others | 8.2-9.7 from 512 |
-| out 2560 x 6144 | 7-8 at 23 of the 47 sizes from T 4,096, 4.4-6.2 at the others | 8.3-9.2 from 4,096 |
+| Shape              | `cublasGemmEx` FP16 operands                                                                                                                  | `cublasSgemm` FP32 copies                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| qkv 10240 x 2560   | 7.6 TFLOPS at 27 of the 76 sizes sampled from T 256 (T 7,030-7,040 among them), **4.3-4.6 at the others** (49 -> 85 ms from T 7,040 to 7,041) | 6.8-10.0 from T 256, 8.4-9.6 from 512 (39-42 ms at 7K) |
+| query 12288 x 2560 | 7.5 at 24 of the 76 sizes, 3.8-4.7 at the others (103 ms at 7,041)                                                                            | 6.7-9.8 from 256, 8.4-9.8 from 512 (47-50 ms at 7K)    |
+| gate 6144 x 2560   | 7.3-7.8 at 26 of the 65 sizes from T 512 (up to ~1,100, and 7,030-7,040), 4.5-6.1 at the others                                               | 8.2-9.7 from 512                                       |
+| out 2560 x 6144    | 7-8 at 23 of the 47 sizes from T 4,096, 4.4-6.2 at the others                                                                                 | 8.3-9.2 from 4,096                                     |
 
 So the base build reads a 7K-token prompt in 16.3 s when its chunk has 7,040 tokens or fewer and in 19.5 s when it
 has 7,041 or more. The two results are bitwise equal wherever both run a Maxwell kernel; below T ~144 (6,144+ rows)
@@ -98,11 +98,11 @@ library (CUDA 12.9's, the ready-made CUDA 12 engine's).
 rows, bitwise on all nine layers; [native-expert-bench.txt](native-expert-bench.txt)):
 
 | Layer gate/up / down | mode 0 | mode 8 |
-| --- | ---: | ---: |
-| IQ3_S / IQ4_NL | 390 us | 255 us |
-| IQ3_XXS / IQ4_NL | 345 us | 252 us |
-| IQ2_S / IQ4_NL | 290 us | 238 us |
-| IQ4_XS / IQ4_NL | 328 us | 261 us |
+| -------------------- | -----: | -----: |
+| IQ3_S / IQ4_NL       | 390 us | 255 us |
+| IQ3_XXS / IQ4_NL     | 345 us | 252 us |
+| IQ2_S / IQ4_NL       | 290 us | 238 us |
+| IQ4_XS / IQ4_NL      | 328 us | 261 us |
 
 Modes 2, 5 and 6 are slower than mode 0 here, mode 7 is 3-6% behind mode 8.
 
@@ -111,13 +111,13 @@ Modes 2, 5 and 6 are slower than mode 0 here, mode 7 is 3-6% behind mode 8.
 for two Q3_K cells (4 columns below 2,048 rows: 1, 1, 2 -> 1; one column at 2,048-4,095 rows: 2, 2, 0 -> 0). A few
 cells of run 1:
 
-| Shape | columns | `native_mmvq` | interleaved |
-| --- | ---: | ---: | ---: |
-| IQ4_XS 2560 x 10,240 | 2 | 111.8 us | 65.0 us (rows 4) |
-| Q6_K 2560 x 12,288 | 4 | 189.3 us | 127.4 us (rows 2) |
-| Q6_K 2560 x 10,240 | 1 | 92.6 us | 109.7 us (rows 2): the table keeps `native_mmvq` for one Q6_K column |
-| Q5_K head 2560 x 248,320 | 3 | 2,545 us | 1,766 us (rows 2) |
-| Q5_K head 2560 x 248,320 | 1 | 1,754 us | 1,507 us (rows 2) |
+| Shape                    | columns | `native_mmvq` |                                                          interleaved |
+| ------------------------ | ------: | ------------: | -------------------------------------------------------------------: |
+| IQ4_XS 2560 x 10,240     |       2 |      111.8 us |                                                     65.0 us (rows 4) |
+| Q6_K 2560 x 12,288       |       4 |      189.3 us |                                                    127.4 us (rows 2) |
+| Q6_K 2560 x 10,240       |       1 |       92.6 us | 109.7 us (rows 2): the table keeps `native_mmvq` for one Q6_K column |
+| Q5_K head 2560 x 248,320 |       3 |      2,545 us |                                                    1,766 us (rows 2) |
+| Q5_K head 2560 x 248,320 |       1 |      1,754 us |                                                    1,507 us (rows 2) |
 
 **Not taken**: the latency-hidden hyper-connection read ([fused-gr-bench.txt](fused-gr-bench.txt), bitwise): 82.0
 -> 88.2 us at one token, 92.4 -> 102.6 at two, faster only from five (192 -> 181 us). sm_61 keeps the plain one.
@@ -130,13 +130,13 @@ default) and with it (`STRATA_DENSE_F32=1`).
 
 Prompt read time by the prompt's token count, engine ms (a chunk has 7 tokens fewer):
 
-| prompt tokens | base | defaults | + `STRATA_DENSE_F32=1` |
-| ---: | --- | --- | --- |
-| 7,043 | 16,374 / 16,370 | 15,905 | 14,845 |
-| 7,046 | 16,352 / 16,334 | 15,963 | 15,065 |
-| 7,047 | 16,325 / 16,318 | 16,136 | 15,191 / 14,863 |
-| 7,048 | 19,540 / 19,384 / 19,600 / 19,489 / 19,334 | 19,081 / 18,902 / 18,856 | (no request of this size) |
-| 7,049 | 19,533 | (no request of this size) | 14,861 / 14,914 |
+| prompt tokens | base                                       | defaults                  | + `STRATA_DENSE_F32=1`    |
+| ------------: | ------------------------------------------ | ------------------------- | ------------------------- |
+|         7,043 | 16,374 / 16,370                            | 15,905                    | 14,845                    |
+|         7,046 | 16,352 / 16,334                            | 15,963                    | 15,065                    |
+|         7,047 | 16,325 / 16,318                            | 16,136                    | 15,191 / 14,863           |
+|         7,048 | 19,540 / 19,384 / 19,600 / 19,489 / 19,334 | 19,081 / 18,902 / 18,856  | (no request of this size) |
+|         7,049 | 19,533                                     | (no request of this size) | 14,861 / 14,914           |
 
 GPU stages per verify window (`STRATA_VERIFY_PROFILE=1`; three requests after the short prompt 49.2 / 48.3 / 49.1 ->
 46.8 / 45.6 / 45.0 ms, after the long one 48.2 / 49.5 / 49.0 -> 45.2 / 45.2 / 44.9 ms). VRAM hits 9.6 +

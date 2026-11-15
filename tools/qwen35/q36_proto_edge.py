@@ -1,8 +1,10 @@
 """proto_edge.py - the protocol's edges for parallel requests (engine level): max_new 1, BSTOP, a busy slot, STOP during an
 admission's prompt read, slot reuse (the held state), sampled requests in a batch against the same request alone, a
 request that reaches the context's end."""
+
 from pathlib import Path
 import argparse, shlex, sys, time
+
 sys.path.insert(0, __file__.rsplit("/", 1)[0] if "/" in __file__ else ".")
 from q36_harness import Eng, load_prompts
 
@@ -19,7 +21,10 @@ ok = True
 def check(name, cond, extra=""):
     global ok
     ok &= bool(cond)
-    print(("PASS " if cond else "FAIL ") + name + (" - " + extra if extra else ""), flush=True)
+    print(
+        ("PASS " if cond else "FAIL ") + name + (" - " + extra if extra else ""),
+        flush=True,
+    )
 
 
 def lines_until(pred, timeout=120):
@@ -36,7 +41,11 @@ def lines_until(pred, timeout=120):
 # 1. max_new 1: T, DONE, BADM slot 0
 eng.send("BGEN 0 1 " + ",".join(map(str, P[0])))
 r = lines_until(lambda l: l.startswith("BADM"))
-check("BGEN max_new 1 ends at the admission", r[-1] == "BADM 0 0" and any(l.startswith("T ") for l in r), str(r[-3:]))
+check(
+    "BGEN max_new 1 ends at the admission",
+    r[-1] == "BADM 0 0" and any(l.startswith("T ") for l in r),
+    str(r[-3:]),
+)
 
 # 2. a long answer, BSTOP after a few tokens, then a longer request on the held state
 eng.send("BGEN 0 200 " + ",".join(map(str, P[1])))
@@ -65,8 +74,11 @@ first = [int(l.split()[1]) for l in r if l.startswith("T ")]
 eng.send("BGEN 0 3 " + ",".join(map(str, P[1] + first + bts)))
 r2 = lines_until(lambda l: l.startswith("BADM"))
 dn = [l for l in r2 if l.startswith("DONE")][0].split()
-check("a continuation reuses the slot's held state", int(dn[8]) == len(P[1]) + len(first) + len(bts) - 1,
-      "reused %s of %d" % (dn[8], len(P[1] + first + bts)))
+check(
+    "a continuation reuses the slot's held state",
+    int(dn[8]) == len(P[1]) + len(first) + len(bts) - 1,
+    "reused %s of %d" % (dn[8], len(P[1] + first + bts)),
+)
 lines_until(lambda l: l.startswith("BDONE 0"))
 
 # 3. STOP during an admission's prompt read
@@ -81,8 +93,11 @@ eng.send("STOP")
 r3 = lines_until(lambda l: l.startswith("BADM"))
 dn = [l for l in r3 if l.startswith("DONE")][0].split()
 pp = [l for l in r3 if l.startswith("PP ")]
-check("STOP during the prompt read ends it with cancel", dn[5] == "cancel" and r3[-1] == "BADM 1 0",
-      "%d PP line(s), DONE %s" % (len(pp), " ".join(dn[:6])))
+check(
+    "STOP during the prompt read ends it with cancel",
+    dn[5] == "cancel" and r3[-1] == "BADM 1 0",
+    "%d PP line(s), DONE %s" % (len(pp), " ".join(dn[:6])),
+)
 # the engine is in step: a normal request on the same slot works
 eng.send("BGEN 1 6 " + ",".join(map(str, P[3])))
 r4 = lines_until(lambda l: l.startswith("BADM"))
@@ -92,20 +107,36 @@ lines_until(lambda l: l.startswith("BDONE 1"))
 # 4. sampled: batch against alone, same seed
 keys = "temperature=0.8 top_k=40 top_p=0.95 seed=11"
 toks, _, _, _ = eng.solo(P[4], 40, keys)
-res = eng.batch([{"ids": P[4], "n": 40, "slot": 2, "keys": keys}, {"ids": P[5], "n": 40, "slot": 3, "keys": "temperature=0.5 seed=3"}])
-check("a sampled request in a batch equals the same request alone", res["tokens"][0] == toks,
-      "%d / %d tokens" % (len(res["tokens"][0]), len(toks)))
+res = eng.batch(
+    [
+        {"ids": P[4], "n": 40, "slot": 2, "keys": keys},
+        {"ids": P[5], "n": 40, "slot": 3, "keys": "temperature=0.5 seed=3"},
+    ]
+)
+check(
+    "a sampled request in a batch equals the same request alone",
+    res["tokens"][0] == toks,
+    "%d / %d tokens" % (len(res["tokens"][0]), len(toks)),
+)
 
 # 5. the context's end: a prompt of ctx - 40 tokens and max_new 400 finishes with length
 ctx = int(eng.ready.split()[1])
-long_prompt = (filler * 4)[:ctx - 60]
+long_prompt = (filler * 4)[: ctx - 60]
 eng.send("BGEN 3 400 " + ",".join(map(str, long_prompt)))
 r5 = lines_until(lambda l: l.startswith("ERR") or l.startswith("BADM"))
-check("a request that cannot fit its answer is refused with the engine's message", r5[-1].startswith("ERR prompt"), r5[-1][:80])
-eng.send("BGEN 3 50 " + ",".join(map(str, long_prompt[:ctx - 80])))
+check(
+    "a request that cannot fit its answer is refused with the engine's message",
+    r5[-1].startswith("ERR prompt"),
+    r5[-1][:80],
+)
+eng.send("BGEN 3 50 " + ",".join(map(str, long_prompt[: ctx - 80])))
 r6 = lines_until(lambda l: l.startswith("BADM"))
 bd = lines_until(lambda l: l.startswith("BDONE 3"))
-check("a request to the context's end finishes", bd[-1].split()[3] in ("length", "stop"), bd[-1])
+check(
+    "a request to the context's end finishes",
+    bd[-1].split()[3] in ("length", "stop"),
+    bd[-1],
+)
 
 eng.close()
 print("GATE", "PASS" if ok else "FAIL")

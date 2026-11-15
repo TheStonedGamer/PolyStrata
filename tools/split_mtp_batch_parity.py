@@ -10,6 +10,7 @@ when every text is identical, 1 otherwise, printing PASS/FAIL lines.  The drafte
 (Q8_1 x Q8_0 MMQ instead of mmvq), so only the target's tokens are compared here; read `drafts accepted X of Y`
 from the engine log for each arm (expect within +-3 points).
 """
+
 import json
 import sys
 import urllib.request
@@ -24,7 +25,18 @@ PROMPTS = [
 
 
 def haystack(n_entries):
-    w = ["amber", "birch", "cedar", "delta", "ember", "fjord", "grove", "harbor", "iris", "juniper"]
+    w = [
+        "amber",
+        "birch",
+        "cedar",
+        "delta",
+        "ember",
+        "fjord",
+        "grove",
+        "harbor",
+        "iris",
+        "juniper",
+    ]
     return "\n".join(
         f"Entry {i}: the {w[(i * 3) % 10]} station {(i * 7) % 997} logged a reading of {(i * 31) % 1009}."
         for i in range(n_entries)
@@ -32,12 +44,21 @@ def haystack(n_entries):
 
 
 def ask(url, key, content, n):
-    body = json.dumps({"model": "qwen3.8-flash-next-ud-q4_k_xl", "messages": [{"role": "user", "content": content}],
-                       "max_tokens": n, "temperature": 0.0, "chat_template_kwargs": {"enable_thinking": False}}).encode()
+    body = json.dumps(
+        {
+            "model": "qwen3.8-flash-next-ud-q4_k_xl",
+            "messages": [{"role": "user", "content": content}],
+            "max_tokens": n,
+            "temperature": 0.0,
+            "chat_template_kwargs": {"enable_thinking": False},
+        }
+    ).encode()
     hdr = {"Content-Type": "application/json"}
     if key:
         hdr["Authorization"] = "Bearer " + key
-    d = json.load(urllib.request.urlopen(urllib.request.Request(url, body, hdr), timeout=3600))
+    d = json.load(
+        urllib.request.urlopen(urllib.request.Request(url, body, hdr), timeout=3600)
+    )
     return d["choices"][0]["message"]["content"], d["usage"]
 
 
@@ -47,7 +68,11 @@ def main(argv):
         bad = 0
         for k in a:
             same = a[k]["text"] == b.get(k, {}).get("text")
-            print(("PASS" if same else "FAIL"), k, f"({a[k]['completion_tokens']} vs {b.get(k, {}).get('completion_tokens')} tokens)")
+            print(
+                ("PASS" if same else "FAIL"),
+                k,
+                f"({a[k]['completion_tokens']} vs {b.get(k, {}).get('completion_tokens')} tokens)",
+            )
             bad += not same
         print("PARITY", "OK" if not bad else f"BROKEN ({bad} differ)")
         return 1 if bad else 0
@@ -67,9 +92,22 @@ def main(argv):
         out = {}
         for n, p in enumerate(PROMPTS):
             t, u = ask(url, key, p, 256)
-            out[f"short{n}"] = {"text": t, "completion_tokens": u["completion_tokens"], "prompt_tokens": u["prompt_tokens"]}
-        t, u = ask(url, key, "Summarise the log below in three sentences.\n" + haystack(words), 256)
-        out["long"] = {"text": t, "completion_tokens": u["completion_tokens"], "prompt_tokens": u["prompt_tokens"]}
+            out[f"short{n}"] = {
+                "text": t,
+                "completion_tokens": u["completion_tokens"],
+                "prompt_tokens": u["prompt_tokens"],
+            }
+        t, u = ask(
+            url,
+            key,
+            "Summarise the log below in three sentences.\n" + haystack(words),
+            256,
+        )
+        out["long"] = {
+            "text": t,
+            "completion_tokens": u["completion_tokens"],
+            "prompt_tokens": u["prompt_tokens"],
+        }
         json.dump(out, open(argv[1], "w"), indent=1)
         print({k: v["prompt_tokens"] for k, v in out.items()})
         return 0

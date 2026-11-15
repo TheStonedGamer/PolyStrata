@@ -1,5 +1,6 @@
 """Data-parallel replicas (serve/replicas.py): the config, the router, and the real Service over HTTP with two fake
 engines (the fake of test_parallel.py) behind a ReplicaEngine."""
+
 import json
 import sys
 import tempfile
@@ -10,32 +11,60 @@ from pathlib import Path
 from unittest import mock
 
 from serve.frontend import ChatTemplate
-from serve.replicas import BLOCK, ReplicaConfigError, ReplicaEngine, Router, cpu_sets, gpu_groups, replica_cfg
+from serve.replicas import (
+    BLOCK,
+    ReplicaConfigError,
+    ReplicaEngine,
+    Router,
+    cpu_sets,
+    gpu_groups,
+    replica_cfg,
+)
 from serve.server import ByteTokenizer, Service, StrataEngine, serve
 from serve.test_parallel import FAKE_BATCH
 
 
 class Config(unittest.TestCase):
     def test_a_number_cuts_the_gpu_list(self):
-        self.assertEqual(gpu_groups({"gpu": [0, 1, 2, 3], "replicas": 2}), [[0, 1], [2, 3]])
-        self.assertEqual(gpu_groups({"gpu": "0,1,2,3", "replicas": 4}), [[0], [1], [2], [3]])
+        self.assertEqual(
+            gpu_groups({"gpu": [0, 1, 2, 3], "replicas": 2}), [[0, 1], [2, 3]]
+        )
+        self.assertEqual(
+            gpu_groups({"gpu": "0,1,2,3", "replicas": 4}), [[0], [1], [2], [3]]
+        )
         self.assertEqual(gpu_groups({"gpu": [0, 1], "replicas": 1}), [])
         self.assertEqual(gpu_groups({"gpu": [0, 1]}), [])
 
     def test_named_groups(self):
-        self.assertEqual(gpu_groups({"replicas": [{"gpus": [0, 1]}, {"gpus": [2]}]}), [[0, 1], [2]])
+        self.assertEqual(
+            gpu_groups({"replicas": [{"gpus": [0, 1]}, {"gpus": [2]}]}), [[0, 1], [2]]
+        )
         self.assertEqual(gpu_groups({"replicas": [{"gpus": [0, 1]}]}), [])
 
     def test_mistakes_are_said(self):
-        for cfg in ({"gpu": [0, 1, 2], "replicas": 2}, {"replicas": 2}, {"replicas": "2"},
-                    {"replicas": [{"gpus": [0, 1]}, {"gpus": [1, 2]}]}, {"replicas": [{"gpus": []}, {"gpus": [1]}]}):
+        for cfg in (
+            {"gpu": [0, 1, 2], "replicas": 2},
+            {"replicas": 2},
+            {"replicas": "2"},
+            {"replicas": [{"gpus": [0, 1]}, {"gpus": [1, 2]}]},
+            {"replicas": [{"gpus": []}, {"gpus": [1]}]},
+        ):
             with self.assertRaises(ReplicaConfigError, msg=cfg):
                 gpu_groups(cfg)
 
     def test_replica_cfg(self):
-        cfg = {"gpu": [0, 1, 2, 3], "args": ["--x"], "log": "/l/strata.log", "hip_ordinal": 1, "env": {"A": "1"},
-               "expert_profile_save": "/p/prof.bin",
-               "replicas": [{"gpus": [0, 1], "env": {"B": 2}}, {"gpus": [2, 3], "args": ["--y"]}]}
+        cfg = {
+            "gpu": [0, 1, 2, 3],
+            "args": ["--x"],
+            "log": "/l/strata.log",
+            "hip_ordinal": 1,
+            "env": {"A": "1"},
+            "expert_profile_save": "/p/prof.bin",
+            "replicas": [
+                {"gpus": [0, 1], "env": {"B": 2}},
+                {"gpus": [2, 3], "args": ["--y"]},
+            ],
+        }
         a, b = replica_cfg(cfg, 0, [0, 1]), replica_cfg(cfg, 1, [2, 3])
         self.assertEqual((a["gpu"], b["gpu"]), ([0, 1], [2, 3]))
         self.assertEqual((a["log"], b["log"]), ("/l/strata.r0.log", "/l/strata.r1.log"))
@@ -44,7 +73,7 @@ class Config(unittest.TestCase):
         self.assertNotIn("replicas", a)
         self.assertNotIn("hip_ordinal", a)
         self.assertEqual(a["expert_profile_save"], "/p/prof.r0.bin")
-        self.assertEqual(cfg["args"], ["--x"])                       # the original is untouched
+        self.assertEqual(cfg["args"], ["--x"])  # the original is untouched
         self.assertEqual(replica_cfg({"gpu": [0, 1], "args": []}, 0, [3])["gpu"], 3)
 
     def test_cpu_sets_off(self):
@@ -57,7 +86,7 @@ class Routing(unittest.TestCase):
         r = Router(3)
         a = list(range(BLOCK * 4))
         r.note(0, a)
-        r.note(1, a[:BLOCK * 2])
+        r.note(1, a[: BLOCK * 2])
         self.assertEqual(r.matched(a + [9] * 70), [BLOCK * 4, BLOCK * 2, 0])
         self.assertEqual(r.matched([7] * 200), [0, 0, 0])
         r.forget(0)
@@ -84,21 +113,21 @@ class FakeEngine:
 class RouteChoice(unittest.TestCase):
     def test_least_loaded_then_affinity(self):
         e = ReplicaEngine([FakeEngine(), FakeEngine()], load_tokens=3000)
-        picks = [e.route([i] * 100) for i in range(4)]             # nothing cached: spread
+        picks = [e.route([i] * 100) for i in range(4)]  # nothing cached: spread
         self.assertEqual(sorted(picks), [0, 0, 1, 1])
         ids = list(range(BLOCK * 8))
         e.inflight = [0, 0]
         k = e.route(ids)
         e.router.note(k, ids)
         e.inflight = [0, 0]
-        self.assertEqual(e.route(ids + [5] * 10), k)                # the conversation goes back
+        self.assertEqual(e.route(ids + [5] * 10), k)  # the conversation goes back
         e.inflight = [0, 0]
-        e.inflight[k] = 1                                           # 512 tokens held < 3000 per running request
+        e.inflight[k] = 1  # 512 tokens held < 3000 per running request
         self.assertNotEqual(e.route(ids + [5] * 10), k)
 
     def test_a_long_prefix_outweighs_load(self):
         e = ReplicaEngine([FakeEngine(), FakeEngine()], load_tokens=3000)
-        ids = list(range(BLOCK * 200))                              # 12,800 tokens held on replica 0
+        ids = list(range(BLOCK * 200))  # 12,800 tokens held on replica 0
         e.router.note(0, ids)
         e.inflight = [2, 0]
         self.assertEqual(e.route(ids + [1]), 0)
@@ -130,12 +159,12 @@ class RouteChoice(unittest.TestCase):
         e.router.note(0, other)
         e.router.note(1, other)
         k = 0
-        e.inflight[k] += 1                                          # as route() counts it
+        e.inflight[k] += 1  # as route() counts it
         with mock.patch.object(e, "route", return_value=k):
             with self.assertRaises(EngineNonFinite):
                 list(e.generate(ids, 10, {}, threading.Event()))
         self.assertEqual(e.router.matched(ids)[k], 0)
-        self.assertEqual(e.router.matched(other)[k], 0)             # its older conversations too
+        self.assertEqual(e.router.matched(other)[k], 0)  # its older conversations too
         self.assertEqual(e.router.matched(other)[1 - k], len(other))
         self.assertEqual(e.inflight[k], 0)
 
@@ -147,6 +176,7 @@ class RouteChoice(unittest.TestCase):
 class ReplicaService(unittest.TestCase):
     def start(self, slots=4, n=2):
         import serve.server as server
+
         self.tmp = tempfile.TemporaryDirectory()
         script = Path(self.tmp.name) / "fake_strata.py"
         script.write_text(FAKE_BATCH, encoding="utf-8")
@@ -154,12 +184,22 @@ class ReplicaService(unittest.TestCase):
         self.logs = [Path(self.tmp.name) / f"r{i}.log" for i in range(n)]
         engines = []
         for i in range(n):
-            extra = (["--batch", str(slots)] if slots else []) + ["--log", str(self.logs[i])]
-            with mock.patch.object(server.subprocess, "Popen",
-                                   lambda cmd, **kw: real([sys.executable, str(script), *cmd[1:]], **kw)):
+            extra = (["--batch", str(slots)] if slots else []) + [
+                "--log",
+                str(self.logs[i]),
+            ]
+            with mock.patch.object(
+                server.subprocess,
+                "Popen",
+                lambda cmd, **kw: real([sys.executable, str(script), *cmd[1:]], **kw),
+            ):
                 engines.append(StrataEngine("strata", extra))
         self.engine = ReplicaEngine(engines)
-        self.svc = Service(self.engine, ByteTokenizer(), ChatTemplate(Path(__file__).parent / "chat_template.jinja"))
+        self.svc = Service(
+            self.engine,
+            ByteTokenizer(),
+            ChatTemplate(Path(__file__).parent / "chat_template.jinja"),
+        )
         self.httpd = serve(self.svc, port=0)
         self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
 
@@ -173,9 +213,16 @@ class ReplicaService(unittest.TestCase):
             self.tmp.cleanup()
 
     def post(self, messages, max_tokens=64):
-        body = {"messages": messages, "max_tokens": max_tokens, "reasoning_effort": "none"}
-        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json"})
+        body = {
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "reasoning_effort": "none",
+        }
+        req = urllib.request.Request(
+            self.base + "/v1/chat/completions",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        )
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read().decode())["choices"][0]["message"]["content"]
 
@@ -183,14 +230,21 @@ class ReplicaService(unittest.TestCase):
         return self.post([{"role": "user", "content": text}], max_tokens)
 
     def served(self):
-        return [sum(1 for l in p.read_text().splitlines() if l.split()[0] in ("GEN", "BGEN")) if p.exists() else 0
-                for p in self.logs]
+        return [
+            sum(
+                1 for l in p.read_text().splitlines() if l.split()[0] in ("GEN", "BGEN")
+            )
+            if p.exists()
+            else 0
+            for p in self.logs
+        ]
 
     def burst(self, prompts):
         out = [None] * len(prompts)
 
         def one(i):
             out[i] = self.chat(prompts[i])
+
         ts = [threading.Thread(target=one, args=(i,)) for i in range(len(prompts))]
         for t in ts:
             t.start()
@@ -226,8 +280,14 @@ class ReplicaService(unittest.TestCase):
         first = "begin " + "lorem ipsum " * 40
         reply = self.chat(first)
         k = self.served().index(1)
-        self.post([{"role": "user", "content": first}, {"role": "assistant", "content": reply},
-                   {"role": "user", "content": "and then?"}], 16)
+        self.post(
+            [
+                {"role": "user", "content": first},
+                {"role": "assistant", "content": reply},
+                {"role": "user", "content": "and then?"},
+            ],
+            16,
+        )
         self.assertEqual(self.served()[k], 2)
 
     def test_a_replica_that_died_is_skipped(self):
@@ -246,14 +306,20 @@ class StartModel(unittest.TestCase):
         """start_model hands the replica card groups back as its fifth value: main() and the model
         switch unpack five (the Monitor reads every replica's cards, not just the first engine's)."""
         import serve.server as server
+
         with tempfile.TemporaryDirectory() as d:
             script = Path(d) / "fake_strata.py"
             script.write_text(FAKE_BATCH, encoding="utf-8")
             real = server.subprocess.Popen
             cfg = {"exe": "strata", "args": [], "gpu": [0, 1], "replicas": 2}
-            with mock.patch.object(server.subprocess, "Popen",
-                                   lambda cmd, **kw: real([sys.executable, str(script), *cmd[1:]], **kw)):
-                engine, vision, sampling_defaults, effort_end, groups = server.start_model(cfg, ByteTokenizer())
+            with mock.patch.object(
+                server.subprocess,
+                "Popen",
+                lambda cmd, **kw: real([sys.executable, str(script), *cmd[1:]], **kw),
+            ):
+                engine, vision, sampling_defaults, effort_end, groups = (
+                    server.start_model(cfg, ByteTokenizer())
+                )
             try:
                 self.assertEqual(groups, [[0], [1]])
                 self.assertIsInstance(engine, ReplicaEngine)

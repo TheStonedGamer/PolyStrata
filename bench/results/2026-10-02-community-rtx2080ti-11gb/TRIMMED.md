@@ -5,9 +5,9 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 4 files, 0.8 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `data/image-run1.png` | 7,707 | binary |
-| `data/image-run2.png` | 8,141 | binary |
-| `data/image-run3.png` | 6,413 | binary |
+| file                   |   bytes | why          |
+| ---------------------- | ------: | ------------ |
+| `data/image-run1.png`  |   7,707 | binary       |
+| `data/image-run2.png`  |   8,141 | binary       |
+| `data/image-run3.png`  |   6,413 | binary       |
 | `data/telemetry.jsonl` | 781,536 | log/raw dump |

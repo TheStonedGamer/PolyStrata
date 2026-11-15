@@ -6,6 +6,7 @@ setup).  Every outside effect is mocked: no GPU, no downloads, nothing written o
     python -m unittest tools.test_setup_golden
     python tools/test_setup_golden.py --write      (only to record a new baseline on purpose)
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -32,20 +33,37 @@ def card(i, name, vram, arch):
 
 # the PCs: total RAM as ram_gb() reads it (a little under the label), the cards as nvidia-smi lists them
 PROFILES = {
-    "64GB-1x32GB": (63.7, [card(0, "NVIDIA GeForce RTX 5090", 31.8, "120")]),                  # #406
-    "32GB-2x24GB": (31.9, [card(i, "NVIDIA GeForce RTX 3090", 24.0, "86") for i in range(2)]),  # #364
-    "47GB-2x16GB": (47.0, [card(i, "NVIDIA GeForce RTX 5060 Ti", 15.9, "120") for i in range(2)]),   # #384
+    "64GB-1x32GB": (63.7, [card(0, "NVIDIA GeForce RTX 5090", 31.8, "120")]),  # #406
+    "32GB-2x24GB": (
+        31.9,
+        [card(i, "NVIDIA GeForce RTX 3090", 24.0, "86") for i in range(2)],
+    ),  # #364
+    "47GB-2x16GB": (
+        47.0,
+        [card(i, "NVIDIA GeForce RTX 5060 Ti", 15.9, "120") for i in range(2)],
+    ),  # #384
     "96GB-1x16GB": (95.8, [card(0, "NVIDIA GeForce RTX 5080", 15.9, "120")]),
     "128GB-1x24GB": (127.8, [card(0, "NVIDIA GeForce RTX 4090", 24.0, "89")]),
 }
 # (family, model): None = the recommended size
-MODELS = [("qwen", None), ("qwen", "Q2_0"), ("qwen", "IQ3_XXS"), ("qwen", "IQ3_S"), ("unsloth", "UD-Q4_K_XL")]
+MODELS = [
+    ("qwen", None),
+    ("qwen", "Q2_0"),
+    ("qwen", "IQ3_XXS"),
+    ("qwen", "IQ3_S"),
+    ("unsloth", "UD-Q4_K_XL"),
+]
 
 
 class FakeGGUF:
     """gguf_reader.GGUFFile: shard 2 holds the PLE table."""
+
     def __init__(self, path):
-        names = ["per_layer_token_embd.weight"] if "00002-of" in str(path) else ["blk.0.ffn_up_exps.weight"]
+        names = (
+            ["per_layer_token_embd.weight"]
+            if "00002-of" in str(path)
+            else ["blk.0.ffn_up_exps.weight"]
+        )
         self.tensors = [types.SimpleNamespace(name=n) for n in names]
 
 
@@ -56,10 +74,11 @@ def normalize(v, t: Path):
     if isinstance(v, list):
         return [normalize(x, t) for x in v]
     if isinstance(v, str):
-        # The stored baseline uses the Windows encoder name; normalize only a
-        # complete executable basename, as for the main engine below.
-        v = re.sub(r"(?<![\w.-])strata-vision(?:\.exe)?(?![\w.-])", "strata-vision.exe", v)
-        return re.sub(rf"(?<![w.-]){re.escape(setup.EXE)}(?![w.-])", "<EXE>", v.replace(str(t), "<T>").replace("\\", "/"))   # #973: only the whole name, not "strata-x.log" on Linux
+        return re.sub(
+            rf"(?<![w.-]){re.escape(setup.EXE)}(?![w.-])",
+            "<EXE>",
+            v.replace(str(t), "<T>").replace("\\", "/"),
+        )  # #973: only the whole name, not "strata-x.log" on Linux
     return v
 
 
@@ -74,7 +93,11 @@ def install(ram, found, argv, answers=None, extra=(), avx512=False, configs=()):
         (t / "data" / "mtp" / "rt" / "experts.bin").write_bytes(b"")
         eng = t / "engine"
         eng.mkdir()
-        (eng / "BUILD.json").write_text(json.dumps({"version": "0.1.32", "source": "local", "cuda_dirs": ["<cuda>"]}))
+        (eng / "BUILD.json").write_text(
+            json.dumps(
+                {"version": "0.1.32", "source": "local", "cuda_dirs": ["<cuda>"]}
+            )
+        )
         for name, c in configs:
             (t / name).write_text(json.dumps(c))
         asked = []
@@ -85,7 +108,7 @@ def install(ram, found, argv, answers=None, extra=(), avx512=False, configs=()):
                 raise AssertionError(f"asked {prompt!r} with --yes")
             if isinstance(answers, list):
                 return answers.pop(0) if answers else ""
-            if isinstance(answers, dict):                  # {words of the question: answer}, else Enter
+            if isinstance(answers, dict):  # {words of the question: answer}, else Enter
                 return next((v for k, v in answers.items() if k in prompt), "")
             return answers
 
@@ -95,8 +118,6 @@ def install(ram, found, argv, answers=None, extra=(), avx512=False, configs=()):
             setup.mark(dst)
 
         patches = [
-            # These fixtures describe PCs, even when the test runner is a Mac.
-            mock.patch.object(setup.sys, "platform", "win32" if setup.WIN else "linux"),
             mock.patch.object(setup, "ROOT", t),
             mock.patch.object(setup, "GPU_PICK", None),
             mock.patch.object(setup, "data_folder", lambda d: (t / "data", [])),
@@ -106,11 +127,17 @@ def install(ram, found, argv, answers=None, extra=(), avx512=False, configs=()):
             mock.patch.object(setup, "amd_gpus", lambda: []),
             mock.patch.object(setup, "ram_gb", lambda: ram),
             mock.patch.object(setup, "cpu_info", lambda: ("Test CPU", True, avx512)),
-            mock.patch.object(setup, "cpu_cores", lambda: None),   # #642: not a hybrid CPU
-            mock.patch.object(setup.os, "cpu_count", lambda: 12),   # the CPU image encoder's threads: half of them
+            mock.patch.object(
+                setup, "cpu_cores", lambda: None
+            ),  # #642: not a hybrid CPU
+            mock.patch.object(
+                setup.os, "cpu_count", lambda: 12
+            ),  # the CPU image encoder's threads: half of them
             mock.patch.object(setup, "page_file_gb", lambda: 16.0),
             mock.patch.object(setup, "is_wsl", lambda: False),
-            mock.patch.object(setup, "rotational_disk", lambda p: None),   # #605: the test PC's own disk
+            mock.patch.object(
+                setup, "rotational_disk", lambda p: None
+            ),  # #605: the test PC's own disk
             mock.patch.object(setup, "free_gb", lambda p: 900.0),
             mock.patch.object(setup, "pip_install", lambda *a, **k: None),
             mock.patch.object(setup, "get_llama_cpp", lambda: t / "llama.cpp"),
@@ -122,12 +149,26 @@ def install(ram, found, argv, answers=None, extra=(), avx512=False, configs=()):
             mock.patch.object(setup, "run", lambda *a, **k: None),
             mock.patch.object(setup, "mtp_corrupt", lambda *a, **k: False),
             mock.patch.object(setup, "refresh_draft_vocab", lambda *a, **k: None),
-            mock.patch.object(setup, "write_run_script", lambda tag, cfg, port, *_: t / f"run-{tag}.bat"),
+            mock.patch.object(
+                setup,
+                "write_run_script",
+                lambda tag, cfg, port, *_: t / f"run-{tag}.bat",
+            ),
             mock.patch.object(setup, "saved_calibration", lambda cfg: None),
-            mock.patch.object(setup, "calibrate_config", mock.Mock(side_effect=AssertionError("calibrated"))),
-            mock.patch.dict(sys.modules, {"gguf_reader": types.SimpleNamespace(GGUFFile=FakeGGUF)}),
-            mock.patch.object(sys, "argv", ["setup.py", "--models-dir", str(t / "models"), *argv]
-                              + (["--yes"] if answers is None else [])),
+            mock.patch.object(
+                setup,
+                "calibrate_config",
+                mock.Mock(side_effect=AssertionError("calibrated")),
+            ),
+            mock.patch.dict(
+                sys.modules, {"gguf_reader": types.SimpleNamespace(GGUFFile=FakeGGUF)}
+            ),
+            mock.patch.object(
+                sys,
+                "argv",
+                ["setup.py", "--models-dir", str(t / "models"), *argv]
+                + (["--yes"] if answers is None else []),
+            ),
             mock.patch("builtins.input", fake_input),
             *extra,
         ]
@@ -158,7 +199,10 @@ def record() -> dict:
     for prof, (ram, found) in PROFILES.items():
         for family, model in MODELS:
             code, out, cfg, _ = install(ram, found, argv_for(family, model))
-            res[f"{prof} {family} {model or 'recommended'}"] = {"code": code, "config": cfg}
+            res[f"{prof} {family} {model or 'recommended'}"] = {
+                "code": code,
+                "config": cfg,
+            }
     return res
 
 
@@ -179,10 +223,18 @@ class Golden(unittest.TestCase):
     def test_the_baseline_covers_every_kind_of_pc(self):
         written = [k for k, v in self.golden.items() if v["code"] == 0]
         self.assertGreaterEqual(len(written), 20)
-        lowram_multi = self.golden["32GB-2x24GB qwen IQ3_XXS"]["config"]   # #364 -> #642: low-RAM, two cards -> both
-        self.assertIn("--resident-experts" if "--resident-experts" in lowram_multi["args"] else "--mmap-experts",
-                      lowram_multi["args"])
-        self.assertEqual(lowram_multi.get("gpu"), [0, 1])                   # 0.1.40 (#642): resident on both cards
+        lowram_multi = self.golden["32GB-2x24GB qwen IQ3_XXS"][
+            "config"
+        ]  # #364 -> #642: low-RAM, two cards -> both
+        self.assertIn(
+            "--resident-experts"
+            if "--resident-experts" in lowram_multi["args"]
+            else "--mmap-experts",
+            lowram_multi["args"],
+        )
+        self.assertEqual(
+            lowram_multi.get("gpu"), [0, 1]
+        )  # 0.1.40 (#642): resident on both cards
 
     def test_yes(self):
         for key, ram, found, family, model in self.cases():
@@ -194,10 +246,14 @@ class Golden(unittest.TestCase):
 
     def test_enter_for_every_question(self):
         for key, ram, found, family, model in self.cases():
-            if "UD-Q4_K_XL" in key and ram < 48:               # --yes consents to the risk; Enter declines it (the
-                continue                                       # "Install it anyway? [n]" question), by design
+            if (
+                "UD-Q4_K_XL" in key and ram < 48
+            ):  # --yes consents to the risk; Enter declines it (the
+                continue  # "Install it anyway? [n]" question), by design
             with self.subTest(key):
-                code, out, cfg, asked = install(ram, found, argv_for(family, model), answers="")
+                code, out, cfg, asked = install(
+                    ram, found, argv_for(family, model), answers=""
+                )
                 self.assertEqual(code, 0, out[-3000:])
                 self.assertEqual(cfg, self.golden[key]["config"], out[-3000:])
 
@@ -208,12 +264,16 @@ class Golden(unittest.TestCase):
                 key = f"{prof} {family} {model or 'recommended'}"
                 if self.golden[key]["code"] != 0 and model is None:
                     with self.subTest(key):
-                        self.assertNotEqual(install(ram, found, argv_for(family, model))[0], 0)
+                        self.assertNotEqual(
+                            install(ram, found, argv_for(family, model))[0], 0
+                        )
 
 
 if __name__ == "__main__":
     if "--write" in sys.argv:
-        GOLDEN.write_text(json.dumps(record(), indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        GOLDEN.write_text(
+            json.dumps(record(), indent=1, sort_keys=True) + "\n", encoding="utf-8"
+        )
         print(f"wrote {GOLDEN}")
     else:
         unittest.main()

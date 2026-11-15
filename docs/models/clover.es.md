@@ -14,11 +14,11 @@ procesador calcula los expertos que no caben en la tarjeta.
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB de RAM</th></tr>
 <tr><td>
 
-| Tamaño | Escribe respuestas | Lee tu prompt |
-| --- | ---: | ---: |
-| **Q3_K_M** | 68-73 tokens/s | 1,560-1,700 tokens/s |
-| **APEX-I-NANOPLUS** | 72-76 tokens/s | 1,530-1,690 tokens/s |
-| **Q4_K_M** | 38-58 tokens/s | 1,220-1,360 tokens/s |
+| Tamaño              | Escribe respuestas |        Lee tu prompt |
+| ------------------- | -----------------: | -------------------: |
+| **Q3_K_M**          |     68-73 tokens/s | 1,560-1,700 tokens/s |
+| **APEX-I-NANOPLUS** |     72-76 tokens/s | 1,530-1,690 tokens/s |
+| **Q4_K_M**          |     38-58 tokens/s | 1,220-1,360 tokens/s |
 
 </td></tr>
 </table>
@@ -38,12 +38,12 @@ después de 5,573 tokens.
 
 ## Qué necesitas
 
-| | |
-| --- | --- |
+|                     |                                                                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Tarjeta gráfica** | Una tarjeta **NVIDIA** GeForce RTX serie 20 o más nueva con **8 GB de VRAM o más**. Unos 3,5 GB se ocupan antes del primer experto. Ha funcionado en la tarjeta de 8 GB de un portátil y en una tarjeta de 96 GB. No se ha probado en una tarjeta AMD. |
-| **RAM** | Unos **16, 20 o 25 GB** junto a una tarjeta de 8 GB para APEX-I-NANOPLUS, Q3_K_M y Q4_K_M, según la estimación del instalador. Una tarjeta de 24 GB guarda enteros los dos tamaños más pequeños. Los tres han funcionado en un portátil con 32 GB. |
-| **Disco** | 13, 17 o 21 GB para el archivo del modelo. |
-| **Sistema** | Linux o Windows 10 / 11, y un controlador de NVIDIA actual. |
+| **RAM**             | Unos **16, 20 o 25 GB** junto a una tarjeta de 8 GB para APEX-I-NANOPLUS, Q3_K_M y Q4_K_M, según la estimación del instalador. Una tarjeta de 24 GB guarda enteros los dos tamaños más pequeños. Los tres han funcionado en un portátil con 32 GB.     |
+| **Disco**           | 13, 17 o 21 GB para el archivo del modelo.                                                                                                                                                                                                             |
+| **Sistema**         | Linux o Windows 10 / 11, y un controlador de NVIDIA actual.                                                                                                                                                                                            |
 
 El instalador prepara todo lo demás, como para [Qwen3.6-35B-A3B](qwen36.es.md). Los archivos de maternion no traen
 plantilla de chat, así que el instalador descarga la del propio modelo desde DiffuSpace. La licencia de Clover es
@@ -54,11 +54,11 @@ Apache 2.0.
 Tres tamaños, todos hechos con el conversor de la pull request 31306 de llama.cpp. El instalador toma Q3_K_M, o
 APEX-I-NANOPLUS en un PC con menos RAM. Q4_K_M se elige por su nombre: `--model Q4_K_M`.
 
-| Tamaño | Qué es | Descarga | RAM junto a una tarjeta de 8 GB |
-| --- | --- | ---: | ---: |
-| **Q3_K_M** | el modelo entero con expertos de 3 bits ([maternion](https://huggingface.co/maternion/Clover-35B-A3B-Preview-GGUF)) | 17 GB | unos 20 GB |
-| **APEX-I-NANOPLUS** | expertos de 2 y 3 bits, según una matriz de importancia ([IsValorum](https://huggingface.co/IsValorum/Clover-35B-A3B-Preview-APEX-I-NanoPlus-V2.1-GGUF)): el que menos RAM pide | 13 GB | unos 16 GB |
-| **Q4_K_M** | expertos de 4 bits (maternion) | 21 GB | unos 25 GB |
+| Tamaño              | Qué es                                                                                                                                                                          | Descarga | RAM junto a una tarjeta de 8 GB |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | ------------------------------: |
+| **Q3_K_M**          | el modelo entero con expertos de 3 bits ([maternion](https://huggingface.co/maternion/Clover-35B-A3B-Preview-GGUF))                                                             |    17 GB |                      unos 20 GB |
+| **APEX-I-NANOPLUS** | expertos de 2 y 3 bits, según una matriz de importancia ([IsValorum](https://huggingface.co/IsValorum/Clover-35B-A3B-Preview-APEX-I-NanoPlus-V2.1-GGUF)): el que menos RAM pide |    13 GB |                      unos 16 GB |
+| **Q4_K_M**          | expertos de 4 bits (maternion)                                                                                                                                                  |    21 GB |                      unos 25 GB |
 
 Los dos tamaños de maternion se cuantizaron sin matriz de importancia. No se midió cuánto se acerca cada tamaño al
 modelo entrenado.

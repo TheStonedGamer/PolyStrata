@@ -5,9 +5,9 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 4 files, 0.6 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `measurements.json` | 72,217 | over the folder's size budget |
-| `ngram.png` | 295,322 | large raw dump |
-| `ngram.svg` | 31,924 | over the folder's size budget |
-| `overview.png` | 245,170 | large raw dump |
+| file                |   bytes | why                           |
+| ------------------- | ------: | ----------------------------- |
+| `measurements.json` |  72,217 | over the folder's size budget |
+| `ngram.png`         | 295,322 | large raw dump                |
+| `ngram.svg`         |  31,924 | over the folder's size budget |
+| `overview.png`      | 245,170 | large raw dump                |

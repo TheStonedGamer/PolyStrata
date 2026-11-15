@@ -46,6 +46,7 @@ now on; the answer is kept.
 ```
 
 **Not supported** (setup says so and names the cards that can be used instead):
+
 - a card older than the RTX 20 series (compute capability below 7.5: GTX 10 and older), unless you name it: Pascal
   and Volta cards (Tesla P100 / P40, GTX 10, V100) are admitted when you choose them with `--gpus` (or `--gpu`,
   `--cuda 12`) and then run the experimental CUDA 12 engine, see [OLDER_GPUS.md](OLDER_GPUS.md). Two Tesla P40s
@@ -55,7 +56,7 @@ now on; the answer is kept.
   own prompt buffers) - unless you name it with `--gpus`: then setup says the risk and asks (`--yes` with the named
   cards goes ahead);
 - Intel GPUs, and a mix of NVIDIA and AMD cards. (AMD cards share a model among themselves: `./setup.sh --backend
-  hip --gpus 1,0`, see [AMD_HIP.md](AMD_HIP.md).)
+hip --gpus 1,0`, see [AMD_HIP.md](AMD_HIP.md).)
 
 Or edit an existing config (`strata-*.json`), then restart:
 
@@ -160,11 +161,11 @@ Unsloth UD-Q4_K_XL and UD-IQ4_XS configs), is kept on a split as well ([UNSLOTH_
 160K (q4_0 KV, `--prefill 4096`, `--spec 4` with the stock draft layer), RTX 4060 Ti (layers 0-19) + RTX 5080 (20-47),
 i9-14900KF, 32 GB of RAM, Windows 11, four greedy prompts at a time, decode tok/s:
 
-| | first four prompts | after three more rounds |
-|---|---|---|
-| 5080 alone, `--resident-experts` | 25 | 29 |
-| split, `--mmap-experts` (what `--resident-experts` became on a split) | 32 | 64 |
-| split, `--resident-experts` (22 GiB of experts locked in RAM) | 71 | 69 |
+|                                                                       | first four prompts | after three more rounds |
+| --------------------------------------------------------------------- | ------------------ | ----------------------- |
+| 5080 alone, `--resident-experts`                                      | 25                 | 29                      |
+| split, `--mmap-experts` (what `--resident-experts` became on a split) | 32                 | 64                      |
+| split, `--resident-experts` (22 GiB of experts locked in RAM)         | 71                 | 69                      |
 
 The split with `--mmap-experts` catches up once the OS file cache holds the experts, on a PC with nothing else
 running; the resident copy is there from the first request and stays locked when other programs need the RAM. With
@@ -232,10 +233,10 @@ critical path. Batch windows (several conversations) keep the serial order. It i
 Measured on 2x RX 7900 XTX (gfx1100, ROCm, Linux), Ryzen 9 9900X, 52 GB RAM, Swift 1.5 IQ3_XXS, 128K context, 8-bit
 KV, layers 0-25 / 26-47; 512-token greedy answers, median of 8 runs:
 
-| | serial (default) | `STRATA_SPLIT_OVERLAP=1` | one card |
-|---|---|---|---|
-| decode, code prompt | 53 tok/s | 70.1 tok/s | ~70 tok/s |
-| decode, prose prompt | 45 tok/s | 55.9 tok/s | ~68 tok/s |
+|                      | serial (default) | `STRATA_SPLIT_OVERLAP=1` | one card  |
+| -------------------- | ---------------- | ------------------------ | --------- |
+| decode, code prompt  | 53 tok/s         | 70.1 tok/s               | ~70 tok/s |
+| decode, prose prompt | 45 tok/s         | 55.9 tok/s               | ~68 tok/s |
 
 Greedy output is byte-identical with the flag at 0 and 1; the quiz set scored the same (47/51). Not measured on
 NVIDIA yet, where a sync and a graph launch cost less.
@@ -246,6 +247,7 @@ host fails that window with an error naming the setting (the server then restart
 stale hand-off. Normally the host's own per-layer wait (20 s, #267) ends a stalled window first and releases every
 GPU wait, the hand-off's included. Test hook: `STRATA_TEST_HANDOFF_DROP=N` withholds the flag in the first stage's
 N-th window, as if the publish were lost.
+
 ## Prompt chunks sized for the pipeline (`--prefill-pipe`, opt-in; setup's `--calibrate` sets it)
 
 `--prefill auto` takes the largest chunk the buffers allow (up to 8192), which is what one card wants: a chunk costs a
@@ -299,22 +301,22 @@ Four GP100 dies (PH402 SKU 200, `--layer-split 12,24,36`, Flash-Next IQ3_XXS, 64
 prompts, two interleaved rounds (each within 0.2%), with b/a 1024 (the same chunks as 700-890, measured on this rig):
 
 | Prompt tokens | `--prefill auto` | `--prefill 2048` | `--prefill auto` + `--prefill-pipe 1024` (chunk) |
-| ---: | ---: | ---: | ---: |
-| 2,013 | 180.9 | 181.4 | 228.0 (1024) |
-| 3,865 | 207.6 | 276.5 | 312.4 (1024) |
-| 10,041 | 261.1 | 433.0 | 432.6 (2048) |
-| 28,998 | 475.7 | 554.1 | 559.7 (3328) |
+| ------------: | ---------------: | ---------------: | -----------------------------------------------: |
+|         2,013 |            180.9 |            181.4 |                                     228.0 (1024) |
+|         3,865 |            207.6 |            276.5 |                                     312.4 (1024) |
+|        10,041 |            261.1 |            433.0 |                                     432.6 (2048) |
+|        28,998 |            475.7 |            554.1 |                                     559.7 (3328) |
 
 Two RTX 3090 Ti (CUDA 12.9 build for sm_86, two stages, Swift 1.5 IQ3_XXS, 1M context, 13,371 of 24,576 experts in
 VRAM), prompt tok/s, fresh prompts, two starts per arm, each reading the four prompts twice (the cold first pass after
 a card was freed is left out); b/a 5836 and 6432 (timed on the rig), against 1024:
 
 | Prompt tokens | `--prefill auto` | + b/a 5836 / 6432 (chunk) | for comparison: b/a 1024 |
-| ---: | ---: | ---: | ---: |
-| 2,035 | 694-815 | 698-816 (today's) | 560-562 |
-| 3,887 | 1,127-1,207 | 1,115-1,227 (today's) | 880-885 |
-| 10,063 | 1,437-1,553 | 1,654-1,681 (2 x 5120) | 1,109-1,113 |
-| 29,019 | 2,532-2,603 | 2,566-2,620 (today's) | 2,064-2,089 |
+| ------------: | ---------------: | ------------------------: | -----------------------: |
+|         2,035 |          694-815 |         698-816 (today's) |                  560-562 |
+|         3,887 |      1,127-1,207 |     1,115-1,227 (today's) |                  880-885 |
+|        10,063 |      1,437-1,553 |    1,654-1,681 (2 x 5120) |              1,109-1,113 |
+|        29,019 |      2,532-2,603 |     2,566-2,620 (today's) |              2,064-2,089 |
 
 ## Limits (for now)
 
@@ -345,11 +347,11 @@ a card was freed is left out); b/a 5836 and 6432 (timed on the rig), against 102
 The Coder on an RTX 5080 + RTX 3090 (Ryzen 9 9950X3D), 32K context; details in
 `bench/results/2026-09-29-layer-split/`:
 
-| | Prompt 16K / 28K tok/s | Decode story / code tok/s |
-|---|---|---|
-| 5080 alone | 1,726-2,017 / 1,970 | 83-87 / 88-105 |
-| 5080 + 3090, best split (K=26) | 2,039 / 2,357 | 84 / 110 |
-| 5080 + 3090, auto (K=22) | 2,037 / 2,073 | 80 / 109 |
+|                                | Prompt 16K / 28K tok/s | Decode story / code tok/s |
+| ------------------------------ | ---------------------- | ------------------------- |
+| 5080 alone                     | 1,726-2,017 / 1,970    | 83-87 / 88-105            |
+| 5080 + 3090, best split (K=26) | 2,039 / 2,357          | 84 / 110                  |
+| 5080 + 3090, auto (K=22)       | 2,037 / 2,073          | 80 / 109                  |
 
 - **Prompts gain the most** (+18-20%): each card reads its own layers of the chunk while the other reads the next.
 - **Decode is on par with the faster card alone**, and ahead on code. Once both caches hold nearly every routed
@@ -357,6 +359,7 @@ The Coder on an RTX 5080 + RTX 3090 (Ryzen 9 9950X3D), 32K context; details in
 - **Correctness:** one GPU is byte-identical to 0.1.20, and the hand-off itself is bit-exact.
 
 **Which cards and in what order:**
+
 - Put the fastest card first; auto gives it as many layers as its cache allows.
 - Leave out a much slower card when two already hold the model. An RTX 2080 Ti as a third card made the 5080 +
   3090 pair slower (68 / 90 tok/s decode): every extra card costs its own round per window.
@@ -406,7 +409,7 @@ and the asynchronous tier stay two-stage. In the config:
   card with three or more stages; only the first card's room is kept out of its cache, the others allocate theirs after).
 - **Same text**: the last card only ever runs windows that are verified, and every window row computes what it
   would in any other window, so the tokens are the serial loop's. With `STRATA_IQ_MT_MIN=1 --pcie-frac 0
-  --adapt-every 0` the greedy output is identical bit for bit to the serial loop's with the same expert caches. The pipeline keeps
+--adapt-every 0` the greedy output is identical bit for bit to the serial loop's with the same expert caches. The pipeline keeps
   its VRAM out of the caches, so against a run without the flag a few experts move from a card to the CPU, which
   rounds them differently, and a near-tie can flip (a serial run given the same caches through `--vram-reserve-mib`
   matches it exactly).
@@ -428,7 +431,7 @@ and the asynchronous tier stay two-stage. In the config:
   every expert in VRAM; greedy, reasoning off, 256 tokens, repository-text prompts): decode 59.4 -> 67.6 tok/s at 4K
   (median of 3) and 51.8 -> 65.6 at 32K. A guessed window that holds costs ~15 ms against ~43 ms for a fresh one; about
   a third of the guesses held. The greedy text was identical to the serial loop's on all four prompts (`STRATA_IQ_MT_MIN=1
-  --pcie-frac 0 --adapt-every 0`), and with every guess forced wrong (`STRATA_PIPELINE_FORCE_MISS=1`).
+--pcie-frac 0 --adapt-every 0`), and with every guess forced wrong (`STRATA_PIPELINE_FORCE_MISS=1`).
 - **HIP**: the draft layer's per-row `gr_read` used the last stage's session scratch (`ss.block.gr`), which that stage's
   verifier also uses; a chain launched at a verdict and the next window's last stage then ran on the card at once and
   the window's head read a clobbered mix (wrong tokens after a guess that held). The draft layer now has its own scratch.
@@ -445,21 +448,21 @@ Qwen3.8-Flash-Next GSQ-RCO IQ3_S, `--resident-experts`, KV int8, `--spec 4 --mtp
 runs 2-6 of 1,500-token coding replies at temperature 0.6, prefill one cold 19.9K-token prompt; one run per arm unless
 noted (reported by adambenhassen, #1447; not repeated on our boxes):
 
-| Arm | Decode tok/s | Prefill tok/s |
-|---|---:|---:|
-| setup defaults (two runs) | 137.0 / 136.9 | 1798 |
-| `--adapt-async 1` (two runs) | 145.2 / 143.7 | 1800 / 1797 |
-| `--adapt-async 1`, no `--remote-expert-opt` | 145.0 | 1807 |
-| `STRATA_ADAPT_LAG=2` | 142.8 | 1800 |
-| `STRATA_EXCHANGE_ROTATE=1` | 139.6 | 1800 |
-| `STRATA_PF_FUSED=1` | 137.2 | 1913 |
-| `--pipeline-windows 2` | 136.7 | 2097 |
-| `STRATA_SPEC_COUPLED=1` | 137.6 | 1804 |
-| `STRATA_SPEC_PROB=1` | 137.2 | 1788 |
-| `STRATA_SPEC_COUPLED=1` + `STRATA_SPEC_GUMBEL=1` | 136.5 | 1805 |
-| async + lag 2 + rotate + pf_fused | 145.0 | 1829 |
-| pw2 + lag 2 + rotate + pf_fused | 135.9 | 2296 |
-| pw2 + async + lag 2 + rotate + pf_fused | 142.0 | 2302 |
+| Arm                                              |  Decode tok/s | Prefill tok/s |
+| ------------------------------------------------ | ------------: | ------------: |
+| setup defaults (two runs)                        | 137.0 / 136.9 |          1798 |
+| `--adapt-async 1` (two runs)                     | 145.2 / 143.7 |   1800 / 1797 |
+| `--adapt-async 1`, no `--remote-expert-opt`      |         145.0 |          1807 |
+| `STRATA_ADAPT_LAG=2`                             |         142.8 |          1800 |
+| `STRATA_EXCHANGE_ROTATE=1`                       |         139.6 |          1800 |
+| `STRATA_PF_FUSED=1`                              |         137.2 |          1913 |
+| `--pipeline-windows 2`                           |         136.7 |          2097 |
+| `STRATA_SPEC_COUPLED=1`                          |         137.6 |          1804 |
+| `STRATA_SPEC_PROB=1`                             |         137.2 |          1788 |
+| `STRATA_SPEC_COUPLED=1` + `STRATA_SPEC_GUMBEL=1` |         136.5 |          1805 |
+| async + lag 2 + rotate + pf_fused                |         145.0 |          1829 |
+| pw2 + lag 2 + rotate + pf_fused                  |         135.9 |          2296 |
+| pw2 + async + lag 2 + rotate + pf_fused          |         142.0 |          2302 |
 
 The last row keeps most of the asynchronous tier's decode gain and the pipeline's +28% prefill; no stalls in any arm.
 These are opt-in settings on one rig, not defaults.
@@ -503,10 +506,10 @@ Measured on two RTX 3080 (10 GB each, 320 W) with a Xeon Platinum 8255C under Li
 starts of each. The engine of 2026-10-11 ran it again, three starts on one card and three on both in turn, and read
 at 1,567-1,582 and 3,425-3,562 tokens/s and wrote at 165-177 and 217-221. A cell has the higher of the two passes.
 
-| Qwen3.6 UD-Q3_K_M | Experts in VRAM | Reads the prompt | Writes |
-| --- | ---: | ---: | ---: |
-| one RTX 3080 | 4,606 of 10,496 | 1,570-1,700 tokens/s | 165-177 tokens/s |
-| both | 10,496 of 10,496 | 3,420-3,560 tokens/s | 217-221 tokens/s |
+| Qwen3.6 UD-Q3_K_M |  Experts in VRAM |     Reads the prompt |           Writes |
+| ----------------- | ---------------: | -------------------: | ---------------: |
+| one RTX 3080      |  4,606 of 10,496 | 1,570-1,700 tokens/s | 165-177 tokens/s |
+| both              | 10,496 of 10,496 | 3,420-3,560 tokens/s | 217-221 tokens/s |
 
 With the cards taking turns on the prompt, as they did before, both read it at 3,070-3,090 tokens/s in two starts
 of the same test, and wrote as fast.

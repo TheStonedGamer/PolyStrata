@@ -23,10 +23,10 @@ model, blind: rows and workspaces merged under symlinked names, graded
 against fixture-derived ground truths, grade reasons sealed by SHA before
 unblinding.
 
-| | Total | coding | research | synthesis | drafting |
-| --- | --- | --- | --- | --- | --- |
-| Qwen3.6 Q4_K_XL (poly) | **10/12** | 3/3 | 2/3 | **2/3** | 3/3 |
-| LFM2.5-24B Q4_K_XL (poly) | 8/12 | 3/3 | 2/3 | 0/3 | 3/3 |
+|                           | Total     | coding | research | synthesis | drafting |
+| ------------------------- | --------- | ------ | -------- | --------- | -------- |
+| Qwen3.6 Q4_K_XL (poly)    | **10/12** | 3/3    | 2/3      | **2/3**   | 3/3      |
+| LFM2.5-24B Q4_K_XL (poly) | 8/12      | 3/3    | 2/3      | 0/3       | 3/3      |
 
 Both failed the same two research tasks (a procurement-revision conflict
 and a count-preservation check — the failure class: a fact wired to the
@@ -41,11 +41,11 @@ totals, ID sets, a windowed timeline, a revision conflict, a sandboxed
 code task), screened blind the same way. The easy set's models all
 saturated it except Gemma:
 
-| Model | hard set | probe | gate |
-| --- | --- | --- | --- |
-| Qwen3.6 Q4_K_XL (driver) | **6/6** | 4/4 | 12/12 |
-| Tiel Coder Q3_K_XL | **6/6** | 4/4 | 11/12 |
-| Gemma-4 QAT (speed arm) | **3/6** | 4/4 | 10/12 |
+| Model                    | hard set | probe | gate  |
+| ------------------------ | -------- | ----- | ----- |
+| Qwen3.6 Q4_K_XL (driver) | **6/6**  | 4/4   | 12/12 |
+| Tiel Coder Q3_K_XL       | **6/6**  | 4/4   | 11/12 |
+| Gemma-4 QAT (speed arm)  | **3/6**  | 4/4   | 10/12 |
 
 Gemma's failures: an arithmetic total (211 vs 216), an unwritten answer
 file, the sandbox code task, and a recovery sequence (twice). Caveats:

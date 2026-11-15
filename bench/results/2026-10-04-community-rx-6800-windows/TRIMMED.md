@@ -5,8 +5,8 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 3 files, 0.0 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `ab.jsonl` | 7,400 | log/raw dump |
-| `par.jsonl` | 2,453 | log/raw dump |
+| file          | bytes | why          |
+| ------------- | ----: | ------------ |
+| `ab.jsonl`    | 7,400 | log/raw dump |
+| `par.jsonl`   | 2,453 | log/raw dump |
 | `run_all.log` | 4,911 | log/raw dump |

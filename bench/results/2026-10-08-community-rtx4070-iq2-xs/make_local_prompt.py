@@ -6,6 +6,7 @@ tokenizer of the published Strata source checkout and makes exactly 28,912
 tokens. A different text is a comparable test workload, not an exact replay
 of the historical medical prompt.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -16,14 +17,27 @@ import sys
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--source-root", type=Path, required=True,
-                    help="Checkout of pinned benchmark source commit")
-    ap.add_argument("--gguf", type=Path, required=True,
-                    help="IQ2_XS model GGUF shard 1")
-    ap.add_argument("--text", type=Path, required=True,
-                    help="Local UTF-8 text of your choice; never uploaded")
-    ap.add_argument("--out", type=Path, required=True,
-                    help="New output file containing integer token IDs")
+    ap.add_argument(
+        "--source-root",
+        type=Path,
+        required=True,
+        help="Checkout of pinned benchmark source commit",
+    )
+    ap.add_argument(
+        "--gguf", type=Path, required=True, help="IQ2_XS model GGUF shard 1"
+    )
+    ap.add_argument(
+        "--text",
+        type=Path,
+        required=True,
+        help="Local UTF-8 text of your choice; never uploaded",
+    )
+    ap.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="New output file containing integer token IDs",
+    )
     ap.add_argument("--tokens", type=int, default=28912)
     args = ap.parse_args()
     if args.tokens < 2:
@@ -49,7 +63,7 @@ def main() -> int:
             if len(ids) >= args.tokens:
                 break
             count *= 2
-    ids = ids[:args.tokens]
+    ids = ids[: args.tokens]
     target = args.out.resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     data = (" ".join(str(i) for i in ids) + "\n").encode("utf-8")

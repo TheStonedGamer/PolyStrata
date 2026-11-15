@@ -27,7 +27,7 @@ do not establish general answer quality or performance on other workloads.
   sit on **ext4 on a Samsung 970 EVO Plus 2 TB NVMe** (`/dev/nvme0n1p2`, mounted
   at `/ssd`), reached through a **mergerfs** union mount at `/data`
   (`/ssd/data:/data1`, options `cache.files=off,category.create=ff,
-  func.getattr=newest`). Every Strata file resolves to the `/ssd/data` branch; the
+func.getattr=newest`). Every Strata file resolves to the `/ssd/data` branch; the
   union's second branch (`/data1`, ZFS pool `data1` on an HGST HUH721010ALE600
   9.1 TB 7200 rpm disk) holds none of them. The engine opened the GGUFs through
   `/data/...`. Swap is a 32 GB file (`/swap/swapfile`) on btrfs
@@ -135,11 +135,11 @@ Each cell below is the median **[minimum–maximum]** of three runs. Every reque
 generated 256 tokens and stopped at the output limit, with no failed or cancelled
 speed requests.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 1,157.7 [1,145.7–1,157.8] | 56.6 [47.5–58.5] | 3.573 [3.571–3.613] | 8.071 [7.920–8.971] |
-| 32,768 | 0 | 1,225.3 [1,223.8–1,227.4] | 60.2 [58.9–60.3] | 26.811 [26.759–26.841] | 31.031 [30.987–31.157] |
-| 128,000 | 0 | 1,175.9 [1,175.5–1,175.9] | 57.2 [55.6–59.7] | 109.024 [109.018–109.053] | 113.471 [113.316–113.595] |
+| Prompt tokens | Reused |              Prompt tok/s |     Decode tok/s |              TTFT seconds |             Total seconds |
+| ------------: | -----: | ------------------------: | ---------------: | ------------------------: | ------------------------: |
+|         4,096 |      0 | 1,157.7 [1,145.7–1,157.8] | 56.6 [47.5–58.5] |       3.573 [3.571–3.613] |       8.071 [7.920–8.971] |
+|        32,768 |      0 | 1,225.3 [1,223.8–1,227.4] | 60.2 [58.9–60.3] |    26.811 [26.759–26.841] |    31.031 [30.987–31.157] |
+|       128,000 |      0 | 1,175.9 [1,175.5–1,175.9] | 57.2 [55.6–59.7] | 109.024 [109.018–109.053] | 113.471 [113.316–113.595] |
 
 Raw per-run records: [results.json](results.json). Calculated aggregates:
 [summary.json](summary.json). Per-run request bodies and full streamed chunk

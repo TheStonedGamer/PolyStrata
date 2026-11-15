@@ -3,6 +3,7 @@ a given share of its occurrences.  No model, no GPU.
 
     python -m unittest tools.test_draft_vocab
 """
+
 from __future__ import annotations
 
 import sys
@@ -17,7 +18,7 @@ import draft_vocab as DV  # noqa: E402
 
 class Coverage(unittest.TestCase):
     def test_most_frequent_first_until_the_share_is_covered(self):
-        c = Counter({7: 50, 3: 30, 9: 15, 4: 5})              # 100 occurrences
+        c = Counter({7: 50, 3: 30, 9: 15, 4: 5})  # 100 occurrences
         self.assertEqual(DV.covering(c, 0.5), [7])
         self.assertEqual(DV.covering(c, 0.8), [7, 3])
         self.assertEqual(DV.covering(c, 0.81), [7, 3, 9])
@@ -33,14 +34,18 @@ class Coverage(unittest.TestCase):
         self.assertEqual(DV.outside(Counter(), [1]), 0.0)
 
     def test_corpus_counts_reads_every_file(self):
-        class Tok:                                            # one id per character
+        class Tok:  # one id per character
             def encode(self, text):
                 return [ord(ch) for ch in text]
+
         with tempfile.TemporaryDirectory() as d:
             a, b = Path(d) / "a.txt", Path(d) / "b.txt"
             a.write_text("été", encoding="utf-8")
             b.write_text("eté", encoding="utf-8")
-            self.assertEqual(DV.corpus_counts(Tok(), [a, b]), Counter({ord("é"): 3, ord("t"): 2, ord("e"): 1}))
+            self.assertEqual(
+                DV.corpus_counts(Tok(), [a, b]),
+                Counter({ord("é"): 3, ord("t"): 2, ord("e"): 1}),
+            )
 
 
 if __name__ == "__main__":

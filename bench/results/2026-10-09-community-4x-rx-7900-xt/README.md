@@ -20,7 +20,7 @@ beyond recall; four cards on an asymmetric Gen3 PCIe layout (below).
   card reads 0 W (max 324 W), so its effective limit is unknown
 - OS: Linux, kernel 7.0.0-34-generic; ROCm 10.0.0 inside the runner container (TheRock gfx110X build)
 - Strata: tag `v0.1.41` (`fb58e0d`), clean tree, built from source in a container: `-DSTRATA_ENABLE_HIP=ON
-  -DSTRATA_PREFILL_MMQ=ON -DSTRATA_MMQ_KQUANTS=ON`, `Release`, gfx1100
+-DSTRATA_PREFILL_MMQ=ON -DSTRATA_MMQ_KQUANTS=ON`, `Release`, gfx1100
 - Background workloads: none from clients during the runs (the engine logs show only the benchmark's requests,
   one at a time); other GPU workloads were not sampled.
 
@@ -90,14 +90,14 @@ environment of each arm was read back with `docker inspect` to confirm which swi
 
 Per-run data: [`matrix-optins-off.jsonl`](matrix-optins-off.jsonl), [`matrix-optins-on.jsonl`](matrix-optins-on.jsonl).
 
-| Arm | Prompt tokens | Reused | Generated | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range | MTP drafts accepted |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| opt-ins on | 4,096 | 0 | 256 | 3 | 2,052 (2,051–2,100) | 60.0 (59.8–62.1) | 2.03 (1.99–2.03) | 72–76% |
-| opt-ins on | 32,768–32,773 | 0 | 256 | 3 | 3,804 (3,787–3,811) | 52.7 (50.8–53.2) | 8.68 (8.65–8.71) | 65–73% |
-| opt-ins on | 128,005 | 0 | 256 | 3 | 4,307 (4,282–4,319) | 50.4 (49.7–50.5) | 29.87 (29.81–30.03) | 67–69% |
-| opt-ins off | 4,096 | 0 | 256 | 3 | 756 (743–757) | 59.3 (55.8–60.3) | 5.45 (5.45–5.55) | 67–75% |
-| opt-ins off | 32,768–32,773 | 0 | 256 | 3 | 1,722 (1,720–1,724) | 52.0 (51.4–53.7) | 19.17 (19.11–19.21) | 64–69% |
-| opt-ins off | 128,005 | 0 | 256 | 3 | 2,433 (2,416–2,454) | 49.6 (48.9–51.0) | 52.98 (52.31–53.12) | 64–68% |
+| Arm         | Prompt tokens | Reused | Generated | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range | MTP drafts accepted |
+| ----------- | ------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- | ------------------- |
+| opt-ins on  |         4,096 |      0 |       256 |    3 | 2,052 (2,051–2,100)           | 60.0 (59.8–62.1)              | 2.03 (1.99–2.03)              | 72–76%              |
+| opt-ins on  | 32,768–32,773 |      0 |       256 |    3 | 3,804 (3,787–3,811)           | 52.7 (50.8–53.2)              | 8.68 (8.65–8.71)              | 65–73%              |
+| opt-ins on  |       128,005 |      0 |       256 |    3 | 4,307 (4,282–4,319)           | 50.4 (49.7–50.5)              | 29.87 (29.81–30.03)           | 67–69%              |
+| opt-ins off |         4,096 |      0 |       256 |    3 | 756 (743–757)                 | 59.3 (55.8–60.3)              | 5.45 (5.45–5.55)              | 67–75%              |
+| opt-ins off | 32,768–32,773 |      0 |       256 |    3 | 1,722 (1,720–1,724)           | 52.0 (51.4–53.7)              | 19.17 (19.11–19.21)           | 64–69%              |
+| opt-ins off |       128,005 |      0 |       256 |    3 | 2,433 (2,416–2,454)           | 49.6 (48.9–51.0)              | 52.98 (52.31–53.12)           | 64–68%              |
 
 Cold first request (32,768 tokens, first request of a fresh process, single run): opt-ins on 3,430 tok/s prompt,
 60.9 decode, TTFT 9.6 s; opt-ins off 963 tok/s prompt, 55.1 decode, TTFT 34.1 s.
@@ -109,12 +109,12 @@ Cold first request (32,768 tokens, first request of a fresh process, single run)
 
 Memory (GiB):
 
-| Arm | Card 0 | Card 1 | Card 2 | Card 3 | Total | RAM used |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| opt-ins on, loaded (before first request) | 15.66 | 14.77 | 14.32 | 17.70 | 62.4 | 8.2 after load |
-| opt-ins on, peak during requests | 15.69 | 14.81 | 14.34 | 17.74 | 62.6 | 8.7–9.5 |
-| opt-ins off, loaded (before first request) | 17.26 | 16.40 | 15.87 | 19.32 | 68.9 | 10.6 after load |
-| opt-ins off, peak during requests | 17.30 | 16.44 | 15.90 | 19.37 | 69.0 | 9.7–10.6 |
+| Arm                                        | Card 0 | Card 1 | Card 2 | Card 3 | Total |        RAM used |
+| ------------------------------------------ | -----: | -----: | -----: | -----: | ----: | --------------: |
+| opt-ins on, loaded (before first request)  |  15.66 |  14.77 |  14.32 |  17.70 |  62.4 |  8.2 after load |
+| opt-ins on, peak during requests           |  15.69 |  14.81 |  14.34 |  17.74 |  62.6 |         8.7–9.5 |
+| opt-ins off, loaded (before first request) |  17.26 |  16.40 |  15.87 |  19.32 |  68.9 | 10.6 after load |
+| opt-ins off, peak during requests          |  17.30 |  16.44 |  15.90 |  19.37 |  69.0 |        9.7–10.6 |
 
 Card 3 (layers 36–47) has the least headroom: 19.37 of 19.98 GiB with the opt-ins off. In both arms the expert
 cache holds 6,144 slots per card, all 6,144 of each card's profiled pairs (10.82 / 11.33 / 12.21 / 12.49 GiB on
@@ -123,12 +123,12 @@ or out-of-memory failures.
 
 Needle recall ([off](needles-optins-off.json), [on](needles-optins-on.json); logs alongside):
 
-| Arm | Length | Prompt tokens | Depth 10% | Depth 50% | Depth 90% |
-| --- | --- | ---: | --- | --- | --- |
-| opt-ins on | 32K | 33,286–33,287 | found, 9.2 s | found, 9.1 s | found, 5.6 s |
-| opt-ins on | 128K | 126,638–126,640 | found, 29.8 s | found, 30.2 s | found, 27.0 s |
-| opt-ins off | 32K | 33,286–33,287 | found, 20.4 s | found, 20.0 s | found, 14.1 s |
-| opt-ins off | 128K | 126,638–126,640 | found, 52.6 s | found, 52.7 s | found, 47.7 s |
+| Arm         | Length |   Prompt tokens | Depth 10%     | Depth 50%     | Depth 90%     |
+| ----------- | ------ | --------------: | ------------- | ------------- | ------------- |
+| opt-ins on  | 32K    |   33,286–33,287 | found, 9.2 s  | found, 9.1 s  | found, 5.6 s  |
+| opt-ins on  | 128K   | 126,638–126,640 | found, 29.8 s | found, 30.2 s | found, 27.0 s |
+| opt-ins off | 32K    |   33,286–33,287 | found, 20.4 s | found, 20.0 s | found, 14.1 s |
+| opt-ins off | 128K   | 126,638–126,640 | found, 52.6 s | found, 52.7 s | found, 47.7 s |
 
 12 of 12 found. In each arm the two depth-90% checks reused 16,384 prompt tokens from the previous check at the
 same length (engine log); the other checks read the whole prompt. No failed, cancelled, or skipped requests.

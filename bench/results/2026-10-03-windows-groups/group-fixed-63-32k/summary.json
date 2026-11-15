@@ -1,8 +1,6 @@
 {
   "url": "http://127.0.0.1:8085",
-  "cases": [
-    "32k"
-  ],
+  "cases": ["32k"],
   "runs_per_case": 1,
   "request_settings": {
     "max_tokens": 256,
@@ -50,9 +48,7 @@
         "min": 48.86801817279426,
         "max": 48.86801817279426
       },
-      "finish_reasons": [
-        "length"
-      ]
+      "finish_reasons": ["length"]
     }
   },
   "raw_jsonl": "bench\\results\\2026-10-03-windows-groups\\group-fixed-63-32k\\raw.jsonl"

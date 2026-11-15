@@ -20,8 +20,7 @@ same server): its numbers, what a slot costs and where setup recommends it are i
 ## The strata-poly models
 
 `"parallel": N` in the model's config (`strata-<model>.json`), or `--parallel N` when you run setup, works for
-GLM 5.3 Flash, DeepSeek V4 Flash, LFM2.5, Flint, Qwen3.6, Ornith 1.5, Gemma 4, Tiel Coder and MiniCPM-V too, up to
-8. The server drives it the way it drives the Strata project's engine (below), with the same lines:
+GLM 5.3 Flash, DeepSeek V4 Flash, LFM2.5, Flint, Qwen3.6, Ornith 1.5, Gemma 4, Tiel Coder and MiniCPM-V too, up to 8. The server drives it the way it drives the Strata project's engine (below), with the same lines:
 
 - A request alone writes on its own and guesses ahead as always, so one user sees no change.
 - When a second one comes, the first goes on in a batch slot from where it was, nothing read again, and the two
@@ -37,12 +36,12 @@ different requests route to different experts, so the CPU does each request's ow
 UD-Q3_K_M came at 105 tokens/s together, and at 79 one after the other. A card that holds every expert of the model
 gains more. On an RTX 5090 with Qwen3.6 UD-Q4_K_M, chats of 300 tokens through the server:
 
-| Chats at once | Tokens/s, all together |
-| ---: | ---: |
-| 1 (with guesses) | 312-333 |
-| 2 | 315-324 |
-| 3 | 381-389 |
-| 4 | 428-430 |
+|    Chats at once | Tokens/s, all together |
+| ---------------: | ---------------------: |
+| 1 (with guesses) |                312-333 |
+|                2 |                315-324 |
+|                3 |                381-389 |
+|                4 |                428-430 |
 
 Each slot's attention rows take VRAM from the expert cache as its conversation grows, as the first conversation's
 do. A model split across cards (`"layer_split"`) runs its slots card after card.
@@ -66,30 +65,8 @@ it, and with the expert cache fixed but guesses on. The tail skip (Qwen3.6's def
 VRAM only where no token of the call ranks it high, so with it a request's text also depends on the others written
 with it.
 
-### Guesses inside the slots (`--batch-mtp`)
-
-Qwen3.6, Ornith 1.5 and Tiel Coder carry a block that guesses the next token (MiniCPM-V's file has none). Alone, a
-request uses it as always. With `--batch-mtp` in the config's `"args"` (or `STRATA_BATCH_MTP=1` in the server's environment) the
-slots that write together use it too, as Basalt and the Strata project's engine do: before each step every slot's
-block guesses the token after its next one, all slots in one pass, and the step takes each slot's token and its
-guess together. Where the guess is what the model picks, the slot gets two tokens from that step; where it is not,
-the slot goes back to the state after its first token. The answers are the ones each request gets alone.
-
-Measured with `--check-batch` (the same tokens as each prompt alone, a Python prompt of 47 tokens, 160 tokens
-written, 94 to 96% of the guesses right), tokens/s of all slots together:
-
-| Machine, model | slots | without | with `--batch-mtp` |
-| --- | ---: | ---: | ---: |
-| RTX PRO 6000 (Linux), Qwen3.6 UD-Q3_K_M, every expert on the card | 2 | 295-333 | 412-472 |
-| same | 3 | 428-429 | 442-446 |
-| same, the card held to 9 GB (most experts on the CPU) | 2 | 144-154 | 160-164 |
-| M5 Ultra (Metal), Qwen3.6 UD-Q2_K_XL | 2 | 140 | 173 |
-
-It pays most with two slots. With three a step reads the experts of six rows instead of three, and that takes back
-most of what the guesses save. It is off by default. Two chats at once through the server gave each the same text
-as alone (the RTX PRO 6000, greedy, the expert cache held still).
-
-Not there yet: `--batch-groups`, and the other options of the table below, which are the Strata project's engine's.
+Not there yet: guesses inside a slot (`--batch-mtp` in the Strata project's engine), `--batch-groups`, and the other
+options of the table below, which are that engine's.
 
 ## Turning it on
 
@@ -127,11 +104,11 @@ engine was 0.1.41 with the rest of our production stack on it (the shared KV poo
 running in batch windows in the first two arms; the pipelined path of the third never adapts in windows), so this is
 `--batch-mtp` on top of that, not this change alone on main.
 
-| arm | aggregate tok/s | restarts, measurements | per window |
-| --- | --- | --- | --- |
-| `--batch-mtp`, one group | **89.2** | 3, 60 | 3.3 rows, 34.6 ms, 66-67% of the proposals accepted |
-| no `--batch-mtp`, one serial group | 77.3 | 2, 40 | 2.0 rows, 23.7 ms |
-| no `--batch-mtp`, `--batch-groups` unset (the 0.1.41 default: two pipelined groups of one slot) | 77.7 | 1, 20 | one row per group step |
+| arm                                                                                             | aggregate tok/s | restarts, measurements | per window                                          |
+| ----------------------------------------------------------------------------------------------- | --------------- | ---------------------- | --------------------------------------------------- |
+| `--batch-mtp`, one group                                                                        | **89.2**        | 3, 60                  | 3.3 rows, 34.6 ms, 66-67% of the proposals accepted |
+| no `--batch-mtp`, one serial group                                                              | 77.3            | 2, 40                  | 2.0 rows, 23.7 ms                                   |
+| no `--batch-mtp`, `--batch-groups` unset (the 0.1.41 default: two pipelined groups of one slot) | 77.7            | 1, 20                  | one row per group step                              |
 
 That is +15.4% for `--batch-mtp` against serial windows without it (95% bootstrap interval of the ratio of medians
 +12.5% to +17.9%) and +14.8% against the pipelined default; the two arms without it tie. One stream alone decodes the
@@ -164,12 +141,12 @@ With a layer split, the engine options go into the config's `args`:
 "layer_split": "12,24,36"
 ```
 
-| Option | What it does |
-| --- | --- |
-| `"parallel": N` / `--batch N` / `--slots N` (2..8 normally; with a layer split up to 8 per group, see below) | up to N conversations have batch slots; more requests wait for a free slot. Each slot gets its own state (a session carved like the stage's own: GDN recurrence, QSA K/V and indexer, PLE history) on every GPU of the split. With grouped MTP, more than 8 slots can rotate through eight-row windows if memory permits. |
-| `--batch-groups G` | with a layer split (default: auto, below): the N slots in G groups that flow through the GPUs as a pipeline (GPU k runs one group while GPU k+1 runs another). G must divide N. 1 = all slots in one window, GPU after GPU. |
-| `--batch-groups auto` | the default on a layer split since 0.1.41 (give no `--batch-groups`): the engine pipelines one group per GPU stage (the most that divide the slots; 8 slots on 4 GPUs = 4 groups of 2) and says so (`INFO batch_groups=G`). `--batch-groups 1` turns it off (all slots in one window, GPU after GPU). Measured, 8 clients, total tok/s against one group: 4 x R9700 166 against 86, 2 GPUs 109 against 78, 3 GPUs 110 against 78. With `--adapt-async 1` and no `--batch-groups` the default is one group (the adaptive tier between batch windows does not run in pipelined groups) and the log says so; with `--batch-mtp` and no `--batch-groups` the pipeline wins and `--batch-mtp` is left off (`--batch-groups 1` or `STRATA_BATCH_MTP_SERIAL=1` keeps it); `--batch-groups G` or `--batch-groups auto` given with `--batch-mtp` pipelines the groups and turns `--batch-mtp` off, and given with `--adapt-async 1` pipelines the groups and turns `--adapt-async` off (the pipelined path does not adapt). |
-| `--trim-stage-weights` | with an **explicit** `--layer-split` (e.g. `12,24,36`, not `auto`): every GPU loads only the dense weights of its own layers instead of the whole model's (the same as `STRATA_STAGE_TRIM=1`, PR #639). The VRAM this frees goes to the expert cache. Useful without `--batch` too. |
+| Option                                                                                                       | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `"parallel": N` / `--batch N` / `--slots N` (2..8 normally; with a layer split up to 8 per group, see below) | up to N conversations have batch slots; more requests wait for a free slot. Each slot gets its own state (a session carved like the stage's own: GDN recurrence, QSA K/V and indexer, PLE history) on every GPU of the split. With grouped MTP, more than 8 slots can rotate through eight-row windows if memory permits.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `--batch-groups G`                                                                                           | with a layer split (default: auto, below): the N slots in G groups that flow through the GPUs as a pipeline (GPU k runs one group while GPU k+1 runs another). G must divide N. 1 = all slots in one window, GPU after GPU.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `--batch-groups auto`                                                                                        | the default on a layer split since 0.1.41 (give no `--batch-groups`): the engine pipelines one group per GPU stage (the most that divide the slots; 8 slots on 4 GPUs = 4 groups of 2) and says so (`INFO batch_groups=G`). `--batch-groups 1` turns it off (all slots in one window, GPU after GPU). Measured, 8 clients, total tok/s against one group: 4 x R9700 166 against 86, 2 GPUs 109 against 78, 3 GPUs 110 against 78. With `--adapt-async 1` and no `--batch-groups` the default is one group (the adaptive tier between batch windows does not run in pipelined groups) and the log says so; with `--batch-mtp` and no `--batch-groups` the pipeline wins and `--batch-mtp` is left off (`--batch-groups 1` or `STRATA_BATCH_MTP_SERIAL=1` keeps it); `--batch-groups G` or `--batch-groups auto` given with `--batch-mtp` pipelines the groups and turns `--batch-mtp` off, and given with `--adapt-async 1` pipelines the groups and turns `--adapt-async` off (the pipelined path does not adapt). |
+| `--trim-stage-weights`                                                                                       | with an **explicit** `--layer-split` (e.g. `12,24,36`, not `auto`): every GPU loads only the dense weights of its own layers instead of the whole model's (the same as `STRATA_STAGE_TRIM=1`, PR #639). The VRAM this frees goes to the expert cache. Useful without `--batch` too.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 The engine never refuses a count it cannot run: it says so in its log and runs what it can - at most 8 slots without a
 layer split (a window holds 8 rows; with a layer split and pipelined groups, 8 per group), as many as fit in VRAM, or none (one request at a time) when not two fit. The server reads
@@ -190,34 +167,33 @@ exactly the tokens it decodes alone (`tools/batch_test.py --n 16`, which now tak
 how the work is scheduled or copied, not what is computed; the identity gates and `tools/batch_test.py` are in
 `phaseA-tests/review-havok.md`.
 
-| Switch | What it does |
-|---|---|
-| `STRATA_SLOT_COPY_DIRECT=1` | an admission (and a slot's resume) copies the running state and the QSA K/V device to device, instead of through host images |
-| `STRATA_SLOT_COPY_BATCHSYNC=1` | with the above: queue the ~116 copies and synchronize each device once |
-| `STRATA_SLOT_CKPT_MOVE=1` | the admission's turn checkpoint moves into the slot (no 112 MB copy); it also keeps the dropped checkpoints' storage, as `STRATA_CKPT_POOL` does; a session SAVE or parked conversation taken right after an admission lacks the moved checkpoint (the slot holds it) |
-| `STRATA_CKPT_POOL=1`, `STRATA_CKPT_THREADS=1` | a checkpoint is saved into the vectors of a dropped one; a split's stage parts are saved at once |
-| `STRATA_ADMIT_MERGE_FIRST=1` | an admission reads its last prompt tokens and its first token in one window (all experts resident only) |
-| `STRATA_PIPE_BYIELD_NODRAIN=1` | a BYIELD that reaches a pipelined batch is dropped without draining the groups |
-| `STRATA_BATCH_SELF_COMMIT=1` | a one-row-per-slot window advances the GDN state itself, no commit graph |
-| `STRATA_QSA_SLOTS=1` | a window's QSA block scores, top-k and attention run as one launch over its rows |
-| `STRATA_HANDOFF_PIPE=P` | a layer split hands a prompt chunk to the next card in P pieces (2..16), gated by events, on a persistent thread |
-| `STRATA_ADMIT_SHORT_FIRST=N` (server) | a new prompt of at most N tokens takes the control lines before longer ones (a longer one that waited `STRATA_ADMIT_MAX_WAIT_S`, default 30, counts as short) |
-| `STRATA_TRACE=1` | one line per admission with its phases (drain, prompt, first window, slot copy, checkpoint copy) |
-| `STRATA_MMQ_DIRECT=1`, `STRATA_MMQ_GROUP_SORT=1` | CUDA, needs the build option `-DSTRATA_MMQ_TAB=ON`: the prompt MMQ reads resident experts in their cache slots; full MMQ groups sorted by row count (docs/DETAILS.md) |
+| Switch                                           | What it does                                                                                                                                                                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STRATA_SLOT_COPY_DIRECT=1`                      | an admission (and a slot's resume) copies the running state and the QSA K/V device to device, instead of through host images                                                                                                                                          |
+| `STRATA_SLOT_COPY_BATCHSYNC=1`                   | with the above: queue the ~116 copies and synchronize each device once                                                                                                                                                                                                |
+| `STRATA_SLOT_CKPT_MOVE=1`                        | the admission's turn checkpoint moves into the slot (no 112 MB copy); it also keeps the dropped checkpoints' storage, as `STRATA_CKPT_POOL` does; a session SAVE or parked conversation taken right after an admission lacks the moved checkpoint (the slot holds it) |
+| `STRATA_CKPT_POOL=1`, `STRATA_CKPT_THREADS=1`    | a checkpoint is saved into the vectors of a dropped one; a split's stage parts are saved at once                                                                                                                                                                      |
+| `STRATA_ADMIT_MERGE_FIRST=1`                     | an admission reads its last prompt tokens and its first token in one window (all experts resident only)                                                                                                                                                               |
+| `STRATA_PIPE_BYIELD_NODRAIN=1`                   | a BYIELD that reaches a pipelined batch is dropped without draining the groups                                                                                                                                                                                        |
+| `STRATA_BATCH_SELF_COMMIT=1`                     | a one-row-per-slot window advances the GDN state itself, no commit graph                                                                                                                                                                                              |
+| `STRATA_QSA_SLOTS=1`                             | a window's QSA block scores, top-k and attention run as one launch over its rows                                                                                                                                                                                      |
+| `STRATA_HANDOFF_PIPE=P`                          | a layer split hands a prompt chunk to the next card in P pieces (2..16), gated by events, on a persistent thread                                                                                                                                                      |
+| `STRATA_ADMIT_SHORT_FIRST=N` (server)            | a new prompt of at most N tokens takes the control lines before longer ones (a longer one that waited `STRATA_ADMIT_MAX_WAIT_S`, default 30, counts as short)                                                                                                         |
+| `STRATA_TRACE=1`                                 | one line per admission with its phases (drain, prompt, first window, slot copy, checkpoint copy)                                                                                                                                                                      |
+| `STRATA_MMQ_DIRECT=1`, `STRATA_MMQ_GROUP_SORT=1` | CUDA, needs the build option `-DSTRATA_MMQ_TAB=ON`: the prompt MMQ reads resident experts in their cache slots; full MMQ groups sorted by row count (docs/DETAILS.md)                                                                                                 |
 
 Measured (4x R9700 32 GB, HIP, IQ3_S all experts resident, layer split 12,25,37, 3 interleaved rounds per arm, 0.1.44.1
 with 8 slots against the same build with 16 slots and the switches above; aggregate output tok/s, TTFT p50 in seconds):
 
-| users (prompt) | 0.1.44.1, 8 slots | 16 slots, no switch | 16 slots, all switches |
-|---|---|---|---|
-| 8 (147 tokens) | 209 / 2.70 s | 209 / 2.72 s | 251 / 1.82 s |
-| 16 (147 tokens) | 208 / 20.6 s | 252 / 5.4 s | 324 / 2.0 s |
-| 16 (1.2K tokens) | 145 / 23.9 s | 167 / 10.6 s | 204 / 5.3 s |
-| 16 agents x 3 turns, follow-up TTFT | 50 tok/s / 21.2 s | 53 / 7.1 s | 56 / 5.7 s |
+| users (prompt)                      | 0.1.44.1, 8 slots | 16 slots, no switch | 16 slots, all switches |
+| ----------------------------------- | ----------------- | ------------------- | ---------------------- |
+| 8 (147 tokens)                      | 209 / 2.70 s      | 209 / 2.72 s        | 251 / 1.82 s           |
+| 16 (147 tokens)                     | 208 / 20.6 s      | 252 / 5.4 s         | 324 / 2.0 s            |
+| 16 (1.2K tokens)                    | 145 / 23.9 s      | 167 / 10.6 s        | 204 / 5.3 s            |
+| 16 agents x 3 turns, follow-up TTFT | 50 tok/s / 21.2 s | 53 / 7.1 s          | 56 / 5.7 s             |
 
 One user alone is unchanged (73-74 tok/s). Each slot's session takes VRAM from the expert cache, so on a card or split
 where the experts do not all fit, 16 slots cost the single-user speed (see docs above on what a slot costs).
-
 
 ### What a slot costs, and what setup recommends
 
@@ -308,16 +284,16 @@ Measured on 2x RTX 5090 (Swift 1.5 IQ3_S, split 25, `--batch 6 --batch-groups 2`
 the order main, this mode, this mode, main (`tools/piped_read_join_bench.py`; the fixed-prompt rows send the same four
 stream prompts every run, so the streams' answers and work are the same):
 
-| | main | `STRATA_PIPED_CONCURRENT=1` |
-| --- | ---: | ---: |
-| 64K + 32K cold prompts beside four streams: longest stop of a stream | 11.9 s | 0.77-0.84 s |
-| ... the streams' tokens meanwhile | 289-291 | 1,411-1,679 |
-| ... the prompts' TTFT | 6.8 / 5.8-5.9 s | 8.1-8.2 / 8.2-8.3 s |
-| the same with fixed stream prompts: the streams' rate while the prompts are read | 2-3 tok/s | 85-92 tok/s |
-| ... the streams finish at | 26.1-27.1 s | 24.6-25.3 s |
-| ... GPU utilization while the prompts are read | 75-86% | 85-91% |
-| a one-line question 1 s into a cold 45K read, nothing decoding: its TTFT | 5.7-5.9 s | 1.9 s |
-| ... and the 45K prompt's own TTFT | 6.2-6.4 s | 7.4-7.5 s |
+|                                                                                  |            main | `STRATA_PIPED_CONCURRENT=1` |
+| -------------------------------------------------------------------------------- | --------------: | --------------------------: |
+| 64K + 32K cold prompts beside four streams: longest stop of a stream             |          11.9 s |                 0.77-0.84 s |
+| ... the streams' tokens meanwhile                                                |         289-291 |                 1,411-1,679 |
+| ... the prompts' TTFT                                                            | 6.8 / 5.8-5.9 s |         8.1-8.2 / 8.2-8.3 s |
+| the same with fixed stream prompts: the streams' rate while the prompts are read |       2-3 tok/s |                 85-92 tok/s |
+| ... the streams finish at                                                        |     26.1-27.1 s |                 24.6-25.3 s |
+| ... GPU utilization while the prompts are read                                   |          75-86% |                      85-91% |
+| a one-line question 1 s into a cold 45K read, nothing decoding: its TTFT         |       5.7-5.9 s |                       1.9 s |
+| ... and the 45K prompt's own TTFT                                                |       6.2-6.4 s |                   7.4-7.5 s |
 
 The joining prompts pay for the GPU time the streams now get. Over a whole run with the same work, the streams
 finished 5-8% sooner (6.4% on average); with prompts that change from run to run (the bench's), the run's token rate
@@ -332,21 +308,21 @@ and 4.6 s. A request that comes during a read still waits for it, unless its pro
 
 A 16 GB card on each side (`--vram-reserve-mib 16600 --kv-resident 16384`, the same flags otherwise):
 
-| | main | this mode |
-| --- | ---: | ---: |
-| fixed stream prompts, 64K + 32K joining: the streams' rate while the prompts are read | 0.9 tok/s | 52.9 tok/s |
-| ... the streams finish at | 70.6 s | 63.8 s |
-| ... the prompts' TTFT | 9.5 / 10.1 s | 15.8 / 21.1 s |
-| a one-line question 1 s into a cold 45K read: its TTFT | 7.3 s | 3.8 s |
-| the 45K prompt read alone | 7.33 s | 7.25 s |
+|                                                                                       |         main |     this mode |
+| ------------------------------------------------------------------------------------- | -----------: | ------------: |
+| fixed stream prompts, 64K + 32K joining: the streams' rate while the prompts are read |    0.9 tok/s |    52.9 tok/s |
+| ... the streams finish at                                                             |       70.6 s |        63.8 s |
+| ... the prompts' TTFT                                                                 | 9.5 / 10.1 s | 15.8 / 21.1 s |
+| a one-line question 1 s into a cold 45K read: its TTFT                                |        7.3 s |         3.8 s |
+| the 45K prompt read alone                                                             |       7.33 s |        7.25 s |
 
 A weaker host as well (16 GB cards, the experts from the mapped file, AVX2 expert kernels, 6 pool workers), in #1906's
 shape (`--batch 2 --batch-groups 2`): one stream decoding while another's cold prompt is read:
 
-| cold prompt | main: the stream's longest stop / tok/s meanwhile / the prompt's TTFT | this mode |
-| --- | ---: | ---: |
-| 64K | 11.1 s / 2.4 / 10.9 s | 0.41 s / 25.7 / 11.7 s |
-| 127K | 20.3 s / 1.5 / 19.9 s | 0.64 s / 32.7 / 20.7 s |
+| cold prompt | main: the stream's longest stop / tok/s meanwhile / the prompt's TTFT |              this mode |
+| ----------- | --------------------------------------------------------------------: | ---------------------: |
+| 64K         |                                                 11.1 s / 2.4 / 10.9 s | 0.41 s / 25.7 / 11.7 s |
+| 127K        |                                                 20.3 s / 1.5 / 19.9 s | 0.64 s / 32.7 / 20.7 s |
 
 So the cost is the joining prompt's: +4-7% beside one stream, +20-45% beside four on these cards, and +67-109% beside
 four on 16 GB cards, where the streams' windows take a larger share of the GPU.
@@ -405,11 +381,11 @@ four streams received in that window; "token rate": the streams' tokens over the
 Two cold prompts, 64K then 32K, arriving 6 s apart (`--scenarios two_joiners`; release and 32K pieces: median of 5 runs
 each, interleaved; 16K pieces: one run):
 
-| arm | prompts' TTFT | longest stop of a stream | stream tokens | token rate |
-| --- | ---: | ---: | ---: | ---: |
-| release (one run per prompt) | 6.9 s / 6.1 s | 12.2 s | 289 | 173 tok/s |
-| `PIECE=32768 DECODE_MAX_MS=400` | 8.1 s / 8.5 s | 4.2 s | 527 | 166 tok/s |
-| `PIECE=16384 DECODE_MAX_MS=400` | 10.5 s / 12.0 s | 2.6 s | 793 | 154 tok/s |
+| arm                             |   prompts' TTFT | longest stop of a stream | stream tokens | token rate |
+| ------------------------------- | --------------: | -----------------------: | ------------: | ---------: |
+| release (one run per prompt)    |   6.9 s / 6.1 s |                   12.2 s |           289 |  173 tok/s |
+| `PIECE=32768 DECODE_MAX_MS=400` |   8.1 s / 8.5 s |                    4.2 s |           527 |  166 tok/s |
+| `PIECE=16384 DECODE_MAX_MS=400` | 10.5 s / 12.0 s |                    2.6 s |           793 |  154 tok/s |
 
 The longest stop was 12.16-12.23 s for the release in all five runs and 4.19-4.22 s for 32K pieces in four; in the fifth
 the first 32K piece of the 64K prompt took 9.3 s instead of 3.95 s (one uninterrupted run before any slot decoded),
@@ -418,11 +394,11 @@ which made that run's stop 9.5 s. The token rate varied 169-180 tok/s (release) 
 A short request behind a long read, nothing decoding (#1504's test, `--scenarios followup,read_alone --repeat 3`, median
 of 3): a one-line question sent 1 s after a cold 45K prompt, and the same 45K prompt read alone:
 
-| arm | the question's TTFT | the 45K prompt's TTFT | the 45K prompt alone |
-| --- | ---: | ---: | ---: |
-| release | 5.4 s | 6.0 s | 5.7 s |
-| `PIECE=32768 DECODE_MAX_MS=400` | 3.6 s | 7.3 s | 6.4 s |
-| `PIECE=16384 DECODE_MAX_MS=400` | 1.8 s | 8.0 s | 7.1 s |
+| arm                             | the question's TTFT | the 45K prompt's TTFT | the 45K prompt alone |
+| ------------------------------- | ------------------: | --------------------: | -------------------: |
+| release                         |               5.4 s |                 6.0 s |                5.7 s |
+| `PIECE=32768 DECODE_MAX_MS=400` |               3.6 s |                 7.3 s |                6.4 s |
+| `PIECE=16384 DECODE_MAX_MS=400` |               1.8 s |                 8.0 s |                7.1 s |
 
 With the variables unset this change ran as the release in the same window (the 45K read alone 5.66 vs 5.69 s, the two
 joiners' longest stop 12.2 s on both) and gave the same SHA-256 for six greedy answers under `--prompt-cache 0
@@ -456,12 +432,12 @@ Measured with the same setup as the `--batch-mtp` numbers above (2x RTX 3080 20 
 `"parallel": 2`, `--batch-mtp`, engine 0.1.41 with our production stack; two concurrent greedy decodes, the streams'
 tok/s added, median of 20 measurements per restart):
 
-| tier | aggregate tok/s | restarts | per window | routed entries served from VRAM |
-| --- | --- | --- | --- | --- |
-| `--adapt-async 1 --adapt-every 2` | **89.2** | 3 | 34.6 ms, adapt wait 0.2 ms | 92.1% |
-| blocking, `--adapt-every 2` | 74.7 | 1 | 41.4 ms, adapt wait 8.4 ms | 92.3% |
-| none, the cache frozen from a profile the tier had learned on the same prompts | 69.5 | 1 | 43.6 ms | 77.2% |
-| none, `--adapt-every 0` | 45.2 | 2 | 66-68 ms | 52.7% |
+| tier                                                                           | aggregate tok/s | restarts | per window                 | routed entries served from VRAM |
+| ------------------------------------------------------------------------------ | --------------- | -------- | -------------------------- | ------------------------------- |
+| `--adapt-async 1 --adapt-every 2`                                              | **89.2**        | 3        | 34.6 ms, adapt wait 0.2 ms | 92.1%                           |
+| blocking, `--adapt-every 2`                                                    | 74.7            | 1        | 41.4 ms, adapt wait 8.4 ms | 92.3%                           |
+| none, the cache frozen from a profile the tier had learned on the same prompts | 69.5            | 1        | 43.6 ms                    | 77.2%                           |
+| none, `--adapt-every 0`                                                        | 45.2            | 2        | 66-68 ms                   | 52.7%                           |
 
 The switch changes the tier in the solo path as well (there is no switch for batch windows alone), so the table
 compares the tier as a whole, not "batch windows only": the solo decode speed moves the same way (81.7, 66.3, 69.0 and
@@ -516,17 +492,17 @@ counter-based draw (Philox(seed, position)).
 One RTX 5070 (12 GB), Ryzen 5 7600, 64 GB DDR5, Q2_0, 32K context, through the HTTP server: C different requests
 sent at once (an 800-word essay each, 256 tokens per answer, greedy, thinking off), median of 3 rounds:
 
-| Concurrent | Setting | Total tok/s | vs one at a time | Per request tok/s | First token: median / last of the round |
-| ---: | --- | ---: | ---: | ---: | ---: |
-| 1 | one at a time (default; what setup recommends on this card) | 74.3 | - | 83.6 | 0.4 s / 0.4 s |
-| 1 | `"parallel": 2` | 67.3 | -9 % | 74.8 | 0.4 s / 0.4 s |
-| 1 | `"parallel": 4` | 57.9 | -22 % | 63.8 | 0.4 s / 0.4 s |
-| 2 | one at a time | 71.6 | - | 77.3 | 2.1 s / 4.1 s |
-| 2 | `"parallel": 2` | 61.0 | -15 % | 32.6 | 0.5 s / 0.9 s |
-| 2 | `"parallel": 4` | 54.6 | -24 % | 28.7 | 0.6 s / 0.7 s |
-| 4 | one at a time | 70.7 | - | 79.6 | 6.0 s / 11.2 s |
-| 4 | `"parallel": 2` | 61.2 | -13 % | 32.2 | 4.5 s / 9.3 s |
-| 4 | `"parallel": 4` | 63.1 | -11 % | 16.9 | 1.0 s / 1.8 s |
+| Concurrent | Setting                                                     | Total tok/s | vs one at a time | Per request tok/s | First token: median / last of the round |
+| ---------: | ----------------------------------------------------------- | ----------: | ---------------: | ----------------: | --------------------------------------: |
+|          1 | one at a time (default; what setup recommends on this card) |        74.3 |                - |              83.6 |                           0.4 s / 0.4 s |
+|          1 | `"parallel": 2`                                             |        67.3 |             -9 % |              74.8 |                           0.4 s / 0.4 s |
+|          1 | `"parallel": 4`                                             |        57.9 |            -22 % |              63.8 |                           0.4 s / 0.4 s |
+|          2 | one at a time                                               |        71.6 |                - |              77.3 |                           2.1 s / 4.1 s |
+|          2 | `"parallel": 2`                                             |        61.0 |            -15 % |              32.6 |                           0.5 s / 0.9 s |
+|          2 | `"parallel": 4`                                             |        54.6 |            -24 % |              28.7 |                           0.6 s / 0.7 s |
+|          4 | one at a time                                               |        70.7 |                - |              79.6 |                          6.0 s / 11.2 s |
+|          4 | `"parallel": 2`                                             |        61.2 |            -13 % |              32.2 |                           4.5 s / 9.3 s |
+|          4 | `"parallel": 4`                                             |        63.1 |            -11 % |              16.9 |                           1.0 s / 1.8 s |
 
 On this card the slots buy **waiting time, not speed**: the fourth of four requests starts after 1.8 s instead of
 11.2 s, but together they decode 11-24 % slower than one after the other, and a request alone loses 11 % (2 slots)
@@ -539,12 +515,12 @@ layer split, are where the slots also add speed (below).
 A 4-GPU layer split (4 x 16 GB, PCIe Gen3), IQ3_S, `--batch 8 --batch-groups 4 --trim-stage-weights`, through
 the HTTP server, 400 tokens per answer, temperature 0.7 (PR #559):
 
-| Concurrent requests | Per request | Total |
-| ---: | ---: | ---: |
-| 1 | 123 tok/s (solo path) | 120 tok/s |
-| 2 | 57 tok/s | 113 tok/s |
-| 4 | 51 tok/s | 205 tok/s |
-| 8 | 45 tok/s | 360 tok/s |
+| Concurrent requests |           Per request |     Total |
+| ------------------: | --------------------: | --------: |
+|                   1 | 123 tok/s (solo path) | 120 tok/s |
+|                   2 |              57 tok/s | 113 tok/s |
+|                   4 |              51 tok/s | 205 tok/s |
+|                   8 |              45 tok/s | 360 tok/s |
 
 With the patches below on engine 0.1.38 and parking on, through the service: 8 requests at temperature 0 -> 369
 tok/s, at 0.7 -> 358 tok/s.
@@ -559,10 +535,10 @@ In a batch window, QSA block scoring, top-k and decode attention ran as one laun
 rows, every row still reading its own slot's indexer keys, K/V pools and GDN state (passed by value as kernel
 params, so the graph captured per row layout stays valid):
 
-| Switch | What it does |
-| --- | --- |
-| `STRATA_BATCH_ATTN_ROWS=1` | block scores, top-k and decode attention of all the window's rows (up to 8) in one launch each. Not with KV streaming (a slot with `kv_mode` 1 keeps the per-row launches). |
-| `STRATA_BATCH_GDN_GROUPS=1` | the GDN recurrence in the window, and the commit of 1-row groups, for all slots in one launch. The conv commits stay per slot. |
+| Switch                      | What it does                                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STRATA_BATCH_ATTN_ROWS=1`  | block scores, top-k and decode attention of all the window's rows (up to 8) in one launch each. Not with KV streaming (a slot with `kv_mode` 1 keeps the per-row launches). |
+| `STRATA_BATCH_GDN_GROUPS=1` | the GDN recurrence in the window, and the commit of 1-row groups, for all slots in one launch. The conv commits stay per slot.                                              |
 
 Both are off by default; off, the engine runs the same launches as before. On, the arithmetic per row is the same:
 4 concurrent prompts at temperature 0 gave the same bytes as without them, with `--batch 4` and `--batch 8`.
@@ -572,13 +548,13 @@ One RTX PRO 6000 Blackwell (96 GB), IQ3_S, all 24,576 experts in VRAM, `--kv int
 2 rounds, total tok/s (engine a0116b2, same day):
 
 | Concurrent | `--batch 4` | with both switches | `--batch 8` (reserve 6144 MiB) | with both switches |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 179.2 | 179.4 | 186.6 | 179.7 |
-| 2 | 204.1 | 218.7 | | |
-| 3 | 243.2 | 276.6 | | |
-| 4 | 268.4 | 311.7 | 267.7 | 311.6 |
-| 6 | | | 297.7 | 354.8 |
-| 8 | | | 308.4 | 374.8 |
+| ---------: | ----------: | -----------------: | -----------------------------: | -----------------: |
+|          1 |       179.2 |              179.4 |                          186.6 |              179.7 |
+|          2 |       204.1 |              218.7 |                                |                    |
+|          3 |       243.2 |              276.6 |                                |                    |
+|          4 |       268.4 |              311.7 |                          267.7 |              311.6 |
+|          6 |             |                    |                          297.7 |              354.8 |
+|          8 |             |                    |                          308.4 |              374.8 |
 
 The window (`strata batch:` in the engine log) costs 14.3 ms for 4 rows and 24.6 ms for 8 rows without them, and
 12.2 ms and 19.9 ms with them: about 1.7-1.9 ms per added row instead of 2.4 ms.
@@ -596,12 +572,12 @@ two long conversations alternating through the HTTP server: the first turns took
 Four scripts drive a built engine or a running server; each exits non-zero on a failure. `serve/test_parallel.py`
 tests the server's side with a scripted engine (no GPU).
 
-| Script | What it checks |
-| --- | --- |
-| `tools/batch_test.py` | the same prompts alone (`GEN`) and together in the batch slots (`BGEN`): every slot's greedy tokens equal its solo tokens; prints the aggregate rate. `--batch-groups` in `--extra` tests the pipeline, `--keys "temperature=0.7"` the sampled rows. |
+| Script                           | What it checks                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tools/batch_test.py`            | the same prompts alone (`GEN`) and together in the batch slots (`BGEN`): every slot's greedy tokens equal its solo tokens; prints the aggregate rate. `--batch-groups` in `--extra` tests the pipeline, `--keys "temperature=0.7"` the sampled rows.                                                                                                                                                                                       |
 | `tools/batch_interleave_test.py` | a long prompt read while two slots decode, a prompt that gives way (`BYIELD`) and goes on, and a next turn continued from its slot: each equal to its solo tokens. On a two-stage layer split with pipelined groups add `--batch 4 --batch-groups 2` to `--extra` (its 3 slots do not divide into two groups) and set `STRATA_PIPED_READ_PIECE`; run it without a conversation cache, or step 4 restores the prompt instead of reading it. |
-| `tools/parking_test.py` | a follow-up to a conversation decodes the same tokens whether its state stayed live or came back from the parking cache (with a layer split: every stage's image). |
-| `tools/early_close_test.py` | a client that stops reading a streamed answer early (alone, and with a second request running) does not leave its tokens to the next request (server). |
+| `tools/parking_test.py`          | a follow-up to a conversation decodes the same tokens whether its state stayed live or came back from the parking cache (with a layer split: every stage's image).                                                                                                                                                                                                                                                                         |
+| `tools/early_close_test.py`      | a client that stops reading a streamed answer early (alone, and with a second request running) does not leave its tokens to the next request (server).                                                                                                                                                                                                                                                                                     |
 
 For exact comparisons pass `--pcie-frac 0 --adapt-every 1000000` (and the scripts set `STRATA_IQ_MT_MIN=1`):
 
@@ -627,17 +603,17 @@ python3 tools/batch_test.py --exe engine/strata --config strata-<model>.json --b
 
 On top of `GEN` / `GENI`:
 
-| Line | Direction | Meaning |
-| --- | --- | --- |
-| `BGEN <slot> <max_new> [keys] <ids>` | in | read the prompt (as `GEN 1`), then continue in `<slot>` |
-| `BGENI <slot> <max_new> [keys] <file> <ids>` | in | the same with images |
-| `BADM <slot> <1/0>` | out | after the admission's `DONE`: 1 = it continues in the slot, 0 = it ended |
-| `BT <slot> <id>` | out | a token of that slot |
-| `BDONE <slot> <generated> <stop/length/cancel> <ms>` | out | the slot is free again (it keeps its conversation) |
-| `BSTOP <slot>` | in | end that slot at its next window |
-| `BYIELD <slot>` | in | the prompt being read gives way at its next chunk boundary; its part read waits in `<slot>` (the admission's own, or a free slot for a solo request) |
-| `YIELDED <slot> <tokens>` | out | before the `DONE cancel` of a read that gave way: the request is sent again later and goes on from there |
-| `INFO ... batch_slots=N` | out | the slots the engine runs (only with `--batch`) |
+| Line                                                 | Direction | Meaning                                                                                                                                              |
+| ---------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BGEN <slot> <max_new> [keys] <ids>`                 | in        | read the prompt (as `GEN 1`), then continue in `<slot>`                                                                                              |
+| `BGENI <slot> <max_new> [keys] <file> <ids>`         | in        | the same with images                                                                                                                                 |
+| `BADM <slot> <1/0>`                                  | out       | after the admission's `DONE`: 1 = it continues in the slot, 0 = it ended                                                                             |
+| `BT <slot> <id>`                                     | out       | a token of that slot                                                                                                                                 |
+| `BDONE <slot> <generated> <stop/length/cancel> <ms>` | out       | the slot is free again (it keeps its conversation)                                                                                                   |
+| `BSTOP <slot>`                                       | in        | end that slot at its next window                                                                                                                     |
+| `BYIELD <slot>`                                      | in        | the prompt being read gives way at its next chunk boundary; its part read waits in `<slot>` (the admission's own, or a free slot for a solo request) |
+| `YIELDED <slot> <tokens>`                            | out       | before the `DONE cancel` of a read that gave way: the request is sent again later and goes on from there                                             |
+| `INFO ... batch_slots=N`                             | out       | the slots the engine runs (only with `--batch`)                                                                                                      |
 
 `tools/batch_test.py` drives the engine directly: the same prompts alone, then together, compared token by token,
 and the aggregate rate.

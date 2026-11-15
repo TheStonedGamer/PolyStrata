@@ -21,6 +21,7 @@ The kernel ids in the .bin headers are the repo's i-quant dispatch table (iq_ker
 iq_row_bytes) and match the vendored gguf-py's enum ids one for one - the layout table below is the
 same GGML_QUANT_SIZES both sides compile in.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,12 +39,16 @@ try:
     import gguf
     from gguf.quants import dequantize as gguf_dequantize
     from gguf_writer import dequantize_q2_0, quantize_q2_0
-except ImportError as e:  # a missing numpy or vendored gguf-py must be explicit, not a traceback
-    sys.stderr.write(f"iq_fixture: missing dependency: {e}\n"
-                     "numpy and the repository's vendored gguf-py (third_party/llama.cpp/gguf-py) are "
-                     "required.  The vendored copy comes with setup's llama.cpp download (the pinned "
-                     "LLAMA_CPP_COMMIT zip); on a fresh checkout run setup once, or fetch that zip and "
-                     "unpack its gguf-py there.\n")
+except (
+    ImportError
+) as e:  # a missing numpy or vendored gguf-py must be explicit, not a traceback
+    sys.stderr.write(
+        f"iq_fixture: missing dependency: {e}\n"
+        "numpy and the repository's vendored gguf-py (third_party/llama.cpp/gguf-py) are "
+        "required.  The vendored copy comes with setup's llama.cpp download (the pinned "
+        "LLAMA_CPP_COMMIT zip); on a fresh checkout run setup once, or fetch that zip and "
+        "unpack its gguf-py there.\n"
+    )
     sys.exit(3)
 
 QT = gguf.GGMLQuantizationType
@@ -51,18 +56,20 @@ QT = gguf.GGMLQuantizationType
 # gguf-py's dequantize_blocks implementations: every one of these formats keeps its half-precision
 # scale(s) at fixed offsets (IQ*_X*: offset 0; Q3_K: after the 32-byte hmask, 64-byte qs and the
 # 12 scale bytes) - the rest of the block is indices and sub-scales, which are seeded random bytes.
-LAYOUT = {   # (block values, block bytes) == the vendored gguf-py's GGML_QUANT_SIZES == the kernels' sizes
-    "IQ2_XXS": (256,  66),
-    "IQ2_XS":  (256,  74),
-    "IQ2_S":   (256,  82),
-    "IQ3_XXS": (256,  98),
-    "IQ3_S":   (256, 110),
-    "IQ1_M":   (256,  56),
-    "IQ4_NL":   (32,  18),
-    "IQ4_XS":  (256, 136),
-    "Q3_K":    (256, 110),
+LAYOUT = {  # (block values, block bytes) == the vendored gguf-py's GGML_QUANT_SIZES == the kernels' sizes
+    "IQ2_XXS": (256, 66),
+    "IQ2_XS": (256, 74),
+    "IQ2_S": (256, 82),
+    "IQ3_XXS": (256, 98),
+    "IQ3_S": (256, 110),
+    "IQ1_M": (256, 56),
+    "IQ4_NL": (32, 18),
+    "IQ4_XS": (256, 136),
+    "Q3_K": (256, 110),
 }
-HALF_ONE = struct.pack("<e", 1.0)      # fp16 1.0 = 0x3c00: a tame, exactly-representable scale
+HALF_ONE = struct.pack(
+    "<e", 1.0
+)  # fp16 1.0 = 0x3c00: a tame, exactly-representable scale
 
 
 def repair_scales(name: str, raw: np.ndarray) -> None:
@@ -76,22 +83,36 @@ def repair_scales(name: str, raw: np.ndarray) -> None:
         raw[:, 108:110] = np.frombuffer(HALF_ONE, dtype=np.uint8)
         return
     if name == "IQ1_M":
-        raw[:, 48:56] &= np.uint8(0x0F)            # clear the four scale nibbles
+        raw[:, 48:56] &= np.uint8(0x0F)  # clear the four scale nibbles
         for byte, nib in ((49, 0x30), (51, 0xC0), (54, 0x00), (55, 0x00)):
             raw[:, byte] |= np.uint8(nib)
         return
     raw[:, 0:2] = np.frombuffer(HALF_ONE, dtype=np.uint8)
+
+
 # name -> (the KERNEL type id written into the .bin header, identical to the gguf-py enum id)
-KERNEL_IDS = {"IQ2_XXS": 16, "IQ2_XS": 17, "IQ2_S": 22, "IQ3_XXS": 18, "IQ3_S": 21,
-              "IQ1_M": 29, "IQ4_NL": 20, "IQ4_XS": 23, "Q2_0": 42, "Q3_K": 11}
+KERNEL_IDS = {
+    "IQ2_XXS": 16,
+    "IQ2_XS": 17,
+    "IQ2_S": 22,
+    "IQ3_XXS": 18,
+    "IQ3_S": 21,
+    "IQ1_M": 29,
+    "IQ4_NL": 20,
+    "IQ4_XS": 23,
+    "Q2_0": 42,
+    "Q3_K": 11,
+}
 
 
 def build(name: str, rows: int, cols: int, seed: int):
     """The .bin body (header + raw blocks) and the .f32 reference for one type."""
     kernel_type = KERNEL_IDS[name]
     n = rows * cols
-    rng = np.random.RandomState((seed, hash(name) & 0xFFFF) if False else (seed, KERNEL_IDS[name]))
-    if name == "Q2_0":                                 # the repository's own codec, gguf-py has no type 42
+    rng = np.random.RandomState(
+        (seed, hash(name) & 0xFFFF) if False else (seed, KERNEL_IDS[name])
+    )
+    if name == "Q2_0":  # the repository's own codec, gguf-py has no type 42
         w = rng.standard_normal(n).astype(np.float32)
         raw = np.frombuffer(quantize_q2_0(w), dtype=np.uint8)
         ref = dequantize_q2_0(raw.tobytes()).astype(np.float32)
@@ -100,24 +121,47 @@ def build(name: str, rows: int, cols: int, seed: int):
         block_values, block_bytes = LAYOUT[name]
         blocks = n // block_values
         raw = rng.randint(0, 256, (blocks, block_bytes), dtype=np.uint8)
-        repair_scales(name, raw)                       # sane fp16 scales; indices stay seeded-random
+        repair_scales(name, raw)  # sane fp16 scales; indices stay seeded-random
         flat = raw.reshape(-1)
         ref = np.asarray(gguf_dequantize(flat, getattr(QT, name)), dtype=np.float32)
     if not np.isfinite(ref).all() or float(np.abs(ref).max()) > 1e4:
-        raise RuntimeError(f"{name}: the dequantized reference is not finite/tame - the layout table "
-                           f"(block bytes, scale offsets) does not match gguf-py's dequantizer")
+        raise RuntimeError(
+            f"{name}: the dequantized reference is not finite/tame - the layout table "
+            f"(block bytes, scale offsets) does not match gguf-py's dequantizer"
+        )
     header = struct.pack("<3i", kernel_type, rows, cols)
     return header + flat.tobytes(), ref
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default="logs/iq_fixture", help="the fixture directory (created; may live in the "
-                                                             "build directory - the source tree is not written)")
-    ap.add_argument("--seed", type=int, default=7, help="the fixture RNG seed (deterministic generation)")
-    ap.add_argument("--rows", type=int, default=32, help="weight rows (rows*cols stays a multiple of 256)")
-    ap.add_argument("--cols", type=int, default=256, help="the reduction dimension, a multiple of 256")
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument(
+        "--out",
+        default="logs/iq_fixture",
+        help="the fixture directory (created; may live in the "
+        "build directory - the source tree is not written)",
+    )
+    ap.add_argument(
+        "--seed",
+        type=int,
+        default=7,
+        help="the fixture RNG seed (deterministic generation)",
+    )
+    ap.add_argument(
+        "--rows",
+        type=int,
+        default=32,
+        help="weight rows (rows*cols stays a multiple of 256)",
+    )
+    ap.add_argument(
+        "--cols",
+        type=int,
+        default=256,
+        help="the reduction dimension, a multiple of 256",
+    )
     args = ap.parse_args()
     if args.cols % 256 or args.rows * args.cols % 256:
         ap.error("--cols must be a multiple of 256 and rows*cols a multiple of 256")
@@ -126,9 +170,13 @@ def main() -> int:
     for name in KERNEL_IDS:
         blob, ref = build(name, args.rows, args.cols, args.seed)
         (out / f"{name}.bin").write_bytes(blob)
-        (out / f"{name}.f32").write_bytes(np.ascontiguousarray(ref, dtype="<f4").tobytes())
-        print(f"  {name:<8} type {KERNEL_IDS[name]:>2}  {args.rows} x {args.cols}  "
-              f"{len(blob) - 12} block bytes, {ref.size} reference floats")
+        (out / f"{name}.f32").write_bytes(
+            np.ascontiguousarray(ref, dtype="<f4").tobytes()
+        )
+        print(
+            f"  {name:<8} type {KERNEL_IDS[name]:>2}  {args.rows} x {args.cols}  "
+            f"{len(blob) - 12} block bytes, {ref.size} reference floats"
+        )
     print(f"iq_fixture: {len(KERNEL_IDS)} fixtures in {out} (seed {args.seed})")
     return 0
 

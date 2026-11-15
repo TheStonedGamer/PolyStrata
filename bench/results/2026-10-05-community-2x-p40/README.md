@@ -66,25 +66,25 @@ was started cold, then the three tasks ran in order, three times (`--reps 3`), o
 
 Medians over 3 runs; range in brackets. TTFT and total latency are client-side.
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT seconds median (range) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| single P40 (GPU1), 34-token prompt, 400 generated | 34 | 0 | 400 | 3 | 53 (16–53) | 19.6 (11.9–20.1) | 0.69 (0.68–2.30) |
-| single P40 (GPU1), 4,000-token prompt, 64 generated | 4000 | 0 | 64 | 3 | 348 (124–349) | 16.1 (10.7–20.0) | 11.54 (11.54–32.24) |
-| single P40 (GPU1), 15,920-token prompt, 64 generated | 15920 | 0 | 64 | 3 | 388 (314–389) | 23.7 (15.5–35.6) | 41.11 (41.10–50.75) |
-| both P40s, 34-token prompt, 400 generated | 34 | 0 | 400 | 3 | 55 (15–55) | 34.8 (10.4–34.9) | 0.66 (0.66–2.39) |
-| both P40s, 4,000-token prompt, 64 generated | 4000 | 0 | 64 | 3 | 353 (120–353) | 37.8 (11.9–37.9) | 11.40 (11.40–33.34) |
-| both P40s, 15,920-token prompt, 64 generated | 15920 | 0 | 64 | 3 | 501 (376–501) | 37.2 (13.4–37.2) | 31.93 (31.90–42.47) |
+| Configuration                                        | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT seconds median (range) |
+| ---------------------------------------------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------- | --------------------------- | --------------------------- |
+| single P40 (GPU1), 34-token prompt, 400 generated    |                   34 |             0 |              400 |    3 | 53 (16–53)                  | 19.6 (11.9–20.1)            | 0.69 (0.68–2.30)            |
+| single P40 (GPU1), 4,000-token prompt, 64 generated  |                 4000 |             0 |               64 |    3 | 348 (124–349)               | 16.1 (10.7–20.0)            | 11.54 (11.54–32.24)         |
+| single P40 (GPU1), 15,920-token prompt, 64 generated |                15920 |             0 |               64 |    3 | 388 (314–389)               | 23.7 (15.5–35.6)            | 41.11 (41.10–50.75)         |
+| both P40s, 34-token prompt, 400 generated            |                   34 |             0 |              400 |    3 | 55 (15–55)                  | 34.8 (10.4–34.9)            | 0.66 (0.66–2.39)            |
+| both P40s, 4,000-token prompt, 64 generated          |                 4000 |             0 |               64 |    3 | 353 (120–353)               | 37.8 (11.9–37.9)            | 11.40 (11.40–33.34)         |
+| both P40s, 15,920-token prompt, 64 generated         |                15920 |             0 |               64 |    3 | 501 (376–501)               | 37.2 (13.4–37.2)            | 31.93 (31.90–42.47)         |
 
 Per-run values (run 1 / run 2 / run 3):
 
-| Configuration | Task | Prompt tok/s | Decode tok/s | Drafts accepted / drafted |
-| --- | --- | --- | --- | --- |
-| single P40 (GPU1) | speed-short | 16 / 53 / 53 | 11.9 / 19.6 / 20.1 | 226 of 369 / 221 of 379 / 210 of 379 |
-| single P40 (GPU1) | speed-prefill-4k | 124 / 348 / 349 | 10.7 / 20.0 / 16.1 | 30 of 47 / 31 of 47 / 34 of 55 |
-| single P40 (GPU1) | speed-prefill-16k | 314 / 388 / 389 | 15.5 / 35.6 / 23.7 | 35 of 46 / 35 of 46 / 37 of 48 |
-| both P40s | speed-short | 15 / 55 / 55 | 10.4 / 34.8 / 34.9 | 208 of 390 / 208 of 390 / 208 of 390 |
-| both P40s | speed-prefill-4k | 120 / 353 / 353 | 11.9 / 37.8 / 37.9 | 35 of 48 / 35 of 48 / 35 of 48 |
-| both P40s | speed-prefill-16k | 376 / 501 / 501 | 13.4 / 37.2 / 37.2 | 37 of 49 / 37 of 49 / 37 of 49 |
+| Configuration     | Task              | Prompt tok/s    | Decode tok/s       | Drafts accepted / drafted            |
+| ----------------- | ----------------- | --------------- | ------------------ | ------------------------------------ |
+| single P40 (GPU1) | speed-short       | 16 / 53 / 53    | 11.9 / 19.6 / 20.1 | 226 of 369 / 221 of 379 / 210 of 379 |
+| single P40 (GPU1) | speed-prefill-4k  | 124 / 348 / 349 | 10.7 / 20.0 / 16.1 | 30 of 47 / 31 of 47 / 34 of 55       |
+| single P40 (GPU1) | speed-prefill-16k | 314 / 388 / 389 | 15.5 / 35.6 / 23.7 | 35 of 46 / 35 of 46 / 37 of 48       |
+| both P40s         | speed-short       | 15 / 55 / 55    | 10.4 / 34.8 / 34.9 | 208 of 390 / 208 of 390 / 208 of 390 |
+| both P40s         | speed-prefill-4k  | 120 / 353 / 353 | 11.9 / 37.8 / 37.9 | 35 of 48 / 35 of 48 / 35 of 48       |
+| both P40s         | speed-prefill-16k | 376 / 501 / 501 | 13.4 / 37.2 / 37.2 | 37 of 49 / 37 of 49 / 37 of 49       |
 
 All 9 requests per configuration finished with `finish_reason` `length` (the requested cap was reached, as expected for fixed-length speed requests); none failed or was cancelled. Not measured: 32K and 128K prompts (the context here was 32,768), vision, other quantisations, concurrent requests, and cold model load (a first-ever cold load from disk took 254 s in a separate smoke test; warm loads were 33-76 s).
 Full per-run records are in [results.json](results.json) and, with the raw outputs, in `data/` (`*.jsonl`); summary statistics in [summary.json](summary.json).

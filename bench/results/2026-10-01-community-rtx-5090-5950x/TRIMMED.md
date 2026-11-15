@@ -5,7 +5,7 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 2 files, 0.2 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `prompts/long.txt` | 50,234 | large text |
+| file                |   bytes | why             |
+| ------------------- | ------: | --------------- |
+| `prompts/long.txt`  |  50,234 | large text      |
 | `prompts/xlong.txt` | 100,218 | large (>100 KB) |

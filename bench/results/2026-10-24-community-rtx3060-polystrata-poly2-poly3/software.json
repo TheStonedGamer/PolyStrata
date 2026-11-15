@@ -11,13 +11,7 @@
       "cuda_build_version": "13.0",
       "source_id": "38ce288cd08729a0",
       "vision_source_id": "68eadd07fce1dbf1",
-      "cuda_architectures": [
-        75,
-        80,
-        86,
-        89,
-        120
-      ],
+      "cuda_architectures": [75, 80, 86, 89, 120],
       "sha256": "68260200a4a55b74795228f0311dcde8e1f839ee6c8e045b8adfdc99d5724098"
     },
     "setup_sha256": "0fb3724e9aa18109eaa29a641992f77d7d856224a1515663d21141eaf057f8a8",

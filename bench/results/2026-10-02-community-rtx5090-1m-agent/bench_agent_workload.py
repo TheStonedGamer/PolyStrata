@@ -52,8 +52,14 @@ def _first_delta(chunk: dict) -> dict:
     return {}
 
 
-def run_once(prompt: str, *, max_tokens: int, temperature: float | None,
-             top_p: float | None, thinking: bool) -> dict:
+def run_once(
+    prompt: str,
+    *,
+    max_tokens: int,
+    temperature: float | None,
+    top_p: float | None,
+    thinking: bool,
+) -> dict:
     """Stream one chat completion; return the server's timings plus client TTFT."""
     payload = {
         "model": MODEL,
@@ -81,7 +87,7 @@ def run_once(prompt: str, *, max_tokens: int, temperature: float | None,
         for line in response:
             if not line.startswith(b"data: "):
                 continue
-            data = line[len(b"data: "):].strip()
+            data = line[len(b"data: ") :].strip()
             if data == b"[DONE]":
                 break
             chunk = json.loads(data)
@@ -119,20 +125,23 @@ def main() -> None:
         for size in sizes:
             prompt = build_prompt(size)
             for run_index in range(1, 4):
-                record = run_once(prompt, max_tokens=256,
-                                  temperature=1.0, top_p=0.95, thinking=True)
+                record = run_once(
+                    prompt, max_tokens=256, temperature=1.0, top_p=0.95, thinking=True
+                )
                 record["tag"] = f"think_{size}_run{run_index}"
                 out.write(json.dumps(record) + "\n")
                 out.flush()
             # Immediate repeat: exercises prefix reuse (see cache_n / prompt_n).
-            record = run_once(prompt, max_tokens=256,
-                              temperature=1.0, top_p=0.95, thinking=True)
+            record = run_once(
+                prompt, max_tokens=256, temperature=1.0, top_p=0.95, thinking=True
+            )
             record["tag"] = f"think_{size}_warm_repeat"
             out.write(json.dumps(record) + "\n")
             out.flush()
             # Instruct mode: greedy, thinking suppressed at the template.
-            record = run_once(prompt, max_tokens=256,
-                              temperature=0.0, top_p=None, thinking=False)
+            record = run_once(
+                prompt, max_tokens=256, temperature=0.0, top_p=None, thinking=False
+            )
             record["tag"] = f"instruct_{size}_greedy"
             out.write(json.dumps(record) + "\n")
             out.flush()

@@ -5,6 +5,6 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 1 files, 0.0 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file           |  bytes | why                           |
+| -------------- | -----: | ----------------------------- |
 | `benchmark.py` | 25,500 | over the folder's size budget |

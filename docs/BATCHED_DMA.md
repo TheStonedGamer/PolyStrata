@@ -48,11 +48,11 @@ RTX 4070 Laptop 8 GB, Ryzen 9 7940HS, 64 GB DDR5-5600, Windows, CUDA 13.4:
 16 independent registered-host uploads of 2 MiB each, five measured repetitions
 after warmup, alternating mode order:
 
-| Path | Median host submission | Median total transfer |
-| --- | ---: | ---: |
-| Individual copies | 0.0936 ms | 2.5589 ms |
-| Batch | 0.0162 ms | 2.5248 ms |
-| Batch with overlap hint | 0.0155 ms | 2.5206 ms |
+| Path                    | Median host submission | Median total transfer |
+| ----------------------- | ---------------------: | --------------------: |
+| Individual copies       |              0.0936 ms |             2.5589 ms |
+| Batch                   |              0.0162 ms |             2.5248 ms |
+| Batch with overlap hint |              0.0155 ms |             2.5206 ms |
 
 Batch submission latency fell 82.7%; total transfer latency fell only 1.3%.
 Submission latency is measured wall time around the API calls, not whole-process
@@ -79,11 +79,11 @@ resident cells, 1,040 cached experts, 7 workers plus the caller, PCIe fraction
 0.35, and MTP 5 with English drafting and min-p 0.5.
 
 | Run | Batch mode | Code decode tok/s | Output tokens including reasoning | Request wall time |
-| --- | ---: | ---: | ---: | ---: |
-| A1 | 0 | 29.7 | 928 | 32.98 s |
-| B1 | 1 | 31.4 | 1,478 | 48.86 s |
-| B2 | 1 | 30.3 | 1,314 | 45.12 s |
-| A2 | 0 | 30.2 | 1,078 | 37.45 s |
+| --- | ---------: | ----------------: | --------------------------------: | ----------------: |
+| A1  |          0 |              29.7 |                               928 |           32.98 s |
+| B1  |          1 |              31.4 |                             1,478 |           48.86 s |
+| B2  |          1 |              30.3 |                             1,314 |           45.12 s |
+| A2  |          0 |              30.2 |                             1,078 |           37.45 s |
 
 All 36 requests passed. All four implementations passed 155 independent cases
 and generator, invalid-input and non-mutation checks. Outputs differed even

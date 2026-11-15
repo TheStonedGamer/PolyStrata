@@ -7,11 +7,6 @@ version of everything below is [INSTALL.md](INSTALL.md).
 
 Work through the steps in order. Tell the user what you are doing in plain words; they may not be technical.
 
-For Apple Silicon, `./setup.sh --list-models` exposes the complete shared catalog and dispatches installation to
-`metal/setup_mac.py`. See [Mac model coverage](MAC.md#model-coverage) before selecting a newly ported path;
-synthetic kernel/engine checks do not establish actual-weight quality or performance. `qwen36-strata` keeps
-its separate `strata-q36` executable and server configuration.
-
 ## 0. Ground rules
 
 - **Never expose the server without an API key.** Keep the default `--host 127.0.0.1`. Only if the user asks for
@@ -37,13 +32,13 @@ Linux:    ./setup.sh --check
 
 To check by hand:
 
-| What | Windows (PowerShell) | Linux |
-| --- | --- | --- |
-| OS | `[Environment]::OSVersion` | `cat /etc/os-release` |
-| NVIDIA GPU, VRAM, driver | `nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv` | the same |
-| AMD GPU | `Get-CimInstance Win32_VideoController \| Select-Object Name, AdapterRAM` (AdapterRAM is capped at 4 GB; trust the model name) | `lspci \| grep -i -E 'vga\|display'`; VRAM: `cat /sys/class/drm/card*/device/mem_info_vram_total` (bytes); `rocm-smi` only if ROCm is installed |
-| RAM | `(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB` | `free -g` |
-| Free disk | `Get-PSDrive -PSProvider FileSystem` | `df -h .` |
+| What                     | Windows (PowerShell)                                                                                                           | Linux                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| OS                       | `[Environment]::OSVersion`                                                                                                     | `cat /etc/os-release`                                                                                                                           |
+| NVIDIA GPU, VRAM, driver | `nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv`                                                   | the same                                                                                                                                        |
+| AMD GPU                  | `Get-CimInstance Win32_VideoController \| Select-Object Name, AdapterRAM` (AdapterRAM is capped at 4 GB; trust the model name) | `lspci \| grep -i -E 'vga\|display'`; VRAM: `cat /sys/class/drm/card*/device/mem_info_vram_total` (bytes); `rocm-smi` only if ROCm is installed |
+| RAM                      | `(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB`                                                             | `free -g`                                                                                                                                       |
+| Free disk                | `Get-PSDrive -PSProvider FileSystem`                                                                                           | `df -h .`                                                                                                                                       |
 
 Requirements (details: [INSTALL.md](INSTALL.md#what-you-need)):
 
@@ -73,12 +68,12 @@ on another drive).
 
 By the PC's RAM (ask the user whether they mainly want it for code - then the Coder is a good pick at any RAM size):
 
-| RAM | `--family` / `--model` | Notes |
-| --- | --- | --- |
-| 32 GB | `--family coder` (size IQ1_M) | for code; with a 24 GB card Q2_0 and IQ2_XS also run (setup picks the low-RAM mode) |
-| 48 GB | `--family qwen --model IQ2_XS` | or `Q2_0` (fastest) |
-| 64 GB | `--family qwen --model IQ2_XS` (recommended) | `IQ3_XXS` / `IQ3_S` are slower and a bit better |
-| 96 GB+ | `--family qwen --model IQ3_S` | `--family unsloth --model UD-IQ4_XS` (~4-bit, 94 GB, part of the experts read from the SSD under ~80 GB of RAM); `--model UD-Q4_K_XL` is experimental: NVIDIA only, NVMe SSD, 7-8.5 tokens/s on 64 GB |
+| RAM    | `--family` / `--model`                       | Notes                                                                                                                                                                                                 |
+| ------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 32 GB  | `--family coder` (size IQ1_M)                | for code; with a 24 GB card Q2_0 and IQ2_XS also run (setup picks the low-RAM mode)                                                                                                                   |
+| 48 GB  | `--family qwen --model IQ2_XS`               | or `Q2_0` (fastest)                                                                                                                                                                                   |
+| 64 GB  | `--family qwen --model IQ2_XS` (recommended) | `IQ3_XXS` / `IQ3_S` are slower and a bit better                                                                                                                                                       |
+| 96 GB+ | `--family qwen --model IQ3_S`                | `--family unsloth --model UD-IQ4_XS` (~4-bit, 94 GB, part of the experts read from the SSD under ~80 GB of RAM); `--model UD-Q4_K_XL` is experimental: NVIDIA only, NVMe SSD, 7-8.5 tokens/s on 64 GB |
 
 `--family swift` (Swift 1.5, a fine-tune that thinks shorter; sizes Q2_0, IQ2_XS, IQ3_XXS) is the alternative to
 `qwen`. With `--yes` and no `--model`, setup picks the recommended size for the RAM itself. More: [MODELS.md](MODELS.md).
@@ -132,42 +127,38 @@ Linux:    ./setup.sh --yes --family qwen --model IQ2_XS --no-start
 
 The flags (all of them: `START-HERE.bat --help`):
 
-| Flag | Meaning |
-| --- | --- |
-| `--yes` | take the recommended answer to every question (no prompts) |
-| `--family qwen\|swift\|coder\|unsloth\|glm` | the model version |
-| `--model Q2_0\|IQ2_XS\|IQ3_XXS\|IQ3_S\|IQ1_M\|UD-IQ4_XS\|UD-Q4_K_XL` | the size (the Coder is IQ1_M, Unsloth UD-IQ4_XS or UD-Q4_K_XL) |
-| `--context N` | context in tokens; default by VRAM: 32768 under 14 GB, 65536 under 20 GB, else 131072 |
-| `--vision yes\|no\|gpu\|cpu` | read pictures; `--yes` leaves images off. AMD cards: `cpu` |
-| `--gpu N` / `--gpus 0,1` / `--gpus all` | one card, or several sharing the model (default: the card with the most VRAM) |
-| `--backend cuda\|hip` | NVIDIA or AMD engine; chosen by itself on a PC with only one kind of card |
-| `--build` | compile the engine on this PC instead of using the ready-made one (AMD on Windows too: needs Visual Studio 2022 Build Tools with C++) |
-| `--max-compatibility` | with `--build` on Windows: use the release build (AVX2 baseline, static MSVC runtime), so it also runs on other PCs |
-| `--data-dir PATH` | where the 70-120 GB of model files go |
-| `--custom-gguf PATH` | install one custom GGUF; setup reads the header and picks family/size. Not for nvfp4 packs |
-| `--gguf-dir PATH` | run GGUFs you already have by name; strata-poly also accepts same-arch fine-tunes. Not for nvfp4 packs |
-| `--inspect` | print what setup would read from a GGUF; no install |
-| `--port N` | the server port (default 8080) |
-| `--host H --api-key K` | listen beyond this PC; **only together with a key** |
-| `--no-start` | install only, do not start the server |
-| `--setup` | install another model or change settings of an installed one |
-| `--check` | only check the PC |
+| Flag                                                                 | Meaning                                                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--yes`                                                              | take the recommended answer to every question (no prompts)                                             |
+| `--family qwen\|swift\|coder\|unsloth\|glm`                          | the model version                                                                                      |
+| `--model Q2_0\|IQ2_XS\|IQ3_XXS\|IQ3_S\|IQ1_M\|UD-IQ4_XS\|UD-Q4_K_XL` | the size (the Coder is IQ1_M, Unsloth UD-IQ4_XS or UD-Q4_K_XL)                                         |
+| `--context N`                                                        | context in tokens; default by VRAM: 32768 under 14 GB, 65536 under 20 GB, else 131072                  |
+| `--vision yes\|no\|gpu\|cpu`                                         | read pictures; `--yes` leaves images off. AMD cards: `cpu`                                             |
+| `--gpu N` / `--gpus 0,1` / `--gpus all`                              | one card, or several sharing the model (default: the card with the most VRAM)                          |
+| `--backend cuda\|hip`                                                | NVIDIA or AMD engine; chosen by itself on a PC with only one kind of card                              |
+| `--data-dir PATH`                                                    | where the 70-120 GB of model files go                                                                  |
+| `--custom-gguf PATH`                                                 | install one custom GGUF; setup reads the header and picks family/size. Not for nvfp4 packs             |
+| `--gguf-dir PATH`                                                    | run GGUFs you already have by name; strata-poly also accepts same-arch fine-tunes. Not for nvfp4 packs |
+| `--inspect`                                                          | print what setup would read from a GGUF; no install                                                    |
+| `--port N`                                                           | the server port (default 8080)                                                                         |
+| `--host H --api-key K`                                               | listen beyond this PC; **only together with a key**                                                    |
+| `--no-start`                                                         | install only, do not start the server                                                                  |
+| `--setup`                                                            | install another model or change settings of an installed one                                           |
+| `--check`                                                            | only check the PC                                                                                      |
 
 `--no-start` is recommended for agents: the server runs in the foreground until its window is closed, which would
 block your shell. Start it separately in step 6.
 
 Notes:
+
 - **Linux:** setup uses `sudo apt` (or dnf/pacman) to install Python with venv if it is missing, and on AMD may need
   `build-essential` and `git`. You cannot type the user's password: if a `sudo` step is needed, ask the user to run it
   (e.g. `sudo apt install python3-venv build-essential git`) and then rerun setup.
 - **AMD on Linux:** setup installs ROCm into `.venv` (~10 GB, no sudo) unless a system ROCm 7 exists, and compiles the
   engine for the card (10-20 minutes, once).
 - **AMD on Windows (new in 0.1.34):** setup downloads the ready-made AMD engine (~550 MB, ROCm included) - nothing
-  is compiled and only the AMD driver is needed. With `--build` setup compiles it for the card instead: Visual
-  Studio 2022 Build Tools with the C++ workload (~8 GB, 20-40 minutes) and 10-20 minutes for the engine. If the
-  release has no engine for the card, setup says so and stops: start it again with `--backend hip --build`.
-  Before the model download it runs `engine\strata-device.exe
-  --list-devices`; if that does not list the card, the driver is the problem (tell the user to update AMD Software).
+  is compiled and only the AMD driver is needed. Before the model download it runs `engine\strata-device.exe
+--list-devices`; if that does not list the card, the driver is the problem (tell the user to update AMD Software).
   One card per model and no images on Windows for now. It is new: ask the user to report how it runs (docs/AMD_HIP.md).
 - **NVIDIA with no ready-made engine for the card:** setup offers to install build tools and compile (20-40 minutes);
   `--yes` accepts.
@@ -232,16 +223,16 @@ line when it is ready; the engine log is `strata-<model>.log` in the PolyStrata 
 
 ## 9. When something fails
 
-| Symptom | What to do |
-| --- | --- |
-| `the NVIDIA driver is too old` | The user updates the driver (NVIDIA App or nvidia.com/drivers) and restarts; rerun setup. |
-| Download or install stopped | Rerun the same setup command; it continues. |
-| `port 8080 is already in use` | PolyStrata is already running (check `/health`), or use `--port 8081`. |
-| Very slow, disk busy, or "the engine stopped unexpectedly" | Not enough free RAM: close programs, or set up a smaller size (`--setup --model Q2_0` or IQ2_XS). |
+| Symptom                                                                       | What to do                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `the NVIDIA driver is too old`                                                | The user updates the driver (NVIDIA App or nvidia.com/drivers) and restarts; rerun setup.                                                                                                                      |
+| Download or install stopped                                                   | Rerun the same setup command; it continues.                                                                                                                                                                    |
+| `port 8080 is already in use`                                                 | PolyStrata is already running (check `/health`), or use `--port 8081`.                                                                                                                                         |
+| Very slow, disk busy, or "the engine stopped unexpectedly"                    | Not enough free RAM: close programs, or set up a smaller size (`--setup --model Q2_0` or IQ2_XS).                                                                                                              |
 | `ExpertCache: cudaMalloc(...) failed: out of memory` with free VRAM (Windows) | The page file is off or tiny: set a fixed size (Custom size, the same initial and maximum size, e.g. 65536 MB) and restart; a page file Windows grows on demand ("System managed") may not grow in time (#60). |
-| `prompt ... exceeds the context` | Rerun setup with `--setup --context <bigger>`. |
-| No AMD GPU found (Linux) | The amdgpu driver lists no GPU; check the card and driver. Integrated GPUs are not supported. |
-| Python or build tools could not be installed | Install what the message names (links are printed), then rerun. |
+| `prompt ... exceeds the context`                                              | Rerun setup with `--setup --context <bigger>`.                                                                                                                                                                 |
+| No AMD GPU found (Linux)                                                      | The amdgpu driver lists no GPU; check the card and driver. Integrated GPUs are not supported.                                                                                                                  |
+| Python or build tools could not be installed                                  | Install what the message names (links are printed), then rerun.                                                                                                                                                |
 
 More: [TROUBLESHOOTING.md](TROUBLESHOOTING.md) and the [full table](DETAILS.md#troubleshooting). If it still fails,
 collect `strata-<model>.log` and the setup output, and suggest an issue at https://github.com/VecSzn/PolyStrata/issues.

@@ -63,8 +63,5 @@
   },
   "engine_silence_s": 180,
   "cors_origins": [],
-  "allowed_hosts": [
-    "127.0.0.1",
-    "localhost"
-  ]
+  "allowed_hosts": ["127.0.0.1", "localhost"]
 }

@@ -20,10 +20,10 @@ shards 1, 2 and 6 were also checked bit for bit against their Hugging Face LFS h
 only metadata; shard 2 only the output head (`output.weight`, `output_hc_*`, all Q8_0 but `output_hc_norm`, F32);
 shard 3 is exactly the PLE table, nothing else.
 
-| File | Bytes | SHA-256 |
-| --- | --- | --- |
-| `Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf` | 10,946,624 | `8bdc6bad55b6699f46f60708829932ff4018d7ac9bd309c388534fa31753bdb7` |
-| `Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf` | 682,434,912 | `494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e` |
+| File                                                | Bytes          | SHA-256                                                            |
+| --------------------------------------------------- | -------------- | ------------------------------------------------------------------ |
+| `Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf` | 10,946,624     | `8bdc6bad55b6699f46f60708829932ff4018d7ac9bd309c388534fa31753bdb7` |
+| `Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf` | 682,434,912    | `494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e` |
 | `Qwen3.8-Flash-Next-UD-Q6_K_XL-00003-of-00006.gguf` | 54,400,261,312 | `34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20` |
 | `Qwen3.8-Flash-Next-UD-Q6_K_XL-00004-of-00006.gguf` | 49,814,108,512 | `0ea4b599880a5a52fcd9c188ba1443f646c69c96571904ddbd6a79246a01a997` |
 | `Qwen3.8-Flash-Next-UD-Q6_K_XL-00005-of-00006.gguf` | 49,419,317,344 | `9948e81ae8368144b135a7403d8c0f2cf9a6c2f9f692313865855b2832e696c9` |
@@ -85,10 +85,20 @@ it. `mtp/rt` is the base model's draft layer as always.
 {
   "exe": "build/strata",
   "args": [
-    "--pack", "packs/ud-q6_k_xl",
-    "--native", "/path/to/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
-    "--prefill", "auto", "--spec", "4", "--spec-min-p", "0.5",
-    "--mtp", "mtp/rt", "--max-context", "8192"
+    "--pack",
+    "packs/ud-q6_k_xl",
+    "--native",
+    "/path/to/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+    "--prefill",
+    "auto",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "mtp/rt",
+    "--max-context",
+    "8192"
   ],
   "cwd": ".",
   "tokenizer": "packs/ud-q6_k_xl/tokenizer",

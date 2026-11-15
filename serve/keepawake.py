@@ -5,6 +5,7 @@ Windows only.  SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) keeps
 to the thread that set it, so one daemon thread sets and clears it; it is cleared when idle and on exit.
 Elsewhere this does nothing.
 """
+
 from __future__ import annotations
 
 import atexit
@@ -17,6 +18,7 @@ ES_SYSTEM_REQUIRED = 0x00000001
 
 def _windows_call():
     import ctypes
+
     fn = ctypes.windll.kernel32.SetThreadExecutionState
     fn.argtypes = [ctypes.c_uint32]
     fn.restype = ctypes.c_uint32
@@ -37,7 +39,9 @@ class KeepAwake:
         if not enabled:
             return None
         if not sys.platform.startswith("win"):
-            say('[strata] "prevent_sleep" is for Windows only: ignored here', flush=True)
+            say(
+                '[strata] "prevent_sleep" is for Windows only: ignored here', flush=True
+            )
             return None
         try:
             ka = cls(_windows_call())
@@ -45,7 +49,10 @@ class KeepAwake:
             say(f'[strata] "prevent_sleep" could not be set up: {e}', flush=True)
             return None
         atexit.register(ka.close)
-        say('[strata] prevent_sleep: Windows stays awake while a request is running or queued', flush=True)
+        say(
+            "[strata] prevent_sleep: Windows stays awake while a request is running or queued",
+            flush=True,
+        )
         return ka
 
     def _loop(self):
@@ -58,18 +65,22 @@ class KeepAwake:
                     break
                 want = self._count > 0
             try:
-                self._call(ES_CONTINUOUS | ES_SYSTEM_REQUIRED if want else ES_CONTINUOUS)
+                self._call(
+                    ES_CONTINUOUS | ES_SYSTEM_REQUIRED if want else ES_CONTINUOUS
+                )
                 held = want
-            except Exception:         # noqa: BLE001  never fail a request over this
+            except Exception:  # noqa: BLE001  never fail a request over this
                 held = want
         try:
             self._call(ES_CONTINUOUS)
-        except Exception:             # noqa: BLE001
+        except Exception:  # noqa: BLE001
             pass
 
     def _start(self):
         if self._thread is None:
-            self._thread = threading.Thread(target=self._loop, daemon=True, name="keep-awake")
+            self._thread = threading.Thread(
+                target=self._loop, daemon=True, name="keep-awake"
+            )
             self._thread.start()
 
     def acquire(self):

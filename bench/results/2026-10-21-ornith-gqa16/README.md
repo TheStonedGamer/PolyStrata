@@ -41,13 +41,13 @@ are after bounding the chunk. The group-8 shape still uses chunk 4.
 Kernel timings are CUDA-event samples from the correctness suite, **not repeated whole-model benchmarks**.
 Prompt timings have one sample; decode timings average ten launches after a warm-up.
 
-| Group 16 case | Optional kernel, ms | Existing path, ms |
-| --- | ---: | ---: |
-| Q8, 30K position, prompt batch 1024 | 17.56 | 45.71 |
-| FP16, 120K position, prompt batch 1024 | 67.47 | 173.08 |
-| Q8, 140K position, one decode token | 0.420 | 2.571 |
-| FP16, 140K position, one decode token | 0.776 | 1.650 |
-| Q8, 1024 position, one decode token | 0.028 | 0.018 |
+| Group 16 case                          | Optional kernel, ms | Existing path, ms |
+| -------------------------------------- | ------------------: | ----------------: |
+| Q8, 30K position, prompt batch 1024    |               17.56 |             45.71 |
+| FP16, 120K position, prompt batch 1024 |               67.47 |            173.08 |
+| Q8, 140K position, one decode token    |               0.420 |             2.571 |
+| FP16, 140K position, one decode token  |               0.776 |             1.650 |
+| Q8, 1024 position, one decode token    |               0.028 |             0.018 |
 
 Short-context decode can be slower. These numbers measure one attention call; CPU experts and other layers
 can dominate whole-model latency. Full logs are alongside this report.
@@ -89,10 +89,10 @@ not used for a speed claim because page-cache warm-up differed.
 Whole-model results are recorded in `model-8k/results.json` and `model-16k/results.json`; inputs and token
 outputs are included for reproduction. Engine logs were saved with a `.txt` extension for version control.
 
-| Fresh prompt | Opt-ins off, prompt tok/s | Both on, prompt tok/s | Runs per arm |
-| --- | --- | --- | ---: |
-| 8,440 tokens | median 797.2 (729.7–798.9) | median 779.0 (719.0–832.2) | 3 |
-| 16,840 tokens | 927.2 | 1013.8 | 1 |
+| Fresh prompt  | Opt-ins off, prompt tok/s  | Both on, prompt tok/s      | Runs per arm |
+| ------------- | -------------------------- | -------------------------- | -----------: |
+| 8,440 tokens  | median 797.2 (729.7–798.9) | median 779.0 (719.0–832.2) |            3 |
+| 16,840 tokens | 927.2                      | 1013.8                     |            1 |
 
 The 8K ranges overlap: no reliable end-to-end improvement established there. The single 16K pair is about
 9% faster reading with both opt-ins, but is not a repeated estimate. All eight long-prompt runs returned the

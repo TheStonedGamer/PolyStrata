@@ -34,12 +34,12 @@ Full server config: [config.json](config.json) (was at /home/dgbox/Strata/strata
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT s median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4096-prompt | 3971 | 0 | 256 | 3 | 1966.2 (range 1952.4-1967.7, n=3) | 123.6 (range 109.6-134.3, n=3) | 2.04 s (range 2.04-2.06, n=3) |
-| 32768-prompt | 31307 | 0 | 256 | 3 | 2973.7 (range 2952.3-3130.1, n=3) | 134.9 (range 123.8-136.0, n=3) | 10.61 s (range 10.09-10.69, n=3) |
-| 131072-prompt | 125011 | 0 | 183 | 3 | 3084.9 (range 3043.4-3109.1, n=3) | 120.3 (range 91.5-124.1, n=3) | 40.82 s (range 40.51-91.16, n=3) |
-| gen-only | 163 | 0 | 1024 | 3 | 205.3 (range 204.7-219.0, n=3) | 135.8 (range 135.2-138.6, n=3) | 0.81 s (range 0.76-0.82, n=3) |
+| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range     | Decode tok/s median and range  | TTFT s median and range          |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------------- | ------------------------------ | -------------------------------- |
+| 4096-prompt   |                 3971 |             0 |              256 |    3 | 1966.2 (range 1952.4-1967.7, n=3) | 123.6 (range 109.6-134.3, n=3) | 2.04 s (range 2.04-2.06, n=3)    |
+| 32768-prompt  |                31307 |             0 |              256 |    3 | 2973.7 (range 2952.3-3130.1, n=3) | 134.9 (range 123.8-136.0, n=3) | 10.61 s (range 10.09-10.69, n=3) |
+| 131072-prompt |               125011 |             0 |              183 |    3 | 3084.9 (range 3043.4-3109.1, n=3) | 120.3 (range 91.5-124.1, n=3)  | 40.82 s (range 40.51-91.16, n=3) |
+| gen-only      |                  163 |             0 |             1024 |    3 | 205.3 (range 204.7-219.0, n=3)    | 135.8 (range 135.2-138.6, n=3) | 0.81 s (range 0.76-0.82, n=3)    |
 
 - Total latency (client, wall): 4096-prompt - 4.1 s (range 3.94-4.38, n=3); 32768-prompt - 12.48 s (range 11.97-12.75, n=3); 131072-prompt - 42.87 s (range 42.02-92.7, n=3); gen-only - 8.29 s (range 8.18-8.37, n=3).
 - Memory: {"start_snapshot": {"vram_used_mib": 22031, "ram_used_kib": 5931132}, "peak_vram_used_mib": 22031, "peak_ram_used_kib": 6667592, "note": "пик — максимум опросов каждые 2 с во время замеров"}
@@ -56,7 +56,6 @@ Full server config: [config.json](config.json) (was at /home/dgbox/Strata/strata
   why that case's TTFT and wall ranges reach 91 s and 93 s. The engine-side timings of that run are unaffected
   (125,011 tokens read at 3043 tok/s, the same as its two neighbours); only the client-side waiting is inflated.
 
-
 ## Comparison with engine 0.1.38
 
 The same PC, the same model and the same run configuration as
@@ -67,11 +66,11 @@ unchanged in both (`prompt chunk auto: 8192` in the server log), so the byte-bud
 this configuration.
 
 | Configuration | Prompt tok/s 0.1.38 -> 0.1.39 | Decode tok/s 0.1.38 -> 0.1.39 | TTFT s 0.1.38 -> 0.1.39 |
-| --- | --- | --- | --- |
-| 4096-prompt | 1844.3 -> 1966.2 (+6.6%) | 118.0 -> 123.6 (+4.7%) | 2.18 -> 2.04 |
-| 32768-prompt | 2976.2 -> 2973.7 (-0.1%) | 127.9 -> 134.9 (+5.5%) | 10.6 -> 10.61 |
-| 131072-prompt | 2962.3 -> 3084.9 (+4.1%) | 108.4 -> 120.3 (+11.0%) | 42.5 -> 40.82 |
-| gen-only | 200.0 -> 205.3 (+2.7%) | 133.0 -> 135.8 (+2.1%) | 0.83 -> 0.81 |
+| ------------- | ----------------------------- | ----------------------------- | ----------------------- |
+| 4096-prompt   | 1844.3 -> 1966.2 (+6.6%)      | 118.0 -> 123.6 (+4.7%)        | 2.18 -> 2.04            |
+| 32768-prompt  | 2976.2 -> 2973.7 (-0.1%)      | 127.9 -> 134.9 (+5.5%)        | 10.6 -> 10.61           |
+| 131072-prompt | 2962.3 -> 3084.9 (+4.1%)      | 108.4 -> 120.3 (+11.0%)       | 42.5 -> 40.82           |
+| gen-only      | 200.0 -> 205.3 (+2.7%)        | 133.0 -> 135.8 (+2.1%)        | 0.83 -> 0.81            |
 
 - Prompt throughput is the comparable number: it comes from the engine's own timing, and the ranges are tight in both
   runs (2906-2965 and 3021-3110 tok/s at 131072-prompt).

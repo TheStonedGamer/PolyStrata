@@ -85,11 +85,11 @@ python3 tools/needle_bench.py --url http://127.0.0.1:8080 --lengths 32k,128k --d
 Each cell is the median **[minimum-maximum]** of three runs. Every request generated 256 tokens and stopped at
 the output limit. No speed request failed or was cancelled.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 320.9 [309.9-324.7] | 50.1 [49.3-54.0] | 12.81 [12.66-13.26] | 17.90 [17.38-18.43] |
-| 32,768 | 0 | 522.8 [522.6-523.4] | 47.8 [47.6-48.5] | 62.81 [62.75-62.84] | 68.10 [68.10-68.15] |
-| 128,000 | 0 | 516.8 [516.5-516.9] | 45.7 [44.8-51.5] | 248.09 [248.06-248.27] | 253.75 [253.03-253.84] |
+| Prompt tokens | Reused |        Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------: | ---------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 320.9 [309.9-324.7] | 50.1 [49.3-54.0] |    12.81 [12.66-13.26] |    17.90 [17.38-18.43] |
+|        32,768 |      0 | 522.8 [522.6-523.4] | 47.8 [47.6-48.5] |    62.81 [62.75-62.84] |    68.10 [68.10-68.15] |
+|       128,000 |      0 | 516.8 [516.5-516.9] | 45.7 [44.8-51.5] | 248.09 [248.06-248.27] | 253.75 [253.03-253.84] |
 
 - The decode expert-cache hit rate was 100% for every request. All experts are in VRAM; the CPU pool computes none.
 - The 4K prompt reads at about 60% of the longer ones' speed, because a 4,096-token chunk pays the fixed per-chunk
@@ -114,6 +114,7 @@ lengths ([needles.json](needles.json)):
 - The last 128K case reused 49,785 prompt tokens; the other five reused none.
 
 **Limits of this report:**
+
 - One machine, one quantization, one configuration, and a small synthetic workload.
 - Long output, sampled decoding, thinking, coding-task correctness, vision, tool use, concurrency and a sustained
   thermal run were not part of this report.

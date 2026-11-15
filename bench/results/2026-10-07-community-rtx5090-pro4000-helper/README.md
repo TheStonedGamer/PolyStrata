@@ -26,10 +26,10 @@ Measured 2026-10-07 on a daily-driver coding-agent box. The config is the two-GP
 ### Standard ladder (3 measured runs per length after one warm-up)
 
 | Context | Actual prompt tokens | Prompt tok/s median (range) | Decode tok/s median (range) | Draft accept |
-| --- | ---: | ---: | ---: | ---: |
-| 4k | 5083 | 1513.7 (1493.3-1523.6) | 103.3 (95.0-110.1) | 71.5 |
-| 32k | 33008 | 2048.0 (2043.5-2048.6) | 92.2 (87.3-98.6) | 65.6 |
-| 128k | 115048 | 2200.6 (2132.8-2220.6) | 93.9 (90.4-95.7) | 69.1 |
+| ------- | -------------------: | --------------------------: | --------------------------: | -----------: |
+| 4k      |                 5083 |      1513.7 (1493.3-1523.6) |          103.3 (95.0-110.1) |         71.5 |
+| 32k     |                33008 |      2048.0 (2043.5-2048.6) |            92.2 (87.3-98.6) |         65.6 |
+| 128k    |               115048 |      2200.6 (2132.8-2220.6) |            93.9 (90.4-95.7) |         69.1 |
 
 ### Daily use (warm, coding-agent sessions, depth 15K-160K)
 

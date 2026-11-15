@@ -55,7 +55,7 @@ Vision encoder: none (`images: false`). Custom pack
 - Expert cache auto (`expert_slots` 14,547; 23,893 MiB, of which 12,593 MiB on
   the primary card), prefill auto.
 - MTP on (`--spec 4 --spec-min-p 0.70`; the engine reported `spec: 6,
-  mtp_max: 4`); reasoning effort `none` in requests.
+mtp_max: 4`); reasoning effort `none` in requests.
 - Layer split fixed at 25/… across both GPUs (`--layer-split 25`; the 2026-10-02
   run used `auto`). Compared to 2026-10-02 the launch also adds
   `--remote-expert-opt --conversation-cache-mib 8192 --trim-stage-weights`
@@ -105,11 +105,11 @@ timings, usage, and response text), per-run `tokens-*-raw.json` and
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (min-max) | Decode tok/s median (min-max) | TTFT s median (min-max) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| IQ3_XXS, 2 GPUs, 4,096-token prompt | 4,096 | 0 | 256 | 3 | 911 (911-915) | 84.8 (74.3-88.9) | 4.54 (4.52-4.54) |
-| IQ3_XXS, 2 GPUs, 32,768-token prompt | 32,768 | 0 | 256 | 3 | 2,087 (2,087-2,099) | 86.5 (80.1-87.2) | 15.82 (15.73-15.83) |
-| IQ3_XXS, 2 GPUs, 128,000-token prompt | 128,000 | 0 | 256 | 3 | 2,440 (2,438-2,457) | 83.8 (81.4-84.0) | 52.87 (52.47-52.91) |
+| Configuration                         | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (min-max) | Decode tok/s median (min-max) | TTFT s median (min-max) |
+| ------------------------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------- |
+| IQ3_XXS, 2 GPUs, 4,096-token prompt   |                4,096 |             0 |              256 |    3 | 911 (911-915)                 | 84.8 (74.3-88.9)              | 4.54 (4.52-4.54)        |
+| IQ3_XXS, 2 GPUs, 32,768-token prompt  |               32,768 |             0 |              256 |    3 | 2,087 (2,087-2,099)           | 86.5 (80.1-87.2)              | 15.82 (15.73-15.83)     |
+| IQ3_XXS, 2 GPUs, 128,000-token prompt |              128,000 |             0 |              256 |    3 | 2,440 (2,438-2,457)           | 83.8 (81.4-84.0)              | 52.87 (52.47-52.91)     |
 
 Total client-side request time (median): 7.5 s at 4K, 18.7 s at 32K, 55.9 s at
 128K. Speculative drafts were accepted on every measured 128K run (for example

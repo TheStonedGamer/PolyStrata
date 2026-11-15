@@ -2,7 +2,6 @@
 
 This repeats the original build/profile with only STRATA_DBG_NAN absent.
 
-
 The measurements use Strata v0.1.40 source (Intel engine label 0.1.39-sycl) at
 `1735d6471df29b42c26170efaac1f1446a58640f`, ggml/llama.cpp
 `3cf03257f219afbe7334045ff7c6a06ac68c627d`, and Intel oneAPI DPC++ 2026.1.0.
@@ -21,11 +20,11 @@ repository engine outside this benchmark folder:
 - `0005`: refuse startup when NO_HOST lacks complete expert mirror coverage.
 - `0006`: drain and explicitly release the USM expert mirror before QUIT exits.
 - `0007`: synchronize three newer shared interfaces: fused GR return semantics,
-GGUF reader ready-pointer argument, and GEMM input strides.
+  GGUF reader ready-pointer argument, and GEMM input strides.
 - `0008`: synchronize remaining linker interfaces, file advice/Linux release
-semantics and unavailable elastic-KV stubs. New optional fusion/stride/error-buffer/
-deferred-reader paths that are not ported are explicitly refused. This benchmark
-uses the existing default kernel paths; it does not claim those new features.
+  semantics and unavailable elastic-KV stubs. New optional fusion/stride/error-buffer/
+  deferred-reader paths that are not ported are explicitly refused. This benchmark
+  uses the existing default kernel paths; it does not claim those new features.
 
 The source is the v0.1.40 release at 1735d6471df29b42c26170efaac1f1446a58640f,
 not a full re-migration of the Intel kernels. The Intel CMake project still labels

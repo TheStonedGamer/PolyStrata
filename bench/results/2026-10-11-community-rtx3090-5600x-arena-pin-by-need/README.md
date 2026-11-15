@@ -15,20 +15,20 @@ experts (48 of 48 layers have a PCIe share)`, 8,124 of the profile's 24,576 pair
 ## Prompt read and decode after it (prompt read once, decode = mean of 3 seeded answers)
 
 | Prompt tokens | `v0142` prefill tok/s (2 servers) | `pr2_on` prefill tok/s | Decode `v0142` / `pr2_on` |
-|---:|---|---:|---|
-| 55,630 | 2,180 / 2,165 | **2,313 (+6.5 %)** | 95.3 / 96.5 |
-| 116,833 | 2,095 / 2,088 | **2,208 (+5.6 %)** | 97.0 / 98.3 |
+| ------------: | --------------------------------- | ---------------------: | ------------------------- |
+|        55,630 | 2,180 / 2,165                     |     **2,313 (+6.5 %)** | 95.3 / 96.5               |
+|       116,833 | 2,095 / 2,088                     |     **2,208 (+5.6 %)** | 97.0 / 98.3               |
 
 Same day, on top of `--adapt-async 1` and other opt-in switches: 63K-token prompt read 2,180 → 2,310 tok/s.
 
 ## Cold short prompts (12 prompts x 2 rounds, fresh server per arm and round, paired)
 
-| Arm | Median tok/s | Ratio vs reference | Prompts faster |
-|---|---:|---:|---:|
-| `pr2_on` vs `v0142` (blocking tier) | 99.3 vs 97.2 | 0.999 | 6/12 |
-| on top of `--adapt-async 1` + other opt-in switches: pin by need + `--pcie-frac 0.6` | — | 1.023 | 10/12 |
-| same + `STRATA_PCIE_MIN1=1` (1 round) | — | 1.026 | 10/12 |
-| pin by need alone on top of the same (no PCIe settings) | — | 0.995 | 6/12 |
+| Arm                                                                                  | Median tok/s | Ratio vs reference | Prompts faster |
+| ------------------------------------------------------------------------------------ | -----------: | -----------------: | -------------: |
+| `pr2_on` vs `v0142` (blocking tier)                                                  | 99.3 vs 97.2 |              0.999 |           6/12 |
+| on top of `--adapt-async 1` + other opt-in switches: pin by need + `--pcie-frac 0.6` |            — |              1.023 |          10/12 |
+| same + `STRATA_PCIE_MIN1=1` (1 round)                                                |            — |              1.026 |          10/12 |
+| pin by need alone on top of the same (no PCIe settings)                              |            — |              0.995 |           6/12 |
 
 Decode gains only together with `--adapt-async 1` and a larger PCIe share; the prompt read gains alone.
 

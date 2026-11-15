@@ -8,6 +8,7 @@ the per-layer hidden-state error max over positions of ||strata - llama|| / ||ll
 
     python tools/qwen35/parity.py --ref BIN --dump BIN --model GGUF --out DIR [--n 64] [--ngl 99] [--lock "flock ..."]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,9 +21,11 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-TEMPLATE = "<|im_start|>user\n{p}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+TEMPLATE = (
+    "<|im_start|>user\n{p}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+)
 N_EMBD, N_LAYER = 2048, 40
-EOS = 248046                                    # <|im_end|>
+EOS = 248046  # <|im_end|>
 
 
 def run(cmd: list[str], lock: str, log: Path) -> str:
@@ -48,11 +51,24 @@ def main() -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=64)
-    ap.add_argument("--ngl", type=int, default=99, help="llama.cpp's GPU layers (0 = its CPU backend)")
-    ap.add_argument("--lock", default="", help="a command prefix for the GPU runs (the box's flock)")
+    ap.add_argument(
+        "--ngl",
+        type=int,
+        default=99,
+        help="llama.cpp's GPU layers (0 = its CPU backend)",
+    )
+    ap.add_argument(
+        "--lock", default="", help="a command prefix for the GPU runs (the box's flock)"
+    )
     ap.add_argument("--prompts", default=str(HERE / "parity_prompts.json"))
-    ap.add_argument("--skip-ref", action="store_true", help="reuse strata-q36ref's outputs in --out")
-    ap.add_argument("--past-eos", action="store_true", help="compare all --n tokens, not only up to the answer's end")
+    ap.add_argument(
+        "--skip-ref", action="store_true", help="reuse strata-q36ref's outputs in --out"
+    )
+    ap.add_argument(
+        "--past-eos",
+        action="store_true",
+        help="compare all --n tokens, not only up to the answer's end",
+    )
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -60,14 +76,44 @@ def main() -> int:
     summary = []
     for i, p in enumerate(prompts):
         tag = f"p{i:02d}"
-        lo = run([a.dump, "--model", a.model, "--prompt", TEMPLATE.format(p=p), "--n", str(a.n), "--ngl", str(a.ngl),
-                  "--dump-layers", str(out / f"{tag}.llama.layers"), "--dump-logits", str(out / f"{tag}.llama.logits")],
-                 a.lock, out / f"{tag}.llama.log")
+        lo = run(
+            [
+                a.dump,
+                "--model",
+                a.model,
+                "--prompt",
+                TEMPLATE.format(p=p),
+                "--n",
+                str(a.n),
+                "--ngl",
+                str(a.ngl),
+                "--dump-layers",
+                str(out / f"{tag}.llama.layers"),
+                "--dump-logits",
+                str(out / f"{tag}.llama.logits"),
+            ],
+            a.lock,
+            out / f"{tag}.llama.log",
+        )
         prompt_ids, lgen = ids_of(lo, "prompt"), ids_of(lo, "gen")
         if not a.skip_ref:
-            so = run([a.ref, "--model", a.model, "--tokens", ",".join(map(str, prompt_ids)), "--n", str(a.n),
-                      "--dump-layers", str(out / f"{tag}.strata.layers"), "--dump-logits", str(out / f"{tag}.strata.logits")],
-                     a.lock, out / f"{tag}.strata.log")
+            so = run(
+                [
+                    a.ref,
+                    "--model",
+                    a.model,
+                    "--tokens",
+                    ",".join(map(str, prompt_ids)),
+                    "--n",
+                    str(a.n),
+                    "--dump-layers",
+                    str(out / f"{tag}.strata.layers"),
+                    "--dump-logits",
+                    str(out / f"{tag}.strata.logits"),
+                ],
+                a.lock,
+                out / f"{tag}.strata.log",
+            )
             (out / f"{tag}.strata.gen").write_text(so, encoding="utf-8")
         sgen = ids_of((out / f"{tag}.strata.gen").read_text(encoding="utf-8"), "gen")
         # the answer ends at llama.cpp's first <|im_end|> (included); past it both engines run on in a context no chat
@@ -82,29 +128,51 @@ def main() -> int:
         ll = np.fromfile(out / f"{tag}.llama.logits", dtype=np.float32).reshape(-1, 4)
         div = None
         if same < upto:
-            div = {"step": same, "strata": [int(sl[same, 0]), float(sl[same, 1] - sl[same, 3])],
-                   "llama": [int(ll[same, 0]), float(ll[same, 1] - ll[same, 3])]}
+            div = {
+                "step": same,
+                "strata": [int(sl[same, 0]), float(sl[same, 1] - sl[same, 3])],
+                "llama": [int(ll[same, 0]), float(ll[same, 1] - ll[same, 3])],
+            }
         # the layer outputs up to the divergence (after it the two engines read different tokens)
-        sL = np.fromfile(out / f"{tag}.strata.layers", dtype=np.float32).reshape(-1, N_LAYER, N_EMBD)
-        lL = np.fromfile(out / f"{tag}.llama.layers", dtype=np.float32).reshape(-1, N_LAYER, N_EMBD)
+        sL = np.fromfile(out / f"{tag}.strata.layers", dtype=np.float32).reshape(
+            -1, N_LAYER, N_EMBD
+        )
+        lL = np.fromfile(out / f"{tag}.llama.layers", dtype=np.float32).reshape(
+            -1, N_LAYER, N_EMBD
+        )
         npos = min(len(sL), len(lL), len(prompt_ids) + same)
         ln = np.linalg.norm(lL[:npos], axis=2)
-        err = np.linalg.norm(sL[:npos] - lL[:npos], axis=2) / np.maximum(ln, 1e-30)   # [pos, layer]
+        err = np.linalg.norm(sL[:npos] - lL[:npos], axis=2) / np.maximum(
+            ln, 1e-30
+        )  # [pos, layer]
         # llama.cpp keeps only the output rows of the last layer of a prompt batch: rows it did not compute are 0
         err = np.where(ln > 0, err, np.nan)
         per_layer = np.nanmax(err, axis=0)
-        rec = {"prompt": i, "tokens": len(prompt_ids), "same": same, "of": upto,
-               "divergence": div, "max_rel_err": float(np.nanmax(per_layer)), "worst_layer": int(np.nanargmax(per_layer)),
-               "median_rel_err": float(np.nanmedian(err)), "per_layer_max": [round(float(x), 5) for x in per_layer]}
+        rec = {
+            "prompt": i,
+            "tokens": len(prompt_ids),
+            "same": same,
+            "of": upto,
+            "divergence": div,
+            "max_rel_err": float(np.nanmax(per_layer)),
+            "worst_layer": int(np.nanargmax(per_layer)),
+            "median_rel_err": float(np.nanmedian(err)),
+            "per_layer_max": [round(float(x), 5) for x in per_layer],
+        }
         summary.append(rec)
-        print(f"{tag}: {same}/{rec['of']} greedy tokens equal; layers max rel err {rec['max_rel_err']:.4f} (layer "
-              f"{rec['worst_layer']}), median {rec['median_rel_err']:.5f}" + (f"; diverges at {div}" if div else ""),
-              flush=True)
+        print(
+            f"{tag}: {same}/{rec['of']} greedy tokens equal; layers max rel err {rec['max_rel_err']:.4f} (layer "
+            f"{rec['worst_layer']}), median {rec['median_rel_err']:.5f}"
+            + (f"; diverges at {div}" if div else ""),
+            flush=True,
+        )
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     full = sum(r["same"] == r["of"] for r in summary)
-    print(f"identical greedy answers (up to {a.n} tokens{'' if a.past_eos else ' or the end of the answer'}): {full} of "
-          f"{len(summary)} prompts; worst layer error "
-          f"{max(r['max_rel_err'] for r in summary):.4f}")
+    print(
+        f"identical greedy answers (up to {a.n} tokens{'' if a.past_eos else ' or the end of the answer'}): {full} of "
+        f"{len(summary)} prompts; worst layer error "
+        f"{max(r['max_rel_err'] for r in summary):.4f}"
+    )
     return 0
 
 

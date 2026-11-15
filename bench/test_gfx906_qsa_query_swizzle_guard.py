@@ -5,6 +5,7 @@ The helper and dispatch expression are extracted from their single production
 definition so this test cannot accidentally validate a copied implementation.
 Run from any directory with Python 3 and a C++17 compiler (CXX, default c++).
 """
+
 import os
 from pathlib import Path
 import re
@@ -22,7 +23,7 @@ dispatch = re.search(r"^    const bool use_query_swizzle = .*;", source, re.MULT
 if dispatch is None or "if (use_query_swizzle) {" not in source:
     raise RuntimeError("production query-swizzle dispatch changed; update the test")
 
-prefix = r'''
+prefix = r"""
 #include "strata/kernels/gfx_arch.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -60,9 +61,9 @@ void require(bool condition, const char* message) {
     ++checks;
     if (!condition) { std::fprintf(stderr, "FAIL: %s\n", message); std::exit(1); }
 }
-'''
+"""
 
-tests = r'''
+tests = r"""
 int main() {
     require(!active(false, false, 1), "opt-in off");
     require(!active(true, true, 1), "lane-cell wins");
@@ -115,16 +116,30 @@ int main() {
     require(active(true, false, 1) && mock.property_calls == properties, "other thread cannot replace parent cache");
     std::printf("PASS query-swizzle host guard: %d checks (mock HIP, no GPU)\n", checks);
 }
-'''
+"""
 
-program = prefix + guard + "\nbool active(bool query_swizzle, bool lane_cell, int kv_mode) {\n"
+program = (
+    prefix
+    + guard
+    + "\nbool active(bool query_swizzle, bool lane_cell, int kv_mode) {\n"
+)
 program += dispatch.group(0) + "\n    return use_query_swizzle;\n}\n" + tests
 with tempfile.TemporaryDirectory(prefix="qsa-swizzle-guard-") as directory:
     cpp = Path(directory) / "guard_test.cpp"
     binary = Path(directory) / "guard_test"
     cpp.write_text(program)
     command = shlex.split(os.environ.get("CXX", "c++"))
-    command += ["-std=c++17", "-Wall", "-Wextra", "-Werror", "-pthread", "-I", str(ROOT / "include"),
-                str(cpp), "-o", str(binary)]
+    command += [
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-I",
+        str(ROOT / "include"),
+        str(cpp),
+        "-o",
+        str(binary),
+    ]
     subprocess.run(command, check=True)
     subprocess.run([str(binary)], check=True)

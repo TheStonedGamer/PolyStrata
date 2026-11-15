@@ -32,9 +32,7 @@
   "tokenizer": "/data/packs/iq2_xs/tokenizer",
   "model_name": "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS",
   "log": "/work/strata.log",
-  "lib_dirs": [
-    "/opt/rocm/lib"
-  ],
+  "lib_dirs": ["/opt/rocm/lib"],
   "host": "0.0.0.0",
   "api_key": "1234",
   "port": 8085

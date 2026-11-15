@@ -8,9 +8,7 @@
         "source": "local-hip",
         "backend": "hip",
         "version": "0.1.45",
-        "archs": [
-          "gfx1031"
-        ],
+        "archs": ["gfx1031"],
         "vision": "none",
         "lib_dirs": [
           "<installation>/upstream/.venv/lib/python3.13/site-packages/_rocm_sdk_devel/lib",
@@ -27,9 +25,7 @@
         "source": "local-hip",
         "backend": "hip",
         "version": "0.1.45",
-        "archs": [
-          "gfx1031"
-        ],
+        "archs": ["gfx1031"],
         "vision": "none",
         "lib_dirs": [
           "<installation>/upstream/.venv/lib/python3.13/site-packages/_rocm_sdk_devel/lib",

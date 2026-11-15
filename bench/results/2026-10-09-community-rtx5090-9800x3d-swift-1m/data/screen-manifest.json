@@ -104,13 +104,8 @@
         }
       }
     },
-    "depths": [
-      32768,
-      131072
-    ],
-    "modes": [
-      "greedy"
-    ],
+    "depths": [32768, 131072],
+    "modes": ["greedy"],
     "rounds": 1,
     "max_tokens": 512,
     "cache_depths": [],

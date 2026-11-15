@@ -16,6 +16,7 @@ prompt line (someone else's request overlapped). Run with the install's Python (
     STRATA_API_KEY=... python bench_server.py --targets 4096,32768,128000 --runs 3 --followup
     python bench_server.py --key-config <server config.json> --targets 250000 --runs 1 --followup
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,12 +38,27 @@ from strata_tokenizer import Tokenizer  # noqa: E402
 from serve.frontend import ChatTemplate, openai_to_messages  # noqa: E402
 from needle_bench import haystack  # noqa: E402
 
-ENDING = ("\n\nWrite a plain-prose overview of the material above in about 600 words, as continuous paragraphs "
-          "without lists, headings or code.")
-FOLLOWUP = ("What is the secret code word mentioned in the text above? Write the code word first, on its own line. "
-            "Then, in about 400 words of plain prose, explain how the server described in these files handles a "
-            "long prompt.")
-WORDS = ["amber", "falcon", "quartz", "willow", "copper", "harbor", "saffron", "glacier", "orchid", "lantern"]
+ENDING = (
+    "\n\nWrite a plain-prose overview of the material above in about 600 words, as continuous paragraphs "
+    "without lists, headings or code."
+)
+FOLLOWUP = (
+    "What is the secret code word mentioned in the text above? Write the code word first, on its own line. "
+    "Then, in about 400 words of plain prose, explain how the server described in these files handles a "
+    "long prompt."
+)
+WORDS = [
+    "amber",
+    "falcon",
+    "quartz",
+    "willow",
+    "copper",
+    "harbor",
+    "saffron",
+    "glacier",
+    "orchid",
+    "lantern",
+]
 
 
 def load_tokenizer(directory: Path):
@@ -50,14 +66,24 @@ def load_tokenizer(directory: Path):
     tokens = [None] * len(vocab)
     for token, number in vocab.items():
         tokens[number] = token
-    tok = Tokenizer(tokens, (directory / "merges.txt").read_text().splitlines(),
-                    json.loads((directory / "token_type.json").read_text()))
+    tok = Tokenizer(
+        tokens,
+        (directory / "merges.txt").read_text().splitlines(),
+        json.loads((directory / "token_type.json").read_text()),
+    )
     return tok, ChatTemplate(directory / "chat_template.jinja")
 
 
 def body(messages, max_tokens):
-    return {"model": "strata", "messages": messages, "temperature": 0, "reasoning_effort": "none",
-            "max_tokens": max_tokens, "stream": True, "stream_options": {"include_usage": True}}
+    return {
+        "model": "strata",
+        "messages": messages,
+        "temperature": 0,
+        "reasoning_effort": "none",
+        "max_tokens": max_tokens,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
 
 
 def stream(server: Server, req: dict, timeout: float = 3600) -> dict:
@@ -65,7 +91,9 @@ def stream(server: Server, req: dict, timeout: float = 3600) -> dict:
     first = finish = usage = timings = None
     texts, keepalives = [], 0
     t0 = time.perf_counter()
-    wire = urllib.request.Request(server.url + "/v1/chat/completions", data=data, headers=server.headers())
+    wire = urllib.request.Request(
+        server.url + "/v1/chat/completions", data=data, headers=server.headers()
+    )
     with urllib.request.urlopen(wire, timeout=timeout) as resp:
         for raw in resp:
             line = raw.decode("utf-8", errors="replace").strip()
@@ -82,21 +110,33 @@ def stream(server: Server, req: dict, timeout: float = 3600) -> dict:
             timings = chunk.get("timings") or timings
             for choice in chunk.get("choices", []):
                 delta = choice.get("delta") or {}
-                text = (delta.get("content") or "") + (delta.get("reasoning_content") or "")
+                text = (delta.get("content") or "") + (
+                    delta.get("reasoning_content") or ""
+                )
                 if text:
                     if first is None:
                         first = time.perf_counter() - t0
                     texts.append(text)
                 finish = choice.get("finish_reason") or finish
-    return {"request_sha256": hashlib.sha256(data).hexdigest(), "client_ttft_s": first,
-            "client_total_s": time.perf_counter() - t0, "finish_reason": finish, "usage": usage, "timings": timings,
-            "keepalives": keepalives, "text": "".join(texts)}
+    return {
+        "request_sha256": hashlib.sha256(data).hexdigest(),
+        "client_ttft_s": first,
+        "client_total_s": time.perf_counter() - t0,
+        "finish_reason": finish,
+        "usage": usage,
+        "timings": timings,
+        "keepalives": keepalives,
+        "text": "".join(texts),
+    }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--url", default="http://127.0.0.1:8080")
-    ap.add_argument("--key-config", help="server config JSON to read api_key from (else STRATA_API_KEY)")
+    ap.add_argument(
+        "--key-config",
+        help="server config JSON to read api_key from (else STRATA_API_KEY)",
+    )
     ap.add_argument("--tokenizer", required=True, help="the pack's tokenizer directory")
     ap.add_argument("--engine-log", required=True)
     ap.add_argument("--server-log", required=True)
@@ -104,8 +144,14 @@ def main():
     ap.add_argument("--targets", default="4096,32768,128000")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--max-tokens", type=int, default=400)
-    ap.add_argument("--followup", action="store_true", help="a follow-up turn after the last run of sizes >= 100K")
-    ap.add_argument("--warmup", action="store_true", help="one short unmeasured request first")
+    ap.add_argument(
+        "--followup",
+        action="store_true",
+        help="a follow-up turn after the last run of sizes >= 100K",
+    )
+    ap.add_argument(
+        "--warmup", action="store_true", help="one short unmeasured request first"
+    )
     ap.add_argument("--seed", type=int, default=2026)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -123,53 +169,93 @@ def main():
         for attempt in range(1, 4):
             status = server.wait_idle()
             if not server.loaded():
-                print("  the model is unloaded: this request would include loading; aborting", flush=True)
+                print(
+                    "  the model is unloaded: this request would include loading; aborting",
+                    flush=True,
+                )
                 raise SystemExit(2)
             before = server.totals()
             elog.mark(), slog.mark()
             t_start = time.time()
-            print(f"start {label} (attempt {attempt}) {meta.get('expected_prompt_tokens')} tokens", flush=True)
+            print(
+                f"start {label} (attempt {attempt}) {meta.get('expected_prompt_tokens')} tokens",
+                flush=True,
+            )
             res = stream(server, body(messages, a.max_tokens))
             t_end = time.time()
-            time.sleep(1.5)                                   # the engine prints its timing lines after DONE
+            time.sleep(1.5)  # the engine prints its timing lines after DONE
             after = server.totals()
             elines, slines = elog.since(), slog.since()
             parsed = parse_engine(elines)
             metrics = server.get("/metrics")["requests"][0]
             foreign = (after - before != 1) or len(parsed) != 1
-            row = {"label": label, "attempt": attempt, "epoch_start": t_start, "epoch_end": t_end, **meta, **res,
-                   "status_before": status, "totals_before": before, "totals_after": after, "foreign_overlap": foreign,
-                   "engine": parsed[0] if parsed else None, "metrics_record": metrics,
-                   "engine_log": scrub_lines(elines), "server_log": scrub_lines(slines)}
+            row = {
+                "label": label,
+                "attempt": attempt,
+                "epoch_start": t_start,
+                "epoch_end": t_end,
+                **meta,
+                **res,
+                "status_before": status,
+                "totals_before": before,
+                "totals_after": after,
+                "foreign_overlap": foreign,
+                "engine": parsed[0] if parsed else None,
+                "metrics_record": metrics,
+                "engine_log": scrub_lines(elines),
+                "server_log": scrub_lines(slines),
+            }
             name = f"{label}" + ("" if not foreign else f"-discarded-{attempt}")
-            (a.out / f"{name}.json").write_text(json.dumps(row, indent=1, ensure_ascii=False) + "\n")
+            (a.out / f"{name}.json").write_text(
+                json.dumps(row, indent=1, ensure_ascii=False) + "\n"
+            )
             e = parsed[0] if parsed else {}
-            print(f"done  {label}: {e.get('line', '(no engine line)')}  ttft {res['client_ttft_s']:.2f} s "
-                  f"total {res['client_total_s']:.1f} s foreign={foreign}", flush=True)
+            print(
+                f"done  {label}: {e.get('line', '(no engine line)')}  ttft {res['client_ttft_s']:.2f} s "
+                f"total {res['client_total_s']:.1f} s foreign={foreign}",
+                flush=True,
+            )
             if not foreign:
                 return row
-            print("  foreign traffic overlapped this run: discarded, repeating", flush=True)
+            print(
+                "  foreign traffic overlapped this run: discarded, repeating",
+                flush=True,
+            )
         raise SystemExit(f"{label}: three attempts overlapped with other requests")
 
     if a.warmup:
         server.wait_idle()
-        r = stream(server, body([{"role": "user", "content": "Reply with exactly the word READY."}], 8))
+        r = stream(
+            server,
+            body(
+                [{"role": "user", "content": "Reply with exactly the word READY."}], 8
+            ),
+        )
         print("warm-up:", r["text"].strip(), flush=True)
 
     for target in map(int, a.targets.split(",")):
         for run in range(1, a.runs + 1):
             label = f"fresh-{target}-run{run}"
             nonce = f"Benchmark nonce {label}-{rnd.getrandbits(48):012x}.\n"
-            head = nonce + "The text below is a collection of files from a software repository.\n"
+            head = (
+                nonce
+                + "The text below is a collection of files from a software repository.\n"
+            )
             word = None
             if target >= 100_000:
-                word = f"{rnd.choice(WORDS)}-{rnd.choice(WORDS)}-{rnd.randint(100, 999)}"
+                word = (
+                    f"{rnd.choice(WORDS)}-{rnd.choice(WORDS)}-{rnd.randint(100, 999)}"
+                )
 
             def build(n):
                 text = hay[:n]
                 if word:
                     cut = text.rfind("\n", 0, int(n * 0.40)) + 1
-                    text = text[:cut] + f"\nThe secret code word for this text is: {word}. Remember it.\n" + text[cut:]
+                    text = (
+                        text[:cut]
+                        + f"\nThe secret code word for this text is: {word}. Remember it.\n"
+                        + text[cut:]
+                    )
                 return [{"role": "user", "content": head + text + ENDING}]
 
             guess = int(target * 3.3)
@@ -178,7 +264,7 @@ def main():
                 lo = 0
             if count(build(hi)) <= target:
                 raise SystemExit(f"the haystack is too short for {target} tokens")
-            while lo < hi:                                     # largest cut whose prompt fits in `target` tokens
+            while lo < hi:  # largest cut whose prompt fits in `target` tokens
                 mid = (lo + hi + 1) // 2
                 if count(build(mid)) <= target:
                     lo = mid
@@ -186,21 +272,42 @@ def main():
                     hi = mid - 1
             messages = build(lo)
             n = count(messages)
-            meta = {"kind": "fresh", "target": target, "run": run, "expected_prompt_tokens": n, "needle": word,
-                    "needle_depth_pct": 40 if word else None, "max_tokens": a.max_tokens}
+            meta = {
+                "kind": "fresh",
+                "target": target,
+                "run": run,
+                "expected_prompt_tokens": n,
+                "needle": word,
+                "needle_depth_pct": 40 if word else None,
+                "max_tokens": a.max_tokens,
+            }
             row = measured(label, messages, meta)
             if word:
                 row["needle_found_in_first_answer"] = word in row["text"]
             if a.followup and word and run == a.runs:
-                follow = messages + [{"role": "assistant", "content": row["text"]},
-                                     {"role": "user", "content": FOLLOWUP}]
-                fmeta = {"kind": "followup", "target": target, "run": 1, "expected_prompt_tokens": count(follow),
-                         "needle": word, "needle_depth_pct": 40, "max_tokens": a.max_tokens,
-                         "follows": label}
+                follow = messages + [
+                    {"role": "assistant", "content": row["text"]},
+                    {"role": "user", "content": FOLLOWUP},
+                ]
+                fmeta = {
+                    "kind": "followup",
+                    "target": target,
+                    "run": 1,
+                    "expected_prompt_tokens": count(follow),
+                    "needle": word,
+                    "needle_depth_pct": 40,
+                    "max_tokens": a.max_tokens,
+                    "follows": label,
+                }
                 frow = measured(f"followup-{target}", follow, fmeta)
                 frow["needle_found"] = word in frow["text"][:200]
-                (a.out / f"followup-{target}.json").write_text(json.dumps(frow, indent=1, ensure_ascii=False) + "\n")
-                print(f"  code word {word}: {'FOUND' if frow['needle_found'] else 'missed'}", flush=True)
+                (a.out / f"followup-{target}.json").write_text(
+                    json.dumps(frow, indent=1, ensure_ascii=False) + "\n"
+                )
+                print(
+                    f"  code word {word}: {'FOUND' if frow['needle_found'] else 'missed'}",
+                    flush=True,
+                )
 
 
 if __name__ == "__main__":

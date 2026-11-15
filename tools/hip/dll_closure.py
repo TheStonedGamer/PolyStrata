@@ -12,6 +12,7 @@ than from a list of names that goes stale with the next ROCm.
 A name is followed only when the DLL exists in `search_dir` (the bundle's rocm/bin).  Everything else - kernel32,
 user32, setupapi, the api-ms-win-* forwarders - is a Windows system DLL and is left alone.
 """
+
 from __future__ import annotations
 
 import struct
@@ -30,13 +31,13 @@ def pe_imports(path) -> list[str]:
         if data[:2] != b"MZ":
             return []
         pe = struct.unpack_from("<I", data, 0x3C)[0]
-        if data[pe:pe + 4] != b"PE\0\0":
+        if data[pe : pe + 4] != b"PE\0\0":
             return []
-        nsec, = struct.unpack_from("<H", data, pe + 6)
-        opt_size, = struct.unpack_from("<H", data, pe + 20)
+        (nsec,) = struct.unpack_from("<H", data, pe + 6)
+        (opt_size,) = struct.unpack_from("<H", data, pe + 20)
         opt = pe + 24
-        magic, = struct.unpack_from("<H", data, opt)
-        dd = opt + (112 if magic == 0x20B else 96)          # PE32+ : 112, PE32 : 96
+        (magic,) = struct.unpack_from("<H", data, opt)
+        dd = opt + (112 if magic == 0x20B else 96)  # PE32+ : 112, PE32 : 96
         secs = []
         sec0 = opt + opt_size
         for i in range(nsec):
@@ -55,7 +56,7 @@ def pe_imports(path) -> list[str]:
             return data[o:e].decode("ascii", "replace")
 
         names: list[str] = []
-        imp_rva, = struct.unpack_from("<I", data, dd + 8 * 1)                 # directory 1: imports
+        (imp_rva,) = struct.unpack_from("<I", data, dd + 8 * 1)  # directory 1: imports
         o = off(imp_rva) if imp_rva else None
         while o is not None:
             name_rva = struct.unpack_from("<I", data, o + 12)[0]
@@ -65,13 +66,15 @@ def pe_imports(path) -> list[str]:
             if n is not None:
                 names.append(cstr(n))
             o += 20
-        dly_rva, = struct.unpack_from("<I", data, dd + 8 * 13)                # directory 13: delay imports
+        (dly_rva,) = struct.unpack_from(
+            "<I", data, dd + 8 * 13
+        )  # directory 13: delay imports
         o = off(dly_rva) if dly_rva else None
         while o is not None:
             attrs, name_rva = struct.unpack_from("<II", data, o)
             if name_rva == 0:
                 break
-            n = off(name_rva)                                                 # (RVA form, attrs bit 0)
+            n = off(name_rva)  # (RVA form, attrs bit 0)
             if n is not None:
                 names.append(cstr(n))
             o += 32
@@ -85,8 +88,15 @@ def dll_closure(search_dir, roots, imports=pe_imports) -> list[str]:
     The names are returned as spelled on disk, roots first, the rest in discovery order.  A root that is not in the
     directory is skipped; an import that is not in the directory (a Windows system DLL) is not followed."""
     d = Path(search_dir)
-    on_disk = {p.name.lower(): p.name for p in d.iterdir() if p.is_file() and p.suffix.lower() == ".dll"} \
-        if d.is_dir() else {}
+    on_disk = (
+        {
+            p.name.lower(): p.name
+            for p in d.iterdir()
+            if p.is_file() and p.suffix.lower() == ".dll"
+        }
+        if d.is_dir()
+        else {}
+    )
     out: list[str] = []
     todo = [r for r in roots]
     seen: set[str] = set()

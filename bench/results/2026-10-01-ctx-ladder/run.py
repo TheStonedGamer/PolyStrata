@@ -16,6 +16,7 @@ Why two prefill numbers:
   - Cold-prefill non-stream (max_tokens=1) reports end-of-prompt throughput.
     Useful for apples-to-apples comparison with the README's stated numbers.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -91,7 +92,9 @@ def lookup_v1_models(base_url: str, model_name: str) -> str:
         if m["id"] == model_name:
             return model_name
     if data:
-        print(f"  WARN: {model_name} not in /v1/models; server reports: {data[0]['id']}")
+        print(
+            f"  WARN: {model_name} not in /v1/models; server reports: {data[0]['id']}"
+        )
     return data[0]["id"] if data else model_name
 
 
@@ -156,8 +159,9 @@ def force_cold_prefill_state(base_url: str) -> None:
         pass
 
 
-def cold_prefill(base_url: str, fill_chars: int, model_name: str,
-                 target_ctx: int) -> ColdPrefill:
+def cold_prefill(
+    base_url: str, fill_chars: int, model_name: str, target_ctx: int
+) -> ColdPrefill:
     force_cold_prefill_state(base_url)
     body = {
         "model": model_name,
@@ -174,17 +178,23 @@ def cold_prefill(base_url: str, fill_chars: int, model_name: str,
     timings = data.get("timings", {}) or {}
     prompt_n = timings.get("prompt_n") or usage.get("prompt_tokens", 0)
     prompt_ms = timings.get("prompt_ms", 0.0)
-    prompt_per_s = timings.get("prompt_per_second", float(prompt_n) * 1000.0 / max(1.0, prompt_ms)) if prompt_ms else 0.0
+    prompt_per_s = (
+        timings.get("prompt_per_second", float(prompt_n) * 1000.0 / max(1.0, prompt_ms))
+        if prompt_ms
+        else 0.0
+    )
     return ColdPrefill(
         prompt_tokens_actual=prompt_n,
         prompt_total_ms=round(prompt_ms, 1),
         prompt_per_second=round(prompt_per_s, 1),
-        completion_tokens=timings.get("predicted_n") or usage.get("completion_tokens", 0),
+        completion_tokens=timings.get("predicted_n")
+        or usage.get("completion_tokens", 0),
     )
 
 
-def stream_run(base_url: str, fill_chars: int, seq: int, target_ctx: int,
-               model_name: str) -> Run:
+def stream_run(
+    base_url: str, fill_chars: int, seq: int, target_ctx: int, model_name: str
+) -> Run:
     body = {
         "model": model_name,
         "stream": True,
@@ -199,8 +209,9 @@ def stream_run(base_url: str, fill_chars: int, seq: int, target_ctx: int,
     final_event = None
     finish_reason = None
 
-    with requests.post(f"{base_url}/v1/chat/completions", json=body,
-                       stream=True, timeout=1800) as r:
+    with requests.post(
+        f"{base_url}/v1/chat/completions", json=body, stream=True, timeout=1800
+    ) as r:
         r.raise_for_status()
         # first chunk timestamp — proxy for server "received by client" latency
         first_remote = None
@@ -208,13 +219,14 @@ def stream_run(base_url: str, fill_chars: int, seq: int, target_ctx: int,
             if not raw or not raw.startswith("data:"):
                 continue
             payload = raw[5:].strip()
-            if payload == "[DONE]": break
+            if payload == "[DONE]":
+                break
             try:
                 c = json.loads(payload)
             except json.JSONDecodeError:
                 continue
             t = time.perf_counter()
-            delta = (c["choices"][0].get("delta", {}) if c.get("choices") else {})
+            delta = c["choices"][0].get("delta", {}) if c.get("choices") else {}
             if "content" in delta and delta["content"]:
                 content_ts.append(t)
                 n_content += 1
@@ -273,19 +285,26 @@ def stream_run(base_url: str, fill_chars: int, seq: int, target_ctx: int,
 def measure_window(base_url: str, target_ctx: int, model_name: str) -> dict:
     print(f"\n=== {model_name} @ ctx {target_ctx} ===")
     lookup_v1_models(base_url, model_name)
-    fill_chars, prompt_tokens_actual = find_sweet_fill_chars(base_url, target_ctx, model_name)
-    print(f"  calibration: fill_chars={fill_chars}, prompt_tokens={prompt_tokens_actual}")
+    fill_chars, prompt_tokens_actual = find_sweet_fill_chars(
+        base_url, target_ctx, model_name
+    )
+    print(
+        f"  calibration: fill_chars={fill_chars}, prompt_tokens={prompt_tokens_actual}"
+    )
 
     print(f"  cold-prefill probe (max_tokens=1, non-stream) ...")
     cp = cold_prefill(base_url, fill_chars, model_name, target_ctx)
-    print(f"  coldfill  prompt_n={cp.prompt_tokens_actual:5d}  "
-          f"prompt_total_ms={cp.prompt_total_ms:8.1f}  prompt_per_second={cp.prompt_per_second:7.1f} t/s")
+    print(
+        f"  coldfill  prompt_n={cp.prompt_tokens_actual:5d}  "
+        f"prompt_total_ms={cp.prompt_total_ms:8.1f}  prompt_per_second={cp.prompt_per_second:7.1f} t/s"
+    )
 
     runs: List[Run] = []
     for i in range(1, 4):
         time.sleep(1.5)
-        r = stream_run(base_url, fill_chars, seq=i, target_ctx=target_ctx,
-                       model_name=model_name)
+        r = stream_run(
+            base_url, fill_chars, seq=i, target_ctx=target_ctx, model_name=model_name
+        )
         runs.append(r)
         print(
             f"  seq={r.seq} prompt_tok={r.prompt_tokens_actual:5d} "

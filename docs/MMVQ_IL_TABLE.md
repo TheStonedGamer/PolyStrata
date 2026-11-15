@@ -8,12 +8,12 @@ quantisation type (IQ4_XS, Q4_K, Q5_K, Q6_K), the token count (2-4) and the matr
 
 Which table a card gets:
 
-| card | table |
-|---|---|
+| card                                                    | table                                                                                                                                    |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | sm_86 (Ampere consumer) and sm_120 (Blackwell consumer) | `kIlRowsShared`, measured on an RTX 3060 and an RTX 5070 together (a cell is non-zero only if the worse of the two cards still gains 3%) |
-| sm_89 (Ada) and every other sm_80+ card | `kIlRowsShared` too. Nobody has measured sm_89 yet (we have no such card). |
-| sm_75 and older | the path is off; the plain kernels run |
-| a card listed in `kIlArch` | its own table |
+| sm_89 (Ada) and every other sm_80+ card                 | `kIlRowsShared` too. Nobody has measured sm_89 yet (we have no such card).                                                               |
+| sm_75 and older                                         | the path is off; the plain kernels run                                                                                                   |
+| a card listed in `kIlArch`                              | its own table                                                                                                                            |
 
 ## Measuring sm_89 (or any other card)
 

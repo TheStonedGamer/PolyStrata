@@ -1,4 +1,5 @@
 """Tracking state must be identical at every streamed fragment, not just at the end."""
+
 import itertools
 import random
 import unittest
@@ -32,17 +33,34 @@ class ReferenceParser(OutputParser):
 
 class TrackTests(unittest.TestCase):
     def assert_state(self, actual, expected):
-        self.assertEqual((actual.line, actual.fence, actual.ticks),
-                         (expected.line, expected.fence, expected.ticks))
+        self.assertEqual(
+            (actual.line, actual.fence, actual.ticks),
+            (expected.line, expected.fence, expected.ticks),
+        )
         self.assertEqual(actual._opener_ok(), expected._opener_ok())
         self.assertEqual(actual._in_code(), expected._in_code())
 
     def test_fragment_state_from_varied_initial_states(self):
-        fragments = ("", "a", "é🙂", "`", "``", "```", "~~~", "\r", "\n", "\r\n",
-                     "\n\n", "  ```python\n", "```quoted```\n", "~\ntext", "\t\nrest")
-        for fence, line, ticks, text in itertools.product(("", "`", "~"),
-                                                         ("", "  ", "``", "code `"),
-                                                         (0, 1, 2, 3), fragments):
+        fragments = (
+            "",
+            "a",
+            "é🙂",
+            "`",
+            "``",
+            "```",
+            "~~~",
+            "\r",
+            "\n",
+            "\r\n",
+            "\n\n",
+            "  ```python\n",
+            "```quoted```\n",
+            "~\ntext",
+            "\t\nrest",
+        )
+        for fence, line, ticks, text in itertools.product(
+            ("", "`", "~"), ("", "  ", "``", "code `"), (0, 1, 2, 3), fragments
+        ):
             actual, expected = OutputParser(), ReferenceParser()
             for parser in (actual, expected):
                 parser.fence, parser.line, parser.ticks = fence, line, ticks
@@ -50,8 +68,10 @@ class TrackTests(unittest.TestCase):
             self.assert_state(actual, expected)
 
     def test_random_streaming_boundaries(self):
-        text = ("Reasoning `inline` café 🙂\n\n  ```python\n<tool_call>quoted\n```\n"
-                "~~~xml\r\n<function=test>\n~~~\n\nAnswer\n" * 8)
+        text = (
+            "Reasoning `inline` café 🙂\n\n  ```python\n<tool_call>quoted\n```\n"
+            "~~~xml\r\n<function=test>\n~~~\n\nAnswer\n" * 8
+        )
         rng = random.Random(1029)
         for _ in range(50):
             actual, expected = OutputParser(), ReferenceParser()
@@ -82,17 +102,37 @@ class TrackTests(unittest.TestCase):
         self.assert_state(actual, expected)
 
     def test_feed_events_with_long_lines_and_quoted_tool_tags(self):
-        text = ("prefix " * 1024 + "`<tool_call>`\n\n```xml\n" + "x" * 16384
-                + "<tool_call><function=quoted></function></tool_call>\n```\n"
-                + "<tool_call><function=write><parameter=text>ok</parameter></function></tool_call>\nDone")
+        text = (
+            "prefix " * 1024
+            + "`<tool_call>`\n\n```xml\n"
+            + "x" * 16384
+            + "<tool_call><function=quoted></function></tool_call>\n```\n"
+            + "<tool_call><function=write><parameter=text>ok</parameter></function></tool_call>\nDone"
+        )
         for recover, stream in itertools.product((False, True), repeat=2):
-            kwargs = dict(thinking=False, tools=[{"name": "write"}], recover=recover, stream_tools=stream)
+            kwargs = dict(
+                thinking=False,
+                tools=[{"name": "write"}],
+                recover=recover,
+                stream_tools=stream,
+            )
             actual, expected = OutputParser(**kwargs), ReferenceParser(**kwargs)
+
             def normalized(events):
-                return [(e.kind, e.text, (e.call.name, e.call.arguments) if e.call else None) for e in events]
+                return [
+                    (
+                        e.kind,
+                        e.text,
+                        (e.call.name, e.call.arguments) if e.call else None,
+                    )
+                    for e in events
+                ]
+
             for pos in range(0, len(text), 17):
-                delta = text[pos:pos + 17]
-                self.assertEqual(normalized(actual.feed(delta)), normalized(expected.feed(delta)))
+                delta = text[pos : pos + 17]
+                self.assertEqual(
+                    normalized(actual.feed(delta)), normalized(expected.feed(delta))
+                )
             self.assertEqual(normalized(actual.finish()), normalized(expected.finish()))
 
     def test_compaction_boundaries_reads_and_line_replacement(self):

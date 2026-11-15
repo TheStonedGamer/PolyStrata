@@ -118,12 +118,12 @@ The complete server config is [strata-iq3_xxs.json](strata-iq3_xxs.json).
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| V100+P100 helper, IQ3_XXS, ~550-token prompt | 809 | 0 | 256 | 3 | 424.5 (422.3–425.1) | 77.0 (70.8–81.6) | 1.94 (1.93–1.95) |
-| … ~17.9K-token prompt | 17,971 | 0 | 256 | 3 | 1,436.9 (1,436.5–1,438.2) | 72.8 (72.8–73.3) | 12.66 (12.64–12.67) |
-| … ~44K-token prompt | 44,011 | 0 | 256 | 3 | 1,446.4 (1,445.9–1,446.7) | 74.2 (73.3–76.0) | 30.79 (30.76–30.81) |
-| … ~120K-token prompt (single run) | 119,731 | 0 | 256 | 1 | 1,410.5 | 69.5 | 85.79 |
+| Configuration                                | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| -------------------------------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| V100+P100 helper, IQ3_XXS, ~550-token prompt |                  809 |             0 |              256 |    3 | 424.5 (422.3–425.1)           | 77.0 (70.8–81.6)              | 1.94 (1.93–1.95)              |
+| … ~17.9K-token prompt                        |               17,971 |             0 |              256 |    3 | 1,436.9 (1,436.5–1,438.2)     | 72.8 (72.8–73.3)              | 12.66 (12.64–12.67)           |
+| … ~44K-token prompt                          |               44,011 |             0 |              256 |    3 | 1,446.4 (1,445.9–1,446.7)     | 74.2 (73.3–76.0)              | 30.79 (30.76–30.81)           |
+| … ~120K-token prompt (single run)            |              119,731 |             0 |              256 |    1 | 1,410.5                       | 69.5                          | 85.79                         |
 
 Decode varies with MTP draft acceptance (higher acceptance = more tokens per
 verify pass); accepted-draft fractions in these runs were 59–72%. Per-run JSON

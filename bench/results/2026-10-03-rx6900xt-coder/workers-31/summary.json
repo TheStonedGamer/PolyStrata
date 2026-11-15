@@ -1,8 +1,6 @@
 {
   "url": "http://127.0.0.1:8081",
-  "cases": [
-    "short"
-  ],
+  "cases": ["short"],
   "runs_per_case": 3,
   "request_settings": {
     "max_tokens": 256,
@@ -50,11 +48,7 @@
         "min": 44.91858506457047,
         "max": 49.5011215097842
       },
-      "finish_reasons": [
-        "length",
-        "length",
-        "length"
-      ]
+      "finish_reasons": ["length", "length", "length"]
     }
   },
   "raw_jsonl": "bench\\results\\2026-10-03-rx6900xt-coder\\workers-31\\raw.jsonl"

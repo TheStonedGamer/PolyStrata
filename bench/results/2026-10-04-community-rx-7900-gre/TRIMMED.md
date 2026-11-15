@@ -5,8 +5,8 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 3 files, 0.1 MB:
 
-| file | bytes | why |
-|---|---:|---|
+| file                          |  bytes | why          |
+| ----------------------------- | -----: | ------------ |
 | `data/coder-iq1_m.engine.log` | 21,691 | log/raw dump |
-| `data/iq2_xs.engine.log` | 21,255 | log/raw dump |
-| `data/iq3_xxs.engine.log` | 21,716 | log/raw dump |
+| `data/iq2_xs.engine.log`      | 21,255 | log/raw dump |
+| `data/iq3_xxs.engine.log`     | 21,716 | log/raw dump |

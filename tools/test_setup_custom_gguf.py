@@ -32,7 +32,6 @@ def _write_gguf(path: Path) -> None:
 
 
 class CustomGgufTests(unittest.TestCase):
-
     def _make_stub(self, fp_dict: dict, kind: str, table: dict | None = None):
         """Build a stub module for sys.modules['strata_inspect'].
 
@@ -46,7 +45,9 @@ class CustomGgufTests(unittest.TestCase):
         m.POLY_ARCHS = {}
         if table is None:
             _real_path = Path(_ROOT) / "data" / "gguf_fingerprints.json"
-            m.load_fingerprints = lambda path=None: json.loads(_real_path.read_text(encoding="utf-8"))
+            m.load_fingerprints = lambda path=None: json.loads(
+                _real_path.read_text(encoding="utf-8")
+            )
         else:
             m.load_fingerprints = lambda path=None: table
         return m
@@ -59,14 +60,18 @@ class CustomGgufTests(unittest.TestCase):
 
             # Use the first real entry from the fingerprints file to guarantee a match
             fp_table = json.loads(
-                (Path(_ROOT) / "data" / "gguf_fingerprints.json").read_text(encoding="utf-8")
+                (Path(_ROOT) / "data" / "gguf_fingerprints.json").read_text(
+                    encoding="utf-8"
+                )
             )
             known = {k: v for k, v in fp_table.items() if not k.startswith("_")}
             first_key, first_entry = next(iter(known.items()))
 
             stub = self._make_stub(fp_dict=first_entry, kind="known")
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 family, model, shards = setup.resolve_custom_gguf(str(p))
 
         fam_model = first_key.split("/")
@@ -82,19 +87,30 @@ class CustomGgufTests(unittest.TestCase):
             _write_gguf(p)
 
             # Craft a table where two keys map to identical fp values → multi-match
-            fake_fp = {"arch": "qwen4exp", "tensors": 100, "bytes": 1000,
-                       "expert_bytes": {}, "experts_bpw": None, "bpw": None, "roles": {}}
+            fake_fp = {
+                "arch": "qwen4exp",
+                "tensors": 100,
+                "bytes": 1000,
+                "expert_bytes": {},
+                "experts_bpw": None,
+                "bpw": None,
+                "roles": {},
+            }
             table = {"fam_a/m1": fake_fp, "fam_b/m2": fake_fp}
 
             stub = self._make_stub(fp_dict=fake_fp, kind="known", table=table)
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 try:
                     setup.resolve_custom_gguf(str(p))
                 except SystemExit:
                     pass  # expected: fail() exits with code 1
                 else:
-                    self.fail("expected SystemExit when fp matches multiple table entries")
+                    self.fail(
+                        "expected SystemExit when fp matches multiple table entries"
+                    )
 
     def test_no_verdict_fails(self):
         """Verdict kind is 'no' (architecture not recognised) → SystemExit."""
@@ -103,12 +119,21 @@ class CustomGgufTests(unittest.TestCase):
             _write_gguf(p)
 
             stub = self._make_stub(
-                fp_dict={"arch": "unknown_arch", "tensors": 0, "bytes": 0,
-                         "expert_bytes": {}, "experts_bpw": None, "bpw": None, "roles": {}},
+                fp_dict={
+                    "arch": "unknown_arch",
+                    "tensors": 0,
+                    "bytes": 0,
+                    "expert_bytes": {},
+                    "experts_bpw": None,
+                    "bpw": None,
+                    "roles": {},
+                },
                 kind="no",
             )
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 try:
                     setup.resolve_custom_gguf(str(p))
                 except SystemExit:
@@ -138,14 +163,18 @@ class CustomGgufTests(unittest.TestCase):
             _write_gguf(s2)
 
             fp_table = json.loads(
-                (Path(_ROOT) / "data" / "gguf_fingerprints.json").read_text(encoding="utf-8")
+                (Path(_ROOT) / "data" / "gguf_fingerprints.json").read_text(
+                    encoding="utf-8"
+                )
             )
             known = {k: v for k, v in fp_table.items() if not k.startswith("_")}
             first_key, first_entry = next(iter(known.items()))
 
             stub = self._make_stub(fp_dict=first_entry, kind="known")
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 family, model, shards = setup.resolve_custom_gguf(str(d))
 
         fam_model = first_key.split("/")
@@ -192,15 +221,26 @@ class CustomGgufTests(unittest.TestCase):
             p = Path(tmp) / "model-UD-Q3_K_M.gguf"
             _write_gguf(p)
 
-            fp_dict = {"arch": "some_preview_arch", "tensors": 0, "bytes": 0,
-                       "expert_bytes": {}, "experts_bpw": None, "bpw": None, "roles": {}}
+            fp_dict = {
+                "arch": "some_preview_arch",
+                "tensors": 0,
+                "bytes": 0,
+                "expert_bytes": {},
+                "experts_bpw": None,
+                "bpw": None,
+                "roles": {},
+            }
             stub = self._make_stub(fp_dict=fp_dict, kind="family")
 
             # Patch PREVIEW_ARCHS to map our arch to a family title in FAMILIES
-            stub.PREVIEW_ARCHS = {"some_preview_arch": setup.FAMILIES["qwen36"]["title"]}
+            stub.PREVIEW_ARCHS = {
+                "some_preview_arch": setup.FAMILIES["qwen36"]["title"]
+            }
 
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 family, model, shards = setup.resolve_custom_gguf(str(p))
 
         # FAMILIES["qwen36"] has title "Qwen 3.6" (verify) and models dict with sizes
@@ -217,13 +257,22 @@ class CustomGgufTests(unittest.TestCase):
             _write_gguf(s1)
             _write_gguf(s2)
 
-            fp_dict = {"arch": "ornith_arch", "tensors": 0, "bytes": 0,
-                       "expert_bytes": {}, "experts_bpw": None, "bpw": None, "roles": {}}
+            fp_dict = {
+                "arch": "ornith_arch",
+                "tensors": 0,
+                "bytes": 0,
+                "expert_bytes": {},
+                "experts_bpw": None,
+                "bpw": None,
+                "roles": {},
+            }
             stub = self._make_stub(fp_dict=fp_dict, kind="family")
             stub.PREVIEW_ARCHS = {"ornith_arch": setup.FAMILIES["ornith"]["title"]}
 
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 family, model, shards = setup.resolve_custom_gguf(str(d))
 
         self.assertEqual(family, "ornith")
@@ -237,16 +286,28 @@ class CustomGgufTests(unittest.TestCase):
             _write_gguf(p)
 
             fp_table = json.loads(
-                (Path(_ROOT) / "data" / "gguf_fingerprints.json").read_text(encoding="utf-8")
+                (Path(_ROOT) / "data" / "gguf_fingerprints.json").read_text(
+                    encoding="utf-8"
+                )
             )
             known = {k: v for k, v in fp_table.items() if not k.startswith("_")}
             first_key, first_entry = next(iter(known.items()))
 
             stub = self._make_stub(fp_dict=first_entry, kind="known")
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 # --family swift conflicts with resolved "qwen" → fail before GPU detection
-                argv = ["setup.py", "--custom-gguf", str(p), "--family", "swift", "--model", "IQ3_S"]
+                argv = [
+                    "setup.py",
+                    "--custom-gguf",
+                    str(p),
+                    "--family",
+                    "swift",
+                    "--model",
+                    "IQ3_S",
+                ]
                 stack.enter_context(mock.patch.object(sys, "argv", argv))
                 try:
                     setup.main()
@@ -262,13 +323,22 @@ class CustomGgufTests(unittest.TestCase):
             _write_gguf(p)
 
             # Fake table: key says swift/FAKE_SIZE (not a real swift model)
-            fake_fp = {"arch": "swift_arch", "tensors": 42, "bytes": 999,
-                       "expert_bytes": {}, "experts_bpw": None, "bpw": None, "roles": {}}
+            fake_fp = {
+                "arch": "swift_arch",
+                "tensors": 42,
+                "bytes": 999,
+                "expert_bytes": {},
+                "experts_bpw": None,
+                "bpw": None,
+                "roles": {},
+            }
             table = {"swift/FAKE_SIZE": fake_fp}
 
             stub = self._make_stub(fp_dict=fake_fp, kind="known", table=table)
             with ExitStack() as stack:
-                stack.enter_context(mock.patch.dict(sys.modules, {"strata_inspect": stub}))
+                stack.enter_context(
+                    mock.patch.dict(sys.modules, {"strata_inspect": stub})
+                )
                 # No --family/--model flags → resolved (swift, FAKE_SIZE) must pass validation.
                 # FAKE_SIZE is NOT in family_models("swift") → fail before GPU detection.
                 argv = ["setup.py", "--custom-gguf", str(p)]
@@ -278,7 +348,9 @@ class CustomGgufTests(unittest.TestCase):
                 except SystemExit as e:
                     self.assertEqual(e.code, 1)
                 else:
-                    self.fail("expected SystemExit when resolved model not in family's size list")
+                    self.fail(
+                        "expected SystemExit when resolved model not in family's size list"
+                    )
 
 
 if __name__ == "__main__":

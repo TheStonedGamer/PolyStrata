@@ -140,14 +140,14 @@ Median [minimum-maximum], **two** measured requests per cell. Every request
 read its whole input fresh and generated exactly 512 tokens. Reasoning tokens
 are included in decode. Warmups are excluded.
 
-| Prefill | Input tokens | Prefill tok/s | Decode tok/s | Client TTFT s | Client total s |
-|---|---:|---:|---:|---:|---:|
-| auto / 8K | 32,768 | 6,686.9 [6,609.6-6,764.1] | 198.9 [196.2-201.6] | 4.92 [4.87-4.98] | 7.49 [7.47-7.51] |
-| auto / 8K | 131,072 | 6,426.2 [6,318.1-6,534.3] | 190.6 [189.3-191.9] | 20.46 [20.12-20.80] | 23.14 [22.81-23.46] |
-| auto:16384 | 32,768 | 6,948.5 [6,926.7-6,970.3] | 185.5 [184.3-186.8] | 4.74 [4.72-4.75] | 7.49 [7.49-7.49] |
-| auto:16384 | 131,072 | 6,958.8 [6,753.9-7,163.6] | 184.9 [178.2-191.6] | 18.91 [18.35-19.46] | 21.67 [21.02-22.33] |
-| auto:32768 | 32,768 | 7,054.6 [7,040.2-7,068.9] | 183.3 [181.2-185.3] | 4.67 [4.66-4.68] | 7.46 [7.42-7.50] |
-| auto:32768 | 131,072 | 6,961.8 [6,944.7-6,979.0] | 166.2 [157.0-175.4] | 18.89 [18.84-18.94] | 21.97 [21.85-22.09] |
+| Prefill    | Input tokens |             Prefill tok/s |        Decode tok/s |       Client TTFT s |      Client total s |
+| ---------- | -----------: | ------------------------: | ------------------: | ------------------: | ------------------: |
+| auto / 8K  |       32,768 | 6,686.9 [6,609.6-6,764.1] | 198.9 [196.2-201.6] |    4.92 [4.87-4.98] |    7.49 [7.47-7.51] |
+| auto / 8K  |      131,072 | 6,426.2 [6,318.1-6,534.3] | 190.6 [189.3-191.9] | 20.46 [20.12-20.80] | 23.14 [22.81-23.46] |
+| auto:16384 |       32,768 | 6,948.5 [6,926.7-6,970.3] | 185.5 [184.3-186.8] |    4.74 [4.72-4.75] |    7.49 [7.49-7.49] |
+| auto:16384 |      131,072 | 6,958.8 [6,753.9-7,163.6] | 184.9 [178.2-191.6] | 18.91 [18.35-19.46] | 21.67 [21.02-22.33] |
+| auto:32768 |       32,768 | 7,054.6 [7,040.2-7,068.9] | 183.3 [181.2-185.3] |    4.67 [4.66-4.68] |    7.46 [7.42-7.50] |
+| auto:32768 |      131,072 | 6,961.8 [6,944.7-6,979.0] | 166.2 [157.0-175.4] | 18.89 [18.84-18.94] | 21.97 [21.85-22.09] |
 
 ### Sampled, xhigh reasoning
 
@@ -155,15 +155,14 @@ Median [minimum-maximum], **two** measured requests per cell. Every request
 read its whole input fresh and generated exactly 512 tokens. Reasoning tokens
 are included in decode. Warmups are excluded.
 
-| Prefill | Input tokens | Prefill tok/s | Decode tok/s | Client TTFT s | Client total s |
-|---|---:|---:|---:|---:|---:|
-| auto / 8K | 32,768 | 6,778.8 [6,761.0-6,796.5] | 175.6 [170.2-181.0] | 4.86 [4.85-4.87] | 7.77 [7.69-7.85] |
-| auto / 8K | 131,072 | 6,441.5 [6,348.5-6,534.4] | 178.8 [177.4-180.1] | 20.41 [20.12-20.70] | 23.27 [22.95-23.58] |
-| auto:16384 | 32,768 | 7,069.9 [6,918.8-7,221.0] | 186.9 [180.5-193.2] | 4.66 [4.57-4.76] | 7.40 [7.39-7.40] |
-| auto:16384 | 131,072 | 6,900.9 [6,647.4-7,154.5] | 179.8 [178.9-180.8] | 19.08 [18.38-19.78] | 21.92 [21.23-22.60] |
-| auto:32768 | 32,768 | 7,010.2 [6,955.3-7,065.1] | 178.3 [173.7-182.9] | 4.70 [4.67-4.74] | 7.57 [7.45-7.68] |
-| auto:32768 | 131,072 | 7,239.9 [7,155.7-7,324.1] | 171.2 [159.7-182.7] | 18.17 [17.96-18.38] | 21.16 [20.75-21.57] |
-
+| Prefill    | Input tokens |             Prefill tok/s |        Decode tok/s |       Client TTFT s |      Client total s |
+| ---------- | -----------: | ------------------------: | ------------------: | ------------------: | ------------------: |
+| auto / 8K  |       32,768 | 6,778.8 [6,761.0-6,796.5] | 175.6 [170.2-181.0] |    4.86 [4.85-4.87] |    7.77 [7.69-7.85] |
+| auto / 8K  |      131,072 | 6,441.5 [6,348.5-6,534.4] | 178.8 [177.4-180.1] | 20.41 [20.12-20.70] | 23.27 [22.95-23.58] |
+| auto:16384 |       32,768 | 7,069.9 [6,918.8-7,221.0] | 186.9 [180.5-193.2] |    4.66 [4.57-4.76] |    7.40 [7.39-7.40] |
+| auto:16384 |      131,072 | 6,900.9 [6,647.4-7,154.5] | 179.8 [178.9-180.8] | 19.08 [18.38-19.78] | 21.92 [21.23-22.60] |
+| auto:32768 |       32,768 | 7,010.2 [6,955.3-7,065.1] | 178.3 [173.7-182.9] |    4.70 [4.67-4.74] |    7.57 [7.45-7.68] |
+| auto:32768 |      131,072 | 7,239.9 [7,155.7-7,324.1] | 171.2 [159.7-182.7] | 18.17 [17.96-18.38] | 21.16 [20.75-21.57] |
 
 At 128K, larger ceilings reduce request time for these 512-token outputs.
 At 32K, greedy whole-request latency stays around 7.5 s while decode decreases.
@@ -191,10 +190,10 @@ restored answer returned all eight exact values. This is the native disk API,
 not the RAM parking cache.
 
 | Initial input tokens | File GiB | SAVE s | RESTORE s | Reused continuation tokens | Fresh continuation tokens | Exact values |
-|---:|---:|---:|---:|---:|---:|---:|
-| 32,768 | 0.688 | 0.402 | 0.270 | 32,936 | 51 | 8/8 |
-| 131,072 | 2.087 | 0.994 | 0.820 | 131,065 | 220 | 8/8 |
-| 1,000,000 | 14.445 | 7.102 | 6.107 | 1,000,166 | 51 | 8/8 |
+| -------------------: | -------: | -----: | --------: | -------------------------: | ------------------------: | -----------: |
+|               32,768 |    0.688 |  0.402 |     0.270 |                     32,936 |                        51 |          8/8 |
+|              131,072 |    2.087 |  0.994 |     0.820 |                    131,065 |                       220 |          8/8 |
+|            1,000,000 |   14.445 |  7.102 |     6.107 |                  1,000,166 |                        51 |          8/8 |
 
 At 1M, fresh prefill was about 4,104 tok/s / 244 s. The measured file was
 15,510,692,932 bytes. Native restore took 6.107 s, excluding model loading.
@@ -264,10 +263,10 @@ Three paired rounds (six successful arms), reversed order, one immutable 1M
 seed, no fresh prefill between arms. SHA-256 verified copied bytes outside
 the timed interval. Median [minimum-maximum], timings start at SAVE submission:
 
-| Path | Worker ready s | Worker and durable checkpoint ready s |
-|---|---:|---:|
-| Native SAVE to NVMe, then worker load | 17.21 [16.44-17.49] | 17.21 [16.44-17.49] |
-| tmpfs capture, then direct-I/O write during worker load | 14.58 [14.05-14.75] | 14.58 [14.55-14.75] |
+| Path                                                    |      Worker ready s | Worker and durable checkpoint ready s |
+| ------------------------------------------------------- | ------------------: | ------------------------------------: |
+| Native SAVE to NVMe, then worker load                   | 17.21 [16.44-17.49] |                   17.21 [16.44-17.49] |
+| tmpfs capture, then direct-I/O write during worker load | 14.58 [14.05-14.75] |                   14.58 [14.55-14.75] |
 
 Combined median fell from 17.208 to 14.584 s (**15.2%**). Worker load itself
 slowed from 6.445 to 7.821 s because I/O was shared; faster capture compensated.

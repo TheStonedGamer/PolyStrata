@@ -23,17 +23,17 @@ The opt-in applies to INT8 pools in `qsa_decode_attn_batch`, including PREFILL, 
 The final parity matrix covers both gfx906 GPUs, both the hardened experimental build and the clean upstream build, both flag states, and these three geometries:
 
 | Queries | Context | Page masking | Output bytes per run |
-|---:|---:|---|---:|
-| 1 | 4 | None | 24,576 |
-| 33 | 4,096 | Masked pages | 811,008 |
-| 32 | 65,536 | None | 786,432 |
+| ------: | ------: | ------------ | -------------------: |
+|       1 |       4 | None         |               24,576 |
+|      33 |   4,096 | Masked pages |              811,008 |
+|      32 |  65,536 | None         |              786,432 |
 
 All **24 runs**, representing 12 on/off comparisons across the four build/device combinations, match raw output bytes for their geometry. The probe uses deterministic inputs, shuffled physical pages, finite/output-write checks and output canaries. These checks cover the tested inputs; they are not a general memory-safety proof. The source-extracted host guard test passes **31 mock-HIP checks**, including architecture rejection, device changes, API failures, recovery and independent thread caches.
 
 The final clean-build timing screen uses GPU 0, `n_q=32`, context 65,536, unmasked pages and separate A/B/B/A processes with 50 repetitions per run. A is flag off; B is flag on. Each value below is a run's measured median for the batched attention component, including chunk and merge.
 
-| Run | A1 | B1 | B2 | A2 |
-|---|---:|---:|---:|---:|
+| Run       |       A1 |       B1 |       B2 |       A2 |
+| --------- | -------: | -------: | -------: | -------: |
 | Median ms | 1.188960 | 1.036240 | 1.036560 | 1.187439 |
 
 Throughput gain is `(mean(A medians) / mean(B medians) - 1) × 100 = 14.646806%`. This is an A/B/B/A component screen, not a model benchmark or a confidence interval.
@@ -44,15 +44,15 @@ The initial experimental component screen measured 14.791570%, below the predecl
 
 The compiled baseline and swizzled kernels retain 24 `ds_read_b128` query reads each. The resource comparison is:
 
-| Property | Baseline | Swizzled |
-|---|---:|---:|
-| Encoded static instructions | 1,000 | 1,005 |
-| VGPRs | 41 | 42 |
-| SGPRs | 42 | 42 |
-| Total LDS bytes | 15,872 | 15,872 |
-| Reported occupancy, waves per SIMD | 4 | 4 |
-| Scratch bytes | 0 | 0 |
-| SGPR / VGPR spills | 0 / 0 | 0 / 0 |
+| Property                           | Baseline | Swizzled |
+| ---------------------------------- | -------: | -------: |
+| Encoded static instructions        |    1,000 |    1,005 |
+| VGPRs                              |       41 |       42 |
+| SGPRs                              |       42 |       42 |
+| Total LDS bytes                    |   15,872 |   15,872 |
+| Reported occupancy, waves per SIMD |        4 |        4 |
+| Scratch bytes                      |        0 |        0 |
+| SGPR / VGPR spills                 |    0 / 0 |    0 / 0 |
 
 An earlier instruction-count script included an ellipsis line and reported 1,001/1,006; the encoded-instruction counts above correct that error. The bank-layout analysis motivates the change, but measured speedup is not a direct hardware bank-conflict-counter measurement.
 
@@ -62,12 +62,12 @@ Guard hardening preserves the entire disassembled device text, all 10 function s
 
 Both arms use the same experimental HC + grouped-MMQ + PR #1525 dequantization stack; only the QSA query-swizzle flag changes. Fresh native processes use INT8 KV, no prompt reuse, a 65,536-token code prompt and 1,024 output tokens. Sampling is temperature 0, top-p 1, top-k 1, seed 12345. The candidate was run before the control.
 
-| Metric | QSA off | QSA on | Change |
-|---|---:|---:|---:|
-| Prompt throughput, tokens/s | 617.712871 | 625.033976 | +1.185195% |
-| Native prompt time, s | 106.0946 | 104.8519 | −1.171313% |
-| Request wall time, s | 126.382110 | 125.056913 | −1.048564% |
-| Generation throughput, tokens/s | 50.537205 | 50.748591 | +0.418279% |
+| Metric                          |    QSA off |     QSA on |     Change |
+| ------------------------------- | ---------: | ---------: | ---------: |
+| Prompt throughput, tokens/s     | 617.712871 | 625.033976 | +1.185195% |
+| Native prompt time, s           |   106.0946 |   104.8519 | −1.171313% |
+| Request wall time, s            | 126.382110 | 125.056913 | −1.048564% |
+| Generation throughput, tokens/s |  50.537205 |  50.748591 | +0.418279% |
 
 All 1,024 token IDs match; speculative accepted/offered counts also match at 648/872. This is one matched pair, recorded before final host-guard hardening. The later ISA audit establishes unchanged device code across that hardening; the fresh combined-stack tests below exercise the final hardened engine. The small generation-throughput movement is noise-scale and does not establish a generation improvement.
 
@@ -75,10 +75,10 @@ All 1,024 token IDs match; speculative accepted/offered counts also match at 648
 
 These fresh comparisons measure the complete HC + grouped-MMQ + PR #1525 dequantization + QSA candidate against the stable engine. They cannot attribute the combined gain to QSA alone. The component and isolated/full-stack percentages must not be added.
 
-| Code prompt | Stable PP, tokens/s | Combined PP, tokens/s | PP change | Request latency change | TG change |
-|---|---:|---:|---:|---:|---:|
-| 4,096 tokens | 347.622402 | 368.640369 | +6.046206% | −2.343515% | +0.188068% |
-| 65,536 tokens | 597.968207 | 624.674728 | +4.466211% | −3.664980% | +0.376379% |
+| Code prompt   | Stable PP, tokens/s | Combined PP, tokens/s |  PP change | Request latency change |  TG change |
+| ------------- | ------------------: | --------------------: | ---------: | ---------------------: | ---------: |
+| 4,096 tokens  |          347.622402 |            368.640369 | +6.046206% |             −2.343515% | +0.188068% |
+| 65,536 tokens |          597.968207 |            624.674728 | +4.466211% |             −3.664980% | +0.376379% |
 
 Each context has one matched pair with 1,024 output tokens and all token IDs equal within the pair. These use the final hardened candidate engine. The 4K pair ran control then candidate; the 64K pair ran candidate then control. Generation changes are noise-scale. The stable service was restored after the tests; the candidate was not promoted to production.
 
@@ -95,11 +95,11 @@ Targeted API testing verified the actual candidate executable hash and active ca
 - Unauthenticated-request HTTP 401 and root-route HTTP 404 checks
 - Synthetic A/auxiliary/A RAM prompt-cache restoration
 
-| Cache request | Elapsed time, s | Cached prompt tokens |
-|---|---:|---:|
-| A, cold | 14.3541 | 0 |
-| A, warm | 0.4073 | 6,423 |
-| A, restored after auxiliary request | 0.3868 | 6,423 |
+| Cache request                       | Elapsed time, s | Cached prompt tokens |
+| ----------------------------------- | --------------: | -------------------: |
+| A, cold                             |         14.3541 |                    0 |
+| A, warm                             |          0.4073 |                6,423 |
+| A, restored after auxiliary request |          0.3868 |                6,423 |
 
 The three A requests returned the same result. This synthetic cache regression is not a replay of a client session or a general service benchmark. The original configuration and Compose files were restored byte-for-byte, and the stable `ce794788…` API was healthy afterward. No production promotion occurred.
 

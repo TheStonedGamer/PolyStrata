@@ -4,10 +4,10 @@ Independent measurements on 2026-10-09, motivated by [#1670](https://github.com/
 
 One Tesla P4, Qwen3.8-Flash-Next-GSQ-RCO IQ3_XXS, int8 KV, CUDA 12.0, GCC 12, driver 580.178.04, Ubuntu 24.04/kernel 7.0.0-31, dual Xeon E5-2697 v3, 251.773 GiB RAM. GPU 0 has an x16 link; the other two P4s were idle. Storage traffic was zero in measured runs with a warm page cache. Power limit and under-load link generation were not recorded.
 
-| Prompt | Fixed 512, median of 3 | Existing auto, one run |
-| --- | ---: | ---: |
-| 4,096 tokens | 78.018453 tok/s | 107.259667 tok/s |
-| 8,192 tokens | 78.840339 tok/s | 114.753823 tok/s |
+| Prompt       | Fixed 512, median of 3 | Existing auto, one run |
+| ------------ | ---------------------: | ---------------------: |
+| 4,096 tokens |        78.018453 tok/s |       107.259667 tok/s |
+| 8,192 tokens |        78.840339 tok/s |       114.753823 tok/s |
 
 Auto selected at most 1,792 tokens. Its instrumented controls disable CPU expert sharing. The matching instrumented fixed-512 controls reached 77.928650 and 78.933397 tok/s. This compares existing policies, not a speedup introduced by this PR.
 

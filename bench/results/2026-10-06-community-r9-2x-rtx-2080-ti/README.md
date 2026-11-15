@@ -39,10 +39,10 @@ Prompt tok/s is freshly processed prompt tokens divided by the engine's `prompt_
 
 Each cell is the median **[minimum-maximum]** of three runs.
 
-| Prompt tokens | Reused | Generated tokens | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 256 | 411.1 [404.0-413.9] | 52.8 [52.6-54.2] | 10.00 [9.94-10.19] | 14.84 [14.75-14.87] |
-| 32,768 | 0 | 256 | 477.2 [435.0-574.0] | 42.5 [42.5-42.8] | 68.77 [57.19-75.41] | 74.74 [63.17-81.36] |
+| Prompt tokens | Reused | Generated tokens |        Prompt tok/s |     Decode tok/s |        TTFT seconds |       Total seconds |
+| ------------: | -----: | ---------------: | ------------------: | ---------------: | ------------------: | ------------------: |
+|         4,096 |      0 |              256 | 411.1 [404.0-413.9] | 52.8 [52.6-54.2] |  10.00 [9.94-10.19] | 14.84 [14.75-14.87] |
+|        32,768 |      0 |              256 | 477.2 [435.0-574.0] | 42.5 [42.5-42.8] | 68.77 [57.19-75.41] | 74.74 [63.17-81.36] |
 
 The 32K prompt-throughput spread is retained rather than averaged away. No request failed or was cancelled. The decode expert-cache hit rate was 98.0-99.7% across the six measured requests.
 

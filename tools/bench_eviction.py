@@ -37,6 +37,7 @@ distinct-pair counts it ran over; quote those with any rate you take from it.  T
 from a one-shot engine run (`--dump-routing FILE` on a prompt typical of the workload) - the model,
 quant and prompt are the environment, and they belong in any report of these rates.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -50,8 +51,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_profile as MP  # noqa: E402  (the profile reader; the trace format doc lives there too)
 
-N_LAYER = MP.N_LAYER      # 48, fixed like make_profile's
-N_EXPERT = MP.N_EXPERT    # 512; --n-expert for a pruned model
+N_LAYER = MP.N_LAYER  # 48, fixed like make_profile's
+N_EXPERT = MP.N_EXPERT  # 512; --n-expert for a pruned model
 
 
 def encode(layer, expert):
@@ -89,7 +90,12 @@ class Sim:
     name = "?"
 
     def __init__(self, n_layers, n_expert, slots, per_layer, decay_window=65536):
-        self.n_layers, self.n_expert, self.slots, self.per_layer = n_layers, n_expert, slots, per_layer
+        self.n_layers, self.n_expert, self.slots, self.per_layer = (
+            n_layers,
+            n_expert,
+            slots,
+            per_layer,
+        )
         self.hits = 0
         self.evictions = 0
 
@@ -148,6 +154,7 @@ class Lru(Sim):
     def __init__(self, *args, **kw):
         super().__init__(*args, **kw)
         from collections import OrderedDict
+
         self.od = defaultdict(OrderedDict)  # scope -> {code: None}
 
     def prefill(self, pairs):
@@ -191,9 +198,9 @@ class LfuDecay(Sim):
         self.decay_window = decay_window
         self.incr = 1.0
         self.tick = 0
-        self.counts = {}                    # code -> scaled count
-        self.heaps = defaultdict(list)      # scope -> [(count, tick, code)]
-        self.used = defaultdict(int)        # scope -> slots taken
+        self.counts = {}  # code -> scaled count
+        self.heaps = defaultdict(list)  # scope -> [(count, tick, code)]
+        self.used = defaultdict(int)  # scope -> slots taken
 
     def prefill(self, pairs):
         # Same two-step as Lru.prefill: top pairs per scope in ranked order, newest tick to rank 0.
@@ -216,14 +223,14 @@ class LfuDecay(Sim):
         tick, self.tick = self.tick, self.tick + 1
         layer, _ = decode(code)
         s = self.scope(layer)
-        if code in self.counts:             # resident (an evicted pair's count is deleted with it)
+        if code in self.counts:  # resident (an evicted pair's count is deleted with it)
             self.counts[code] += self.incr
             heapq.heappush(self.heaps[s], (self.counts[code], tick, code))
             self.hits += 1
             return True
         if self.used[s] >= self.capacity(layer):
             h = self.heaps[s]
-            while h:                        # drop stale heap entries until the true minimum surfaces
+            while h:  # drop stale heap entries until the true minimum surfaces
                 c, _, cand = h[0]
                 if self.counts.get(cand) == c:
                     break
@@ -246,8 +253,10 @@ class Oracle(Sim):
 
     def __init__(self, *args, **kw):
         super().__init__(*args, **kw)
-        self.cur = {}                       # code -> its next use at the current position (T: never)
-        self.heaps = defaultdict(list)      # scope -> [(-next_use, code)], lazy like LfuDecay's
+        self.cur = {}  # code -> its next use at the current position (T: never)
+        self.heaps = defaultdict(
+            list
+        )  # scope -> [(-next_use, code)], lazy like LfuDecay's
         self.used = defaultdict(int)
 
     def prepare(self, codes):
@@ -296,14 +305,25 @@ class Oracle(Sim):
 POLICIES = {p.name: p for p in (FillOnly, Lru, LfuDecay, Oracle)}
 
 
-def run(codes, n_layers, n_expert, slots_list, per_layer, policy_names, windows=1,
-        decay_window=65536, prefill_pairs=None):
+def run(
+    codes,
+    n_layers,
+    n_expert,
+    slots_list,
+    per_layer,
+    policy_names,
+    windows=1,
+    decay_window=65536,
+    prefill_pairs=None,
+):
     """One replay per (slots, policy).  Returns rows of dicts with the overall and per-window counts."""
     T = len(codes)
     rows = []
     for slots in slots_list:
         for name in policy_names:
-            sim = POLICIES[name](n_layers, n_expert, slots, per_layer, decay_window=decay_window)
+            sim = POLICIES[name](
+                n_layers, n_expert, slots, per_layer, decay_window=decay_window
+            )
             if name == Oracle.name:
                 sim.prepare(codes)
             if prefill_pairs:
@@ -314,10 +334,17 @@ def run(codes, n_layers, n_expert, slots_list, per_layer, policy_names, windows=
                 w_tot[w] += 1
                 if sim.lookup(code, i):
                     w_hits[w] += 1
-            rows.append({
-                "slots": slots, "policy": name, "hits": sim.hits, "lookups": T,
-                "evictions": sim.evictions, "w_hits": w_hits, "w_tot": w_tot,
-            })
+            rows.append(
+                {
+                    "slots": slots,
+                    "policy": name,
+                    "hits": sim.hits,
+                    "lookups": T,
+                    "evictions": sim.evictions,
+                    "w_hits": w_hits,
+                    "w_tot": w_tot,
+                }
+            )
     return rows
 
 
@@ -329,15 +356,24 @@ def report(rows, windows):
     for slots in dict.fromkeys(r["slots"] for r in rows):
         block = [r for r in rows if r["slots"] == slots]
         print(f"\nslots = {slots}")
-        print(f"  {'policy':<10} {'hits':>10} {'lookups':>10} {'hit-rate':>9} {'evictions':>10}")
+        print(
+            f"  {'policy':<10} {'hits':>10} {'lookups':>10} {'hit-rate':>9} {'evictions':>10}"
+        )
         for r in block:
-            print(f"  {r['policy']:<10} {r['hits']:>10} {r['lookups']:>10} "
-                  f"{fmt_rate(r['hits'], r['lookups']):>9} {r['evictions']:>10}")
+            print(
+                f"  {r['policy']:<10} {r['hits']:>10} {r['lookups']:>10} "
+                f"{fmt_rate(r['hits'], r['lookups']):>9} {r['evictions']:>10}"
+            )
         if windows > 1:
             print(f"  per-window hit-rate ({windows} windows, in trace order):")
-            print(f"  {'policy':<10} " + " ".join(f"{'w' + str(i + 1):>8}" for i in range(windows)))
+            print(
+                f"  {'policy':<10} "
+                + " ".join(f"{'w' + str(i + 1):>8}" for i in range(windows))
+            )
             for r in block:
-                rates = " ".join(f"{fmt_rate(h, t):>8}" for h, t in zip(r["w_hits"], r["w_tot"]))
+                rates = " ".join(
+                    f"{fmt_rate(h, t):>8}" for h, t in zip(r["w_hits"], r["w_tot"])
+                )
                 print(f"  {r['policy']:<10} {rates}")
 
 
@@ -345,29 +381,62 @@ def write_csv(path, rows, scope):
     with open(path, "w") as f:
         f.write("slots,scope,policy,window,lookups,hits,hit_rate,evictions\n")
         for r in rows:
-            f.write(f"{r['slots']},{scope},{r['policy']},all,{r['lookups']},{r['hits']},"
-                    f"{fmt_rate(r['hits'], r['lookups'])},{r['evictions']}\n")
+            f.write(
+                f"{r['slots']},{scope},{r['policy']},all,{r['lookups']},{r['hits']},"
+                f"{fmt_rate(r['hits'], r['lookups'])},{r['evictions']}\n"
+            )
             for w, (h, t) in enumerate(zip(r["w_hits"], r["w_tot"])):
                 if len(r["w_tot"]) > 1:
-                    f.write(f"{r['slots']},{scope},{r['policy']},w{w + 1},{t},{h},{fmt_rate(h, t)},\n")
+                    f.write(
+                        f"{r['slots']},{scope},{r['policy']},w{w + 1},{t},{h},{fmt_rate(h, t)},\n"
+                    )
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0],
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("traces", nargs="+", help="--dump-routing files, replayed in the order given")
-    p.add_argument("--slots", default="4105",
-                       help="comma-separated slot counts (default: 4105, the R4 reference sizing)")
-    p.add_argument("--per-layer", action="store_true",
-                   help="R4.2g admission: each layer its own slot range, eviction stays in-layer")
-    p.add_argument("--windows", type=int, default=1,
-                   help="split the trace into this many equal windows and report hit-rate per window")
-    p.add_argument("--policies", default=",".join(POLICIES),
-                   help="comma-separated subset of: " + ",".join(POLICIES))
-    p.add_argument("--decay-window", type=int, default=65536,
-                   help="lfu-decay: lookups between table-wide halvings (default: 65536)")
-    p.add_argument("--prefill", help="profile.bin to start from (the engine's --expert-profile start)")
-    p.add_argument("--n-expert", type=int, default=N_EXPERT, help="experts per layer (default: 512)")
+    p = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument(
+        "traces", nargs="+", help="--dump-routing files, replayed in the order given"
+    )
+    p.add_argument(
+        "--slots",
+        default="4105",
+        help="comma-separated slot counts (default: 4105, the R4 reference sizing)",
+    )
+    p.add_argument(
+        "--per-layer",
+        action="store_true",
+        help="R4.2g admission: each layer its own slot range, eviction stays in-layer",
+    )
+    p.add_argument(
+        "--windows",
+        type=int,
+        default=1,
+        help="split the trace into this many equal windows and report hit-rate per window",
+    )
+    p.add_argument(
+        "--policies",
+        default=",".join(POLICIES),
+        help="comma-separated subset of: " + ",".join(POLICIES),
+    )
+    p.add_argument(
+        "--decay-window",
+        type=int,
+        default=65536,
+        help="lfu-decay: lookups between table-wide halvings (default: 65536)",
+    )
+    p.add_argument(
+        "--prefill",
+        help="profile.bin to start from (the engine's --expert-profile start)",
+    )
+    p.add_argument(
+        "--n-expert",
+        type=int,
+        default=N_EXPERT,
+        help="experts per layer (default: 512)",
+    )
     p.add_argument("--csv", help="also write the results to this CSV file")
     a = p.parse_args(argv)
 
@@ -380,21 +449,36 @@ def main(argv=None):
     policy_names = a.policies.split(",")
     unknown = set(policy_names) - set(POLICIES)
     if unknown:
-        raise SystemExit(f"unknown policies: {', '.join(sorted(unknown))} (have: {', '.join(POLICIES)})")
+        raise SystemExit(
+            f"unknown policies: {', '.join(sorted(unknown))} (have: {', '.join(POLICIES)})"
+        )
     prefill = MP.read_profile(a.prefill, a.n_expert) if a.prefill else None
 
     scope = "per-layer" if a.per_layer else "global"
     distinct = len(set(codes))
     print(f"trace: {', '.join(a.traces)}")
-    print(f"{len(codes):,} lookups, {distinct:,} distinct (layer, expert) pairs, "
-          f"scope: {scope}, prefill: {a.prefill or 'none (cold start)'}"
-          + (f", decay-window: {a.decay_window}" if "lfu-decay" in policy_names else ""))
+    print(
+        f"{len(codes):,} lookups, {distinct:,} distinct (layer, expert) pairs, "
+        f"scope: {scope}, prefill: {a.prefill or 'none (cold start)'}"
+        + (f", decay-window: {a.decay_window}" if "lfu-decay" in policy_names else "")
+    )
     if distinct <= min(slots_list):
-        print("note: the distinct pairs fit in every slot count given - fill-only cannot be beaten "
-              "on this trace; use a longer trace or fewer slots to see policy differences")
+        print(
+            "note: the distinct pairs fit in every slot count given - fill-only cannot be beaten "
+            "on this trace; use a longer trace or fewer slots to see policy differences"
+        )
 
-    rows = run(codes, N_LAYER, a.n_expert, slots_list, a.per_layer, policy_names,
-               a.windows, a.decay_window, prefill)
+    rows = run(
+        codes,
+        N_LAYER,
+        a.n_expert,
+        slots_list,
+        a.per_layer,
+        policy_names,
+        a.windows,
+        a.decay_window,
+        prefill,
+    )
     report(rows, a.windows)
     if a.csv:
         write_csv(a.csv, rows, scope)

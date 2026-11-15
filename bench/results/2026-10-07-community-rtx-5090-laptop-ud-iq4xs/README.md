@@ -59,23 +59,23 @@ All tok/s figures are the engine's own `strata serve: prompt …` log lines, dec
 
 As installed (`--spec-min-p 0.5`, no `--pcie-frac`):
 
-| Run | Decode tok/s | Drafts accepted |
-| --- | --- | --- |
-| Chinese, temp 1.0 | 29.6 | 241/423 (57%) |
-| English code, temp 1.0 | 21.3 | 287/406 (71%) |
-| Chinese, greedy (warm 1) | 21.6 | 251/414 |
-| Chinese, greedy (warm 2) | 28.1 | 234/424 |
+| Run                      | Decode tok/s | Drafts accepted |
+| ------------------------ | ------------ | --------------- |
+| Chinese, temp 1.0        | 29.6         | 241/423 (57%)   |
+| English code, temp 1.0   | 21.3         | 287/406 (71%)   |
+| Chinese, greedy (warm 1) | 21.6         | 251/414         |
+| Chinese, greedy (warm 2) | 28.1         | 234/424         |
 
 Calibration sweep (`./setup.sh --calibrate`, engine 0.1.40, this pack):
 
-| PCIe share | tok/s | | draft floor | tok/s |
-| --- | --- | --- | --- | --- |
-| 0.00 | 26.6 | | 0.30 | 23.3 |
-| 0.20 | 27.6 | | 0.50 | 26.4 |
-| 0.25 | 25.1 | | 0.70 | 27.3 |
-| 0.35 | 27.5 | | | |
-| 0.55 | **28.2** | | | |
-| 0.75 | 21.9 | | | |
+| PCIe share | tok/s    |     | draft floor | tok/s |
+| ---------- | -------- | --- | ----------- | ----- |
+| 0.00       | 26.6     |     | 0.30        | 23.3  |
+| 0.20       | 27.6     |     | 0.50        | 26.4  |
+| 0.25       | 25.1     |     | 0.70        | 27.3  |
+| 0.35       | 27.5     |     |             |       |
+| 0.55       | **28.2** |     |             |       |
+| 0.75       | 21.9     |     |             |       |
 
 With `--pcie-frac 0.55 --spec-min-p 0.70` applied, warm greedy runs of the Chinese prompt:
 **27.0, 28.8, 33.0 tok/s**.

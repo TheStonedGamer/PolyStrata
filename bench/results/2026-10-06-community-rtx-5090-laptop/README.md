@@ -43,7 +43,7 @@ reused tokens. These are synthetic code-explanation requests; they do not establ
   drafting enabled. No built-in calibration run, experimental speed projection off, low-RAM mode off.
 - GPU vision enabled (1,024 image tokens); benchmark requests contained no images.
 - Opt-ins that were on but do not affect these requests: conversation cache `--conversation-cache-mib 6144
-  --conversation-cache-slots 2`, `reasoning_budget_tokens: 12000`, `reasoning_loop_recovery: "stop"`.
+--conversation-cache-slots 2`, `reasoning_budget_tokens: 12000`, `reasoning_loop_recovery: "stop"`.
 - Speed runs: reasoning off (`reasoning_effort: none`), temperature 0, at most 256 generated tokens.
 
 The complete configuration (local paths replaced by placeholders) is [strata-q2_0.json](strata-q2_0.json); startup
@@ -79,11 +79,11 @@ loopback and frontend tokenization.
 Median **[minimum–maximum]** of three runs. Every request generated 256 tokens and stopped at the output limit; no
 failed or cancelled requests.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 1,952.5 [1,746.8–1,955.5] | 136.9 [125.0–137.4] | 2.124 [2.117–2.376] | 3.977 [3.977–4.430] |
-| 32,768 | 0 | 2,877.8 [2,867.3–2,900.1] | 137.7 [134.2–140.0] | 11.458 [11.367–11.509] | 13.352 [13.184–13.357] |
-| 128,000 | 0 | 2,764.1 [2,755.1–2,797.3] | 134.6 [122.1–141.9] | 46.498 [45.973–46.666] | 48.289 [47.863–48.751] |
+| Prompt tokens | Reused |              Prompt tok/s |        Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------------: | ------------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 1,952.5 [1,746.8–1,955.5] | 136.9 [125.0–137.4] |    2.124 [2.117–2.376] |    3.977 [3.977–4.430] |
+|        32,768 |      0 | 2,877.8 [2,867.3–2,900.1] | 137.7 [134.2–140.0] | 11.458 [11.367–11.509] | 13.352 [13.184–13.357] |
+|       128,000 |      0 | 2,764.1 [2,755.1–2,797.3] | 134.6 [122.1–141.9] | 46.498 [45.973–46.666] | 48.289 [47.863–48.751] |
 
 Raw per-run records: [results.json](results.json) (engine timings, draft statistics, output text, request hashes,
 per-request memory peaks). Aggregates: [summary.json](summary.json). Decode expert-cache hit rates were 90.2–98.5% for

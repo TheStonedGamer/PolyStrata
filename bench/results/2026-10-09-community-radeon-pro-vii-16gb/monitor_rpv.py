@@ -8,6 +8,7 @@ GPU memory, edge/junction/memory temperature and socket power via rocm-smi
 
     python3 monitor_rpv.py telemetry.jsonl
 """
+
 import json
 import subprocess
 import sys
@@ -20,8 +21,17 @@ def parse_rocm_smi():
     out = {}
     try:
         text = subprocess.check_output(
-            ["rocm-smi", "--showmeminfo", "vram", "--showtemp", "--showpower", "--showuse"],
-            text=True, stderr=subprocess.DEVNULL)
+            [
+                "rocm-smi",
+                "--showmeminfo",
+                "vram",
+                "--showtemp",
+                "--showpower",
+                "--showuse",
+            ],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
     except Exception as error:  # noqa: BLE001
         return {"error": str(error)}
     for line in text.splitlines():
@@ -69,8 +79,17 @@ with target.open("a") as output:
             key, value = line.split(":", 1)
             if key in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree"):
                 memory[key + "_KiB"] = int(value.strip().split()[0])
-        output.write(json.dumps({"epoch_s": time.time(), "memory": memory,
-                                 "gpu": parse_rocm_smi(),
-                                 "power_cap_uw": cap, "power_cap_path": cap_path}) + "\n")
+        output.write(
+            json.dumps(
+                {
+                    "epoch_s": time.time(),
+                    "memory": memory,
+                    "gpu": parse_rocm_smi(),
+                    "power_cap_uw": cap,
+                    "power_cap_path": cap_path,
+                }
+            )
+            + "\n"
+        )
         output.flush()
         time.sleep(1)

@@ -19,6 +19,7 @@ tools/hip/build_windows.bat runs it after the build.  The zip holds:
 setup.py puts rocm/bin first on the engine's PATH (the config's lib_dirs).  The AMD display driver (AMD Software:
 Adrenalin Edition) is the only thing the user installs: TheRock's HIP runtime runs on top of it.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -34,10 +35,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ASSET = "strata-windows-x64-hip.zip"
 PROGRAMS = ("strata.exe", "strata-device.exe")
-DYNAMIC = ("amd_comgr.dll",)                     # LoadLibrary'd by amdhip64_7.dll: not in any import table
-CRT = ("msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll")
-KPACKS = ("blas_lib",)       # rocblas.dll's own device code; rocSOLVER's (27 MB per arch) is never launched by PolyStrata
-LICENSES = ("rocblas", "rocsolver", "hipblas", "hipblas-common", "hipblaslt", "amd_comgr", "rocm-core")
+DYNAMIC = ("amd_comgr.dll",)  # LoadLibrary'd by amdhip64_7.dll: not in any import table
+CRT = (
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll",
+)
+KPACKS = (
+    "blas_lib",
+)  # rocblas.dll's own device code; rocSOLVER's (27 MB per arch) is never launched by PolyStrata
+LICENSES = (
+    "rocblas",
+    "rocsolver",
+    "hipblas",
+    "hipblas-common",
+    "hipblaslt",
+    "amd_comgr",
+    "rocm-core",
+)
 NOTICE = """PolyStrata's Windows HIP engine ships these AMD ROCm components unmodified, from AMD's TheRock Python wheels
 (ROCm {rocm}, https://nightly.repo.amd.com/rocm/whl-next/, built from https://github.com/ROCm/TheRock):
 
@@ -52,7 +69,9 @@ vcruntime140*.dll) are redistributable under the Visual Studio license (Distribu
 
 
 def imports(objdump: Path, dll: Path) -> list[str]:
-    text = subprocess.run([str(objdump), "-p", str(dll)], capture_output=True, text=True, check=True).stdout
+    text = subprocess.run(
+        [str(objdump), "-p", str(dll)], capture_output=True, text=True, check=True
+    ).stdout
     return [m.group(1) for m in re.finditer(r"DLL Name:\s*(\S+)", text)]
 
 
@@ -66,10 +85,18 @@ def crt_dir() -> Path | None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--build", required=True, type=Path)
-    ap.add_argument("--rocm", required=True, type=Path, help="the ROCm root (rocm-sdk path --root)")
-    ap.add_argument("--archs", required=True, help="the archs the engine was compiled for, ';'-separated")
+    ap.add_argument(
+        "--rocm", required=True, type=Path, help="the ROCm root (rocm-sdk path --root)"
+    )
+    ap.add_argument(
+        "--archs",
+        required=True,
+        help="the archs the engine was compiled for, ';'-separated",
+    )
     ap.add_argument("--rocm-version", required=True)
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()
@@ -85,7 +112,11 @@ def main() -> int:
 
     # the ROCm DLLs: the programs' imports, followed through the ROCm DLLs themselves
     rocm_dlls = {p.name.lower(): p for p in rbin.glob("*.dll")}
-    need, todo, crt = [], [stage / p for p in PROGRAMS] + [rbin / d for d in DYNAMIC], set()
+    need, todo, crt = (
+        [],
+        [stage / p for p in PROGRAMS] + [rbin / d for d in DYNAMIC],
+        set(),
+    )
     while todo:
         f = todo.pop()
         for name in imports(objdump, f):
@@ -102,7 +133,9 @@ def main() -> int:
         shutil.copy2(rocm_dlls[d], stage / "rocm" / "bin" / rocm_dlls[d].name)
     cdir = crt_dir()
     if cdir is None:
-        sys.exit("VCToolsRedistDir is not set: run this from a Visual Studio x64 developer prompt (vcvars64.bat)")
+        sys.exit(
+            "VCToolsRedistDir is not set: run this from a Visual Studio x64 developer prompt (vcvars64.bat)"
+        )
     for d in sorted(crt):
         shutil.copy2(cdir / d, stage / "rocm" / "bin" / d)
     # #468 #461: the HIP runtime (and the compiler it loads by name) next to the exes as well - Windows searches the
@@ -112,7 +145,12 @@ def main() -> int:
     # load fails with error 126 and Windows falls back to System32's copy): the closure of their PE import tables
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from dll_closure import dll_closure
-    roots = sorted(f.name for pat in ("amdhip64_*.dll", "amd_comgr*.dll") for f in (stage / "rocm" / "bin").glob(pat))
+
+    roots = sorted(
+        f.name
+        for pat in ("amdhip64_*.dll", "amd_comgr*.dll")
+        for f in (stage / "rocm" / "bin").glob(pat)
+    )
     for name in dll_closure(stage / "rocm" / "bin", roots):
         shutil.copy2(stage / "rocm" / "bin" / name, stage / name)
 
@@ -122,14 +160,18 @@ def main() -> int:
     for f in (rbin / "rocblas" / "library").iterdir():
         m = re.search(r"gfx[0-9a-f]+", f.name)
         if m is None or m.group() in archs:
-            if f.is_dir():                                # the gfx1151 wheel keeps its rocBLAS kernels in library/gfx1151/
+            if (
+                f.is_dir()
+            ):  # the gfx1151 wheel keeps its rocBLAS kernels in library/gfx1151/
                 shutil.copytree(f, lib / f.name)
             else:
                 shutil.copy2(f, lib / f.name)
     for arch in archs:
         src = rbin / "hipblaslt" / "library" / arch
-        if src.is_dir():                                  # hipBLASLt has no RDNA2 (gfx1030) kernels
-            shutil.copytree(src, stage / "rocm" / "bin" / "hipblaslt" / "library" / arch)
+        if src.is_dir():  # hipBLASLt has no RDNA2 (gfx1030) kernels
+            shutil.copytree(
+                src, stage / "rocm" / "bin" / "hipblaslt" / "library" / arch
+            )
     kp = stage / "rocm" / ".kpack"
     kp.mkdir()
     kpack_src = a.rocm / ".kpack"
@@ -137,7 +179,9 @@ def main() -> int:
         for k in KPACKS:
             f = kpack_src / f"{k}_{arch}.kpack"
             if not f.exists():
-                sys.exit(f"missing {f}: install the rocm-sdk-device-{arch} wheel and run rocm-sdk init")
+                sys.exit(
+                    f"missing {f}: install the rocm-sdk-device-{arch} wheel and run rocm-sdk init"
+                )
             shutil.copy2(f, kp / f.name)
 
     lic = stage / "rocm" / "licenses"
@@ -146,15 +190,33 @@ def main() -> int:
         for f in (a.rocm / "share" / "doc" / comp).glob("LICENSE*"):
             shutil.copy2(f, lic / f"{comp}-{f.name}")
     shipped = sorted(p.name for p in (stage / "rocm" / "bin").glob("*.dll"))
-    (lic / "NOTICE.txt").write_text(NOTICE.format(rocm=a.rocm_version, dlls="\n".join("  " + d for d in shipped)),
-                                    encoding="utf-8")
+    (lic / "NOTICE.txt").write_text(
+        NOTICE.format(rocm=a.rocm_version, dlls="\n".join("  " + d for d in shipped)),
+        encoding="utf-8",
+    )
 
-    version = re.search(r"project\(strata VERSION ([\d.]+)", (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")).group(1)
-    hl = (a.rocm / "include" / "hipblaslt" / "hipblaslt-version.h").read_text(encoding="utf-8")
-    hlv = [int(re.search(rf"#define\s+HIPBLASLT_VERSION_{k}\s+(\d+)", hl).group(1)) for k in ("MAJOR", "MINOR", "PATCH")]
-    meta = {"source": "prebuilt", "backend": "hip", "platform": "windows-x64", "version": version, "archs": archs,
-            "rocm": a.rocm_version, "hipblaslt_version": hlv[0] * 100000 + hlv[1] * 100 + hlv[2], "vision": "none",
-            "lib_dirs": ["rocm/bin"]}
+    version = re.search(
+        r"project\(strata VERSION ([\d.]+)",
+        (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"),
+    ).group(1)
+    hl = (a.rocm / "include" / "hipblaslt" / "hipblaslt-version.h").read_text(
+        encoding="utf-8"
+    )
+    hlv = [
+        int(re.search(rf"#define\s+HIPBLASLT_VERSION_{k}\s+(\d+)", hl).group(1))
+        for k in ("MAJOR", "MINOR", "PATCH")
+    ]
+    meta = {
+        "source": "prebuilt",
+        "backend": "hip",
+        "platform": "windows-x64",
+        "version": version,
+        "archs": archs,
+        "rocm": a.rocm_version,
+        "hipblaslt_version": hlv[0] * 100000 + hlv[1] * 100 + hlv[2],
+        "vision": "none",
+        "lib_dirs": ["rocm/bin"],
+    }
     (stage / "BUILD.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
     z = a.out / ASSET
@@ -164,8 +226,10 @@ def main() -> int:
             if p.is_file():
                 f.write(p, p.relative_to(stage).as_posix())
     size = sum(p.stat().st_size for p in stage.rglob("*") if p.is_file())
-    print(f"{z}: {z.stat().st_size / 2**20:.0f} MiB ({size / 2**20:.0f} MiB unpacked), engine {version}, "
-          f"{', '.join(archs)}, ROCm {a.rocm_version}, DLLs: {', '.join(shipped)}")
+    print(
+        f"{z}: {z.stat().st_size / 2**20:.0f} MiB ({size / 2**20:.0f} MiB unpacked), engine {version}, "
+        f"{', '.join(archs)}, ROCm {a.rocm_version}, DLLs: {', '.join(shipped)}"
+    )
     return 0
 
 

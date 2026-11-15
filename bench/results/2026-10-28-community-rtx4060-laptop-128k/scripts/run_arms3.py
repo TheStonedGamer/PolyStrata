@@ -12,6 +12,7 @@ One arm, the winning configuration (FATTN + FDEC + 16 checkpoints):
 Reports prompt_n / cached tokens for both turns, plus a third turn that is a
 pure repeat of turn 2's messages (a client retry: must be a full cache hit).
 """
+
 import copy
 import json
 import os
@@ -38,8 +39,13 @@ def log(m):
 
 def ask(key, messages, max_tokens=64):
     h = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-    body = {"model": "qwen3.6-35b-a3b", "messages": messages,
-            "max_tokens": max_tokens, "temperature": 0, "stream": False}
+    body = {
+        "model": "qwen3.6-35b-a3b",
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": 0,
+        "stream": False,
+    }
     t0 = time.time()
     r = requests.post(URL + "/v1/chat/completions", headers=h, json=body, timeout=1800)
     wall = time.time() - t0
@@ -56,56 +62,103 @@ def main():
     key = cfg["api_key"]
 
     srv = open(os.path.join(OUT, "server-G-harness.log"), "w", encoding="utf-8")
-    proc = subprocess.Popen([PY, os.path.join(ROOT, "serve", "server.py"), "--engine", "strata",
-                             "--config", cfg_path, "--port", str(PORT)],
-                            cwd=ROOT, stdout=srv, stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(
+        [
+            PY,
+            os.path.join(ROOT, "serve", "server.py"),
+            "--engine",
+            "strata",
+            "--config",
+            cfg_path,
+            "--port",
+            str(PORT),
+        ],
+        cwd=ROOT,
+        stdout=srv,
+        stderr=subprocess.STDOUT,
+    )
     out = {"arm": "G-harness-chat", "turns": []}
     try:
         h = {"Authorization": f"Bearer {key}"}
         for _ in range(300):
             try:
-                if requests.get(URL + "/v1/models", headers=h, timeout=10).status_code == 200:
+                if (
+                    requests.get(URL + "/v1/models", headers=h, timeout=10).status_code
+                    == 200
+                ):
                     break
             except requests.RequestException:
                 pass
             time.sleep(3)
 
-        base = [{"role": "system", "content": SYSTEM},
-                {"role": "user", "content": PROMPT}]
+        base = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": PROMPT},
+        ]
         resp, wall = ask(key, base)
         answer = resp["choices"][0]["message"]["content"] or ""
         tm = resp.get("timings") or {}
-        out["turns"].append({"turn": "1 fresh prompt", "wall_s": round(wall, 1),
-                             "prompt_n": tm.get("prompt_n"), "prompt_tok_s": tm.get("prompt_per_second"),
-                             "decode_tok_s": tm.get("predicted_per_second"),
-                             "cached": None, "answer_chars": len(answer)})
-        log(f"turn1 prompt {tm.get('prompt_n')} tok @ {tm.get('prompt_per_second'):.0f} tok/s, "
-            f"answer {len(answer)} chars, wall {wall:.1f}s")
+        out["turns"].append(
+            {
+                "turn": "1 fresh prompt",
+                "wall_s": round(wall, 1),
+                "prompt_n": tm.get("prompt_n"),
+                "prompt_tok_s": tm.get("prompt_per_second"),
+                "decode_tok_s": tm.get("predicted_per_second"),
+                "cached": None,
+                "answer_chars": len(answer),
+            }
+        )
+        log(
+            f"turn1 prompt {tm.get('prompt_n')} tok @ {tm.get('prompt_per_second'):.0f} tok/s, "
+            f"answer {len(answer)} chars, wall {wall:.1f}s"
+        )
 
-        chat = base + [{"role": "assistant", "content": answer},
-                       {"role": "user", "content": NEXT_TURN}]
-        for name, msgs in (("2 follow-up turn (assistant resent)", chat),
-                           ("3 identical resend (retry)", chat)):
+        chat = base + [
+            {"role": "assistant", "content": answer},
+            {"role": "user", "content": NEXT_TURN},
+        ]
+        for name, msgs in (
+            ("2 follow-up turn (assistant resent)", chat),
+            ("3 identical resend (retry)", chat),
+        ):
             resp, wall = ask(key, msgs)
             tm = resp.get("timings") or {}
             usage = resp.get("usage") or {}
             cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
-            out["turns"].append({"turn": name, "wall_s": round(wall, 1),
-                                 "prompt_n": tm.get("prompt_n"),
-                                 "prompt_tok_s": tm.get("prompt_per_second"),
-                                 "decode_tok_s": tm.get("predicted_per_second"),
-                                 "cached": cached})
-            log(f"{name}: read {tm.get('prompt_n')} tok, cached {cached}, wall {wall:.1f}s")
-            json.dump(out, open(os.path.join(OUT, "results-G.json"), "w", encoding="utf-8"), indent=1)
+            out["turns"].append(
+                {
+                    "turn": name,
+                    "wall_s": round(wall, 1),
+                    "prompt_n": tm.get("prompt_n"),
+                    "prompt_tok_s": tm.get("prompt_per_second"),
+                    "decode_tok_s": tm.get("predicted_per_second"),
+                    "cached": cached,
+                }
+            )
+            log(
+                f"{name}: read {tm.get('prompt_n')} tok, cached {cached}, wall {wall:.1f}s"
+            )
+            json.dump(
+                out,
+                open(os.path.join(OUT, "results-G.json"), "w", encoding="utf-8"),
+                indent=1,
+            )
 
         log("--- engine log ---")
         for ln in open(cfg["log"], encoding="utf-8", errors="replace"):
             if "conversation cache" in ln or "restored" in ln or "parked" in ln:
                 log(ln.strip())
     finally:
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, text=True)
+        subprocess.run(
+            ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+            capture_output=True,
+            text=True,
+        )
         srv.close()
-    json.dump(out, open(os.path.join(OUT, "results-G.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(
+        out, open(os.path.join(OUT, "results-G.json"), "w", encoding="utf-8"), indent=1
+    )
     log("DONE")
 
 

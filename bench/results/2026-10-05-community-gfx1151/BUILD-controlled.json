@@ -3,9 +3,7 @@
   "backend": "hip",
   "version": "0.1.39",
   "source_revision": "a68d0b7fd88c206d55c2ca1d3c2811300b07bd14",
-  "archs": [
-    "gfx1151"
-  ],
+  "archs": ["gfx1151"],
   "vision": "cpu",
   "hip_version": "7.17.26392-0000000",
   "hipblaslt_version": 100500,

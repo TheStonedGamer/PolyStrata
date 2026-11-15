@@ -1,6 +1,6 @@
 <h1 align="center">PolyStrata</h1>
 
-**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Türkçe](README.tr.md)
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt-BR.md)
 
 <p align="center"><b>Run large AI models on your own PC</b><br>
 Qwen3.8-Flash-Next, GLM 5.3 Flash, DeepSeek V4 Flash, LFM2.5, Flint, Qwen3.6, Clover, Ornith 1.5, Gemma 4, Tiel Coder, MiniCPM-V and Kolibri 1 · free and open source</p>
@@ -16,9 +16,6 @@ Qwen3.8-Flash-Next, GLM 5.3 Flash, DeepSeek V4 Flash, LFM2.5, Flint, Qwen3.6, Cl
 
 PolyStrata runs large AI models on a normal PC, models that usually need a server. They chat, write code and work
 with your apps and coding agents. Nothing leaves your PC.
-
-[Linger](https://github.com/simplexai-labs/linger) is an open-source personal agent that runs locally on your computer.
-Its local models run on PolyStrata.
 
 It runs twelve models, on two engines:
 
@@ -52,7 +49,6 @@ with an 8 GB card as well.
 
 The server can change between installed models while it runs ([how](docs/BACKENDS.md#changing-the-model)).
 
-PolyStrata was created by [VecSzn](https://github.com/VecSzn).
 PolyStrata is built on [Strata](https://github.com/Niko1221/Strata) by Niko1221.
 Why it is a separate repo, AMD and smaller cards, fine-tunes and other questions: [FAQ](docs/FAQ.md).
 
@@ -65,19 +61,19 @@ A token is about ¾ of a word.
 
 The table gives the size the installer takes for each model, in tokens per second. Every size's numbers, the comparison with llama.cpp and how they were measured are on each model's page.
 
-| Model | Laptop with an 8 GB card<br>writes / reads | RTX 5090<br>writes / reads | Every size |
-| --- | ---: | ---: | --- |
-| LFM2.5-24B-A2B | 70-73 / 3,590-3,620 | 480-485 / 23,390-23,460 | [LFM2.5](docs/models/lfm25.md) |
-| Flint 40B-A2.5B | 61-63 / 2,000-2,010 | 251-252 / 12,900 | [Flint](docs/models/flint.md) |
-| Qwen3.6-35B-A3B | 94-100 / 1,690 | 394-395 / 7,800-7,810 | [Qwen3.6](docs/models/qwen36.md) |
-| Clover-35B-A3B-Preview | 68-73 / 1,560-1,700 | not measured | [Clover](docs/models/clover.md) |
-| Ornith 1.5 | 76-82 / 1,620 | 316-319 / 8,040-8,110 | [Ornith](docs/models/ornith.md) |
-| Gemma 4 26B-A4B | 92-93 / 2,240 | 353-356 / 8,420-8,480 | [Gemma 4](docs/models/gemma4.md) |
-| Tiel Coder 35B-A3B | 83 / 1,700 | 337-345 / 8,080-8,110 | [Tiel Coder](docs/models/tiel.md) |
-| MiniCPM-V 4.7 35B-A3B | 64 / 1,150 | 308-311 / 7,910-7,950 | [MiniCPM-V](docs/models/minicpmv.md) |
-| Kolibri 1 | not measured | 189-192 / 4,980-5,070 | [Kolibri 1](docs/models/kolibri.md) |
-| GLM 5.3 Flash | does not run: needs a 32 GB card | 59-66 / 820 | [GLM](docs/models/glm.md) |
-| DeepSeek V4 Flash | does not run: needs a 32 GB card | 56 / 1,040 | [DeepSeek](docs/models/deepseek.md) |
+| Model                  | Laptop with an 8 GB card<br>writes / reads | RTX 5090<br>writes / reads | Every size                           |
+| ---------------------- | -----------------------------------------: | -------------------------: | ------------------------------------ |
+| LFM2.5-24B-A2B         |                        70-73 / 3,590-3,620 |    480-485 / 23,390-23,460 | [LFM2.5](docs/models/lfm25.md)       |
+| Flint 40B-A2.5B        |                        61-63 / 2,000-2,010 |           251-252 / 12,900 | [Flint](docs/models/flint.md)        |
+| Qwen3.6-35B-A3B        |                             94-100 / 1,690 |      394-395 / 7,800-7,810 | [Qwen3.6](docs/models/qwen36.md)     |
+| Clover-35B-A3B-Preview |                        68-73 / 1,560-1,700 |               not measured | [Clover](docs/models/clover.md)      |
+| Ornith 1.5             |                              76-82 / 1,620 |      316-319 / 8,040-8,110 | [Ornith](docs/models/ornith.md)      |
+| Gemma 4 26B-A4B        |                              92-93 / 2,240 |      353-356 / 8,420-8,480 | [Gemma 4](docs/models/gemma4.md)     |
+| Tiel Coder 35B-A3B     |                                 83 / 1,700 |      337-345 / 8,080-8,110 | [Tiel Coder](docs/models/tiel.md)    |
+| MiniCPM-V 4.7 35B-A3B  |                                 64 / 1,150 |      308-311 / 7,910-7,950 | [MiniCPM-V](docs/models/minicpmv.md) |
+| Kolibri 1              |                               not measured |      189-192 / 4,980-5,070 | [Kolibri 1](docs/models/kolibri.md)  |
+| GLM 5.3 Flash          |           does not run: needs a 32 GB card |                59-66 / 820 | [GLM](docs/models/glm.md)            |
+| DeepSeek V4 Flash      |           does not run: needs a 32 GB card |                 56 / 1,040 | [DeepSeek](docs/models/deepseek.md)  |
 
 Laptop: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB RAM. Workstation: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 90 to 120 GB RAM. Flint is UD-Q3_K_XL on the laptop, the size the installer takes with 32 GB of RAM, and UD-Q4_K_XL on the workstation. Kolibri 1 is Q2_K on the workstation; the installer takes Q4_K_M there, which was not measured.
 
@@ -100,44 +96,24 @@ model file that are already on the graphics card. On the laptop, Qwen3.6-35B-A3B
 To hold less, add `"--ram-experts-mib", "6144"` to the `"args"` list of `strata-<model>.json`
 ([where](docs/INSTALL.md#where-things-are-stored)) and restart. The engine then holds that many MiB of RAM for the
 experts that stay outside VRAM, while it answers too, and says so when it starts. The others stay in the system's
-file cache, where your other programs can take that memory, and are read from it when a token needs them. Where the
-experts fit in the RAM that is free it is off by default, because it writes slower, and we are still working on
-that; where they do not, the engine turns it on by itself (below). On the laptop (RTX 4070 Laptop 8 GB, 32 GB of
-RAM, Windows 11), Qwen3.6-35B-A3B UD-Q3_K_M:
+file cache, where your other programs can take that memory, and are read from it when a token needs them. It is off
+by default because it writes slower, and we are still working on that. On the laptop (RTX 4070 Laptop 8 GB, 32 GB
+of RAM, Windows 11), Qwen3.6-35B-A3B UD-Q3_K_M:
 
-| | default | `--ram-experts-mib 6144` |
-| --- | ---: | ---: |
-| RAM the engine holds after it loads | 11.7 GiB | **6.5 GiB** |
-| at most while it writes: short chat / after a 32K prompt | 14.3 / 14.0 GiB | **6.7 / 7.3 GiB** |
-| between requests | 12.8 GiB | **7.1 GiB** |
-| Writes, tokens/s: the first short chat | 71.6 | 69.4 (3% slower) |
-| after the 32K prompt | 65.4 | 63.7 (3% slower) |
-| a short chat after that | 84.2 | 72.9 (13% slower) |
-| a long answer (1,024 tokens of a short chat) | 90.6 | 78.3 (14% slower) |
+|                                                          |         default | `--ram-experts-mib 6144` |
+| -------------------------------------------------------- | --------------: | -----------------------: |
+| RAM the engine holds after it loads                      |        11.7 GiB |              **6.5 GiB** |
+| at most while it writes: short chat / after a 32K prompt | 14.3 / 14.0 GiB |        **6.7 / 7.3 GiB** |
+| between requests                                         |        12.8 GiB |              **7.1 GiB** |
+| Writes, tokens/s: the first short chat                   |            71.6 |         69.4 (3% slower) |
+| after the 32K prompt                                     |            65.4 |         63.7 (3% slower) |
+| a short chat after that                                  |            84.2 |        72.9 (13% slower) |
+| a long answer (1,024 tokens of a short chat)             |            90.6 |        78.3 (14% slower) |
 
 Other programs held part of the card's VRAM in this run, so both columns write slower than with the card free. In
 two other runs it wrote 6 to 8% slower after the 32K prompt and 8 to 10% slower in the chat after it. Under Linux
 (an RTX PRO 6000 held to about 8 GB) it held 7.0 to 7.7 GiB instead of 12.3 to 14.3 and wrote 7 to 14% slower. With
 the expert cache held still, as a release is checked, the answers are the same token for token.
-
-When the experts outside VRAM do not fit in the RAM that is free, the engine now holds the ones used most in a
-budget of that RAM less 4 GiB, and reads the others from the SSD when a token needs them; it says so when it starts.
-Before, it mapped them all and the system read them back a page fault at a time. A container's memory limit counts
-too. Measured under Linux on an RTX PRO 6000 held to about 8 GB, with the engine held to 12 GB and to 10 GB of RAM,
-what a 16 GB PC has left for it, and the model file out of the file cache at each start: Qwen3.6-35B-A3B
-UD-Q3_K_M, tokens/s in the first short chat, after a 24,000-token prompt and in a short chat after that.
-
-| RAM for the engine | every expert mapped (before) | the budget it takes now |
-| --- | ---: | ---: |
-| 12 GB | 51 / 75-78 / 94-98 | **57-60 / 77-85 / 131-139** |
-| 10 GB | 39 / 48 / 69 | **51 / 64 / 92** |
-
-With no limit the same machine writes 63 / 169 / 203. It was not measured on Windows, where the same code runs.
-`"--ram-experts-mib", "-1"` keeps every expert mapped as before.
-
-The other way round, `"--lock-experts"` locks the experts outside VRAM in RAM, so the system cannot give their
-memory to other programs and have the engine read them from the SSD again later. Under Linux it locks no more than
-`ulimit -l` allows, and the engine says at the start how much it locked.
 
 The engine also needs 350 to 400 MiB less VRAM for reading prompts: the expert cache takes it (Qwen3.6 keeps 2,712
 experts in VRAM instead of 2,444), or `--vram-reserve-mib` leaves it to other programs.
@@ -145,22 +121,22 @@ How it works and how it was measured: [docs/BACKENDS.md](docs/BACKENDS.md#less-o
 
 ## What you need
 
-| Model | Graphics card | RAM (the installer's size) | Disk | System |
-| --- | --- | --- | --- | --- |
-| [Qwen3.8-Flash-Next](docs/models/qwen38.md) | NVIDIA RTX 20 to 50 series, or AMD RX 6800 / 6900, RX 7700 XT / 7800 XT / 7900 XT / XTX, RX 9060 XT / 9070 / 9070 XT, Radeon AI PRO R9700; 12 GB or more | 32 GB or more; 64 GB runs every size | about 80 GB | Windows, Linux |
-| [GLM 5.3 Flash](docs/models/glm.md) | NVIDIA RTX 20 series or newer; only run on a 32 GB card | 96 GB beside a 32 GB card | 79 to 114 GB, on an SSD | Linux |
-| [DeepSeek V4 Flash](docs/models/deepseek.md) | same as above | 72 GB beside a 32 GB card | 91 GB, on an SSD | Linux |
-| [LFM2.5-24B-A2B](docs/models/lfm25.md) | NVIDIA RTX 20 series or newer, 8 GB or more | about 20 GB beside an 8 GB card | 11 to 25 GB | Windows, Linux, Mac (beta) |
-| [Flint 40B-A2.5B](docs/models/flint.md) | same as above | about 22 GB beside an 8 GB card | 18 to 42 GB | Windows, Linux |
-| [Qwen3.6-35B-A3B](docs/models/qwen36.md) | same as above; AMD as a beta | about 21 GB beside an 8 GB card | 13 to 23 GB | Windows, Linux, Mac (beta) |
-| [Clover-35B-A3B-Preview](docs/models/clover.md) | NVIDIA RTX 20 series or newer, 8 GB or more | about 20 GB beside an 8 GB card | 13 to 21 GB | Windows, Linux |
-| [Ornith 1.5](docs/models/ornith.md) | same as above; AMD as a beta | about 22 GB beside an 8 GB card | 14 to 24 GB | Windows, Linux |
-| [Gemma 4 26B-A4B](docs/models/gemma4.md) | same as above; AMD as a beta | about 18 GB beside an 8 GB card | 11 to 17 GB | Windows, Linux |
-| [Tiel Coder 35B-A3B](docs/models/tiel.md) | same as above; AMD as a beta | about 21 GB beside an 8 GB card | 14 to 23 GB | Windows, Linux |
-| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.md) | same as above; AMD as a beta | about 25 GB beside an 8 GB card | 16 to 29 GB | Windows, Linux |
-| [Kolibri 1](docs/models/kolibri.md) | NVIDIA RTX 20 series or newer, 8 GB or more | about 33 GB beside an 8 GB card | 29 to 48 GB | Windows, Linux |
+| Model                                            | Graphics card                                                                                                                                            | RAM (the installer's size)           | Disk                    | System         |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------- | -------------- |
+| [Qwen3.8-Flash-Next](docs/models/qwen38.md)      | NVIDIA RTX 20 to 50 series, or AMD RX 6800 / 6900, RX 7700 XT / 7800 XT / 7900 XT / XTX, RX 9060 XT / 9070 / 9070 XT, Radeon AI PRO R9700; 12 GB or more | 32 GB or more; 64 GB runs every size | about 80 GB             | Windows, Linux |
+| [GLM 5.3 Flash](docs/models/glm.md)              | NVIDIA RTX 20 series or newer; only run on a 32 GB card                                                                                                  | 96 GB beside a 32 GB card            | 79 to 114 GB, on an SSD | Linux          |
+| [DeepSeek V4 Flash](docs/models/deepseek.md)     | same as above                                                                                                                                            | 72 GB beside a 32 GB card            | 91 GB, on an SSD        | Linux          |
+| [LFM2.5-24B-A2B](docs/models/lfm25.md)           | NVIDIA RTX 20 series or newer, 8 GB or more                                                                                                              | about 20 GB beside an 8 GB card      | 11 to 25 GB             | Windows, Linux |
+| [Flint 40B-A2.5B](docs/models/flint.md)          | same as above                                                                                                                                            | about 22 GB beside an 8 GB card      | 18 to 42 GB             | Windows, Linux |
+| [Qwen3.6-35B-A3B](docs/models/qwen36.md)         | same as above; AMD as a beta                                                                                                                             | about 21 GB beside an 8 GB card      | 13 to 23 GB             | Windows, Linux |
+| [Clover-35B-A3B-Preview](docs/models/clover.md)  | NVIDIA RTX 20 series or newer, 8 GB or more                                                                                                              | about 20 GB beside an 8 GB card      | 13 to 21 GB             | Windows, Linux |
+| [Ornith 1.5](docs/models/ornith.md)              | same as above; AMD as a beta                                                                                                                             | about 22 GB beside an 8 GB card      | 14 to 24 GB             | Windows, Linux |
+| [Gemma 4 26B-A4B](docs/models/gemma4.md)         | same as above; AMD as a beta                                                                                                                             | about 18 GB beside an 8 GB card      | 11 to 17 GB             | Windows, Linux |
+| [Tiel Coder 35B-A3B](docs/models/tiel.md)        | same as above; AMD as a beta                                                                                                                             | about 21 GB beside an 8 GB card      | 14 to 23 GB             | Windows, Linux |
+| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.md) | same as above; AMD as a beta                                                                                                                             | about 25 GB beside an 8 GB card      | 16 to 29 GB             | Windows, Linux |
+| [Kolibri 1](docs/models/kolibri.md)              | NVIDIA RTX 20 series or newer, 8 GB or more                                                                                                              | about 33 GB beside an 8 GB card      | 29 to 48 GB             | Windows, Linux |
 
-RAM is the installer's estimate; a larger card needs less. The installer sets up everything else: on Windows it downloads the engine ready-made, and compiles it on your PC only on a processor without AVX2 or when your copy's engine is newer than the latest release, offering to install the tools. Two or three cards can share a model ([multi-GPU](docs/MULTI_GPU.md)). Older graphics cards, Intel Arc, Apple Silicon Macs (Qwen3.8-Flash-Next, and Qwen3.6 and LFM2.5 as a beta), Strix Halo and older processors without AVX2: [the full list](docs/INSTALL.md#what-you-need). Each model's card, RAM and sizes in detail are on its page.
+RAM is the installer's estimate; a larger card needs less. The installer sets up everything else: on Windows it downloads the engine ready-made, and compiles it on your PC only on a processor without AVX2 or when your copy's engine is newer than the latest release, offering to install the tools. Two or three cards can share a model ([multi-GPU](docs/MULTI_GPU.md)). Older graphics cards, Intel Arc, Apple Silicon Macs (Qwen3.8-Flash-Next only), Strix Halo and older processors without AVX2: [the full list](docs/INSTALL.md#what-you-need). Each model's card, RAM and sizes in detail are on its page.
 
 What Qwen3.6, Clover, Ornith 1.5, Gemma 4, Tiel Coder and MiniCPM-V each need and how it was checked: [docs/BACKENDS.md](docs/BACKENDS.md#install).
 
@@ -171,7 +147,7 @@ What Qwen3.6, Clover, Ornith 1.5, Gemma 4, Tiel Coder and MiniCPM-V each need an
 Do you use an AI coding assistant (Claude Code, Cursor, Codex, GitHub Copilot, ...)? Paste this into it:
 
 ```text
-Set up PolyStrata on this PC for me: https://github.com/simplexai-labs/PolyStrata - follow docs/AI_SETUP.md in that repository.
+Set up PolyStrata on this PC for me: https://github.com/VecSzn/PolyStrata - follow docs/AI_SETUP.md in that repository.
 ```
 
 It checks your graphics card, RAM and disk and picks the model that fits. Then it installs and starts it and tells
@@ -180,18 +156,15 @@ you how to connect your apps. AI tools can also install, start and stop PolyStra
 
 ### Or do it yourself
 
-[Download PolyStrata](https://github.com/simplexai-labs/PolyStrata/archive/refs/heads/main.zip) and unzip it (or `git clone` it).
+[Download PolyStrata](https://github.com/VecSzn/PolyStrata/archive/refs/heads/main.zip) and unzip it (or `git clone` it).
 **Windows:** double-click **`START-HERE.bat`**. **Linux:** run **`./setup.sh`** in the PolyStrata folder.
 
 **Mac (Apple Silicon, M1 to M5, macOS 15 or newer):** install Apple's Command Line Tools once
 (`xcode-select --install` in Terminal; Xcode itself is not needed). Then open Terminal in the PolyStrata folder and run
 **`./setup.sh`**. It builds the Mac engine on your Mac (about 7 minutes), asks the same questions, downloads the model
 and starts it. Next time, `./setup.sh` starts it right away. Which size fits your Mac and how fast it is:
-[docs/MAC.md](docs/MAC.md). By default it sets up Qwen3.8-Flash-Next. `./setup.sh --family qwen36` or `--family lfm25`
-sets up Qwen3.6 or LFM2.5 instead, on strata-poly's Metal engine, as a beta: on an M5 Ultra, Qwen3.6 UD-Q2_K_XL wrote
-134 tokens/s in a short chat and read a 3,768-token prompt at 2,978 tokens/s. Setup also offers GLM, DeepSeek, Ornith,
-Gemma 4, Tiel Coder and MiniCPM-V on a Mac, but they have not been run there with their real weights. Kolibri, Flint
-and Clover need an NVIDIA or AMD card.
+[docs/MAC.md](docs/MAC.md). The Mac engine runs Qwen3.8-Flash-Next only; the other eleven models need an NVIDIA or AMD
+card.
 
 The installer finds your card and sets up the right engine for it. It asks you a few questions:
 
@@ -220,20 +193,20 @@ several cards, where the files go and every option: [docs/INSTALL.md](docs/INSTA
 
 The same model comes in several sizes, compressed more or less: smaller sizes are faster and need less RAM, larger ones are closer to the original. The installer takes one for your RAM and card when you press Enter; for another size add `--model <size>` when you install.
 
-| Model | The installer takes | With less RAM | By name |
-| --- | --- | --- | --- |
-| [Qwen3.8-Flash-Next](docs/models/qwen38.md) | 32 GB of RAM: Coder; 48 to 64 GB: IQ2_XS; 96 GB or more: IQ3_S |  | Q2_0, IQ3_XXS, Unsloth's 4- to 8-bit files |
-| [GLM 5.3 Flash](docs/models/glm.md) | 3.0BIT | UD-IQ2_XXS, then REAP50-Q3_K_M |  |
-| [DeepSeek V4 Flash](docs/models/deepseek.md) | UD-IQ2_XXS (the only size) |  |  |
-| [LFM2.5-24B-A2B](docs/models/lfm25.md) | UD-Q4_K_XL | UD-Q3_K_XL | QAD-Q4_0, UD-Q6_K_XL, Q8_0 |
-| [Flint 40B-A2.5B](docs/models/flint.md) | UD-Q4_K_XL from about 40 GB of RAM | UD-Q3_K_XL | UD-Q6_K_XL, Q8_0 |
-| [Qwen3.6-35B-A3B](docs/models/qwen36.md) | UD-Q3_K_M | UD-Q2_K_XL | UD-Q4_K_M |
-| [Clover-35B-A3B-Preview](docs/models/clover.md) | Q3_K_M | APEX-I-NANOPLUS | Q4_K_M |
-| [Ornith 1.5](docs/models/ornith.md) | APEX-I-COMPACT | APEX-I-MINI | APEX-I-QUALITY |
-| [Gemma 4 26B-A4B](docs/models/gemma4.md) | UD-Q3_K_M | UD-Q2_K_XL | UD-Q4_K_M, QAT-UD-Q4_K_XL |
-| [Tiel Coder 35B-A3B](docs/models/tiel.md) | UD-Q3_K_XL | UD-IQ3_XXS | UD-Q4_K_XL |
-| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.md) | Q4_K_M | mix_q3gud_im | Q6_K |
-| [Kolibri 1](docs/models/kolibri.md) | Q4_K_M from about 48 GB of RAM | Q2_K | Q3_K_M |
+| Model                                            | The installer takes                                            | With less RAM                  | By name                                    |
+| ------------------------------------------------ | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------ |
+| [Qwen3.8-Flash-Next](docs/models/qwen38.md)      | 32 GB of RAM: Coder; 48 to 64 GB: IQ2_XS; 96 GB or more: IQ3_S |                                | Q2_0, IQ3_XXS, Unsloth's 4- to 8-bit files |
+| [GLM 5.3 Flash](docs/models/glm.md)              | 3.0BIT                                                         | UD-IQ2_XXS, then REAP50-Q3_K_M |                                            |
+| [DeepSeek V4 Flash](docs/models/deepseek.md)     | UD-IQ2_XXS (the only size)                                     |                                |                                            |
+| [LFM2.5-24B-A2B](docs/models/lfm25.md)           | UD-Q4_K_XL                                                     | UD-Q3_K_XL                     | QAD-Q4_0, UD-Q6_K_XL, Q8_0                 |
+| [Flint 40B-A2.5B](docs/models/flint.md)          | UD-Q4_K_XL from about 40 GB of RAM                             | UD-Q3_K_XL                     | UD-Q6_K_XL, Q8_0                           |
+| [Qwen3.6-35B-A3B](docs/models/qwen36.md)         | UD-Q3_K_M                                                      | UD-Q2_K_XL                     | UD-Q4_K_M                                  |
+| [Clover-35B-A3B-Preview](docs/models/clover.md)  | Q3_K_M                                                         | APEX-I-NANOPLUS                | Q4_K_M                                     |
+| [Ornith 1.5](docs/models/ornith.md)              | APEX-I-COMPACT                                                 | APEX-I-MINI                    | APEX-I-QUALITY                             |
+| [Gemma 4 26B-A4B](docs/models/gemma4.md)         | UD-Q3_K_M                                                      | UD-Q2_K_XL                     | UD-Q4_K_M, QAT-UD-Q4_K_XL                  |
+| [Tiel Coder 35B-A3B](docs/models/tiel.md)        | UD-Q3_K_XL                                                     | UD-IQ3_XXS                     | UD-Q4_K_XL                                 |
+| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.md) | Q4_K_M                                                         | mix_q3gud_im                   | Q6_K                                       |
+| [Kolibri 1](docs/models/kolibri.md)              | Q4_K_M from about 48 GB of RAM                                 | Q2_K                           | Q3_K_M                                     |
 
 What each size is, its download, the RAM it needs beside other cards and how close it comes to the largest: each model's page, linked from the table under "How fast is it?".
 
@@ -259,12 +232,12 @@ All twelve models are used the same way: the same app, the same API.
 
 Where they differ:
 
-| | Qwen3.8-Flash-Next | GLM 5.3 Flash | DeepSeek V4 Flash | LFM2.5-24B-A2B | Flint 40B-A2.5B | Kolibri 1 | Qwen3.6-35B-A3B, Clover-35B-A3B-Preview, Ornith 1.5, Gemma 4 26B-A4B, Tiel Coder 35B-A3B, MiniCPM-V 4.7 35B-A3B |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **Pictures** | Say yes to "Images?" in setup. Then click **Picture** in the chat, or attach pictures in your app. AMD cards read pictures on Linux through the processor; on Windows they can't yet. | Not yet. | It reads text only. | It reads text only. | It reads text only. | It reads text only. | Say yes to "Images?" in setup, then as with Qwen3.8-Flash-Next. On a card with less than 16 GB the picture encoder runs on the processor, and a picture takes a few seconds. Clover reads text only. |
-| **Several requests** | One at a time by default, the others wait. `"parallel": 2` answers several at once ([BATCHING.md](docs/BATCHING.md)); on a 12 GB card each answer gets slower. | One at a time, the others wait. | One at a time, the others wait. | One at a time, the others wait. | One at a time, the others wait. | One at a time, the others wait. | One at a time, the others wait. |
-| **Several conversations** | The last one is kept, so follow-up messages start in seconds. Two engine arguments keep several in RAM ([details](docs/DETAILS.md#using-it)). | The last one is kept. Setup asks whether to keep several in RAM, so that an agent and its subagents take turns without their prompts being read again ([how](docs/GLM.md#several-conversations-at-once)). | As GLM 5.3 Flash. | As GLM 5.3 Flash. | As GLM 5.3 Flash. | As GLM 5.3 Flash. | As GLM 5.3 Flash. |
-| **Long prompts** | The first message of a chat is read in full, about 1 minute per 30,000 tokens. | The first message is read in full, about 40 seconds per 30,000 tokens. | The first message is read in full, about 29 seconds per 30,000 tokens. | The first message is read in full: 30,000 tokens take 1.3 to 1.5 seconds on the workstation and 8 to 10 seconds on the 8 GB laptop. | The first message is read in full: 30,000 tokens take about 2.3 seconds on the workstation and 15 to 22 seconds on the 8 GB laptop. | The first message is read in full: 30,000 tokens take about 6 seconds on the workstation with Q2_K. | The first message is read in full: 30,000 tokens take 4 to 5 seconds on the workstation and 14 to 27 seconds on the 8 GB laptop. |
+|                           | Qwen3.8-Flash-Next                                                                                                                                                                    | GLM 5.3 Flash                                                                                                                                                                                             | DeepSeek V4 Flash                                                      | LFM2.5-24B-A2B                                                                                                                      | Flint 40B-A2.5B                                                                                                                     | Kolibri 1                                                                                           | Qwen3.6-35B-A3B, Clover-35B-A3B-Preview, Ornith 1.5, Gemma 4 26B-A4B, Tiel Coder 35B-A3B, MiniCPM-V 4.7 35B-A3B                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pictures**              | Say yes to "Images?" in setup. Then click **Picture** in the chat, or attach pictures in your app. AMD cards read pictures on Linux through the processor; on Windows they can't yet. | Not yet.                                                                                                                                                                                                  | It reads text only.                                                    | It reads text only.                                                                                                                 | It reads text only.                                                                                                                 | It reads text only.                                                                                 | Say yes to "Images?" in setup, then as with Qwen3.8-Flash-Next. On a card with less than 16 GB the picture encoder runs on the processor, and a picture takes a few seconds. Clover reads text only. |
+| **Several requests**      | One at a time by default, the others wait. `"parallel": 2` answers several at once ([BATCHING.md](docs/BATCHING.md)); on a 12 GB card each answer gets slower.                        | One at a time, the others wait.                                                                                                                                                                           | One at a time, the others wait.                                        | One at a time, the others wait.                                                                                                     | One at a time, the others wait.                                                                                                     | One at a time, the others wait.                                                                     | One at a time, the others wait.                                                                                                                                                                      |
+| **Several conversations** | The last one is kept, so follow-up messages start in seconds. Two engine arguments keep several in RAM ([details](docs/DETAILS.md#using-it)).                                         | The last one is kept. Setup asks whether to keep several in RAM, so that an agent and its subagents take turns without their prompts being read again ([how](docs/GLM.md#several-conversations-at-once)). | As GLM 5.3 Flash.                                                      | As GLM 5.3 Flash.                                                                                                                   | As GLM 5.3 Flash.                                                                                                                   | As GLM 5.3 Flash.                                                                                   | As GLM 5.3 Flash.                                                                                                                                                                                    |
+| **Long prompts**          | The first message of a chat is read in full, about 1 minute per 30,000 tokens.                                                                                                        | The first message is read in full, about 40 seconds per 30,000 tokens.                                                                                                                                    | The first message is read in full, about 29 seconds per 30,000 tokens. | The first message is read in full: 30,000 tokens take 1.3 to 1.5 seconds on the workstation and 8 to 10 seconds on the 8 GB laptop. | The first message is read in full: 30,000 tokens take about 2.3 seconds on the workstation and 15 to 22 seconds on the 8 GB laptop. | The first message is read in full: 30,000 tokens take about 6 seconds on the workstation with Q2_K. | The first message is read in full: 30,000 tokens take 4 to 5 seconds on the workstation and 14 to 27 seconds on the 8 GB laptop.                                                                     |
 
 More: [where your chats are stored](docs/INSTALL.md#where-things-are-stored), [the API](docs/DETAILS.md#using-it).
 
@@ -299,7 +272,7 @@ Restart PolyStrata (`START-HERE.bat` or `./setup.sh`) after the change. To undo,
 - **It says port 8080 is already in use.** PolyStrata is already running. Look for its window.
 
 More problems and their fixes: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Still stuck? Open an
-[issue](https://github.com/simplexai-labs/PolyStrata/issues) and attach `strata-<model>.log` from the PolyStrata folder. Found a
+[issue](https://github.com/VecSzn/PolyStrata/issues) and attach `strata-<model>.log` from the PolyStrata folder. Found a
 security problem? Report it privately: [SECURITY.md](SECURITY.md).
 
 ## How does it work?

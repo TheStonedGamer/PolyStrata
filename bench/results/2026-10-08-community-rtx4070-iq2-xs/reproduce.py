@@ -5,6 +5,7 @@ Standard-library only. No network, download, model redistribution, or automatic
 publication. Run "check" (SHA-256) *separately* from "run" to avoid warming the
 OS file cache immediately before a timed measurement.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +21,14 @@ from datetime import datetime, timezone
 
 MANIFEST = Path(__file__).with_name("provenance.json")
 SOURCE_COMMIT = "9ec3806058cf32ab27a55e4377daf7cf0d087dec"
-PATH_OPTIONS = {"--pack", "--native", "--ple-gguf", "--mtp",
-                "--expert-profile", "--tokens-file"}
+PATH_OPTIONS = {
+    "--pack",
+    "--native",
+    "--ple-gguf",
+    "--mtp",
+    "--expert-profile",
+    "--tokens-file",
+}
 DECODE_RE = re.compile(
     r"^decode\s+(\d+) tokens in\s+([\d.]+) ms\s+->\s+([\d.]+) tok/s",
     re.MULTILINE,
@@ -38,8 +45,12 @@ def sha256(path: Path) -> str:
 
 def git_head(directory: Path) -> str | None:
     try:
-        p = subprocess.run(["git", "-C", str(directory), "rev-parse", "HEAD"],
-                           capture_output=True, text=True, check=True)
+        p = subprocess.run(
+            ["git", "-C", str(directory), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
         return p.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
@@ -60,9 +71,15 @@ def expected_files(manifest: dict) -> list[dict]:
     return rows
 
 
-def verify(manifest: dict, data_root: Path, engine: Path, source: Path | None,
-           mode: str, permit_different_binary: bool,
-           overrides: dict[str, Path]) -> tuple[list[str], list[str]]:
+def verify(
+    manifest: dict,
+    data_root: Path,
+    engine: Path,
+    source: Path | None,
+    mode: str,
+    permit_different_binary: bool,
+    overrides: dict[str, Path],
+) -> tuple[list[str], list[str]]:
     problems, warnings = [], []
     head = git_head(source) if source else None
     if source:
@@ -73,7 +90,9 @@ def verify(manifest: dict, data_root: Path, engine: Path, source: Path | None,
         try:
             dirty = subprocess.run(
                 ["git", "-C", str(source), "status", "--porcelain"],
-                capture_output=True, text=True, check=True,
+                capture_output=True,
+                text=True,
+                check=True,
             ).stdout.strip()
             if dirty:
                 warnings.append("Source working tree has uncommitted changes")
@@ -86,16 +105,20 @@ def verify(manifest: dict, data_root: Path, engine: Path, source: Path | None,
     else:
         expected = manifest["source"]
         if engine.stat().st_size != expected["binary_bytes"]:
-            msg = (f"Engine size mismatch: {engine.stat().st_size} vs "
-                   f"{expected['binary_bytes']} bytes")
+            msg = (
+                f"Engine size mismatch: {engine.stat().st_size} vs "
+                f"{expected['binary_bytes']} bytes"
+            )
             (warnings if permit_different_binary else problems).append(msg)
         digest = sha256(engine)
         if digest != expected["binary_sha256"].upper():
             msg = f"Engine binary SHA-256 mismatch: {digest}"
             (warnings if permit_different_binary else problems).append(msg)
     for item in expected_files(manifest):
-        if ((item["path"] == "profiles/learned-heart.bin" and "--expert-profile" in overrides) or
-            (item["path"] == "prompts/neuro.tokens" and "--tokens-file" in overrides)):
+        if (
+            item["path"] == "profiles/learned-heart.bin"
+            and "--expert-profile" in overrides
+        ) or (item["path"] == "prompts/neuro.tokens" and "--tokens-file" in overrides):
             continue  # Local profile/prompt are checked separately, without matching historical SHA.
         target = checked_path(data_root, item["path"])
         if not target.is_file():
@@ -112,28 +135,40 @@ def verify(manifest: dict, data_root: Path, engine: Path, source: Path | None,
     if "--tokens-file" in overrides and overrides["--tokens-file"].is_file():
         content = overrides["--tokens-file"].read_text(encoding="utf-8")
         if not re.fullmatch(r"[\d+,\s-]+", content):
-            problems.append("User prompt must be pretokenized integer IDs (comma/whitespace-separated)")
+            problems.append(
+                "User prompt must be pretokenized integer IDs (comma/whitespace-separated)"
+            )
         else:
             count = len(re.findall(r"[-+]?\d+", content))
             target_count = int(manifest["primary_command"]["actual_prompt_tokens"])
             if count != target_count:
-                problems.append(f"Prompt length {count} differs from {target_count} historical input tokens")
+                problems.append(
+                    f"Prompt length {count} differs from {target_count} historical input tokens"
+                )
     if mode == "size":
         warnings.append("Data file SHA-256 was NOT checked; only sizes were compared")
     if overrides:
-        warnings.append("Comparable-workload reproduction: custom prompt/profile; NOT an exact historical replay")
+        warnings.append(
+            "Comparable-workload reproduction: custom prompt/profile; NOT an exact historical replay"
+        )
     return problems, warnings
 
 
-def make_command(manifest: dict, data_root: Path, engine: Path,
-                 overrides: dict[str, Path]) -> list[str]:
+def make_command(
+    manifest: dict, data_root: Path, engine: Path, overrides: dict[str, Path]
+) -> list[str]:
     original = manifest["primary_command"]["args"]
     command = [str(engine)]
     path_value = None
     for arg in original:
         if path_value is not None:
-            command.append(str(overrides[path_value] if path_value in overrides else
-                               checked_path(data_root, arg)))
+            command.append(
+                str(
+                    overrides[path_value]
+                    if path_value in overrides
+                    else checked_path(data_root, arg)
+                )
+            )
             path_value = None
         else:
             command.append(arg)
@@ -146,20 +181,32 @@ def make_command(manifest: dict, data_root: Path, engine: Path,
 def gpu_snapshot(path: Path) -> None:
     try:
         p = subprocess.run(
-            ["nvidia-smi", "--query-gpu=timestamp,name,memory.total,memory.used,"
-             "memory.free,driver_version", "--format=csv"],
-            capture_output=True, text=True, timeout=20,
+            [
+                "nvidia-smi",
+                "--query-gpu=timestamp,name,memory.total,memory.used,"
+                "memory.free,driver_version",
+                "--format=csv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
         )
-        path.write_text(p.stdout if p.returncode == 0 else p.stderr,
-                        encoding="utf-8")
+        path.write_text(p.stdout if p.returncode == 0 else p.stderr, encoding="utf-8")
     except (OSError, subprocess.TimeoutExpired) as exc:
         path.write_text(str(exc), encoding="utf-8")
 
 
-def run_benchmark(manifest: dict, data_root: Path, engine: Path,
-                  output: Path, repetitions: int, source: Path | None,
-                  validation_mode: str, allow_binary_mismatch: bool,
-                  overrides: dict[str, Path]) -> None:
+def run_benchmark(
+    manifest: dict,
+    data_root: Path,
+    engine: Path,
+    output: Path,
+    repetitions: int,
+    source: Path | None,
+    validation_mode: str,
+    allow_binary_mismatch: bool,
+    overrides: dict[str, Path],
+) -> None:
     output.mkdir(parents=True, exist_ok=False)
     command = make_command(manifest, data_root, engine, overrides)
     env = os.environ.copy()
@@ -170,8 +217,12 @@ def run_benchmark(manifest: dict, data_root: Path, engine: Path,
     dll_dirs = []
     if build_json.is_file():
         build = json.loads(build_json.read_text(encoding="utf-8"))
-        dll_dirs = [str(Path(d)) for key in ("lib_dirs", "cuda_dirs")
-                    for d in (build.get(key) or []) if Path(d).is_dir()]
+        dll_dirs = [
+            str(Path(d))
+            for key in ("lib_dirs", "cuda_dirs")
+            for d in (build.get(key) or [])
+            if Path(d).is_dir()
+        ]
     if dll_dirs:
         env["PATH"] = os.pathsep.join(dll_dirs + [env.get("PATH", "")])
     result_rows = []
@@ -182,31 +233,54 @@ def run_benchmark(manifest: dict, data_root: Path, engine: Path,
         # Do not publish raw stdout: the engine prints the full prompt and
         # output token IDs, potentially encoding private text.
         (folder / "command.json").write_text(
-            json.dumps({"argv": command,
-                        "environment_overrides": manifest["primary_command"]["environment"],
-                        "cuda_library_paths_from_BUILD_json": dll_dirs,
-                        "started_utc": datetime.now(timezone.utc).isoformat()},
-                       indent=2), encoding="utf-8")
+            json.dumps(
+                {
+                    "argv": command,
+                    "environment_overrides": manifest["primary_command"]["environment"],
+                    "cuda_library_paths_from_BUILD_json": dll_dirs,
+                    "started_utc": datetime.now(timezone.utc).isoformat(),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         gpu_snapshot(folder / "gpu-before.csv")
         with (
             (folder / "stdout.log").open("w", encoding="utf-8") as stdout,
             (folder / "stderr.log").open("w", encoding="utf-8") as stderr,
         ):
-            proc = subprocess.run(command, cwd=data_root, env=env,
-                                  stdout=stdout, stderr=stderr, check=False)
+            proc = subprocess.run(
+                command,
+                cwd=data_root,
+                env=env,
+                stdout=stdout,
+                stderr=stderr,
+                check=False,
+            )
         gpu_snapshot(folder / "gpu-after.csv")
         output_text = (folder / "stdout.log").read_text(encoding="utf-8")
         matches = DECODE_RE.findall(output_text)
-        row = {"run": index, "exit_code": proc.returncode,
-               "accepted_decode_tok_s": None, "output_tokens": None,
-               "decode_ms": None, "valid": False}
+        row = {
+            "run": index,
+            "exit_code": proc.returncode,
+            "accepted_decode_tok_s": None,
+            "output_tokens": None,
+            "decode_ms": None,
+            "valid": False,
+        }
         if proc.returncode == 0 and len(matches) == 1:
             tokens, ms, rate = matches[0]
-            row.update({"output_tokens": int(tokens), "decode_ms": float(ms),
-                        "accepted_decode_tok_s": float(rate),
-                        "valid": int(tokens) == expected_tokens})
-        (folder / "summary.json").write_text(json.dumps(row, indent=2),
-                                               encoding="utf-8")
+            row.update(
+                {
+                    "output_tokens": int(tokens),
+                    "decode_ms": float(ms),
+                    "accepted_decode_tok_s": float(rate),
+                    "valid": int(tokens) == expected_tokens,
+                }
+            )
+        (folder / "summary.json").write_text(
+            json.dumps(row, indent=2), encoding="utf-8"
+        )
         result_rows.append(row)
         print(f"run {index}/{repetitions}: {row}", flush=True)
     success = [r["accepted_decode_tok_s"] for r in result_rows if r["valid"]]
@@ -219,12 +293,15 @@ def run_benchmark(manifest: dict, data_root: Path, engine: Path,
         "data_validation_mode": validation_mode,
         "environment_overrides": manifest["primary_command"]["environment"],
         "cuda_library_paths_from_BUILD_json": dll_dirs,
-        "comparison_type": "comparable user-supplied workload (not historical exact)" if overrides else
-                           "historical inputs if all file hashes match",
-        "prompt_file_sha256": sha256(overrides["--tokens-file"]) if "--tokens-file" in overrides else
-                              sha256(checked_path(data_root, "prompts/neuro.tokens")),
-        "profile_sha256": sha256(overrides["--expert-profile"]) if "--expert-profile" in overrides else
-                          sha256(checked_path(data_root, "profiles/learned-heart.bin")),
+        "comparison_type": "comparable user-supplied workload (not historical exact)"
+        if overrides
+        else "historical inputs if all file hashes match",
+        "prompt_file_sha256": sha256(overrides["--tokens-file"])
+        if "--tokens-file" in overrides
+        else sha256(checked_path(data_root, "prompts/neuro.tokens")),
+        "profile_sha256": sha256(overrides["--expert-profile"])
+        if "--expert-profile" in overrides
+        else sha256(checked_path(data_root, "profiles/learned-heart.bin")),
         "prompt_tokens": int(manifest["primary_command"]["actual_prompt_tokens"]),
         "results": result_rows,
         "valid_runs": len(success),
@@ -232,35 +309,63 @@ def run_benchmark(manifest: dict, data_root: Path, engine: Path,
         "mean_accepted_decode_tok_s": statistics.mean(success) if success else None,
         "min_accepted_decode_tok_s": min(success) if success else None,
         "max_accepted_decode_tok_s": max(success) if success else None,
-        "historical_primary_median": manifest["run_sets"]["primary_e4_s24"]["median_tok_s"],
+        "historical_primary_median": manifest["run_sets"]["primary_e4_s24"][
+            "median_tok_s"
+        ],
         "note": "GPU snapshots are before/after, NOT an in-run peak VRAM measurement",
     }
-    (output / "report.json").write_text(json.dumps(report, indent=2),
-                                        encoding="utf-8")
+    (output / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "results"}, indent=2))
     if len(success) != repetitions:
-        raise SystemExit("One or more runs failed or produced the wrong output token count")
+        raise SystemExit(
+            "One or more runs failed or produced the wrong output token count"
+        )
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["check", "run"])
-    p.add_argument("--data-root", type=Path, required=True,
-                   help="Folder containing models/, packs/, mtp/, profiles/, prompts/")
-    p.add_argument("--engine", type=Path, required=True,
-                   help="Path to the compiled strata.exe executable")
-    p.add_argument("--source-root", type=Path,
-                   help="The pinned Git checkout to verify with git rev-parse HEAD")
-    p.add_argument("--hash-mode", choices=["sha256", "size"],
-                   help="Defaults to sha256 for check, size for run (avoid pre-run cache warming)")
-    p.add_argument("--allow-binary-mismatch", action="store_true",
-                   help="Run a rebuild that differs in bytes; not a byte-identical engine reproduction")
-    p.add_argument("--profile", type=Path,
-                   help="Locally generated expert profile; no historical profile download required")
-    p.add_argument("--prompt-file", type=Path,
-                   help="Your own pretokenized, 28,912-token prompt; historical prompt not required")
+    p.add_argument(
+        "--data-root",
+        type=Path,
+        required=True,
+        help="Folder containing models/, packs/, mtp/, profiles/, prompts/",
+    )
+    p.add_argument(
+        "--engine",
+        type=Path,
+        required=True,
+        help="Path to the compiled strata.exe executable",
+    )
+    p.add_argument(
+        "--source-root",
+        type=Path,
+        help="The pinned Git checkout to verify with git rev-parse HEAD",
+    )
+    p.add_argument(
+        "--hash-mode",
+        choices=["sha256", "size"],
+        help="Defaults to sha256 for check, size for run (avoid pre-run cache warming)",
+    )
+    p.add_argument(
+        "--allow-binary-mismatch",
+        action="store_true",
+        help="Run a rebuild that differs in bytes; not a byte-identical engine reproduction",
+    )
+    p.add_argument(
+        "--profile",
+        type=Path,
+        help="Locally generated expert profile; no historical profile download required",
+    )
+    p.add_argument(
+        "--prompt-file",
+        type=Path,
+        help="Your own pretokenized, 28,912-token prompt; historical prompt not required",
+    )
     p.add_argument("--runs", type=int, default=5)
-    p.add_argument("--out", type=Path, help="New output directory for raw logs (never overwritten)")
+    p.add_argument(
+        "--out", type=Path, help="New output directory for raw logs (never overwritten)"
+    )
     args = p.parse_args()
     if args.action == "run" and (not args.out or args.runs < 1):
         p.error("run requires --out and --runs >= 1")
@@ -272,9 +377,15 @@ def main() -> int:
         overrides["--expert-profile"] = args.profile.resolve()
     if args.prompt_file:
         overrides["--tokens-file"] = args.prompt_file.resolve()
-    problems, warnings = verify(manifest, data_root, engine,
-                                 args.source_root.resolve() if args.source_root else None,
-                                 mode, args.allow_binary_mismatch, overrides)
+    problems, warnings = verify(
+        manifest,
+        data_root,
+        engine,
+        args.source_root.resolve() if args.source_root else None,
+        mode,
+        args.allow_binary_mismatch,
+        overrides,
+    )
     for line in warnings:
         print("WARNING:", line, file=sys.stderr)
     if problems:
@@ -283,9 +394,17 @@ def main() -> int:
         return 2
     print(f"Preflight OK ({mode} data validation)")
     if args.action == "run":
-        run_benchmark(manifest, data_root, engine, args.out.resolve(), args.runs,
-                      args.source_root.resolve() if args.source_root else None,
-                      mode, args.allow_binary_mismatch, overrides)
+        run_benchmark(
+            manifest,
+            data_root,
+            engine,
+            args.out.resolve(),
+            args.runs,
+            args.source_root.resolve() if args.source_root else None,
+            mode,
+            args.allow_binary_mismatch,
+            overrides,
+        )
     return 0
 
 

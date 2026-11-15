@@ -32,34 +32,47 @@ Run config `strata-iq3_s.json` (also attached; no credentials in it):
 
 ```json
 {
- "exe": "D:\\AI\\Strata\\engine\\strata.exe",
- "args": [
-  "--pack", "D:\\AI\\Strata-data\\packs\\iq3_s",
-  "--native", "D:\\AI\\Strata-data\\models\\IQ3_S\\Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-  "--ple-gguf", "D:\\AI\\Strata-data\\models\\IQ3_S\\Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
-  "--expert-profile", "D:\\AI\\Strata\\data\\expert-profile.bin",
-  "--expert-cache", "auto",
-  "--prefill", "auto:32768",
-  "--spec", "4",
-  "--spec-min-p", "0.5",
-  "--mtp", "D:\\AI\\Strata-data\\mtp\\rt",
-  "--max-context", "262144",
-  "--kv", "int8",
-  "--kv-resident", "32768",
-  "--conversation-cache-mib", "8192"
- ],
- "cwd": "D:\\AI\\Strata",
- "tokenizer": "D:\\AI\\Strata-data\\packs\\iq3_s\\tokenizer",
- "model_name": "qwen3.8-flash-next-iq3_s",
- "log": "D:\\AI\\Strata\\strata-iq3_s.log",
- "lib_dirs": ["D:\\AI\\Strata\\engine\\rocm\\bin"],
- "port": 8080,
- "backend": "hip",
- "env": {
-  "STRATA_HIPBLASLT_TUNING": "D:\\AI\\Strata\\tools\\hip\\gfx1100-hipblaslt-100500.txt"
- },
- "gpu": 0,
- "gpus_asked": true
+  "exe": "D:\\AI\\Strata\\engine\\strata.exe",
+  "args": [
+    "--pack",
+    "D:\\AI\\Strata-data\\packs\\iq3_s",
+    "--native",
+    "D:\\AI\\Strata-data\\models\\IQ3_S\\Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "--ple-gguf",
+    "D:\\AI\\Strata-data\\models\\IQ3_S\\Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+    "--expert-profile",
+    "D:\\AI\\Strata\\data\\expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto:32768",
+    "--spec",
+    "4",
+    "--spec-min-p",
+    "0.5",
+    "--mtp",
+    "D:\\AI\\Strata-data\\mtp\\rt",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--kv-resident",
+    "32768",
+    "--conversation-cache-mib",
+    "8192"
+  ],
+  "cwd": "D:\\AI\\Strata",
+  "tokenizer": "D:\\AI\\Strata-data\\packs\\iq3_s\\tokenizer",
+  "model_name": "qwen3.8-flash-next-iq3_s",
+  "log": "D:\\AI\\Strata\\strata-iq3_s.log",
+  "lib_dirs": ["D:\\AI\\Strata\\engine\\rocm\\bin"],
+  "port": 8080,
+  "backend": "hip",
+  "env": {
+    "STRATA_HIPBLASLT_TUNING": "D:\\AI\\Strata\\tools\\hip\\gfx1100-hipblaslt-100500.txt"
+  },
+  "gpu": 0,
+  "gpus_asked": true
 }
 ```
 
@@ -79,9 +92,9 @@ Run config `strata-iq3_s.json` (also attached; no credentials in it):
 ## Results
 
 | Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| Short | 98 to 103 | 0 | 256 (cap) | 3 | 84.5 (77.7 to 85.9) | 77.5 (73.8 to 78.7) | not measured |
-| Long, 38K | 38,170 to 38,174 | 0 | 131 to 138 | 3 | 1,612.0 (1,608.7 to 1,619.0) | 79.7 (66.7 to 83.2) | not measured |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ------------ |
+| Short         |            98 to 103 |             0 |        256 (cap) |    3 | 84.5 (77.7 to 85.9)           | 77.5 (73.8 to 78.7)           | not measured |
+| Long, 38K     |     38,170 to 38,174 |             0 |       131 to 138 |    3 | 1,612.0 (1,608.7 to 1,619.0)  | 79.7 (66.7 to 83.2)           | not measured |
 
 The short-prompt "prompt tok/s" is dominated by fixed per-request overhead on a ~100-token prompt and is not a prefill speed. The long-prompt figure is.
 
@@ -89,14 +102,14 @@ Total wall-clock time: short median 4.5 s (4.4 to 4.8); long median 25.4 s (25.4
 
 Per-run data (also in `runs.csv`):
 
-| Config | prompt_n | cache_n | prompt_ms | prompt tok/s | generated | decode tok/s | draft accepted % | total s | RAM used GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| short | 103 | 0 | 1325.0 | 77.7 | 256 | 73.8 | 64.1 | 4.8 | 69.0 |
-| short | 98 | 0 | 1160.1 | 84.5 | 256 | 78.7 | 65.9 | 4.4 | 69.2 |
-| short | 99 | 0 | 1152.8 | 85.9 | 256 | 77.5 | 63.3 | 4.5 | 69.4 |
-| long-38K | 38,174 | 0 | 23,579.2 | 1,619.0 | 138 | 66.7 | 74.1 | 25.7 | 69.5 |
-| long-38K | 38,170 | 0 | 23,727.9 | 1,608.7 | 131 | 79.7 | 80.0 | 25.4 | 69.5 |
-| long-38K | 38,173 | 0 | 23,680.8 | 1,612.0 | 138 | 83.2 | 78.5 | 25.4 | 70.2 |
+| Config   | prompt_n | cache_n | prompt_ms | prompt tok/s | generated | decode tok/s | draft accepted % | total s | RAM used GiB |
+| -------- | -------: | ------: | --------: | -----------: | --------: | -----------: | ---------------: | ------: | -----------: |
+| short    |      103 |       0 |    1325.0 |         77.7 |       256 |         73.8 |             64.1 |     4.8 |         69.0 |
+| short    |       98 |       0 |    1160.1 |         84.5 |       256 |         78.7 |             65.9 |     4.4 |         69.2 |
+| short    |       99 |       0 |    1152.8 |         85.9 |       256 |         77.5 |             63.3 |     4.5 |         69.4 |
+| long-38K |   38,174 |       0 |  23,579.2 |      1,619.0 |       138 |         66.7 |             74.1 |    25.7 |         69.5 |
+| long-38K |   38,170 |       0 |  23,727.9 |      1,608.7 |       131 |         79.7 |             80.0 |    25.4 |         69.5 |
+| long-38K |   38,173 |       0 |  23,680.8 |      1,612.0 |       138 |         83.2 |             78.5 |    25.4 |         70.2 |
 
 The long runs generated 131 to 138 tokens, below the 256 cap. The stop reason was not recorded. Decode figures from samples that short vary more than the short-prompt ones.
 
@@ -118,13 +131,13 @@ These come from the Strata Monitor tab and the chat, with different prompts, so 
 ```
 
 | Length | Depth | Result | Prompt tokens | Time |
-| --- | ---: | --- | ---: | ---: |
-| 32K | 10% | found | 32,308 | 19 s |
-| 32K | 50% | found | 32,308 | 18 s |
-| 32K | 90% | found | 32,309 | 19 s |
-| 128K | 10% | found | 125,705 | 78 s |
-| 128K | 50% | found | 125,703 | 78 s |
-| 128K | 90% | found | 125,703 | 61 s |
+| ------ | ----: | ------ | ------------: | ---: |
+| 32K    |   10% | found  |        32,308 | 19 s |
+| 32K    |   50% | found  |        32,308 | 18 s |
+| 32K    |   90% | found  |        32,309 | 19 s |
+| 128K   |   10% | found  |       125,705 | 78 s |
+| 128K   |   50% | found  |       125,703 | 78 s |
+| 128K   |   90% | found  |       125,703 | 61 s |
 
 6 of 6 found. The script does not print reused-token counts. A needle test measures recall on those inputs, not overall model quality.
 

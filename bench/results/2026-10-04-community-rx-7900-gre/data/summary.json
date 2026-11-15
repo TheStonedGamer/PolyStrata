@@ -80,16 +80,9 @@
         "max": 9.8,
         "n": 12
       },
-      "reused_tokens": [
-        0
-      ],
-      "prompt_tokens": [
-        4210,
-        8830
-      ],
-      "generated_tokens": [
-        128
-      ]
+      "reused_tokens": [0],
+      "prompt_tokens": [4210, 8830],
+      "generated_tokens": [128]
     },
     "followup": {
       "prefill_tps": {
@@ -110,17 +103,9 @@
         "max": 3.7,
         "n": 12
       },
-      "reused_tokens": [
-        4337,
-        8957
-      ],
-      "prompt_tokens": [
-        4451,
-        9071
-      ],
-      "generated_tokens": [
-        128
-      ]
+      "reused_tokens": [4337, 8957],
+      "prompt_tokens": [4451, 9071],
+      "generated_tokens": [128]
     }
   },
   "iq2_xs": {
@@ -204,16 +189,9 @@
         "max": 9.7,
         "n": 12
       },
-      "reused_tokens": [
-        0
-      ],
-      "prompt_tokens": [
-        4210,
-        8830
-      ],
-      "generated_tokens": [
-        128
-      ]
+      "reused_tokens": [0],
+      "prompt_tokens": [4210, 8830],
+      "generated_tokens": [128]
     },
     "followup": {
       "prefill_tps": {
@@ -234,20 +212,9 @@
         "max": 2.9,
         "n": 12
       },
-      "reused_tokens": [
-        4203,
-        4337,
-        4338,
-        8957,
-        8958
-      ],
-      "prompt_tokens": [
-        4451,
-        9071
-      ],
-      "generated_tokens": [
-        128
-      ]
+      "reused_tokens": [4203, 4337, 4338, 8957, 8958],
+      "prompt_tokens": [4451, 9071],
+      "generated_tokens": [128]
     }
   },
   "iq3_xxs": {
@@ -331,16 +298,9 @@
         "max": 10.0,
         "n": 12
       },
-      "reused_tokens": [
-        0
-      ],
-      "prompt_tokens": [
-        4210,
-        8830
-      ],
-      "generated_tokens": [
-        128
-      ]
+      "reused_tokens": [0],
+      "prompt_tokens": [4210, 8830],
+      "generated_tokens": [128]
     },
     "followup": {
       "prefill_tps": {
@@ -361,18 +321,9 @@
         "max": 3.6,
         "n": 12
       },
-      "reused_tokens": [
-        4203,
-        4338,
-        8823
-      ],
-      "prompt_tokens": [
-        4451,
-        9071
-      ],
-      "generated_tokens": [
-        128
-      ]
+      "reused_tokens": [4203, 4338, 8823],
+      "prompt_tokens": [4451, 9071],
+      "generated_tokens": [128]
     }
   }
 }

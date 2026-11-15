@@ -80,12 +80,12 @@ noting: nothing about this configuration was tuned by hand.
 
 What differs, from the engine's startup log:
 
-| | 131,072 limit | 65,536 limit |
-| --- | --- | --- |
-| Expert cache | 3,554 slots, 6.78 GiB VRAM | 4,060 slots, 7.73 GiB VRAM |
-| Free VRAM at load | 152 MiB | 178 MiB |
-| KV | INT8 | INT8, streaming off, resident in VRAM |
-| Prefill chunk | 8,192 tokens, borrows 2,172 cache slots | 8,192 tokens |
+|                   | 131,072 limit                           | 65,536 limit                          |
+| ----------------- | --------------------------------------- | ------------------------------------- |
+| Expert cache      | 3,554 slots, 6.78 GiB VRAM              | 4,060 slots, 7.73 GiB VRAM            |
+| Free VRAM at load | 152 MiB                                 | 178 MiB                               |
+| KV                | INT8                                    | INT8, streaming off, resident in VRAM |
+| Prefill chunk     | 8,192 tokens, borrows 2,172 cache slots | 8,192 tokens                          |
 
 At 131,072 the engine warned about its own configuration:
 
@@ -139,28 +139,28 @@ tokens and stopped at the output limit; there were no failed or cancelled speed 
 
 **Context limit 131,072** (`data-131072/`, session of 2026-10-07 ~22:22):
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 2,252.8 [2,138.8–2,267.5] | 75.7 [72.6–77.9] | 1.849 [1.839–1.948] | 5.306 [5.100–5.350] |
-| 8,192 | 0 | 3,009.2 [2,998.9–3,063.1] | 79.9 [78.9–80.8] | 2.772 [2.706–2.780] | 5.929 [5.913–5.940] |
-| 16,384 | 0 | 3,197.3 [3,184.2–3,304.9] | 79.1 [77.6–81.0] | 5.166 [5.002–5.189] | 8.402 [8.136–8.442] |
-| 32,768 | 0 | 3,304.3 [3,271.8–3,311.9] | 80.8 [75.6–82.4] | 9.981 [9.960–10.081] | 13.223 [13.057–13.316] |
-| 65,536 | 0 | 3,299.4 [3,269.5–3,310.9] | 73.8 [73.8–77.5] | 19.958 [19.884–20.137] | 23.400 [23.166–23.584] |
-| 130,560 | 0 | 3,076.5 [2,942.9–3,200.6] | 72.2 [71.0–76.1] | 42.612 [40.959–44.532] | 46.131 [44.292–48.114] |
+| Prompt tokens | Reused |              Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------------: | ---------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 2,252.8 [2,138.8–2,267.5] | 75.7 [72.6–77.9] |    1.849 [1.839–1.948] |    5.306 [5.100–5.350] |
+|         8,192 |      0 | 3,009.2 [2,998.9–3,063.1] | 79.9 [78.9–80.8] |    2.772 [2.706–2.780] |    5.929 [5.913–5.940] |
+|        16,384 |      0 | 3,197.3 [3,184.2–3,304.9] | 79.1 [77.6–81.0] |    5.166 [5.002–5.189] |    8.402 [8.136–8.442] |
+|        32,768 |      0 | 3,304.3 [3,271.8–3,311.9] | 80.8 [75.6–82.4] |   9.981 [9.960–10.081] | 13.223 [13.057–13.316] |
+|        65,536 |      0 | 3,299.4 [3,269.5–3,310.9] | 73.8 [73.8–77.5] | 19.958 [19.884–20.137] | 23.400 [23.166–23.584] |
+|       130,560 |      0 | 3,076.5 [2,942.9–3,200.6] | 72.2 [71.0–76.1] | 42.612 [40.959–44.532] | 46.131 [44.292–48.114] |
 
 **Context limit 65,536** (`data-65536/`, session of 2026-10-07 ~22:37):
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 2,194.1 [2,113.8–2,221.6] | 73.1 [72.1–78.2] | 1.904 [1.882–1.970] | 5.379 [5.127–5.495] |
-| 8,192 | 0 | 2,781.6 [2,760.3–2,804.9] | 76.4 [75.2–76.8] | 2.981 [2.963–3.010] | 6.332 [6.288–6.336] |
-| 16,384 | 0 | 3,001.3 [2,997.2–3,016.8] | 78.5 [68.4–78.6] | 5.523 [5.480–5.539] | 8.741 [8.707–9.241] |
-| 32,768 | 0 | 3,034.9 [3,016.7–3,084.7] | 71.5 [70.3–73.6] | 10.873 [10.702–10.945] | 14.419 [14.148–14.550] |
-| 65,024 | 0 | 3,027.7 [3,003.6–3,197.0] | 73.8 [73.7–79.9] | 21.582 [20.441–21.762] | 25.028 [23.619–25.203] |
+| Prompt tokens | Reused |              Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------------: | ---------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 2,194.1 [2,113.8–2,221.6] | 73.1 [72.1–78.2] |    1.904 [1.882–1.970] |    5.379 [5.127–5.495] |
+|         8,192 |      0 | 2,781.6 [2,760.3–2,804.9] | 76.4 [75.2–76.8] |    2.981 [2.963–3.010] |    6.332 [6.288–6.336] |
+|        16,384 |      0 | 3,001.3 [2,997.2–3,016.8] | 78.5 [68.4–78.6] |    5.523 [5.480–5.539] |    8.741 [8.707–9.241] |
+|        32,768 |      0 | 3,034.9 [3,016.7–3,084.7] | 71.5 [70.3–73.6] | 10.873 [10.702–10.945] | 14.419 [14.148–14.550] |
+|        65,024 |      0 | 3,027.7 [3,003.6–3,197.0] | 73.8 [73.7–79.9] | 21.582 [20.441–21.762] | 25.028 [23.619–25.203] |
 
 The two limits are **not** in the expected order: at every shared prompt length the
 131,072-token configuration measured equal or slightly faster (decode 80.8 vs 71.5 tok/s at
-32,768; prefill 3,304 vs 3,035 tok/s), even though it has the *smaller* expert cache
+32,768; prefill 3,304 vs 3,035 tok/s), even though it has the _smaller_ expert cache
 (3,554 vs 4,060 experts, 6.78 vs 7.73 GiB of VRAM) and only 152 MiB of free VRAM. Decode
 ranges at 32,768 do not overlap (128K: 75.6–82.4; 64K: 70.3–73.6), so this is not obviously
 run-to-run noise, but with one session per configuration and no interleaving we did **not**
@@ -174,14 +174,14 @@ Decode expert-cache hit rates were 81.0–87.0% across the 33 measured runs (`hi
 
 From the one-second samples (peaks and ranges; a sampled peak can miss a shorter spike):
 
-| | 131,072 limit | 65,536 limit |
-| --- | ---: | ---: |
-| GPU memory used, peak (of 15.92 GiB) | 15.82 GiB | 15.74 GiB |
-| Host RAM used, peak (of 54.92 GiB) | 29.77 GiB | 29.49 GiB |
-| Free VRAM as the engine reports it | 152 MiB | 178 MiB |
-| GPU temperature, peak | 68 °C | 65 °C |
-| GPU power, peak (limit 360 W) | 267 W | 268 W |
-| Disk read, peak | 230 MB/s (recall run) / 3.7 MB/s (speed run) | 3.6 MB/s |
+|                                      |                                131,072 limit | 65,536 limit |
+| ------------------------------------ | -------------------------------------------: | -----------: |
+| GPU memory used, peak (of 15.92 GiB) |                                    15.82 GiB |    15.74 GiB |
+| Host RAM used, peak (of 54.92 GiB)   |                                    29.77 GiB |    29.49 GiB |
+| Free VRAM as the engine reports it   |                                      152 MiB |      178 MiB |
+| GPU temperature, peak                |                                        68 °C |        65 °C |
+| GPU power, peak (limit 360 W)        |                                        267 W |        268 W |
+| Disk read, peak                      | 230 MB/s (recall run) / 3.7 MB/s (speed run) |     3.6 MB/s |
 
 `gpu_mem_used` comes from the engine's `/metrics`, so it is the process-plus-context
 allocation rather than the card's total. The 230 MB/s peak was recorded during the 128K
@@ -220,9 +220,9 @@ visible in the log as `ggml_cuda_init: failed to initialize CUDA` followed by
    used the normal mode.
 2. **A request needs 8 tokens of headroom.** `prompt + max_tokens + 8 ≤ max_context`, and
    the engine does not truncate. A 65,280-token prompt with `max_tokens: 256` on the
-   65,536-token limit was refused with HTTP 400: *"prompt (65280 tokens) + max tokens (256)
+   65,536-token limit was refused with HTTP 400: _"prompt (65280 tokens) + max tokens (256)
    exceeds the context (65536); requests are never truncated. Send a smaller max_tokens (at
-   most 248 here)"*. [probe-request.py](probe-request.py) reproduces it. The largest prompt
+   most 248 here)"_. [probe-request.py](probe-request.py) reproduces it. The largest prompt
    measured here therefore leaves 512 tokens: 130,560 of 131,072 and 65,024 of 65,536.
 3. **The port is published on `127.0.0.1` only**, so no API key was set
    (`"api_key": false` in `/health`). Other containers reach the same server over a
@@ -261,11 +261,11 @@ visible in the log as `ggml_cuda_init: failed to initialize CUDA` followed by
 
 ## Files
 
-| File | What it is |
-| --- | --- |
-| `benchmark.py`, `monitor.py`, `summarize-telemetry.py`, `image-check.py`, `probe-request.py` | the scripts, runnable as documented above |
-| `data-131072/`, `data-65536/` | `results.json` (per-run engine timings, draft statistics, output text, request hashes) and `summary.json`, the telemetry and its memory summary, `needles.json`, the image check, and the engine's status at startup |
-| `config-131072.json`, `config-65536.json`, `engine-131072.log`, `engine-65536.log` | the recorded configuration and the unabridged engine log of each session |
-| `environment.txt`, `python-packages.txt`, `wslconfig.txt` | host and container environment |
-| `model-provenance.json`, `sha256.txt`, `mtp-manifest.json`, `mtp-inventory.md` | what was downloaded and its hashes |
-| `BUILD.json` | the engine the image compiled |
+| File                                                                                         | What it is                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `benchmark.py`, `monitor.py`, `summarize-telemetry.py`, `image-check.py`, `probe-request.py` | the scripts, runnable as documented above                                                                                                                                                                            |
+| `data-131072/`, `data-65536/`                                                                | `results.json` (per-run engine timings, draft statistics, output text, request hashes) and `summary.json`, the telemetry and its memory summary, `needles.json`, the image check, and the engine's status at startup |
+| `config-131072.json`, `config-65536.json`, `engine-131072.log`, `engine-65536.log`           | the recorded configuration and the unabridged engine log of each session                                                                                                                                             |
+| `environment.txt`, `python-packages.txt`, `wslconfig.txt`                                    | host and container environment                                                                                                                                                                                       |
+| `model-provenance.json`, `sha256.txt`, `mtp-manifest.json`, `mtp-inventory.md`               | what was downloaded and its hashes                                                                                                                                                                                   |
+| `BUILD.json`                                                                                 | the engine the image compiled                                                                                                                                                                                        |

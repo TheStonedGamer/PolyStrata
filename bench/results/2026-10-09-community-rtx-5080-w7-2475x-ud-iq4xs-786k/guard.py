@@ -10,6 +10,7 @@ esattamente il numero di richieste fatte dallo script. Se e' maggiore, qualcun a
 (Jan, una scheda del browser aperta sulla chat, un altro script): lo stato del checkpoint fra una richiesta e
 l'altra non e' piu' quello che credi e la misura va buttata, non interpretata.
 """
+
 from __future__ import annotations
 
 import json
@@ -38,6 +39,10 @@ def report_extra(extra: int, what: str, prima: int = -1, dopo: int = -1) -> bool
         return True
     quante = "1 richiesta non mia" if extra == 1 else f"{extra} richieste non mie"
     print(f"*** MISURA SPORCA: {quante} durante {what}.")
-    print("*** Un altro client ha generato su questa porta: lo stato fra una richiesta e l'altra e' cambiato.")
-    print("*** Chiudi Jan e le schede del browser sulla chat, riavvia il server e rifai la misura con un'altra etichetta.")
+    print(
+        "*** Un altro client ha generato su questa porta: lo stato fra una richiesta e l'altra e' cambiato."
+    )
+    print(
+        "*** Chiudi Jan e le schede del browser sulla chat, riavvia il server e rifai la misura con un'altra etichetta."
+    )
     return False

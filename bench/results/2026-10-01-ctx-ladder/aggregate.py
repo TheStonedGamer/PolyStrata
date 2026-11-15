@@ -24,6 +24,7 @@ Outputs:
     ./matrix.json, ./matrix.md, ./summary.json
     ./logs/<label>.md per-row audit trail
 """
+
 from __future__ import annotations
 
 import json
@@ -40,14 +41,14 @@ OUT_SUMMARY = BASE / "summary.json"
 
 # (label, src_path, kv, model_name)
 FILES = [
-    ("32k",           BASE / "32k.json",           "int8",  "IQ2_XS"),
-    ("64k",           BASE / "64k.json",           "int8",  "IQ2_XS"),
-    ("128k",          BASE / "128k.json",          "int8",  "IQ2_XS"),
-    ("256k",          BASE / "256k.json",          "int8",  "IQ2_XS"),
-    ("IQ3_XXS @32k",  BASE / "iq3_xxs_32k.json",   "int8",  "IQ3_XXS"),
-    ("IQ3_XXS @64k",  BASE / "iq3_xxs_64k.json",   "int8",  "IQ3_XXS"),
-    ("IQ3_XXS @128k", BASE / "iq3_xxs_128k.json",  "q4_0",  "IQ3_XXS"),
-    ("IQ3_XXS @256k", BASE / "iq3_xxs_256k.json",  "k8v4",  "IQ3_XXS"),
+    ("32k", BASE / "32k.json", "int8", "IQ2_XS"),
+    ("64k", BASE / "64k.json", "int8", "IQ2_XS"),
+    ("128k", BASE / "128k.json", "int8", "IQ2_XS"),
+    ("256k", BASE / "256k.json", "int8", "IQ2_XS"),
+    ("IQ3_XXS @32k", BASE / "iq3_xxs_32k.json", "int8", "IQ3_XXS"),
+    ("IQ3_XXS @64k", BASE / "iq3_xxs_64k.json", "int8", "IQ3_XXS"),
+    ("IQ3_XXS @128k", BASE / "iq3_xxs_128k.json", "q4_0", "IQ3_XXS"),
+    ("IQ3_XXS @256k", BASE / "iq3_xxs_256k.json", "k8v4", "IQ3_XXS"),
 ]
 
 
@@ -81,7 +82,11 @@ def md_text(rows: list) -> str:
         engs = [round(x["eng_predicted_per_second"], 2) for x in ctx["runs"]]
         cp = ctx.get("cold_prefill") or {}
         cold_prefill_tps = cp.get("prompt_per_second", 0.0)
-        sse_prefill_avgs = [round(x.get("eng_prompt_per_second", 0.0), 2) for x in ctx["runs"] if x.get("eng_prompt_per_second")]
+        sse_prefill_avgs = [
+            round(x.get("eng_prompt_per_second", 0.0), 2)
+            for x in ctx["runs"]
+            if x.get("eng_prompt_per_second")
+        ]
         draft_total_ac = sum(x["eng_draft_n_accepted"] for x in ctx["runs"])
         draft_total_pr = sum(x["eng_draft_n"] for x in ctx["runs"])
         draft_pct = round(100 * draft_total_ac / max(1, draft_total_pr), 1)
@@ -99,43 +104,59 @@ def md_text(rows: list) -> str:
     L.append("")
     L.append("## Quality-vs-Speed comparison (IQ2_XS vs IQ3_XXS at same KV)")
     L.append("")
-    L.append("| Context | KV | IQ2_XS engine TPS | IQ3_XXS engine TPS | IQ3 decode-TPS tax | IQ3 peak tax |")
+    L.append(
+        "| Context | KV | IQ2_XS engine TPS | IQ3_XXS engine TPS | IQ3 decode-TPS tax | IQ3 peak tax |"
+    )
     L.append("|---|---|---:|---:|---:|---:|")
-    pairings = [("32k", "int8", "IQ3_XXS @32k"),
-                ("64k", "int8", "IQ3_XXS @64k"),
-                ("128k", "int8", "IQ3_XXS @128k"),
-                ("256k", "int8", "IQ3_XXS @256k")]
+    pairings = [
+        ("32k", "int8", "IQ3_XXS @32k"),
+        ("64k", "int8", "IQ3_XXS @64k"),
+        ("128k", "int8", "IQ3_XXS @128k"),
+        ("256k", "int8", "IQ3_XXS @256k"),
+    ]
     iq2_by_label_kv = {r[0]: r for r in rows if r[1] == "IQ2_XS"}
     iq3_by_label = {r[0]: r for r in rows if r[1] == "IQ3_XXS"}
     for label, kv, iq3_label in pairings:
         iq2 = iq2_by_label_kv.get(label)
         iq3 = iq3_by_label.get(iq3_label)
         if iq2 and iq3:
-            iq2_eng = statistics.mean(round(x["eng_predicted_per_second"], 2) for x in iq2[3]["runs"])
-            iq2_pk  = max(round(x["decode_peak_tps"], 2) for x in iq2[3]["runs"])
-            iq3_eng = statistics.mean(round(x["eng_predicted_per_second"], 2) for x in iq3[3]["runs"])
-            iq3_pk  = max(round(x["decode_peak_tps"], 2) for x in iq3[3]["runs"])
-            L.append(f"| {label} | {kv} | {iq2_eng:.2f} | {iq3_eng:.2f} | "
-                     f"{(iq3_eng - iq2_eng)/iq2_eng*100:+.1f}% | "
-                     f"{(iq3_pk - iq2_pk)/iq2_pk*100:+.1f}% |")
+            iq2_eng = statistics.mean(
+                round(x["eng_predicted_per_second"], 2) for x in iq2[3]["runs"]
+            )
+            iq2_pk = max(round(x["decode_peak_tps"], 2) for x in iq2[3]["runs"])
+            iq3_eng = statistics.mean(
+                round(x["eng_predicted_per_second"], 2) for x in iq3[3]["runs"]
+            )
+            iq3_pk = max(round(x["decode_peak_tps"], 2) for x in iq3[3]["runs"])
+            L.append(
+                f"| {label} | {kv} | {iq2_eng:.2f} | {iq3_eng:.2f} | "
+                f"{(iq3_eng - iq2_eng) / iq2_eng * 100:+.1f}% | "
+                f"{(iq3_pk - iq2_pk) / iq2_pk * 100:+.1f}% |"
+            )
     L.append("")
     L.append("## Per-row audit trails")
     L.append("")
     for label, _m, _kv, _c in rows:
-        fn = label.replace(' ', '_').replace('@', 'at')
+        fn = label.replace(" ", "_").replace("@", "at")
         L.append(f"- [{label}](./logs/{fn}.md)")
     L.append("")
     L.append("## Per-run detail")
     L.append("")
     for label, model_name, kv, ctx in rows:
-        L.append(f"### {label} (model={model_name}, KV={kv}, prompt={ctx['prompt_tokens_target']:,d} tok)")
+        L.append(
+            f"### {label} (model={model_name}, KV={kv}, prompt={ctx['prompt_tokens_target']:,d} tok)"
+        )
         L.append("")
         cp = ctx.get("cold_prefill") or {}
-        L.append(f"  Cold prefill probe: prompt_n={cp.get('prompt_tokens_actual')} "
-                 f"prompt_total_ms={cp.get('prompt_total_ms', 0):.1f} "
-                 f"prompt_per_second={cp.get('prompt_per_second', 0):.1f} t/s")
+        L.append(
+            f"  Cold prefill probe: prompt_n={cp.get('prompt_tokens_actual')} "
+            f"prompt_total_ms={cp.get('prompt_total_ms', 0):.1f} "
+            f"prompt_per_second={cp.get('prompt_per_second', 0):.1f} t/s"
+        )
         L.append("")
-        L.append("| Run | Prompt tok | Completion | TTFT | Avg TPS | Peak TPS | Engine TPS | SSE Prefill (per-run rpt) | Draft | Finish |")
+        L.append(
+            "| Run | Prompt tok | Completion | TTFT | Avg TPS | Peak TPS | Engine TPS | SSE Prefill (per-run rpt) | Draft | Finish |"
+        )
         L.append("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
         for rr in ctx["runs"]:
             L.append(
@@ -237,25 +258,38 @@ def main():
         avgs = [round(x["decode_avg_tps"], 2) for x in ctx["runs"]]
         peaks = [round(x["decode_peak_tps"], 2) for x in ctx["runs"]]
         engs = [round(x["eng_predicted_per_second"], 2) for x in ctx["runs"]]
-        out["per_context"].append({
-            "label": label,
-            "model_name": model_name,
-            "kv": kv,
-            "prompt_tokens_target": r["target_prompt_tokens"],
-            "cold_prefill": ctx["cold_prefill"],
-            "runs": ctx["runs"],
-            "avg_decode_avg_tps": round(statistics.mean(avgs), 2),
-            "max_peak_tps": round(max(peaks), 2),
-            "engine_predicted_avg_tps": round(statistics.mean(engs), 2),
-            "sse_prefill_avg_tps": round(statistics.mean(round(x.get("eng_prompt_per_second", 0), 2) for x in ctx["runs"]), 2),
-            "draft_total_accepted": sum(x["eng_draft_n_accepted"] for x in ctx["runs"]),
-            "draft_total_proposed": sum(x["eng_draft_n"] for x in ctx["runs"]),
-            "draft_pct": round(100 * sum(x["eng_draft_n_accepted"] for x in ctx["runs"]) /
-                              max(1, sum(x["eng_draft_n"] for x in ctx["runs"])), 1),
-            "ttft_ms_per_run": [int(x["ttft_ms"]) for x in ctx["runs"]],
-        })
+        out["per_context"].append(
+            {
+                "label": label,
+                "model_name": model_name,
+                "kv": kv,
+                "prompt_tokens_target": r["target_prompt_tokens"],
+                "cold_prefill": ctx["cold_prefill"],
+                "runs": ctx["runs"],
+                "avg_decode_avg_tps": round(statistics.mean(avgs), 2),
+                "max_peak_tps": round(max(peaks), 2),
+                "engine_predicted_avg_tps": round(statistics.mean(engs), 2),
+                "sse_prefill_avg_tps": round(
+                    statistics.mean(
+                        round(x.get("eng_prompt_per_second", 0), 2) for x in ctx["runs"]
+                    ),
+                    2,
+                ),
+                "draft_total_accepted": sum(
+                    x["eng_draft_n_accepted"] for x in ctx["runs"]
+                ),
+                "draft_total_proposed": sum(x["eng_draft_n"] for x in ctx["runs"]),
+                "draft_pct": round(
+                    100
+                    * sum(x["eng_draft_n_accepted"] for x in ctx["runs"])
+                    / max(1, sum(x["eng_draft_n"] for x in ctx["runs"])),
+                    1,
+                ),
+                "ttft_ms_per_run": [int(x["ttft_ms"]) for x in ctx["runs"]],
+            }
+        )
 
-        log_path = LOGS / f"{label.replace(' ', '_').replace('@','at')}.md"
+        log_path = LOGS / f"{label.replace(' ', '_').replace('@', 'at')}.md"
         log_path.write_text(per_context_log(label, model_name, kv, ctx))
 
         rows_for_md.append((label, model_name, kv, ctx))
@@ -265,8 +299,10 @@ def main():
     OUT_SUMMARY.write_text(json.dumps(out, indent=2))
 
     written = [OUT_MATRIX, OUT_MD, OUT_SUMMARY]
-    written += [LOGS / f"{label.replace(' ', '_').replace('@','at')}.md"
-                for label, _m, _k, _c in FILES]
+    written += [
+        LOGS / f"{label.replace(' ', '_').replace('@', 'at')}.md"
+        for label, _m, _k, _c in FILES
+    ]
     print("Wrote:")
     for f in written:
         print(f"  - {f.relative_to(BASE)}  ({f.stat().st_size} bytes)")

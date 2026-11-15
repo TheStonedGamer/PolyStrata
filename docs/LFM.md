@@ -13,13 +13,13 @@ companies under 10 million US dollars of yearly revenue
 
 ## The sizes
 
-| Size | From | Download | Experts | RAM beside an 8 GB card (setup's estimate) |
-| --- | --- | ---: | ---: | ---: |
-| **UD-Q4_K_XL** | [Unsloth](https://huggingface.co/unsloth/LFM2.5-24B-A2B-GGUF): 4-bit experts, 5- and 6-bit where they write | 14.9 GB | 14.0 GB | about 20 GB |
-| **UD-Q3_K_XL** | Unsloth: 3-bit i-quant experts, 4-bit where they write | 10.9 GB | 10.2 GB | about 16 GB |
-| **QAD-Q4_0** | [Liquid AI](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF): Q4_0, trained for it (quantization-aware distillation) | 13.6 GB | 12.9 GB | about 18 GB |
-| **UD-Q6_K_XL** | Unsloth: 6-bit experts, 8-bit where they write | 21.9 GB | 20.9 GB | about 27 GB |
-| **Q8_0** | Unsloth: 8-bit throughout | 25.5 GB | 24.4 GB | about 31 GB |
+| Size           | From                                                                                                                     | Download | Experts | RAM beside an 8 GB card (setup's estimate) |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ | -------: | ------: | -----------------------------------------: |
+| **UD-Q4_K_XL** | [Unsloth](https://huggingface.co/unsloth/LFM2.5-24B-A2B-GGUF): 4-bit experts, 5- and 6-bit where they write              |  14.9 GB | 14.0 GB |                                about 20 GB |
+| **UD-Q3_K_XL** | Unsloth: 3-bit i-quant experts, 4-bit where they write                                                                   |  10.9 GB | 10.2 GB |                                about 16 GB |
+| **QAD-Q4_0**   | [Liquid AI](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF): Q4_0, trained for it (quantization-aware distillation) |  13.6 GB | 12.9 GB |                                about 18 GB |
+| **UD-Q6_K_XL** | Unsloth: 6-bit experts, 8-bit where they write                                                                           |  21.9 GB | 20.9 GB |                                about 27 GB |
+| **Q8_0**       | Unsloth: 8-bit throughout                                                                                                |  25.5 GB | 24.4 GB |                                about 31 GB |
 
 Setup takes UD-Q4_K_XL, or UD-Q3_K_XL when the PC has too little RAM for it; the others are chosen by name
 (`--model QAD-Q4_0`). Every file is pinned to its repository's commit of 2026-10-15 and checked against its SHA-256.
@@ -37,13 +37,13 @@ two below. The engine is 4a644a8d's, with the run configs setup writes for each 
 An RTX 4070 Laptop with 8 GB, an i7-14700HX, 32 GB of RAM, Windows 10, CUDA 13.0. A context of 32,768 and 13 threads
 for the experts the card does not hold. The prompt came to 29,804 tokens.
 
-| Size | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| UD-Q4_K_XL | 8.3 to 8.4 | 3,575 to 3,601 | 67 to 68 | 69 | 52% to 53% | 22.5 to 22.6 |
-| UD-Q3_K_XL | 7.9 to 8.0 | 3,758 to 3,811 | 80 to 81 | 70 to 76 | 67% | 18.7 to 18.8 |
-| QAD-Q4_0 | 8.1 | 3,685 to 3,694 | 72 to 73 | 77 to 79 | 59% | 21.1 to 21.2 |
-| UD-Q6_K_XL | 9.6 to 9.9 | 3,035 to 3,115 | 41 to 44 | 53 to 54 | 36% | 29.1 |
-| Q8_0 | 10.3 to 12.4 | 2,406 to 2,923 | 19 to 34 | 44 to 47 | 30% to 31% | 31.2 |
+| Size       | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
+| ---------- | -------------: | --------------: | ------------------: | ----------------------: | ----------------: | -----------------: |
+| UD-Q4_K_XL |     8.3 to 8.4 |  3,575 to 3,601 |            67 to 68 |                      69 |        52% to 53% |       22.5 to 22.6 |
+| UD-Q3_K_XL |     7.9 to 8.0 |  3,758 to 3,811 |            80 to 81 |                70 to 76 |               67% |       18.7 to 18.8 |
+| QAD-Q4_0   |            8.1 |  3,685 to 3,694 |            72 to 73 |                77 to 79 |               59% |       21.1 to 21.2 |
+| UD-Q6_K_XL |     9.6 to 9.9 |  3,035 to 3,115 |            41 to 44 |                53 to 54 |               36% |               29.1 |
+| Q8_0       |   10.3 to 12.4 |  2,406 to 2,923 |            19 to 34 |                44 to 47 |        30% to 31% |               31.2 |
 
 Q8_0 fills the machine's RAM, and part of its file is read from the disk again; that is what makes it the slowest
 here, and the most uneven. Four passes before this one, with earlier engines, read the prompt at 1,290 to 3,778
@@ -55,13 +55,13 @@ five passes: the short chat came a little faster in an earlier one with most siz
 An RTX 5090 (32 GB), 25 vCPU of a Xeon Platinum 8470Q, 120 GB of RAM, Linux, CUDA 12.8. The card holds every expert
 of every size. The prompt came to 29,816 tokens.
 
-| Size | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| UD-Q4_K_XL | 1.3 to 1.4 | 23,387 to 23,462 | 480 to 485 | 639 to 640 | 100% |
-| UD-Q3_K_XL | 1.3 to 1.4 | 22,923 to 23,396 | 455 to 472 | 663 to 675 | 100% |
-| QAD-Q4_0 | 1.3 | 23,878 to 23,899 | 495 to 497 | 419 to 420 | 100% |
-| UD-Q6_K_XL | 1.5 | 21,252 to 21,270 | 423 to 426 | 366 to 376 | 100% |
-| Q8_0 | 1.4 | 23,272 to 23,349 | 376 | 341 to 343 | 100% |
+| Size       | First token, s |  Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| ---------- | -------------: | ---------------: | ------------------: | ----------------------: | ----------------: |
+| UD-Q4_K_XL |     1.3 to 1.4 | 23,387 to 23,462 |          480 to 485 |              639 to 640 |              100% |
+| UD-Q3_K_XL |     1.3 to 1.4 | 22,923 to 23,396 |          455 to 472 |              663 to 675 |              100% |
+| QAD-Q4_0   |            1.3 | 23,878 to 23,899 |          495 to 497 |              419 to 420 |              100% |
+| UD-Q6_K_XL |            1.5 | 21,252 to 21,270 |          423 to 426 |              366 to 376 |              100% |
+| Q8_0       |            1.4 | 23,272 to 23,349 |                 376 |              341 to 343 |              100% |
 
 The answer after the prompt goes faster than the short chat where it repeats the prompt's text and the engine's
 guesses from it are right. One token at a time (`--window 1`), UD-Q4_K_XL writes at 452 tokens/s after a short
@@ -73,22 +73,22 @@ to 21,666 tokens/s; a README cell has the highest of the four.
 On the laptop, UD-Q4_K_XL through each server with the same prompts
 ([the runs](../bench/results/2026-10-15-laptop-lfm25-llamacpp-b11540/README.md)):
 
-| | PolyStrata | llama.cpp b11540, `--n-cpu-moe 25` | llama.cpp b11540, `--fit on` |
-| --- | ---: | ---: | ---: |
-| Reads about 4,000 tokens | 2,193 to 2,215 tokens/s | 498 to 505 | 483 to 485 |
-| Writes after them | 89 to 94 tokens/s | 57.7 to 58.0 | 55.1 to 55.3 |
-| Reads about 32,000 tokens | 3,543 to 3,545 tokens/s | 528 to 537 | 505 to 516 |
-| Writes after them | 71 to 73 tokens/s | 52.8 to 53.0 | 50.9 to 51.0 |
+|                           |              PolyStrata | llama.cpp b11540, `--n-cpu-moe 25` | llama.cpp b11540, `--fit on` |
+| ------------------------- | ----------------------: | ---------------------------------: | ---------------------------: |
+| Reads about 4,000 tokens  | 2,193 to 2,215 tokens/s |                         498 to 505 |                   483 to 485 |
+| Writes after them         |       89 to 94 tokens/s |                       57.7 to 58.0 |                 55.1 to 55.3 |
+| Reads about 32,000 tokens | 3,543 to 3,545 tokens/s |                         528 to 537 |                   505 to 516 |
+| Writes after them         |       71 to 73 tokens/s |                       52.8 to 53.0 |                 50.9 to 51.0 |
 
 `--n-cpu-moe 25` was the fastest of the settings tried for llama.cpp there. On the workstation, `llama-bench` of the
 llama.cpp that [Strata](https://github.com/Niko1221/Strata) v0.1.39 vendors, every layer on the card and flash
 attention on:
 
-| | PolyStrata | llama.cpp, batch of 512 (its default) | llama.cpp, batch of 2,048 |
-| --- | ---: | ---: | ---: |
-| Reads 29,816 tokens | 23,400 tokens/s (18,700 with a batch of 1,024) | 13,311 | 23,614 |
-| Writes, one token at a time | 452 tokens/s | 455 | |
-| Writes after 29,816 tokens, one at a time | 387 tokens/s | 369 | |
+|                                           |                                     PolyStrata | llama.cpp, batch of 512 (its default) | llama.cpp, batch of 2,048 |
+| ----------------------------------------- | ---------------------------------------------: | ------------------------------------: | ------------------------: |
+| Reads 29,816 tokens                       | 23,400 tokens/s (18,700 with a batch of 1,024) |                                13,311 |                    23,614 |
+| Writes, one token at a time               |                                   452 tokens/s |                                   455 |                           |
+| Writes after 29,816 tokens, one at a time |                                   387 tokens/s |                                   369 |                           |
 
 With a batch of 2,048 llama.cpp reads the prompt as fast as PolyStrata, 1% faster, and writes as fast one token
 at a time; after the long prompt PolyStrata writes 5% faster. Its guesses add to that where the answer repeats the
@@ -127,31 +127,31 @@ Q8_0 wrote 256 greedy tokens on each of five prompts (code, a summary of 4,260 t
 a story, a question in Chinese); each other size then followed those tokens, and the share of steps where its most
 likely token is Q8_0's was counted. Q8_0 stands in for the model as trained here.
 
-| Size | Same most likely token as Q8_0 | Mean probability of Q8_0's token |
-| --- | ---: | ---: |
-| UD-Q6_K_XL | 96.8% (1,239 of 1,280) | 0.782 |
-| UD-Q4_K_XL | 95.5% (1,222 of 1,280) | 0.781 |
-| QAD-Q4_0 | 92.7% (1,186 of 1,280) | 0.762 |
-| UD-Q3_K_XL | 91.6% (1,173 of 1,280) | 0.766 |
+| Size       | Same most likely token as Q8_0 | Mean probability of Q8_0's token |
+| ---------- | -----------------------------: | -------------------------------: |
+| UD-Q6_K_XL |         96.8% (1,239 of 1,280) |                            0.782 |
+| UD-Q4_K_XL |         95.5% (1,222 of 1,280) |                            0.781 |
+| QAD-Q4_0   |         92.7% (1,186 of 1,280) |                            0.762 |
+| UD-Q3_K_XL |         91.6% (1,173 of 1,280) |                            0.766 |
 
 ## What was tuned for it
 
 The decode numbers are UD-Q4_K_XL on the RTX 5090 with the engine's guesses, after a short prompt and after one of
 4,300 tokens, tokens/s:
 
-| Commit | Change | Effect |
-| --- | --- | --- |
-| d4d5049c | the model runs | 386 and 347 |
-| 6af34f82 | a layer's residual sum, RMS norm and Q8_1 quantization in one launch | 401 and 359 |
-| 962da9b9 | the router's kernel with as few slots a lane as 64 experts need | 405 and 368 |
-| 72a738f6, 165bb4da | with every expert on the card, the card picks a few tokens' experts itself, and a token's 40 layers run as one recorded launch | 454 and 408 |
-| 4f5947f5 | the attention of a few tokens in blocks of 64 rows, a launch block each | one token at a time after 4,300 tokens 381 to 441, after 30,000 196 to 350; the laptop after 30,000 49 to 56 |
-| d74c5e25 | a prompt batch's attention in registers, the way FlashAttention-2 goes | a prompt of 29,816 tokens read in 1,852 ms instead of 2,787 on the 5090, in 8.9 s instead of 16.8 on the laptop |
-| 0ec4802d | setup's config reads 2,048 tokens at a time on a card that holds every expert | 1,415 ms instead of 1,852 |
-| 36fdc62e | and on any card from 8 GB | the laptop 7.8 to 8.0 s instead of 8.9 to 9.1 |
-| 3d51cba9 | the blocks of rows added up 16 warps at a time | one token at a time after 30,000 tokens 348 to 388 |
-| cd87aecd | the next block of keys copied in while attn_flash64 works on one | 1,361 to 1,371 ms instead of 1,398 to 1,400 |
-| 4a644a8d | a prompt batch's cached experts in three widths of tiles instead of nine | 1,280 ms instead of 1,367 to 1,376 |
+| Commit             | Change                                                                                                                         | Effect                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| d4d5049c           | the model runs                                                                                                                 | 386 and 347                                                                                                     |
+| 6af34f82           | a layer's residual sum, RMS norm and Q8_1 quantization in one launch                                                           | 401 and 359                                                                                                     |
+| 962da9b9           | the router's kernel with as few slots a lane as 64 experts need                                                                | 405 and 368                                                                                                     |
+| 72a738f6, 165bb4da | with every expert on the card, the card picks a few tokens' experts itself, and a token's 40 layers run as one recorded launch | 454 and 408                                                                                                     |
+| 4f5947f5           | the attention of a few tokens in blocks of 64 rows, a launch block each                                                        | one token at a time after 4,300 tokens 381 to 441, after 30,000 196 to 350; the laptop after 30,000 49 to 56    |
+| d74c5e25           | a prompt batch's attention in registers, the way FlashAttention-2 goes                                                         | a prompt of 29,816 tokens read in 1,852 ms instead of 2,787 on the 5090, in 8.9 s instead of 16.8 on the laptop |
+| 0ec4802d           | setup's config reads 2,048 tokens at a time on a card that holds every expert                                                  | 1,415 ms instead of 1,852                                                                                       |
+| 36fdc62e           | and on any card from 8 GB                                                                                                      | the laptop 7.8 to 8.0 s instead of 8.9 to 9.1                                                                   |
+| 3d51cba9           | the blocks of rows added up 16 warps at a time                                                                                 | one token at a time after 30,000 tokens 348 to 388                                                              |
+| cd87aecd           | the next block of keys copied in while attn_flash64 works on one                                                               | 1,361 to 1,371 ms instead of 1,398 to 1,400                                                                     |
+| 4a644a8d           | a prompt batch's cached experts in three widths of tiles instead of nine                                                       | 1,280 ms instead of 1,367 to 1,376                                                                              |
 
 ## What you need
 
@@ -180,9 +180,7 @@ several conversations in RAM, downloads the file, checks its SHA-256, writes the
 - **Most layers have no attention.** 30 of its 40 layers mix the tokens with a short convolution over the last
   three: each projects a token to three vectors B, C and x, convolves B times x, and scales the result by C. Its
   state is two vectors a layer. The other 10 layers attend over the whole conversation, with 8 key heads of 64
-  values, so a context token takes 20,480 bytes of VRAM: a 128K context takes 2.0 GB more than 32K. With
-  `--kv q8_0` those rows are ggml Q8_0 blocks instead and a token takes 10,880 bytes, half
-  ([Q8_KV.md](Q8_KV.md)).
+  values, so a context token takes 20,480 bytes of VRAM: a 128K context takes 2.0 GB more than 32K.
 - **The experts.** 38 layers have 64 routed experts each, of which a token uses 4, with sigmoid gates, a bias that
   steers the pick and weights that sum to one. There is no shared expert. The first two layers have a plain FFN.
   The output matrix is the token table.

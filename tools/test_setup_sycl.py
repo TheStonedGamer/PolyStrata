@@ -4,6 +4,7 @@ paths never see it. No GPU, no network.
 
     python -m unittest tools.test_setup_sycl
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -22,8 +23,11 @@ import setup  # noqa: E402
 
 def run(argv, win):
     out = io.StringIO()
-    with mock.patch.object(setup, "WIN", win), mock.patch.object(setup.subprocess, "call", return_value=0) as call, \
-            contextlib.redirect_stdout(out):
+    with (
+        mock.patch.object(setup, "WIN", win),
+        mock.patch.object(setup.subprocess, "call", return_value=0) as call,
+        contextlib.redirect_stdout(out),
+    ):
         try:
             rc = setup.sycl_setup(argv)
         except SystemExit as e:
@@ -40,7 +44,9 @@ class SyclBackend(unittest.TestCase):
         call.assert_not_called()
 
     def test_linux_hands_over_to_setup_intel_without_the_backend_flag(self):
-        rc, out, call = run(["--model", "IQ2_XS", "--backend", "sycl", "--port", "8085"], win=False)
+        rc, out, call = run(
+            ["--model", "IQ2_XS", "--backend", "sycl", "--port", "8085"], win=False
+        )
         self.assertEqual(rc, 0)
         self.assertIn("supported since 0.1.40.2", out)
         self.assertIn("built from source", out)
@@ -59,25 +65,37 @@ class SyclBackend(unittest.TestCase):
     def test_setup_intel_finds_the_setup_functions_it_replaces(self):
         """sycl/setup_intel.py swaps these steps; setup.py must still have them (it stops with a message otherwise)."""
         src = (ROOT / "sycl" / "setup_intel.py").read_text(encoding="utf-8")
-        names = re.search(r'for name in \(([^)]*)\):', src).group(1)
+        names = re.search(r"for name in \(([^)]*)\):", src).group(1)
         for name in re.findall(r'"(\w+)"', names):
             self.assertTrue(callable(getattr(setup, name, None)), name)
 
-    def test_setup_intel_replacements_take_every_argument_of_the_function_they_replace(self):
+    def test_setup_intel_replacements_take_every_argument_of_the_function_they_replace(
+        self,
+    ):
         """#870: setup.py grew write_run_script's fourth argument and the port's replacement still took three, so
         setup died with a TypeError after the download.  Every `S.<name> = <replacement>` in setup_intel.py must accept
         all the parameters of setup.<name> (or take *args / **kwargs)."""
         import ast
         import inspect
+
         tree = ast.parse((ROOT / "sycl" / "setup_intel.py").read_text(encoding="utf-8"))
         defs = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
         checked = 0
         for n in ast.walk(tree):
-            if not (isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Attribute)
-                    and isinstance(n.targets[0].value, ast.Name) and n.targets[0].value.id == "S"):
+            if not (
+                isinstance(n, ast.Assign)
+                and len(n.targets) == 1
+                and isinstance(n.targets[0], ast.Attribute)
+                and isinstance(n.targets[0].value, ast.Name)
+                and n.targets[0].value.id == "S"
+            ):
                 continue
             name = n.targets[0].attr
-            fn = n.value if isinstance(n.value, ast.Lambda) else defs.get(getattr(n.value, "id", ""))
+            fn = (
+                n.value
+                if isinstance(n.value, ast.Lambda)
+                else defs.get(getattr(n.value, "id", ""))
+            )
             orig = getattr(setup, name, None)
             if fn is None or not callable(orig):
                 continue
@@ -89,7 +107,11 @@ class SyclBackend(unittest.TestCase):
             for param in inspect.signature(orig).parameters.values():
                 if param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
                     continue
-                self.assertIn(param.name, have, f"setup_intel's {name} lacks setup.{name}'s `{param.name}`")
+                self.assertIn(
+                    param.name,
+                    have,
+                    f"setup_intel's {name} lacks setup.{name}'s `{param.name}`",
+                )
             checked += 1
         self.assertGreaterEqual(checked, 8)
 
@@ -110,6 +132,7 @@ class CMakeOption(unittest.TestCase):
 class SyclVersion(unittest.TestCase):
     def setUp(self):
         from sycl import setup_intel
+
         self.mod = setup_intel
 
     def test_version_matches_the_source_and_satisfies_native_models(self):
@@ -119,17 +142,26 @@ class SyclVersion(unittest.TestCase):
         numbers = tuple(int(x) for x in version.split("."))
         for model in ("UD-IQ4_XS", "UD-Q4_K_XL"):
             with self.subTest(model=model):
-                self.assertGreaterEqual(numbers, setup.MODELS[model].get("engine", setup.UNSLOTH_ENGINE))
+                self.assertGreaterEqual(
+                    numbers, setup.MODELS[model].get("engine", setup.UNSLOTH_ENGINE)
+                )
 
     def test_version_follows_a_source_hotfix_with_a_variable_sycl_project(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            (root / "CMakeLists.txt").write_text("project(strata VERSION 0.1.41.2 LANGUAGES CXX)\n", encoding="utf-8")
+            (root / "CMakeLists.txt").write_text(
+                "project(strata VERSION 0.1.41.2 LANGUAGES CXX)\n", encoding="utf-8"
+            )
             (root / "sycl").mkdir()
             (root / "sycl" / "CMakeLists.txt").write_text(
                 "set(STRATA_SYCL_VERSION 0.1.40.2)\n"
-                "project(strata_sycl VERSION ${STRATA_SYCL_VERSION} LANGUAGES C CXX)\n", encoding="utf-8")
-            with mock.patch.object(self.mod, "ROOT", root), mock.patch.object(setup, "ROOT", root):
+                "project(strata_sycl VERSION ${STRATA_SYCL_VERSION} LANGUAGES C CXX)\n",
+                encoding="utf-8",
+            )
+            with (
+                mock.patch.object(self.mod, "ROOT", root),
+                mock.patch.object(setup, "ROOT", root),
+            ):
                 self.assertEqual(self.mod.sycl_version(), "0.1.41.2")
 
 
@@ -140,7 +172,10 @@ class IntelIds(unittest.TestCase):
     @staticmethod
     def table():
         import importlib.util
-        spec = importlib.util.spec_from_file_location("setup_intel", ROOT / "sycl" / "setup_intel.py")
+
+        spec = importlib.util.spec_from_file_location(
+            "setup_intel", ROOT / "sycl" / "setup_intel.py"
+        )
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod.INTEL_ARC
@@ -161,45 +196,110 @@ class ToSycl(unittest.TestCase):
     @staticmethod
     def mod():
         import importlib.util
-        spec = importlib.util.spec_from_file_location("setup_intel", ROOT / "sycl" / "setup_intel.py")
+
+        spec = importlib.util.spec_from_file_location(
+            "setup_intel", ROOT / "sycl" / "setup_intel.py"
+        )
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
         return m
 
     def cfg(self, m, extra=()):
         base = m.MOUNT
-        return {"exe": "x", "cwd": "y", "args": ["--pack", str(base / "d" / "pack"), "--native", str(base / "d" / "a.gguf"),
-                                                 "--expert-cache", "auto", "--prefill", "auto", "--max-context", "32768",
-                                                 "--kv", "int8", *extra]}
+        return {
+            "exe": "x",
+            "cwd": "y",
+            "args": [
+                "--pack",
+                str(base / "d" / "pack"),
+                "--native",
+                str(base / "d" / "a.gguf"),
+                "--expert-cache",
+                "auto",
+                "--prefill",
+                "auto",
+                "--max-context",
+                "32768",
+                "--kv",
+                "int8",
+                *extra,
+            ],
+        }
 
     def test_b_series_streams_and_defaults_the_reserve(self):
         m = self.mod()
-        c = m.to_sycl(self.cfg(m), m.ROOT / "build-sycl-aot" / "strata", 64.0, {}, 32.0, "xe")
+        c = m.to_sycl(
+            self.cfg(m), m.ROOT / "build-sycl-aot" / "strata", 64.0, {}, 32.0, "xe"
+        )
         self.assertIn("--stream-experts", c["args"])
         self.assertEqual(c["args"][c["args"].index("--vram-reserve-mib") + 1], "1024")
         self.assertNotIn("STRATA_VERIFY_NO_HOST", c.get("env", {}))
 
-    def test_xe_ranks_the_experts_with_the_sycl_profile_and_i915_keeps_the_shipped_one(self):
+    def test_xe_ranks_the_experts_with_the_sycl_profile_and_i915_keeps_the_shipped_one(
+        self,
+    ):
         m = self.mod()
         shipped = str(m.MOUNT / "data" / "expert-profile.bin")
         other = str(m.MOUNT / "mine" / "learned.bin")
-        c = m.to_sycl(self.cfg(m, ["--expert-profile", shipped]), m.ROOT / "build-sycl-aot" / "strata", 64.0, {}, 32.0, "xe")
-        self.assertTrue(c["args"][c["args"].index("--expert-profile") + 1].endswith("expert-profile-sycl.bin"))
-        c = m.to_sycl(self.cfg(m, ["--expert-profile", other]), m.ROOT / "build-sycl-aot" / "strata", 64.0, {}, 32.0, "xe")
-        self.assertTrue(c["args"][c["args"].index("--expert-profile") + 1].endswith("learned.bin"))   # the user's own file stays
-        c = m.to_sycl(self.cfg(m, ["--expert-profile", shipped]), m.ROOT / "build-sycl" / "strata", 64.0, {}, 8.0, "i915")
-        self.assertTrue(c["args"][c["args"].index("--expert-profile") + 1].endswith("expert-profile.bin"))   # the CPU computes the misses there
+        c = m.to_sycl(
+            self.cfg(m, ["--expert-profile", shipped]),
+            m.ROOT / "build-sycl-aot" / "strata",
+            64.0,
+            {},
+            32.0,
+            "xe",
+        )
+        self.assertTrue(
+            c["args"][c["args"].index("--expert-profile") + 1].endswith(
+                "expert-profile-sycl.bin"
+            )
+        )
+        c = m.to_sycl(
+            self.cfg(m, ["--expert-profile", other]),
+            m.ROOT / "build-sycl-aot" / "strata",
+            64.0,
+            {},
+            32.0,
+            "xe",
+        )
+        self.assertTrue(
+            c["args"][c["args"].index("--expert-profile") + 1].endswith("learned.bin")
+        )  # the user's own file stays
+        c = m.to_sycl(
+            self.cfg(m, ["--expert-profile", shipped]),
+            m.ROOT / "build-sycl" / "strata",
+            64.0,
+            {},
+            8.0,
+            "i915",
+        )
+        self.assertTrue(
+            c["args"][c["args"].index("--expert-profile") + 1].endswith(
+                "expert-profile.bin"
+            )
+        )  # the CPU computes the misses there
 
     def test_an_explicit_reserve_is_kept_on_both_drivers(self):
         m = self.mod()
         for vram, drv in ((32.0, "xe"), (8.0, "i915")):
-            c = m.to_sycl(self.cfg(m, ["--vram-reserve-mib", "500"]), m.ROOT / "build-sycl-aot" / "strata", 64.0, {}, vram, drv)
+            c = m.to_sycl(
+                self.cfg(m, ["--vram-reserve-mib", "500"]),
+                m.ROOT / "build-sycl-aot" / "strata",
+                64.0,
+                {},
+                vram,
+                drv,
+            )
             self.assertEqual(c["args"].count("--vram-reserve-mib"), 1)
-            self.assertEqual(c["args"][c["args"].index("--vram-reserve-mib") + 1], "500")
+            self.assertEqual(
+                c["args"][c["args"].index("--vram-reserve-mib") + 1], "500"
+            )
 
     def test_a_series_loads_experts_into_ram_and_leaves_no_host_off(self):
         m = self.mod()
-        c = m.to_sycl(self.cfg(m), m.ROOT / "build-sycl" / "strata", 64.0, {}, 8.0, "i915")
+        c = m.to_sycl(
+            self.cfg(m), m.ROOT / "build-sycl" / "strata", 64.0, {}, 8.0, "i915"
+        )
         self.assertNotIn("--stream-experts", c["args"])
         self.assertEqual(c["args"][c["args"].index("--ple-io") + 1], "ram")
         self.assertEqual(c["args"][c["args"].index("--vram-reserve-mib") + 1], "300")
@@ -211,7 +311,9 @@ class ToSycl(unittest.TestCase):
         m = self.mod()
         self.assertTrue(m.split_likely_short(42.9, [24.0, 24.0]))
         self.assertFalse(m.split_likely_short(35.5, [24.0, 24.0]))
-        self.assertFalse(m.split_likely_short(50.3, [32.0, 32.0]))   # IQ3_S on 2x B70: 79%
+        self.assertFalse(
+            m.split_likely_short(50.3, [32.0, 32.0])
+        )  # IQ3_S on 2x B70: 79%
         self.assertTrue(m.split_likely_short(77.0, [32.0, 32.0]))
         self.assertFalse(m.split_likely_short(0, [24.0]))
         self.assertFalse(m.split_likely_short(40.0, []))

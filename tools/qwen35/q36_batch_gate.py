@@ -10,8 +10,10 @@
 4. --long L: a prompt of about L tokens admitted into the last slot while the others decode (its prompt chunks run
    between their windows); the others' tokens must still equal their solo tokens, and so must the long one's.
 """
+
 from pathlib import Path
 import argparse, json, shlex, sys, time
+
 sys.path.insert(0, __file__.rsplit("/", 1)[0] if "/" in __file__ else ".")
 from q36_harness import Eng, load_prompts
 
@@ -25,7 +27,9 @@ ap.add_argument("--exe", required=True)
 ap.add_argument("--args", default="")
 ap.add_argument("--slots", type=int, default=4)
 ap.add_argument("--n", type=int, default=128)
-ap.add_argument("--prompts", default=str(Path(__file__).resolve().parent / "parity_prompts.ids"))
+ap.add_argument(
+    "--prompts", default=str(Path(__file__).resolve().parent / "parity_prompts.ids")
+)
 ap.add_argument("--golden", default=None)
 ap.add_argument("--keys", default="")
 ap.add_argument("--long", type=int, default=0)
@@ -48,11 +52,19 @@ for i, ids in enumerate(prompts):
     toks, done, ttft, wall = eng.solo(ids, a.n, a.keys)
     solo.append(toks)
     solo_rate.append(len(toks) / max(1e-9, wall - (ttft or 0)))
-print("solo: %d prompts, decode %.1f tok/s median" % (len(solo), sorted(solo_rate)[len(solo_rate) // 2]), flush=True)
+print(
+    "solo: %d prompts, decode %.1f tok/s median"
+    % (len(solo), sorted(solo_rate)[len(solo_rate) // 2]),
+    flush=True,
+)
 if a.golden:
     g = json.load(open(a.golden))["tokens"]
     eq = [same(x, y) for x, y in zip(solo, g)]
-    print("solo vs golden (base engine):", "identical %d of %d" % (sum(eq), len(eq)), flush=True)
+    print(
+        "solo vs golden (base engine):",
+        "identical %d of %d" % (sum(eq), len(eq)),
+        flush=True,
+    )
     ok &= all(eq)
 res["solo_tok_s_median"] = sorted(solo_rate)[len(solo_rate) // 2]
 
@@ -61,28 +73,44 @@ S = min(a.slots, len(prompts))
 reqs = [{"ids": prompts[i], "n": a.n, "slot": i, "keys": a.keys} for i in range(S)]
 r = eng.batch(reqs)
 eq = [same(r["tokens"][i], solo[i]) for i in range(S)]
-print("batch %d: %d of %d slots identical to solo | wall %.2fs, window phase %d tokens in %.2fs = %.1f tok/s (aggregate)"
-      % (S, sum(eq), S, r["wall"], r["tail_tokens"], r["tail_s"], r["tail_tok_s"]), flush=True)
+print(
+    "batch %d: %d of %d slots identical to solo | wall %.2fs, window phase %d tokens in %.2fs = %.1f tok/s (aggregate)"
+    % (S, sum(eq), S, r["wall"], r["tail_tokens"], r["tail_s"], r["tail_tok_s"]),
+    flush=True,
+)
 for i, e in enumerate(eq):
     if not e:
         x, y = r["tokens"][i], solo[i]
-        k = next((k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y)))
+        k = next(
+            (k for k in range(min(len(x), len(y))) if x[k] != y[k]), min(len(x), len(y))
+        )
         print("  slot %d differs at token %d (lens %d / %d)" % (i, k, len(x), len(y)))
 ok &= all(eq)
-res["batch"] = {"slots": S, "identical": sum(eq), "wall": r["wall"], "tail_tok_s": r["tail_tok_s"], "tail_tokens": r["tail_tokens"]}
+res["batch"] = {
+    "slots": S,
+    "identical": sum(eq),
+    "wall": r["wall"],
+    "tail_tok_s": r["tail_tok_s"],
+    "tail_tokens": r["tail_tokens"],
+}
 
 # 3. waves (slot reuse)
 if a.waves:
     wave_ok = True
     for w0 in range(0, len(prompts), S):
         idx = list(range(w0, min(w0 + S, len(prompts))))
-        rq = [{"ids": prompts[i], "n": a.n, "slot": j, "keys": a.keys} for j, i in enumerate(idx)]
+        rq = [
+            {"ids": prompts[i], "n": a.n, "slot": j, "keys": a.keys}
+            for j, i in enumerate(idx)
+        ]
         rr = eng.batch(rq)
         for j, i in enumerate(idx):
             if not same(rr["tokens"][j], solo[i]):
                 wave_ok = False
                 print("  wave %d prompt %d differs" % (w0 // S, i))
-    print("waves of %d: %s" % (S, "all identical" if wave_ok else "DIFFERENT"), flush=True)
+    print(
+        "waves of %d: %s" % (S, "all identical" if wave_ok else "DIFFERENT"), flush=True
+    )
     ok &= wave_ok
 
 # 4. a long prompt admitted while the others decode
@@ -92,9 +120,12 @@ if a.long and S >= 2:
     while len(filler) < a.long:
         for p in prompts:
             filler += p[3:-8] if len(p) > 12 else p
-    longids = filler[:a.long] + prompts[1][-8:]
+    longids = filler[: a.long] + prompts[1][-8:]
     toks, done, ttft, wall = eng.solo(longids, 48, a.keys)
-    reqs = [{"ids": prompts[i], "n": a.n * 2, "slot": i, "keys": a.keys} for i in range(S - 1)]
+    reqs = [
+        {"ids": prompts[i], "n": a.n * 2, "slot": i, "keys": a.keys}
+        for i in range(S - 1)
+    ]
     # the first S-1 are admitted first; then the long one is admitted while they decode
     longreq = {"ids": longids, "n": 48, "slot": S - 1, "keys": a.keys}
     solo2 = []
@@ -102,9 +133,19 @@ if a.long and S >= 2:
         t2, _, _, _ = eng.solo(prompts[i], a.n * 2, a.keys)
         solo2.append(t2)
     rr = eng.batch(reqs + [longreq])
-    eq = [same(rr["tokens"][i], solo2[i]) for i in range(S - 1)] + [same(rr["tokens"][S - 1], toks)]
-    print("long prompt (%d tokens) admitted beside %d decoding slots: %s | admission stamps %s"
-          % (len(longids), S - 1, "%d of %d identical" % (sum(eq), len(eq)), ["%.2f" % x for x in rr["admit_stamps"]]), flush=True)
+    eq = [same(rr["tokens"][i], solo2[i]) for i in range(S - 1)] + [
+        same(rr["tokens"][S - 1], toks)
+    ]
+    print(
+        "long prompt (%d tokens) admitted beside %d decoding slots: %s | admission stamps %s"
+        % (
+            len(longids),
+            S - 1,
+            "%d of %d identical" % (sum(eq), len(eq)),
+            ["%.2f" % x for x in rr["admit_stamps"]],
+        ),
+        flush=True,
+    )
     ok &= all(eq)
 
 res["ok"] = ok

@@ -5,6 +5,7 @@ nothing turns on by itself inside it.  Pure functions - no GPU, no downloads, no
 
     python -m unittest tools.test_setup_rope
 """
+
 from __future__ import annotations
 
 import sys
@@ -20,10 +21,14 @@ class DerivedFactor(unittest.TestCase):
     """The formula itself: max(1.0, final / trained)."""
 
     def test_the_task_table(self):
-        self.assertEqual(setup.derived_factor(131072), 1.0)        # below the trained range: clamped at 1
-        self.assertEqual(setup.derived_factor(262144), 1.0)        # exactly the trained range: 1
-        self.assertEqual(setup.derived_factor(393216), 1.5)        # 384K
-        self.assertEqual(setup.derived_factor(524288), 2.0)        # 512K
+        self.assertEqual(
+            setup.derived_factor(131072), 1.0
+        )  # below the trained range: clamped at 1
+        self.assertEqual(
+            setup.derived_factor(262144), 1.0
+        )  # exactly the trained range: 1
+        self.assertEqual(setup.derived_factor(393216), 1.5)  # 384K
+        self.assertEqual(setup.derived_factor(524288), 2.0)  # 512K
 
     def test_free_form_contexts_get_the_exact_ratio(self):
         # /262144 = /2**18 is exact in binary floating point, so no dust
@@ -31,7 +36,7 @@ class DerivedFactor(unittest.TestCase):
         self.assertGreater(setup.derived_factor(600000), 2.0)
 
     def test_the_clamp_is_what_keeps_128k_at_one(self):
-        self.assertEqual(setup.derived_factor(131072), 1.0)        # NOT the raw 0.5
+        self.assertEqual(setup.derived_factor(131072), 1.0)  # NOT the raw 0.5
 
 
 class ResolveRope(unittest.TestCase):
@@ -69,7 +74,7 @@ class ResolveRope(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             setup.resolve_rope(524288, "none", None)
         self.assertIn("262144", str(cm.exception))
-        self.assertIn("yarn", str(cm.exception))                   # the message names the way out
+        self.assertIn("yarn", str(cm.exception))  # the message names the way out
 
     def test_explicit_none_within_trained_is_the_stock_model(self):
         self.assertEqual(setup.resolve_rope(131072, "none", None), (None, None))
@@ -102,14 +107,16 @@ class ResolveRope(unittest.TestCase):
     # method, with the explicit override column kept verbatim
     def test_the_short_context_table(self):
         cases = [
-            (131072, None, "yarn", 1.0),                   # --context 131072 --rope-scaling yarn
-            (262144, None, "yarn", 1.0),                   # --context 262144 --rope-scaling yarn
+            (131072, None, "yarn", 1.0),  # --context 131072 --rope-scaling yarn
+            (262144, None, "yarn", 1.0),  # --context 262144 --rope-scaling yarn
             (393216, None, "yarn", 1.5),
             (524288, None, "yarn", 2.0),
-            (131072, 2.0, "yarn", 2.0),                    # --rope-scale 2 is kept inside the window
+            (131072, 2.0, "yarn", 2.0),  # --rope-scale 2 is kept inside the window
         ]
         for ctx, scale, method, want in cases:
-            self.assertEqual(setup.resolve_rope(ctx, method, scale), (method, want), f"ctx {ctx}")
+            self.assertEqual(
+                setup.resolve_rope(ctx, method, scale), (method, want), f"ctx {ctx}"
+            )
 
     def test_linear_gets_the_same_rule_as_yarn(self):
         # the old fallback applied to both methods, so the fix must too

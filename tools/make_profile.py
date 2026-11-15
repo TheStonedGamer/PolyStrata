@@ -24,6 +24,7 @@ held, on the IQ3_S 4-way rig).
 A routing trace comes from a one-shot engine run with `--dump-routing FILE` (a prompt typical of your use; the
 routed experts of every layer and position are written).  Point the model config's `--expert-profile` at the result.
 """
+
 import argparse
 import struct
 from collections import defaultdict
@@ -54,7 +55,7 @@ def read_trace(path, n_expert=N_EXPERT):
         for e in struct.unpack_from("<%di" % k, blob, off):
             if 0 <= layer < N_LAYER and 0 <= e < n_expert:
                 freq[(layer, e)] += 1
-        off += 8 * k                                    # the ids and the weights
+        off += 8 * k  # the ids and the weights
     return freq
 
 
@@ -63,14 +64,19 @@ def write_profile(path, ranked, n_expert=N_EXPERT):
     for slot, (layer, e) in enumerate(ranked):
         table[layer][e] = slot
     with open(path, "wb") as f:
-        f.write(MAGIC + struct.pack("<5I", VERSION, N_LAYER, n_expert, len(ranked), len(ranked)))
+        f.write(
+            MAGIC
+            + struct.pack("<5I", VERSION, N_LAYER, n_expert, len(ranked), len(ranked))
+        )
         for layer, e in ranked:
             f.write(struct.pack("<HH", layer, e))
         for layer in range(N_LAYER):
             f.write(struct.pack("<%di" % n_expert, *table[layer]))
 
 
-def rank_profile(base_pairs, trace_freq, n_expert=N_EXPERT, no_base=False, reorder=False):
+def rank_profile(
+    base_pairs, trace_freq, n_expert=N_EXPERT, no_base=False, reorder=False
+):
     """The ranked (layer, expert) list and the counts it was built from (`base`, `trace`, `fill`).
 
     Default: the base's order, then the traces' pairs most frequent first, then the fill.  With `reorder` (or
@@ -86,7 +92,9 @@ def rank_profile(base_pairs, trace_freq, n_expert=N_EXPERT, no_base=False, reord
                 ranked.append(p)
                 counts[key] += 1
 
-    trace_pairs = [p for p, _ in sorted(trace_freq.items(), key=lambda kv: (-kv[1], kv[0]))]
+    trace_pairs = [
+        p for p, _ in sorted(trace_freq.items(), key=lambda kv: (-kv[1], kv[0]))
+    ]
     if no_base or reorder:
         take(trace_pairs, "trace")
     if not no_base:
@@ -100,13 +108,22 @@ def rank_profile(base_pairs, trace_freq, n_expert=N_EXPERT, no_base=False, reord
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("traces", nargs="*", help="routing traces from --dump-routing")
-    ap.add_argument("--base", default=str(ROOT / "data" / "expert-profile.bin"), help="ranking to keep first")
+    ap.add_argument(
+        "--base",
+        default=str(ROOT / "data" / "expert-profile.bin"),
+        help="ranking to keep first",
+    )
     ap.add_argument("--no-base", action="store_true", help="rank by the traces only")
-    ap.add_argument("--reorder", action="store_true",
-                    help="rank the traces' pairs before the base's (the base, then the fill, follow); needed with a "
-                         "base that already ranks every pair, where --base alone cannot change the order")
+    ap.add_argument(
+        "--reorder",
+        action="store_true",
+        help="rank the traces' pairs before the base's (the base, then the fill, follow); needed with a "
+        "base that already ranks every pair, where --base alone cannot change the order",
+    )
     ap.add_argument("--out", default=str(ROOT / "data" / "expert-profile.bin"))
-    ap.add_argument("--n-expert", type=int, default=N_EXPERT, help="experts per layer (default 512)")
+    ap.add_argument(
+        "--n-expert", type=int, default=N_EXPERT, help="experts per layer (default 512)"
+    )
     a = ap.parse_args()
 
     ne = a.n_expert
@@ -115,11 +132,17 @@ def main():
         for p, c in read_trace(t, ne).items():
             freq[p] += c
     base_pairs = [] if a.no_base else read_profile(a.base, ne)
-    ranked, counts = rank_profile(base_pairs, freq, ne, no_base=a.no_base, reorder=a.reorder)
+    ranked, counts = rank_profile(
+        base_pairs, freq, ne, no_base=a.no_base, reorder=a.reorder
+    )
     write_profile(a.out, ranked, ne)
-    assert read_profile(a.out, ne) == ranked, "the profile did not survive the round trip"
-    print(f"wrote {a.out}: {len(ranked)} ranked pairs ({counts['base']} from the base, {counts['trace']} from the "
-          f"traces, {counts['fill']} filled in)")
+    assert read_profile(a.out, ne) == ranked, (
+        "the profile did not survive the round trip"
+    )
+    print(
+        f"wrote {a.out}: {len(ranked)} ranked pairs ({counts['base']} from the base, {counts['trace']} from the "
+        f"traces, {counts['fill']} filled in)"
+    )
 
 
 if __name__ == "__main__":

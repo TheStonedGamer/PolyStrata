@@ -9,11 +9,11 @@ during an engine restart (#1012). The engine binary is the one built for 0.1.40 
 
 ## What was run
 
-| File | What it is |
-| --- | --- |
-| `probe_parser_corpus.py`, `corpus_results.json` | the author's own corpus `serve/fixtures/rcall_specimens.json` replayed through the same parser the server uses |
-| `probe_toolcall.py`, `results.json` | live chat requests with a declared tool, to see what the API returns end to end |
-| `probe_restart_waiters.py`, `results_restart.json` | three requests waiting for the engine, the engine killed while reading a prompt |
+| File                                               | What it is                                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `probe_parser_corpus.py`, `corpus_results.json`    | the author's own corpus `serve/fixtures/rcall_specimens.json` replayed through the same parser the server uses |
+| `probe_toolcall.py`, `results.json`                | live chat requests with a declared tool, to see what the API returns end to end                                |
+| `probe_restart_waiters.py`, `results_restart.json` | three requests waiting for the engine, the engine killed while reading a prompt                                |
 
 ## 1. The corpus of quoted and stranded calls, replayed
 
@@ -36,16 +36,16 @@ code) or asks for a real call. `reasoning_effort` is stated per case, because th
 sits — in the thinking or in the visible answer. `totals.tool_calls_from_reasoning` was read before and after the
 whole set.
 
-| Case | Expected | Returned | Where the call text stayed | Verdict |
-| --- | --- | --- | --- | --- |
-| `1-fenced-example-in-answer` (thinking on) | no call | 1 call | `reasoning_content` | not conclusive — see below |
-| `2-inline-code-in-answer` (thinking off) | no call | 1 call | nowhere (the model emitted a top-level call) | not conclusive |
-| `3-fenced-example-in-thinking` (thinking high) | no call | 0 | `content`, `reasoning_content` | matches |
-| `4-turn-cut-by-max-tokens` (`max_tokens=60`, thinking high) | no call | 0 | `reasoning_content` | matches |
-| `5-real-call-top-level-after-sentence` (thinking off) | call | 1 call | — | matches |
-| `6-plain-real-call` | call | 1 call | — | matches |
-| `7-streaming-split-fence` (stream, fence split across chunks) | no call | 0 | `content`, `reasoning_content` | matches |
-| `8-fenced-example-in-answer-no-thinking` | no call | 0 | `content` | matches |
+| Case                                                          | Expected | Returned | Where the call text stayed                   | Verdict                    |
+| ------------------------------------------------------------- | -------- | -------- | -------------------------------------------- | -------------------------- |
+| `1-fenced-example-in-answer` (thinking on)                    | no call  | 1 call   | `reasoning_content`                          | not conclusive — see below |
+| `2-inline-code-in-answer` (thinking off)                      | no call  | 1 call   | nowhere (the model emitted a top-level call) | not conclusive             |
+| `3-fenced-example-in-thinking` (thinking high)                | no call  | 0        | `content`, `reasoning_content`               | matches                    |
+| `4-turn-cut-by-max-tokens` (`max_tokens=60`, thinking high)   | no call  | 0        | `reasoning_content`                          | matches                    |
+| `5-real-call-top-level-after-sentence` (thinking off)         | call     | 1 call   | —                                            | matches                    |
+| `6-plain-real-call`                                           | call     | 1 call   | —                                            | matches                    |
+| `7-streaming-split-fence` (stream, fence split across chunks) | no call  | 0        | `content`, `reasoning_content`               | matches                    |
+| `8-fenced-example-in-answer-no-thinking`                      | no call  | 0        | `content`                                    | matches                    |
 
 `totals.tool_calls_from_reasoning` stayed **0 → 0** across the whole set: none of these prompts made the model
 strand a call in its thinking, so the rescue path never had anything to rescue. The calls in cases 1, 2, 5 and 6
@@ -66,11 +66,11 @@ answer streams and the fence is split across chunks (cases 7, 8), a call written
 Three requests with ~60 000-token prompts were started together; 15 s later `pkill` killed the engine process
 (two pids, `39647` and `39659`).
 
-| Request | HTTP | First streamed delta | Request ended | Deltas |
-| --- | --- | --- | --- | --- |
-| `waiter-1` | 200 | none | 16.6 s after start | 0 |
-| `waiter-2` | 200 | 40.4 s | 40.5 s after start | 3 |
-| `waiter-3` | 200 | 40.3 s | 40.4 s after start | 3 |
+| Request    | HTTP | First streamed delta | Request ended      | Deltas |
+| ---------- | ---- | -------------------- | ------------------ | ------ |
+| `waiter-1` | 200  | none                 | 16.6 s after start | 0      |
+| `waiter-2` | 200  | 40.4 s               | 40.5 s after start | 3      |
+| `waiter-3` | 200  | 40.3 s               | 40.4 s after start | 3      |
 
 The server started a new engine 25.5 s after the kill and `/health` reported `loaded: true` at the same point.
 Two waiters continued with the new engine and finished at ~40 s; the one whose stream had already been opened was

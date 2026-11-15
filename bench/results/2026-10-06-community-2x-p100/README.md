@@ -126,18 +126,18 @@ tokens).
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 127,736-token fresh prompt, 256-token cap | 127,736 | 0 | 256 (all runs hit the cap, `finish=length`) | 3 | 531.4 [526.6–532.1] | 31.2 [28.2–31.7] | 350.9 [240.4–352.4] |
+| Configuration                             | Actual prompt tokens | Reused tokens |                            Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ----------------------------------------- | -------------------: | ------------: | ------------------------------------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| 127,736-token fresh prompt, 256-token cap |              127,736 |             0 | 256 (all runs hit the cap, `finish=length`) |    3 | 531.4 [526.6–532.1]           | 31.2 [28.2–31.7]              | 350.9 [240.4–352.4]           |
 
 Per-run detail (engine values; see [results.json](results.json) and
 [engine-timings.txt](engine-timings.txt)):
 
 | Run | prompt_ms | decode_ms | decode tok/s | drafts accepted | expert-cache hit rate | client TTFT s | client total s |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 240,367 | 9,084 | 28.2 | 145/210 | 84.0% | 350.9 | 360.0 |
-| 2 | 242,588 | 8,217 | 31.2 | 156/214 | 89.2% | 352.4 | 360.6 |
-| 3 | 240,038 | 8,088 | 31.7 | 150/214 | 95.5% | 240.4 | 248.4 |
+| --- | --------: | --------: | -----------: | --------------: | --------------------: | ------------: | -------------: |
+| 1   |   240,367 |     9,084 |         28.2 |         145/210 |                 84.0% |         350.9 |          360.0 |
+| 2   |   242,588 |     8,217 |         31.2 |         156/214 |                 89.2% |         352.4 |          360.6 |
+| 3   |   240,038 |     8,088 |         31.7 |         150/214 |                 95.5% |         240.4 |          248.4 |
 
 Run 3's TTFT is ~110 s lower than runs 1-2; the engine's own `prompt_ms` for
 run 3 is identical to the others, so the difference is on the client/frontend

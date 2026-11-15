@@ -9,6 +9,7 @@ that does not start is not tried again by each of them.
 
 Nothing here starts or stops an engine: the `switch` a request brings does that.  Threads only; no server imports.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -22,15 +23,17 @@ class Cancelled(Exception):
 
 
 class ModelGate:
-    POLL_S = 0.25                                   # how often a waiting request looks at its cancel event
-    ANY = object()                                  # a request's target when any loaded model will do: it never switches
+    POLL_S = 0.25  # how often a waiting request looks at its cancel event
+    ANY = (
+        object()
+    )  # a request's target when any loaded model will do: it never switches
 
     def __init__(self, current):
         """`current()` names the model that is loaded (any value that compares equal for the same model)."""
         self._current = current
-        self.switching = None                       # the model a switch is loading, while it runs
-        self.users = 0                              # the leases held
-        self._queue: list[dict] = []                # the waiting requests, oldest first
+        self.switching = None  # the model a switch is loading, while it runs
+        self.users = 0  # the leases held
+        self._queue: list[dict] = []  # the waiting requests, oldest first
         self._cond = threading.Condition()
 
     @property
@@ -38,7 +41,13 @@ class ModelGate:
         return self._current()
 
     @contextlib.contextmanager
-    def use(self, target, switch, cancel: threading.Event | None = None, timeout: float | None = None):
+    def use(
+        self,
+        target,
+        switch,
+        cancel: threading.Event | None = None,
+        timeout: float | None = None,
+    ):
         """Hold a lease on `target` (ANY: the model that is loaded when the request's turn comes) for the `with` block,
         after `switch()` made it the loaded model if it was not.
         Raises whatever `switch()` raised (a copy for the requests that waited for it), Cancelled when `cancel` is
@@ -59,29 +68,41 @@ class ModelGate:
             self._queue.append(ticket)
             self._schedule()
             while not (ticket["go"] or ticket["switch"] or ticket["error"]):
-                if (cancel is not None and cancel.is_set()) or (deadline is not None and time.monotonic() >= deadline):
+                if (cancel is not None and cancel.is_set()) or (
+                    deadline is not None and time.monotonic() >= deadline
+                ):
                     self._queue.remove(ticket)
                     self._schedule()
                     self._cond.notify_all()
-                    raise Cancelled() if cancel is not None and cancel.is_set() else TimeoutError()
-                self._cond.wait(self.POLL_S if deadline is None else min(self.POLL_S, deadline - time.monotonic()))
+                    raise (
+                        Cancelled()
+                        if cancel is not None and cancel.is_set()
+                        else TimeoutError()
+                    )
+                self._cond.wait(
+                    self.POLL_S
+                    if deadline is None
+                    else min(self.POLL_S, deadline - time.monotonic())
+                )
             if ticket["go"]:
                 return
             if ticket["error"] is not None:
                 raise copy.copy(ticket["error"])
-            if cancel is not None and cancel.is_set():  # its turn came after its client left: the next one's turn
+            if (
+                cancel is not None and cancel.is_set()
+            ):  # its turn came after its client left: the next one's turn
                 self.switching = None
                 self._queue.remove(ticket)
                 self._schedule()
                 self._cond.notify_all()
                 raise Cancelled()
-        try:                                        # this request switches: nothing runs, nothing else starts
+        try:  # this request switches: nothing runs, nothing else starts
             switch()
         except BaseException as e:
             with self._cond:
                 self.switching = None
                 self._queue.remove(ticket)
-                for t in self._queue:                # the others waiting for this model fail with it
+                for t in self._queue:  # the others waiting for this model fail with it
                     if t["target"] == target and isinstance(e, Exception):
                         t["error"] = e
                 self._queue = [t for t in self._queue if t["error"] is None]
@@ -92,7 +113,9 @@ class ModelGate:
             self.switching = None
             self._queue.remove(ticket)
             self.users += 1
-            for t in self._queue:                    # every request waiting for the model now loaded goes with it
+            for t in (
+                self._queue
+            ):  # every request waiting for the model now loaded goes with it
                 if t["target"] == target:
                     t["go"] = True
                     self.users += 1

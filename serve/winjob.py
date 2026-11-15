@@ -7,6 +7,7 @@ closes however the server ends. Processes the child starts later join the same j
 the job, so a browser that `--open` starts is not tied to it. Each child (and the server) is also opted out of Windows
 power throttling, see `no_throttle` (#691). Elsewhere, and if the job cannot be made, a no-op.
 """
+
 from __future__ import annotations
 
 import os
@@ -22,60 +23,109 @@ if os.name == "nt":
     _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
     class _IoCounters(ctypes.Structure):
-        _fields_ = [(n, ctypes.c_ulonglong) for n in ("ReadOperationCount", "WriteOperationCount",
-                                                       "OtherOperationCount", "ReadTransferCount",
-                                                       "WriteTransferCount", "OtherTransferCount")]
+        _fields_ = [
+            (n, ctypes.c_ulonglong)
+            for n in (
+                "ReadOperationCount",
+                "WriteOperationCount",
+                "OtherOperationCount",
+                "ReadTransferCount",
+                "WriteTransferCount",
+                "OtherTransferCount",
+            )
+        ]
 
     class _BasicLimits(ctypes.Structure):
-        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_longlong), ("PerJobUserTimeLimit", ctypes.c_longlong),
-                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
-                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
-                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
-                    ("SchedulingClass", wintypes.DWORD)]
+        _fields_ = [
+            ("PerProcessUserTimeLimit", ctypes.c_longlong),
+            ("PerJobUserTimeLimit", ctypes.c_longlong),
+            ("LimitFlags", wintypes.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wintypes.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wintypes.DWORD),
+            ("SchedulingClass", wintypes.DWORD),
+        ]
 
     class _ExtendedLimits(ctypes.Structure):
-        _fields_ = [("BasicLimitInformation", _BasicLimits), ("IoInfo", _IoCounters),
-                    ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
-                    ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+        _fields_ = [
+            ("BasicLimitInformation", _BasicLimits),
+            ("IoInfo", _IoCounters),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        ]
 
     _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
     _JobObjectExtendedLimitInformation = 9
 
     _k32.CreateJobObjectW.restype = wintypes.HANDLE
     _k32.CreateJobObjectW.argtypes = (wintypes.LPVOID, wintypes.LPCWSTR)
-    _k32.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
+    _k32.SetInformationJobObject.argtypes = (
+        wintypes.HANDLE,
+        ctypes.c_int,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+    )
     _k32.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
 
     def _make_job():
-        job = _k32.CreateJobObjectW(None, None)     # no security attributes: the handle is not inherited
+        job = _k32.CreateJobObjectW(
+            None, None
+        )  # no security attributes: the handle is not inherited
         if not job:
             return None
         info = _ExtendedLimits()
         info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        if not _k32.SetInformationJobObject(job, _JobObjectExtendedLimitInformation, ctypes.byref(info),
-                                            ctypes.sizeof(info)):
+        if not _k32.SetInformationJobObject(
+            job,
+            _JobObjectExtendedLimitInformation,
+            ctypes.byref(info),
+            ctypes.sizeof(info),
+        ):
             _k32.CloseHandle(job)
             return None
         return job
 
     class _PowerThrottling(ctypes.Structure):
-        _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+        _fields_ = [
+            ("Version", wintypes.ULONG),
+            ("ControlMask", wintypes.ULONG),
+            ("StateMask", wintypes.ULONG),
+        ]
 
-    _k32.SetProcessInformation.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
+    _k32.SetProcessInformation.argtypes = (
+        wintypes.HANDLE,
+        ctypes.c_int,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+    )
     _k32.GetCurrentProcess.restype = wintypes.HANDLE
 
     def no_throttle(handle) -> bool:
         """Opt a process out of Windows power throttling (EcoQoS).  Without it Windows 11 treats a process whose console
         window is minimized as background work and, on a hybrid CPU, moves its threads to the E-cores: generation
         slowed by about 20% while the server window was minimized (#691, i9-13980HX: 36.6 -> 43.2 tok/s)."""
-        for mask in (0x1 | 0x4, 0x1):               # EXECUTION_SPEED and IGNORE_TIMER_RESOLUTION, both off (Windows 11);
-            info = _PowerThrottling(1, mask, 0)     # Windows 10 knows the first only: ERROR_INVALID_PARAMETER for both
-            if _k32.SetProcessInformation(handle, 4, ctypes.byref(info), ctypes.sizeof(info)):   # ProcessPowerThrottling
+        for mask in (
+            0x1 | 0x4,
+            0x1,
+        ):  # EXECUTION_SPEED and IGNORE_TIMER_RESOLUTION, both off (Windows 11);
+            info = _PowerThrottling(
+                1, mask, 0
+            )  # Windows 10 knows the first only: ERROR_INVALID_PARAMETER for both
+            if _k32.SetProcessInformation(
+                handle, 4, ctypes.byref(info), ctypes.sizeof(info)
+            ):  # ProcessPowerThrottling
                 return True
         return False
 
-    no_throttle(_k32.GetCurrentProcess())           # the server itself (tokenizing, streaming) too
+    no_throttle(
+        _k32.GetCurrentProcess()
+    )  # the server itself (tokenizing, streaming) too
 else:
+
     def no_throttle(handle) -> bool:
         return False
 

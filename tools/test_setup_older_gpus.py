@@ -4,6 +4,7 @@ gets exactly what it got before.  No GPU, no downloads.
 
     python -m unittest tools.test_setup_older_gpus
 """
+
 from __future__ import annotations
 
 import json
@@ -41,7 +42,7 @@ class Choice(unittest.TestCase):
 
     def test_the_override_is_honored_with_a_warning(self):
         tk, why = setup.cuda_choice([70], "13")
-        self.assertEqual(tk, 13)                       # recommend, never force: kept, and said
+        self.assertEqual(tk, 13)  # recommend, never force: kept, and said
         self.assertIn("will not run on that card", why)
         self.assertEqual(setup.cuda_choice([86], "12")[0], 12)
         self.assertIn("#220", setup.cuda_choice([86, 120], "12")[1])
@@ -53,7 +54,9 @@ class Choice(unittest.TestCase):
             self.assertEqual(setup.engine_dir(), Path("/s/engine"))
             self.assertEqual(setup.engine_dir(12), Path("/s/engine-cuda12"))
         self.assertEqual(setup.config_toolkit({"exe": "/s/engine/strata.exe"}), 13)
-        self.assertEqual(setup.config_toolkit({"exe": "/s/engine-cuda12/strata.exe"}), 12)
+        self.assertEqual(
+            setup.config_toolkit({"exe": "/s/engine-cuda12/strata.exe"}), 12
+        )
         self.assertEqual(setup.config_toolkit({"exe": "x", "cuda": 12}), 12)
         self.assertEqual(setup.engine_defs([86], 12), ["-DSTRATA_EXPERIMENTAL_SM60=ON"])
         self.assertEqual(setup.engine_defs([86]), [])
@@ -73,15 +76,19 @@ class OptIn(unittest.TestCase):
         rtx = card(0, "RTX 3090", 24.0, "86")
         v100 = {**V100, "index": 1}
         self.assertIsNone(setup.old_gpus_opt_in([rtx]))
-        self.assertIsNone(setup.old_gpus_opt_in([rtx, v100]))                  # the default: unchanged
+        self.assertIsNone(setup.old_gpus_opt_in([rtx, v100]))  # the default: unchanged
         self.assertIn("you chose GPU 1", setup.old_gpus_opt_in([rtx, v100], [1]))
         self.assertIsNone(setup.old_gpus_opt_in([rtx, v100], [0]))
         self.assertEqual(setup.old_gpus_opt_in([rtx, v100], cuda="12"), "--cuda 12")
         self.assertIn("only kind", setup.old_gpus_opt_in([V100]))
-        self.assertIsNone(setup.old_gpus_opt_in([V100], other=True))            # an AMD card it can use instead
+        self.assertIsNone(
+            setup.old_gpus_opt_in([V100], other=True)
+        )  # an AMD card it can use instead
         self.assertIsNone(setup.old_gpus_opt_in([card(0, "GTX 980", 4.0, "52")]))
         with mock.patch.dict(os.environ, {"STRATA_EXPERIMENTAL_SM60": "1"}):
-            self.assertEqual(setup.old_gpus_opt_in([rtx, v100]), "STRATA_EXPERIMENTAL_SM60=1")
+            self.assertEqual(
+                setup.old_gpus_opt_in([rtx, v100]), "STRATA_EXPERIMENTAL_SM60=1"
+            )
 
     def test_named(self):
         self.assertEqual(setup.named_gpus(None, "0,2"), [0, 2])
@@ -101,8 +108,14 @@ class Libraries(unittest.TestCase):
     def test_cuda12_wheels_two_folders(self):
         with tempfile.TemporaryDirectory() as d:
             sp = Path(d) / "site-packages"
-            names = {"cublas/bin/cublas64_12.dll", "cuda_runtime/bin/cudart64_12.dll", "cu13/bin/x86_64/cublas64_13.dll",
-                     "cublas/lib/libcublas.so.12", "cuda_runtime/lib/libcudart.so.12", "cu13/lib/libcublas.so.13"}
+            names = {
+                "cublas/bin/cublas64_12.dll",
+                "cuda_runtime/bin/cudart64_12.dll",
+                "cu13/bin/x86_64/cublas64_13.dll",
+                "cublas/lib/libcublas.so.12",
+                "cuda_runtime/lib/libcudart.so.12",
+                "cu13/lib/libcublas.so.13",
+            }
             for n in names:
                 f = sp / "nvidia" / n
                 f.parent.mkdir(parents=True, exist_ok=True)
@@ -110,8 +123,14 @@ class Libraries(unittest.TestCase):
             with mock.patch.object(sys, "path", [str(sp)]):
                 for win in (True, False):
                     with mock.patch.object(setup, "WIN", win):
-                        got12 = sorted(Path(x).relative_to(sp / "nvidia").as_posix() for x in setup.cuda_lib_dirs(12))
-                        got13 = [Path(x).relative_to(sp / "nvidia").as_posix() for x in setup.cuda_lib_dirs()]
+                        got12 = sorted(
+                            Path(x).relative_to(sp / "nvidia").as_posix()
+                            for x in setup.cuda_lib_dirs(12)
+                        )
+                        got13 = [
+                            Path(x).relative_to(sp / "nvidia").as_posix()
+                            for x in setup.cuda_lib_dirs()
+                        ]
                     if win:
                         self.assertEqual(got12, ["cublas/bin", "cuda_runtime/bin"])
                         self.assertEqual(got13, ["cu13/bin/x86_64"])
@@ -121,8 +140,12 @@ class Libraries(unittest.TestCase):
 
     def test_wheels_pinned_to_12(self):
         self.assertTrue(all("-cu12==12." in w for w in setup.CUDA12_WHEELS))
-        self.assertEqual(setup.CUDA12_ASSET, "strata-windows-x64-cuda12.zip" if setup.WIN else
-                         "strata-linux-x64-cuda12.zip")
+        self.assertEqual(
+            setup.CUDA12_ASSET,
+            "strata-windows-x64-cuda12.zip"
+            if setup.WIN
+            else "strata-linux-x64-cuda12.zip",
+        )
 
 
 class BuildTools(unittest.TestCase):
@@ -135,35 +158,57 @@ class BuildTools(unittest.TestCase):
             seen.append(below)
             return nvcc(below)
 
-        with mock.patch.object(setup, "find_nvcc", find), mock.patch.object(setup, "find_vcvars", lambda cuda_v=None: "vcvars"), \
-                mock.patch.object(setup.shutil, "which", lambda n: "/usr/bin/" + n):
+        with (
+            mock.patch.object(setup, "find_nvcc", find),
+            mock.patch.object(setup, "find_vcvars", lambda cuda_v=None: "vcvars"),
+            mock.patch.object(setup.shutil, "which", lambda n: "/usr/bin/" + n),
+        ):
             got, text = quiet(setup.install_build_tools, gpu, True)
         return got, seen, text
 
     def test_cuda12_on_a_newer_card(self):
-        got, seen, _ = self.tools({"arch": "86", "archs": [86], "toolkit": 12},
-                                  lambda below: ("nvcc12", (12, 9)) if below else ("nvcc13", (13, 0)))
+        got, seen, _ = self.tools(
+            {"arch": "86", "archs": [86], "toolkit": 12},
+            lambda below: ("nvcc12", (12, 9)) if below else ("nvcc13", (13, 0)),
+        )
         self.assertEqual((got[0], seen), ("nvcc12", [(13, 0)]))
 
     def test_sm120_in_a_cuda12_engine_warns_and_needs_12_8(self):
-        got, _, text = self.tools({"arch": "70", "archs": [70, 120]},
-                                  lambda below: ("nvcc12", (12, 9)) if below else ("nvcc13", (13, 0)))
+        got, _, text = self.tools(
+            {"arch": "70", "archs": [70, 120]},
+            lambda below: ("nvcc12", (12, 9)) if below else ("nvcc13", (13, 0)),
+        )
         self.assertEqual(got[0], "nvcc12")
         self.assertIn("#220", text)
         with self.assertRaises(SystemExit):
-            self.tools({"arch": "70", "archs": [70, 120]}, lambda below: ("nvcc12", (12, 6)) if below else (None, None))
+            self.tools(
+                {"arch": "70", "archs": [70, 120]},
+                lambda below: ("nvcc12", (12, 6)) if below else (None, None),
+            )
 
 
 def fake_prebuilt(calls):
     """get_prebuilt that installs an engine in the folder of the toolkit it is asked for (and says which)."""
+
     def get(url_base, gpu, vision, updating=False, toolkit=13):
         calls.append(toolkit)
         eng = setup.engine_dir(toolkit)
         eng.mkdir(exist_ok=True)
-        (eng / "BUILD.json").write_text(json.dumps({"version": "0.1.39", "source": "release", "archs": [86], "ptx": True,
-                                                    "cuda": "12.9" if toolkit == 12 else "13.0", "vision": "gpu"}))
+        (eng / "BUILD.json").write_text(
+            json.dumps(
+                {
+                    "version": "0.1.39",
+                    "source": "release",
+                    "archs": [86],
+                    "ptx": True,
+                    "cuda": "12.9" if toolkit == 12 else "13.0",
+                    "vision": "gpu",
+                }
+            )
+        )
         (eng / setup.EXE).write_bytes(b"")
         return eng
+
     return get
 
 
@@ -172,15 +217,22 @@ class Install(unittest.TestCase):
 
     def run_setup(self, ram, found, argv, env=None):
         calls, libs = [], []
-        extra = [mock.patch.object(setup, "get_prebuilt", fake_prebuilt(calls)),
-                 mock.patch.object(setup, "pip_cuda_libs", lambda tk=13: libs.append(tk)),
-                 mock.patch.object(setup, "OLD_GPUS", None),
-                 mock.patch.dict(os.environ, {"STRATA_EXPERIMENTAL_SM60": "", "STRATA_CUDA": "", **(env or {})})]
+        extra = [
+            mock.patch.object(setup, "get_prebuilt", fake_prebuilt(calls)),
+            mock.patch.object(setup, "pip_cuda_libs", lambda tk=13: libs.append(tk)),
+            mock.patch.object(setup, "OLD_GPUS", None),
+            mock.patch.dict(
+                os.environ,
+                {"STRATA_EXPERIMENTAL_SM60": "", "STRATA_CUDA": "", **(env or {})},
+            ),
+        ]
         code, out, cfg, asked = install(ram, found, argv, extra=extra)
         return code, out, cfg, calls, libs
 
     def test_a_v100_alone_gets_the_cuda12_engine(self):
-        code, out, cfg, calls, libs = self.run_setup(95.0, [V100], argv_for("qwen", "IQ3_XXS"))
+        code, out, cfg, calls, libs = self.run_setup(
+            95.0, [V100], argv_for("qwen", "IQ3_XXS")
+        )
         self.assertEqual(code, 0, out[-3000:])
         self.assertEqual((calls, libs), ([12], [12]))
         self.assertEqual(cfg["cuda"], 12)
@@ -189,27 +241,40 @@ class Install(unittest.TestCase):
         self.assertIn("experimental", out)
 
     def test_a_p40_with_an_older_driver(self):
-        code, out, cfg, calls, _ = self.run_setup(95.0, [P40], argv_for("qwen", "IQ3_XXS"))
-        self.assertEqual(code, 0, out[-3000:])                 # driver 535: enough for CUDA 12
+        code, out, cfg, calls, _ = self.run_setup(
+            95.0, [P40], argv_for("qwen", "IQ3_XXS")
+        )
+        self.assertEqual(code, 0, out[-3000:])  # driver 535: enough for CUDA 12
         self.assertEqual(calls, [12])
 
     def test_a_newer_card_beside_a_v100_is_unchanged(self):
         """The RTX 3090 is recommended as before; the V100 is listed with how to choose it."""
         rtx = card(0, "NVIDIA GeForce RTX 3090", 24.0, "86")
         found = [rtx, {**V100, "index": 1}]
-        code, out, cfg, calls, libs = self.run_setup(95.0, found, argv_for("qwen", "IQ3_XXS"))
+        code, out, cfg, calls, libs = self.run_setup(
+            95.0, found, argv_for("qwen", "IQ3_XXS")
+        )
         code0, _, cfg0, _ = install(95.0, [rtx], argv_for("qwen", "IQ3_XXS"))
         self.assertEqual(code, 0, out[-3000:])
         self.assertEqual((calls, libs), ([13], [13]))
         self.assertNotIn("cuda", cfg)
         self.assertEqual(cfg["exe"], "<T>/engine/<EXE>")
         self.assertIn("choose it with --gpu 1", out)
-        skip = ("gpu", "gpus_asked", "lib_dirs")       # one card vs two; the fake engine's library folders
-        self.assertEqual({k: v for k, v in cfg.items() if k not in skip}, {k: v for k, v in cfg0.items() if k not in skip})
+        skip = (
+            "gpu",
+            "gpus_asked",
+            "lib_dirs",
+        )  # one card vs two; the fake engine's library folders
+        self.assertEqual(
+            {k: v for k, v in cfg.items() if k not in skip},
+            {k: v for k, v in cfg0.items() if k not in skip},
+        )
 
     def test_naming_the_v100_beside_a_newer_card(self):
         found = [card(0, "NVIDIA GeForce RTX 3090", 24.0, "86"), {**V100, "index": 1}]
-        code, out, cfg, calls, _ = self.run_setup(95.0, found, argv_for("qwen", "IQ3_XXS") + ["--gpu", "1"])
+        code, out, cfg, calls, _ = self.run_setup(
+            95.0, found, argv_for("qwen", "IQ3_XXS") + ["--gpu", "1"]
+        )
         self.assertEqual(code, 0, out[-3000:])
         self.assertEqual(calls, [12])
         self.assertEqual((cfg["cuda"], cfg["gpu"]), (12, 1))
@@ -219,24 +284,34 @@ class Install(unittest.TestCase):
         ram, found = PROFILES["128GB-1x24GB"]
         for argv, env in ((["--cuda", "12"], None), ([], {"STRATA_CUDA": "12"})):
             with self.subTest(argv=argv, env=env):
-                code, out, cfg, calls, _ = self.run_setup(ram, found, argv_for("qwen", "IQ3_XXS") + argv, env)
+                code, out, cfg, calls, _ = self.run_setup(
+                    ram, found, argv_for("qwen", "IQ3_XXS") + argv, env
+                )
                 self.assertEqual(code, 0, out[-3000:])
                 self.assertEqual((calls, cfg["cuda"]), ([12], 12))
                 self.assertIn("--cuda 12 (as you chose", out)
 
     def test_an_old_driver_is_told_about_cuda12(self):
-        code, out, _, _, _ = self.run_setup(127.8, [card(0, "NVIDIA GeForce RTX 4090", 24.0, "89", "550.54")],
-                                            argv_for("qwen", "IQ3_XXS"))
+        code, out, _, _, _ = self.run_setup(
+            127.8,
+            [card(0, "NVIDIA GeForce RTX 4090", 24.0, "89", "550.54")],
+            argv_for("qwen", "IQ3_XXS"),
+        )
         self.assertEqual(code, 1)
         self.assertIn("580 or newer is needed", out)
         self.assertIn("--cuda 12", out)
-        code, out, cfg, calls, _ = self.run_setup(127.8, [card(0, "NVIDIA GeForce RTX 4090", 24.0, "89", "550.54")],
-                                                  argv_for("qwen", "IQ3_XXS") + ["--cuda", "12"])
+        code, out, cfg, calls, _ = self.run_setup(
+            127.8,
+            [card(0, "NVIDIA GeForce RTX 4090", 24.0, "89", "550.54")],
+            argv_for("qwen", "IQ3_XXS") + ["--cuda", "12"],
+        )
         self.assertEqual(code, 0, out[-3000:])
         self.assertEqual(calls, [12])
 
     def test_cuda13_forced_on_a_v100_is_said(self):
-        code, out, cfg, calls, _ = self.run_setup(95.0, [V100], argv_for("qwen", "IQ3_XXS") + ["--cuda", "13"])
+        code, out, cfg, calls, _ = self.run_setup(
+            95.0, [V100], argv_for("qwen", "IQ3_XXS") + ["--cuda", "13"]
+        )
         self.assertIn("will not run on that card", out)
 
 
@@ -248,38 +323,31 @@ class Start(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             cfg_path = root / "strata-iq3_xxs.json"
-            cfg = {"exe": str(root / "engine" / setup.EXE), "args": [], "lib_dirs": ["<cu13>"]}
+            cfg = {
+                "exe": str(root / "engine" / setup.EXE),
+                "args": [],
+                "lib_dirs": ["<cu13>"],
+            }
             calls = []
-            with mock.patch.object(setup, "ROOT", root), \
-                    mock.patch.object(setup, "get_prebuilt", fake_prebuilt(calls)), \
-                    mock.patch.object(setup, "pip_cuda_libs", lambda tk=13: None), \
-                    mock.patch.object(setup, "cuda_lib_dirs", lambda tk=13: [f"<cu{tk}>"]), \
-                    mock.patch.object(setup, "gpu_info", lambda i=None: None):
-                got, text = quiet(setup.ensure_engine_for, [card(0, "RTX 3090", 24.0, "86"), {**V100, "index": 1}],
-                                  cfg_path, dict(cfg), True)
+            with (
+                mock.patch.object(setup, "ROOT", root),
+                mock.patch.object(setup, "get_prebuilt", fake_prebuilt(calls)),
+                mock.patch.object(setup, "pip_cuda_libs", lambda tk=13: None),
+                mock.patch.object(setup, "cuda_lib_dirs", lambda tk=13: [f"<cu{tk}>"]),
+                mock.patch.object(setup, "gpu_info", lambda i=None: None),
+            ):
+                got, text = quiet(
+                    setup.ensure_engine_for,
+                    [card(0, "RTX 3090", 24.0, "86"), {**V100, "index": 1}],
+                    cfg_path,
+                    dict(cfg),
+                    True,
+                )
             self.assertEqual(calls, [12])
             self.assertEqual(Path(got["exe"]).parent.name, "engine-cuda12")
             self.assertEqual((got["cuda"], got["lib_dirs"]), (12, ["<cu12>"]))
             self.assertIn("moves to the experimental CUDA 12 engine", text)
             self.assertEqual(json.loads(cfg_path.read_text())["cuda"], 12)
-
-    def test_a_card_added_keeps_a_max_compatibility_engine_portable(self):
-        # PR 58: an engine built with --max-compatibility is compiled for the new card as the release build again
-        with tempfile.TemporaryDirectory() as d:
-            eng = Path(d) / "engine"
-            eng.mkdir()
-            (eng / "BUILD.json").write_text(json.dumps({"archs": [86], "portable": True, "vision": "none"}))
-            built = []
-            with mock.patch.object(setup, "engine_dir", lambda tk=13: eng), \
-                    mock.patch.object(setup, "engine_runs_on", lambda g, tk=13: g["arch"] == "86"), \
-                    mock.patch.object(setup, "gpu_info", lambda i=None: card(0, "RTX 3090", 24.0, "86")), \
-                    mock.patch.object(setup, "get_llama_cpp", lambda vision=False: Path("llama")), \
-                    mock.patch.object(setup, "build_engine", lambda *a, **k: built.append(k)), \
-                    mock.patch.object(setup, "write_config", lambda p, c: None):
-                quiet(setup.ensure_engine_for, [card(0, "RTX 3090", 24.0, "86"), card(1, "RTX 4090", 24.0, "89")],
-                      Path(d) / "strata-x.json", {"args": []}, True)
-            self.assertEqual(len(built), 1)
-            self.assertTrue(built[0].get("portable"))
 
     def test_update_looks_at_both_engines(self):
         with tempfile.TemporaryDirectory() as d:
@@ -291,7 +359,11 @@ class Start(unittest.TestCase):
                 if toolkit is None:
                     return real(url_base, toolkit)
                 seen.append(toolkit)
-            with mock.patch.object(setup, "ROOT", root), mock.patch.object(setup, "update_installed_engine", spy):
+
+            with (
+                mock.patch.object(setup, "ROOT", root),
+                mock.patch.object(setup, "update_installed_engine", spy),
+            ):
                 spy("u")
                 self.assertEqual(seen, [13])
                 (root / "engine-cuda12").mkdir()

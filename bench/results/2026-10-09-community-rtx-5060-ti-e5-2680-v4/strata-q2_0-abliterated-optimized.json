@@ -50,9 +50,7 @@
   "tokenizer": "<strata>/data/packs/abliterated-q2_0/tokenizer",
   "model_name": "qwen3.8-flash-next-abliterated-q2_0",
   "log": "<results>/engine.log",
-  "lib_dirs": [
-    "<strata>/.venv/Lib/site-packages/nvidia/cu13/bin/x86_64"
-  ],
+  "lib_dirs": ["<strata>/.venv/Lib/site-packages/nvidia/cu13/bin/x86_64"],
   "gpu": 0,
   "gpus_asked": true,
   "open_browser": false,

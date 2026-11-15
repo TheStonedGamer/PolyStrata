@@ -95,19 +95,19 @@ row of every sweep.
 **Strata 0.1.40.4** (canonical = second sweep; first sweep in parentheses where it differs)
 
 | Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median [min-max] | Decode tok/s median [min-max] | TTFT s median [min-max] | Total s median [min-max] |
-| ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| 4,096 | 0 | 256 | 3 | 350 [345-351] | 24.2 [22.4-24.5] | 11.8 [11.7-12.0] | 22.3 [22.2-23.4] |
-| 32,768 | 0 | 256 | 3 | 339 [334-346] | 24.0 [23.5-24.2] | 96.8 [94.9-98.3] | 107.7 [105.4-108.9] |
-| 128,000 | 0 | 256 | 3 | 284 [280-299] | 23.7 [23.7-23.8] | 451.7 [428.9-457.0] | 462.5 [439.6-467.7] |
+| -------------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------- | ------------------------ |
+|                4,096 |      0 |       256 |    3 | 350 [345-351]                 | 24.2 [22.4-24.5]              | 11.8 [11.7-12.0]        | 22.3 [22.2-23.4]         |
+|               32,768 |      0 |       256 |    3 | 339 [334-346]                 | 24.0 [23.5-24.2]              | 96.8 [94.9-98.3]        | 107.7 [105.4-108.9]      |
+|              128,000 |      0 |       256 |    3 | 284 [280-299]                 | 23.7 [23.7-23.8]              | 451.7 [428.9-457.0]     | 462.5 [439.6-467.7]      |
 
 First sweep of 0.1.40.4, same engine and config, back to back with the one above
 ([summary-0.1.40.4-first-sweep.json](summary-0.1.40.4-first-sweep.json)):
 
 | Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median [min-max] | Decode tok/s median [min-max] | TTFT s median [min-max] | Total s median [min-max] |
-| ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| 4,096 | 0 | 256 | 3 | 350 [345-350] | 24.1 [22.3-24.6] | 11.8 [11.8-11.9] | 22.3 [22.1-23.3] |
-| 32,768 | 0 | 256 | 3 | 343 [341-346] | 24.1 [23.7-25.0] | 95.7 [94.8-96.2] | 106.5 [104.9-106.8] |
-| 128,000 | 0 | 256 | 3 | 317 [317-318] | 23.4 [22.3-23.5] | 404.1 [402.8-404.5] | 415.4 [413.7-415.5] |
+| -------------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------- | ------------------------ |
+|                4,096 |      0 |       256 |    3 | 350 [345-350]                 | 24.1 [22.3-24.6]              | 11.8 [11.8-11.9]        | 22.3 [22.1-23.3]         |
+|               32,768 |      0 |       256 |    3 | 343 [341-346]                 | 24.1 [23.7-25.0]              | 95.7 [94.8-96.2]        | 106.5 [104.9-106.8]      |
+|              128,000 |      0 |       256 |    3 | 317 [317-318]                 | 23.4 [22.3-23.5]              | 404.1 [402.8-404.5]     | 415.4 [413.7-415.5]      |
 
 The 4K and 32K numbers reproduce within 1%; **the 128K prompt throughput is 10% lower in the second
 sweep (317 → 284 tok/s)**, and the per-second telemetry explains why: the GPU is hot by then (see below).
@@ -115,26 +115,25 @@ sweep (317 → 284 tok/s)**, and the per-second telemetry explains why: the GPU 
 **Strata 0.1.41** (`fb58e0d`)
 
 | Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median [min-max] | Decode tok/s median [min-max] | TTFT s median [min-max] | Total s median [min-max] |
-| ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| 4,096 | 0 | 256 | 3 | 349 [344-349] | 23.9 [22.2-24.5] | 11.8 [11.8-12.0] | 22.5 [22.2-23.4] |
-| 32,768 | 0 | 256 | 3 | 322 [317-334] | 23.9 [23.8-24.0] | 101.8 [98.3-103.4] | 112.5 [108.9-114.1] |
-| 128,000 | 0 | 256 | 3 | 280 [279-283] | 23.5 [23.3-24.1] | 458.2 [452.7-458.5] | 468.8 [463.7-469.4] |
+| -------------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------- | ------------------------ |
+|                4,096 |      0 |       256 |    3 | 349 [344-349]                 | 23.9 [22.2-24.5]              | 11.8 [11.8-12.0]        | 22.5 [22.2-23.4]         |
+|               32,768 |      0 |       256 |    3 | 322 [317-334]                 | 23.9 [23.8-24.0]              | 101.8 [98.3-103.4]      | 112.5 [108.9-114.1]      |
+|              128,000 |      0 |       256 |    3 | 280 [279-283]                 | 23.5 [23.3-24.1]              | 458.2 [452.7-458.5]     | 468.8 [463.7-469.4]      |
 
 First sweep of 0.1.41 ([summary-0.1.41-first-sweep.json](summary-0.1.41-first-sweep.json)):
 
 | Actual prompt tokens | Reused | Generated | Runs | Prompt tok/s median [min-max] | Decode tok/s median [min-max] | TTFT s median [min-max] | Total s median [min-max] |
-| ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| 4,096 | 0 | 256 | 3 | 349 [345-350] | 23.8 [22.0-24.4] | 11.8 [11.8-12.0] | 22.5 [22.3-23.5] |
-| 32,768 | 0 | 256 | 3 | 346 [346-347] | 23.8 [23.3-23.9] | 94.8 [94.5-94.9] | 105.6 [105.2-105.7] |
-| 128,000 | 0 | 256 | 3 | 318 [317-320] | 23.2 [23.1-23.6] | 403.0 [400.4-404.4] | 413.9 [411.4-415.4] |
+| -------------------: | -----: | --------: | ---: | ----------------------------- | ----------------------------- | ----------------------- | ------------------------ |
+|                4,096 |      0 |       256 |    3 | 349 [345-350]                 | 23.8 [22.0-24.4]              | 11.8 [11.8-12.0]        | 22.5 [22.3-23.5]         |
+|               32,768 |      0 |       256 |    3 | 346 [346-347]                 | 23.8 [23.3-23.9]              | 94.8 [94.5-94.9]        | 105.6 [105.2-105.7]      |
+|              128,000 |      0 |       256 |    3 | 318 [317-320]                 | 23.2 [23.1-23.6]              | 403.0 [400.4-404.4]     | 413.9 [411.4-415.4]      |
 
 Again the 128K column is the one that moves with temperature.
 
 **0.1.40.4 vs 0.1.41:** within 1% on decode at every length (24.2/24.0/23.7 vs 23.9/23.9/23.5) and
 within 1-2% on prompt throughput at 4K/32K. **Issue #1691 did not reproduce here**: no
 `verify: timed out at layer N`, no decode collapse, no engine exit, in either of the two 0.1.41 sweeps
-(9 requests each) or the 0.1.41 needle run. `grep -ci 'timed out'` over the whole 0.1.41 engine log is
-0. See the limitations section for what that does *not* rule out.
+(9 requests each) or the 0.1.41 needle run. `grep -ci 'timed out'` over the whole 0.1.41 engine log is 0. See the limitations section for what that does _not_ rule out.
 
 **Where the 16 GB card's decode goes.** The engine logs every request's `cache hit_rate`. This card's
 expert cache holds **7,245 slots** — the 2026-10-04 MI50 32 GB report's held 19,304, and the 2x MI50
@@ -158,13 +157,13 @@ rows build 32,171-32,172.
 From the second sweeps' per-second [telemetry.jsonl](telemetry.jsonl) (1,655 samples over the 0.1.40.4
 sweep, 1,695 over 0.1.41):
 
-| Reading | 0.1.40.4 sweep | 0.1.41 sweep |
-| --- | --- | --- |
-| Peak VRAM used | 15.41 GiB (16,548,229,120 B) | 15.41 GiB |
-| Minimum MemAvailable | 82.4 GiB (of 125.7 GiB) | 82.4 GiB |
-| Peak edge / junction / HBM temperature | 79 / 109 / 84 °C | 79 / **110** / 84 °C |
-| Peak socket power (rocm-smi) | 272 W | 278 W |
-| Peak GPU use | 100 % | 100 % |
+| Reading                                | 0.1.40.4 sweep               | 0.1.41 sweep         |
+| -------------------------------------- | ---------------------------- | -------------------- |
+| Peak VRAM used                         | 15.41 GiB (16,548,229,120 B) | 15.41 GiB            |
+| Minimum MemAvailable                   | 82.4 GiB (of 125.7 GiB)      | 82.4 GiB             |
+| Peak edge / junction / HBM temperature | 79 / 109 / 84 °C             | 79 / **110** / 84 °C |
+| Peak socket power (rocm-smi)           | 272 W                        | 278 W                |
+| Peak GPU use                           | 100 %                        | 100 %                |
 
 Two things worth a maintainer's eye:
 

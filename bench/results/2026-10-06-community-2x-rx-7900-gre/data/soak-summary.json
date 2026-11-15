@@ -11,11 +11,7 @@
   "finish_reasons": {
     "length": 239
   },
-  "wall_s_min_median_max": [
-    2.02,
-    2.55,
-    3.23
-  ],
+  "wall_s_min_median_max": [2.02, 2.55, 3.23],
   "survived": true,
   "engine_rss_mib": {
     "first": 10810.3,

@@ -27,6 +27,7 @@ counts themselves, so it is an upper bound for unseen requests.
     python tools/histogram_profile.py --db sidechannel.sqlite --model-id qwen3.6-35b-a3b --out profile.txt
     python tools/histogram_profile.py --csv counts.csv --n-layers 32 --n-expert 8 --out profile.bin --coverage 64
 """
+
 import argparse
 import csv
 import sqlite3
@@ -40,10 +41,17 @@ def read_db(path, model_id, classes=None, phase="decode", prefill_weight=0.25):
     """(n_layers, n_expert, {(layer, expert): weight}) for one model in a NautiBurn histogram database."""
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
-        row = con.execute("SELECT n_layers, n_experts FROM models WHERE model_id = ?", (model_id,)).fetchone()
+        row = con.execute(
+            "SELECT n_layers, n_experts FROM models WHERE model_id = ?", (model_id,)
+        ).fetchone()
         if row is None:
-            known = [r[0] for r in con.execute("SELECT model_id FROM models ORDER BY model_id")]
-            raise SystemExit(f"{path}: no model {model_id!r}; known: {', '.join(known)}")
+            known = [
+                r[0]
+                for r in con.execute("SELECT model_id FROM models ORDER BY model_id")
+            ]
+            raise SystemExit(
+                f"{path}: no model {model_id!r}; known: {', '.join(known)}"
+            )
         n_layers, n_expert = int(row[0]), int(row[1])
         sql = "SELECT phase, layer, expert_id, SUM(count) FROM histogram_counts WHERE model_id = ?"
         args = [model_id]
@@ -56,12 +64,21 @@ def read_db(path, model_id, classes=None, phase="decode", prefill_weight=0.25):
         sql += " GROUP BY phase, layer, expert_id"
         freq = defaultdict(float)
         for ph, layer, e, c in con.execute(sql, args):
-            freq[(int(layer), int(e))] += float(c) * (prefill_weight if phase == "all" and ph == "prefill" else 1.0)
+            freq[(int(layer), int(e))] += float(c) * (
+                prefill_weight if phase == "all" and ph == "prefill" else 1.0
+            )
         if not freq:
-            have = con.execute("SELECT DISTINCT class_id, phase FROM histogram_counts WHERE model_id = ? "
-                               "ORDER BY class_id, phase", (model_id,)).fetchall()
-            raise SystemExit(f"{path}: no {phase} counts for {model_id!r}" + (f" in class {', '.join(classes)}"
-                             if classes else "") + "; it has: " + (", ".join(f"{c}/{p}" for c, p in have) or "none"))
+            have = con.execute(
+                "SELECT DISTINCT class_id, phase FROM histogram_counts WHERE model_id = ? "
+                "ORDER BY class_id, phase",
+                (model_id,),
+            ).fetchall()
+            raise SystemExit(
+                f"{path}: no {phase} counts for {model_id!r}"
+                + (f" in class {', '.join(classes)}" if classes else "")
+                + "; it has: "
+                + (", ".join(f"{c}/{p}" for c, p in have) or "none")
+            )
     finally:
         con.close()
     return n_layers, n_expert, freq
@@ -78,10 +95,21 @@ def read_csv(path):
 
 def rank_pairs(freq, n_layers, n_expert):
     """Counted pairs most used first (ties by layer, then expert), then the uncounted pairs interleaved by layer."""
-    counted = sorted((p for p, c in freq.items() if c > 0 and 0 <= p[0] < n_layers and 0 <= p[1] < n_expert),
-                     key=lambda p: (-freq[p], p))
+    counted = sorted(
+        (
+            p
+            for p, c in freq.items()
+            if c > 0 and 0 <= p[0] < n_layers and 0 <= p[1] < n_expert
+        ),
+        key=lambda p: (-freq[p], p),
+    )
     seen = set(counted)
-    fill = [(layer, e) for e in range(n_expert) for layer in range(n_layers) if (layer, e) not in seen]
+    fill = [
+        (layer, e)
+        for e in range(n_expert)
+        for layer in range(n_layers)
+        if (layer, e) not in seen
+    ]
     return counted + fill, len(counted)
 
 
@@ -90,7 +118,10 @@ def write_profile(path, ranked, n_layers, n_expert):
     for slot, (layer, e) in enumerate(ranked):
         table[layer][e] = slot
     with open(path, "wb") as f:
-        f.write(MAGIC + struct.pack("<5I", VERSION, n_layers, n_expert, len(ranked), len(ranked)))
+        f.write(
+            MAGIC
+            + struct.pack("<5I", VERSION, n_layers, n_expert, len(ranked), len(ranked))
+        )
         for layer, e in ranked:
             f.write(struct.pack("<HH", layer, e))
         for layer in range(n_layers):
@@ -145,16 +176,43 @@ def main():
     src.add_argument("--db", help="NautiBurn histogram database (SQLite)")
     src.add_argument("--csv", help="CSV with layer, expert and count columns")
     ap.add_argument("--model-id", help="with --db: the model whose counts to rank")
-    ap.add_argument("--class", dest="classes", action="append", help="with --db: only this request class (repeat)")
+    ap.add_argument(
+        "--class",
+        dest="classes",
+        action="append",
+        help="with --db: only this request class (repeat)",
+    )
     ap.add_argument("--phase", choices=("decode", "prefill", "all"), default="decode")
-    ap.add_argument("--prefill-weight", type=float, default=0.25, help="with --phase all: weight of a prefill count")
-    ap.add_argument("--n-layers", type=int, help="MoE layers (required with --csv; overrides the database)")
-    ap.add_argument("--n-expert", type=int, help="experts per layer (required with --csv; overrides the database)")
+    ap.add_argument(
+        "--prefill-weight",
+        type=float,
+        default=0.25,
+        help="with --phase all: weight of a prefill count",
+    )
+    ap.add_argument(
+        "--n-layers",
+        type=int,
+        help="MoE layers (required with --csv; overrides the database)",
+    )
+    ap.add_argument(
+        "--n-expert",
+        type=int,
+        help="experts per layer (required with --csv; overrides the database)",
+    )
     ap.add_argument("--out", required=True)
-    ap.add_argument("--format", choices=("counts", "strp"),
-                    help="counts: strata-poly's 'layer expert count' text; strp: the Qwen3.8-Flash-Next engine's "
-                         "binary (default: .txt is counts, anything else strp)")
-    ap.add_argument("--coverage", type=int, action="append", default=[], help="print coverage at N slots (repeat)")
+    ap.add_argument(
+        "--format",
+        choices=("counts", "strp"),
+        help="counts: strata-poly's 'layer expert count' text; strp: the Qwen3.8-Flash-Next engine's "
+        "binary (default: .txt is counts, anything else strp)",
+    )
+    ap.add_argument(
+        "--coverage",
+        type=int,
+        action="append",
+        default=[],
+        help="print coverage at N slots (repeat)",
+    )
     a = ap.parse_args()
 
     if a.db:
@@ -174,15 +232,24 @@ def main():
     if fmt == "counts":
         write_counts(a.out, freq, nl, ne)
         back = read_counts(a.out)
-        assert back == {p: round(c) for p, c in freq.items() if round(c) > 0 and p[0] < nl and p[1] < ne}, \
-            "the counts did not survive the round trip"
-        print(f"wrote {a.out}: {nl}x{ne}, {len(back)} counted pairs (strata-poly counts) from "
-              f"{sum(freq.values()):,.0f} weighted selections")
+        assert back == {
+            p: round(c)
+            for p, c in freq.items()
+            if round(c) > 0 and p[0] < nl and p[1] < ne
+        }, "the counts did not survive the round trip"
+        print(
+            f"wrote {a.out}: {nl}x{ne}, {len(back)} counted pairs (strata-poly counts) from "
+            f"{sum(freq.values()):,.0f} weighted selections"
+        )
     else:
         write_profile(a.out, ranked, nl, ne)
-        assert read_profile(a.out) == (nl, ne, ranked), "the profile did not survive the round trip"
-        print(f"wrote {a.out}: {nl}x{ne}, {len(ranked)} ranked pairs ({n_counted} counted, "
-              f"{len(ranked) - n_counted} filled in) from {sum(freq.values()):,.0f} weighted selections")
+        assert read_profile(a.out) == (nl, ne, ranked), (
+            "the profile did not survive the round trip"
+        )
+        print(
+            f"wrote {a.out}: {nl}x{ne}, {len(ranked)} ranked pairs ({n_counted} counted, "
+            f"{len(ranked) - n_counted} filled in) from {sum(freq.values()):,.0f} weighted selections"
+        )
     for n in a.coverage:
         print(f"  top {n} slots: {coverage(ranked, freq, n):.1%} of counted selections")
 

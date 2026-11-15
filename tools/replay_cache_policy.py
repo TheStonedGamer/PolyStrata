@@ -8,6 +8,7 @@ The simulated adaptive tier is generate.cpp's adapt(): usage += 1 per routed ent
 layer the best non-resident (usage >= mincand) against the worst resident (needs margin), the best `swaps` over all
 layers, usage *= decay.  Reports the share of routed entries served by the cache (the engine's "hits / all routed").
 """
+
 import sys
 import numpy as np
 
@@ -20,7 +21,7 @@ def load_trace(path):
     rec = 2 + 2 * k
     raw = raw[: (len(raw) // rec) * rec].reshape(-1, rec)
     layer = raw[:, 0]
-    ids = raw[:, 2:2 + k]
+    ids = raw[:, 2 : 2 + k]
     # layer groups
     chg = np.flatnonzero(np.diff(layer) != 0) + 1
     starts = np.concatenate([[0], chg])
@@ -50,8 +51,24 @@ def load_profile(path, slots):
 
 
 class Policy:
-    def __init__(self, every=4, decay=0.7, swaps=96, margin=1.5, mincand=2.0, mode='entries', mingain=0.0, posw=1.0):
-        self.every, self.decay, self.swaps, self.margin, self.mincand = every, decay, swaps, margin, mincand
+    def __init__(
+        self,
+        every=4,
+        decay=0.7,
+        swaps=96,
+        margin=1.5,
+        mincand=2.0,
+        mode="entries",
+        mingain=0.0,
+        posw=1.0,
+    ):
+        self.every, self.decay, self.swaps, self.margin, self.mincand = (
+            every,
+            decay,
+            swaps,
+            margin,
+            mincand,
+        )
         self.mode, self.mingain, self.posw = mode, mingain, posw
 
 
@@ -96,7 +113,7 @@ def simulate(windows, init, pol, reset_every=0):
             ms = ids[~r]
             miss_ent += len(ms)
             miss_dist += len(np.unique(ms))
-            if pol.mode == 'distinct':
+            if pol.mode == "distinct":
                 usage[l, np.unique(ids)] += 1.0
             elif pol.posw != 1.0:
                 wts = np.repeat(pol.posw ** np.arange(ids.shape[0]), ids.shape[1])
@@ -106,8 +123,14 @@ def simulate(windows, init, pol, reset_every=0):
         if (wi + 1) % pol.every == 0:
             swaps += adapt_round(res, usage, pol)
             usage *= pol.decay
-    return dict(share=hits / max(1, ent), swaps=swaps, windows=len(windows), entries=ent, miss_ent=miss_ent,
-                miss_dist=miss_dist)
+    return dict(
+        share=hits / max(1, ent),
+        swaps=swaps,
+        windows=len(windows),
+        entries=ent,
+        miss_ent=miss_ent,
+        miss_dist=miss_dist,
+    )
 
 
 def static_oracle(windows, slots):
@@ -126,16 +149,42 @@ if __name__ == "__main__":
     def opt(name, default, cast=float):
         return cast(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
-    pol = Policy(every=opt("--every", 4, int), decay=opt("--decay", 0.7), swaps=opt("--swaps", 96, int),
-                 margin=opt("--margin", 1.5), mincand=opt("--mincand", 2.0))
+    pol = Policy(
+        every=opt("--every", 4, int),
+        decay=opt("--decay", 0.7),
+        swaps=opt("--swaps", 96, int),
+        margin=opt("--margin", 1.5),
+        mincand=opt("--mincand", 2.0),
+    )
     windows, k = load_trace(tr)
-    print("windows", len(windows), "k", k, "tokens/window", np.mean([len(w[0][1]) for w in windows]))
+    print(
+        "windows",
+        len(windows),
+        "k",
+        k,
+        "tokens/window",
+        np.mean([len(w[0][1]) for w in windows]),
+    )
     init = load_profile(prof, slots)
-    print("static oracle (top-%d by this trace's own counts): %.4f" % (slots, static_oracle(windows, slots)))
+    print(
+        "static oracle (top-%d by this trace's own counts): %.4f"
+        % (slots, static_oracle(windows, slots))
+    )
     base = simulate(windows, init, Policy(every=10**9))
     print("profile only, no adaptation: %.4f" % base["share"])
     cur = simulate(windows, init, pol)
-    print("policy every %d, swaps %d, decay %.2f: share %.4f, swaps %d (%.2f/window); miss entries %d, distinct misses %d "
-          "(%.1f%% fewer reads)" % (pol.every, pol.swaps, pol.decay, cur["share"], cur["swaps"], cur["swaps"] / cur["windows"],
-                                    cur["miss_ent"], cur["miss_dist"],
-                                    100 * (1 - cur["miss_dist"] / max(1, cur["miss_ent"]))))
+    print(
+        "policy every %d, swaps %d, decay %.2f: share %.4f, swaps %d (%.2f/window); miss entries %d, distinct misses %d "
+        "(%.1f%% fewer reads)"
+        % (
+            pol.every,
+            pol.swaps,
+            pol.decay,
+            cur["share"],
+            cur["swaps"],
+            cur["swaps"] / cur["windows"],
+            cur["miss_ent"],
+            cur["miss_dist"],
+            100 * (1 - cur["miss_dist"] / max(1, cur["miss_ent"])),
+        )
+    )

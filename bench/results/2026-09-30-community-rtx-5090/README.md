@@ -121,11 +121,11 @@ Each cell below is the median **[minimum–maximum]** of three runs. Every reque
 generated 256 tokens and stopped at the output limit, with no failed or cancelled
 speed requests.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 4,269.8 [3,510.2–4,273.3] | 179.4 [161.3–184.8] | 0.974 [0.973–1.183] | 2.392 [2.351–2.761] |
-| 32,768 | 0 | 5,543.2 [5,527.1–5,549.6] | 175.7 [166.1–181.8] | 5.950 [5.942–5.968] | 7.390 [7.348–7.498] |
-| 128,000 | 0 | 5,778.7 [5,767.0–5,791.9] | 165.0 [154.8–169.3] | 22.262 [22.212–22.308] | 23.850 [23.765–23.856] |
+| Prompt tokens | Reused |              Prompt tok/s |        Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------------: | ------------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 4,269.8 [3,510.2–4,273.3] | 179.4 [161.3–184.8] |    0.974 [0.973–1.183] |    2.392 [2.351–2.761] |
+|        32,768 |      0 | 5,543.2 [5,527.1–5,549.6] | 175.7 [166.1–181.8] |    5.950 [5.942–5.968] |    7.390 [7.348–7.498] |
+|       128,000 |      0 | 5,778.7 [5,767.0–5,791.9] | 165.0 [154.8–169.3] | 22.262 [22.212–22.308] | 23.850 [23.765–23.856] |
 
 Raw per-run records: [results.json](results.json). Calculated aggregates:
 [summary.json](summary.json). The lower first 4K run is retained in the range.

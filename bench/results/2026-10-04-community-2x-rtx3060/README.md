@@ -15,10 +15,10 @@ Median over three runs per size, greedy, 256-token output cap, no prompt-prefix 
 (`cache_n = 0` on every run):
 
 | Prompt size (actual tokens) | Prompt tok/s (median, range) | Decode tok/s (median, range) | TTFT s (streaming) | Wall s (median) |
-| --- | --- | --- | ---: | ---: |
-| 3,197 | 603.0 (601.2–604.8) | 43.6 (42.2–44.0) | 5.4 | 10.4 |
-| 24,798 | 1,156.3 (1,154.4–1,159.3) | 42.5 (41.4–43.1) | 21.8 | 25.4 |
-| 98,599 | 1,323.3 (1,321.0–1,324.7) | 40.0 (37.1–40.6) | 75.5 | 79.6 |
+| --------------------------- | ---------------------------- | ---------------------------- | -----------------: | --------------: |
+| 3,197                       | 603.0 (601.2–604.8)          | 43.6 (42.2–44.0)             |                5.4 |            10.4 |
+| 24,798                      | 1,156.3 (1,154.4–1,159.3)    | 42.5 (41.4–43.1)             |               21.8 |            25.4 |
+| 98,599                      | 1,323.3 (1,321.0–1,324.7)    | 40.0 (37.1–40.6)             |               75.5 |            79.6 |
 
 Prompt throughput **rises** with prompt length here (603 → 1,323 tok/s): at a few thousand
 tokens the per-request fixed cost dominates, and it is amortised as the prompt grows. The
@@ -135,18 +135,18 @@ See [`results.json`](results.json) for every run (including the complete engine 
 and per-run GPU/RAM observations), `raw/` for the unmodified API responses, and
 [`samples.jsonl`](samples.jsonl) for the 2-second memory samples.
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s (median, range) | Decode tok/s (median, range) | TTFT seconds (median) | Total latency s (median, range) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | ---: | --- |
-| IQ3_S, 524,288 ctx, greedy, 256 cap | 3,197 | 0 | 160–220 | 3 | 603.0 (601.2–604.8) | 43.6 (42.2–44.0) | 5.4 | 10.4 (9.0–10.4) |
-| IQ3_S, 524,288 ctx, greedy, 256 cap | 24,798 | 0 | 150–174 | 3 | 1,156.3 (1,154.4–1,159.3) | 42.5 (41.4–43.1) | 21.8 | 25.4 (25.2–25.7) |
-| IQ3_S, 524,288 ctx, greedy, 256 cap | 98,599 | 0 | 152–185 | 3 | 1,323.3 (1,321.0–1,324.7) | 40.0 (37.1–40.6) | 75.5 | 79.6 (78.8–80.2) |
+| Configuration                       | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s (median, range) | Decode tok/s (median, range) | TTFT seconds (median) | Total latency s (median, range) |
+| ----------------------------------- | -------------------: | ------------: | ---------------: | ---: | ---------------------------- | ---------------------------- | --------------------: | ------------------------------- |
+| IQ3_S, 524,288 ctx, greedy, 256 cap |                3,197 |             0 |          160–220 |    3 | 603.0 (601.2–604.8)          | 43.6 (42.2–44.0)             |                   5.4 | 10.4 (9.0–10.4)                 |
+| IQ3_S, 524,288 ctx, greedy, 256 cap |               24,798 |             0 |          150–174 |    3 | 1,156.3 (1,154.4–1,159.3)    | 42.5 (41.4–43.1)             |                  21.8 | 25.4 (25.2–25.7)                |
+| IQ3_S, 524,288 ctx, greedy, 256 cap |               98,599 |             0 |          152–185 |    3 | 1,323.3 (1,321.0–1,324.7)    | 40.0 (37.1–40.6)             |                  75.5 | 79.6 (78.8–80.2)                |
 
 - **Memory:** VRAM peak **11,549 MiB (GPU 0) / 11,691 MiB (GPU 1)** of 12,288 MiB; these are
   peaks over the whole benchmark, sampled every 2 s, not start-up snapshots. System RAM peak
   **68.68 GiB used** (of 121.5 GiB total) with the engine's ≈55 GiB expert pool resident.
 - **Failures:** none. Every request returned `finish_reason: length` (the 256-token cap) with
   no error and no cancelled request.
-**Data format** (the guide asks each report to document its own fields and units):
+  **Data format** (the guide asks each report to document its own fields and units):
 
 - `results.json` → `meta` (host / engine / protocol as captured by the runner), `runs[]`,
   `summary` (median + range per size), `gpu_peak_mib`, `ram_peak_used_gb`.
@@ -176,13 +176,13 @@ and per-run GPU/RAM observations), `raw/` for the unmodified API responses, and
 ## Correctness and limitations
 
 **Recall check** — repository script `tools/needle_bench.py`, in the same configuration, after
-the speed runs (so: warm expert cache, and prompt prefixes here *are* reused between depths,
+the speed runs (so: warm expert cache, and prompt prefixes here _are_ reused between depths,
 which is why the timings are not part of the speed table):
 
-| Length | Depth | Result | Prompt tokens | Elapsed |
-| --- | --- | --- | ---: | ---: |
-| 32k | 10 % / 50 % / 90 % | FOUND / FOUND / FOUND | 31,556 / 31,556 / 31,557 | 28 s / 27 s / 27 s |
-| 128k | 10 % / 50 % / 90 % | FOUND / FOUND / FOUND | 122,133 / 122,131 / 122,131 | 93 s / 94 s / 59 s |
+| Length | Depth              | Result                |               Prompt tokens |            Elapsed |
+| ------ | ------------------ | --------------------- | --------------------------: | -----------------: |
+| 32k    | 10 % / 50 % / 90 % | FOUND / FOUND / FOUND |    31,556 / 31,556 / 31,557 | 28 s / 27 s / 27 s |
+| 128k   | 10 % / 50 % / 90 % | FOUND / FOUND / FOUND | 122,133 / 122,131 / 122,131 | 93 s / 94 s / 59 s |
 
 That is **6 of 6 found**. Raw output: [`needles.json`](needles.json). The third 128k case is
 faster because the prompt prefix was already cached.

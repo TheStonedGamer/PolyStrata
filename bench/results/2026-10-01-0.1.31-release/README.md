@@ -13,10 +13,10 @@ the throughput difference, not as a tightly controlled A/B.
 
 ## Fresh-prefill trials (fresh > 512 tokens)
 
-| arm | n | prefill tps (min / median / max) | decode tps (min – max) |
-|---|---|---|---|
-| 0.1.30 (control) | 4 | 225 / 545 / 700 | 16.0 – 34.2 |
-| 0.1.31 (candidate) | 4 | 260 / 900 / 994 | 16.7 – 64.7 |
+| arm                | n   | prefill tps (min / median / max) | decode tps (min – max) |
+| ------------------ | --- | -------------------------------- | ---------------------- |
+| 0.1.30 (control)   | 4   | 225 / 545 / 700                  | 16.0 – 34.2            |
+| 0.1.31 (candidate) | 4   | 260 / 900 / 994                  | 16.7 – 64.7            |
 
 Consistent with the release notes: the warm prefill path and warm decode both improved, with the spread
 between trials dominated by first-touch reads from the rotational drive rather than by the engine.

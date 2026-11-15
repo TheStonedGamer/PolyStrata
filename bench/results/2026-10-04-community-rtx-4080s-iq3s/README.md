@@ -69,7 +69,7 @@ differ.
 Launch configuration, [strata-iq3_s.json](strata-iq3_s.json):
 
 - `--max-context 524288` with `--rope-scaling yarn --rope-scale 2
-  --yarn-orig-ctx 262144` (the model's trained context is 262,144).
+--yarn-orig-ctx 262144` (the model's trained context is 262,144).
 - `--kv int8`, `--kv-resident 32768`, `--pcie-frac 0.35`, `--vram-reserve-mib 700`.
 - `--expert-cache 8900` — the engine reports **11,631 slots / 22.07 GiB**, i.e.
   the profile admits slightly more experts than requested. The bundled expert
@@ -111,7 +111,7 @@ engine's self-report shows the configured `pcie_frac: 0.35`.
 Everything was driven over the OpenAI-compatible endpoint at
 `http://127.0.0.1:8080/v1/chat/completions` on loopback, on the same loaded
 engine, in increasing-length order, with the engine restarted between
-*configurations* but not between requests.
+_configurations_ but not between requests.
 
 Two instruments were used.
 
@@ -150,12 +150,12 @@ This is the current configuration (524,288 context, `--pcie-frac 0.35`), on the
 current engine, and it is the direct 4-against-15 comparison that #642's
 recommendation needs.
 
-| Arm (run order) | Pool workers | work | prose-zh | prose-en | code-engine | Mean |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A1 | **4** | 97.1 | 95.4 | 93.8 | 93.5 | **94.95** |
-| B1 | 15 | 81.1 | 81.6 | 57.0 | 58.1 | 69.45 |
-| B2 | 15 | 67.1 | 83.4 | 86.1 | 76.3 | 78.23 |
-| A2 | **4** | 94.5 | 95.5 | 92.2 | 98.4 | **95.15** |
+| Arm (run order) | Pool workers | work | prose-zh | prose-en | code-engine |      Mean |
+| --------------- | -----------: | ---: | -------: | -------: | ----------: | --------: |
+| A1              |        **4** | 97.1 |     95.4 |     93.8 |        93.5 | **94.95** |
+| B1              |           15 | 81.1 |     81.6 |     57.0 |        58.1 |     69.45 |
+| B2              |           15 | 67.1 |     83.4 |     86.1 |        76.3 |     78.23 |
+| A2              |        **4** | 94.5 |     95.5 |     92.2 |        98.4 | **95.15** |
 
 Each cell is a median of three runs of 1,000 generated tokens; the prompts were
 6,845 / 6,867 / 5,121 / 4,170 tokens, and the cold prefill in each group came from
@@ -183,14 +183,14 @@ twice on a 6,845-token prompt (200 generated): 91.60 vs 90.76 tok/s, i.e. neutra
 within that instrument's ~8% noise, while the pool counters moved the same way as
 in the long table.
 
-| Pool workers | Decode tok/s | Pool ms/round | Wait-for-rings ms/round | Cold prefill tok/s |
-| ---: | ---: | ---: | ---: | ---: |
-| **4** | **98.33** | **6.382** | **14.228** | 3,098.3 |
-| 6 | 90.56 | 7.787 | 16.111 | 3,057.6 |
-| 8 | 89.18 | 8.845 | 15.705 | 3,078.2 |
-| 10 | 84.88 | 9.962 | 16.459 | 3,099.1 |
-| 12 | 87.89 | 9.437 | 16.800 | 2,938.6 |
-| **15** (engine default here) | **56.11** | **17.868** | **27.513** | 3,091.1 |
+|                 Pool workers | Decode tok/s | Pool ms/round | Wait-for-rings ms/round | Cold prefill tok/s |
+| ---------------------------: | -----------: | ------------: | ----------------------: | -----------------: |
+|                        **4** |    **98.33** |     **6.382** |              **14.228** |            3,098.3 |
+|                            6 |        90.56 |         7.787 |                  16.111 |            3,057.6 |
+|                            8 |        89.18 |         8.845 |                  15.705 |            3,078.2 |
+|                           10 |        84.88 |         9.962 |                  16.459 |            3,099.1 |
+|                           12 |        87.89 |         9.437 |                  16.800 |            2,938.6 |
+| **15** (engine default here) |    **56.11** |    **17.868** |              **27.513** |            3,091.1 |
 
 The pool's own cost is monotone in worker count: 6.38 → 17.87 ms/round from 4 to
 15 workers (2.8x), and the ring wait moves with it (14.23 → 27.51). Cold prefill
@@ -199,10 +199,10 @@ is flat across all six arms, so this is a decode-path effect only.
 Two ABBA confirmations on engine 0.1.36, both comparing 4 against 8 (the
 configuration that was adopted at the time):
 
-| Instrument | Prompt | A (pool 4) | B (pool 8) | Pair 1 | Pair 2 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Four-workload ruler, median of 3 kept runs | 6,845 | 102.40 / 101.80 | 89.70 / 90.65 | **+14.16%** | **+12.30%** |
-| Serve ABBA, median of 3 kept runs | 43,969 | 101.05 / 100.35 | 87.95 / 95.40 | **+14.89%** | **+5.19%** |
+| Instrument                                 | Prompt |      A (pool 4) |    B (pool 8) |      Pair 1 |      Pair 2 |
+| ------------------------------------------ | -----: | --------------: | ------------: | ----------: | ----------: |
+| Four-workload ruler, median of 3 kept runs |  6,845 | 102.40 / 101.80 | 89.70 / 90.65 | **+14.16%** | **+12.30%** |
+| Serve ABBA, median of 3 kept runs          | 43,969 | 101.05 / 100.35 | 87.95 / 95.40 | **+14.89%** |  **+5.19%** |
 
 On the ruler, **8 of 8 workload-by-pair cells were positive** (work +7.7/+10.8,
 Chinese prose +16.3/+11.9, English prose +17.8/+16.8, code +14.9/+9.8) and the
@@ -222,13 +222,13 @@ a different nonce; that is by construction, not a determinism failure.
 Engine 0.1.38, four-workload ruler, ABBA, cold prefill from the dropped warm-up
 run of each workload, 5 arms (one discarded warm-up arm first).
 
-| Arm | PF | work | prose-zh | prose-en | code-engine | Mean |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| warm-up (dropped) | 1 | 2,161.8 | 2,226.3 | 2,333.8 | 2,206.4 | 2,232.1 |
-| A1 | 1 | 2,157.4 | 2,198.3 | 2,294.1 | 2,257.3 | 2,226.8 |
-| B1 | 0 | 1,982.7 | 2,005.7 | 2,097.2 | 1,934.5 | 2,005.0 |
-| B2 | 0 | 1,958.4 | 2,050.8 | 2,053.9 | 2,035.6 | 2,024.7 |
-| A2 | 1 | 2,159.5 | 2,317.9 | 2,084.9 | 2,092.0 | 2,163.6 |
+| Arm               |  PF |    work | prose-zh | prose-en | code-engine |    Mean |
+| ----------------- | --: | ------: | -------: | -------: | ----------: | ------: |
+| warm-up (dropped) |   1 | 2,161.8 |  2,226.3 |  2,333.8 |     2,206.4 | 2,232.1 |
+| A1                |   1 | 2,157.4 |  2,198.3 |  2,294.1 |     2,257.3 | 2,226.8 |
+| B1                |   0 | 1,982.7 |  2,005.7 |  2,097.2 |     1,934.5 | 2,005.0 |
+| B2                |   0 | 1,958.4 |  2,050.8 |  2,053.9 |     2,035.6 | 2,024.7 |
+| A2                |   1 | 2,159.5 |  2,317.9 |  2,084.9 |     2,092.0 | 2,163.6 |
 
 `STRATA_PF_FUSED=1` = **+8.9%** cold prefill (2,195.2 vs 2,014.9), pairs
 **+11.1%** and **+6.9%**, and **8 of 8** workload-by-pair cells positive.
@@ -251,11 +251,11 @@ much larger than the run-to-run spread this instrument shows at a fixed config
 
 Engine **0.1.39** (current configuration as the base):
 
-| Arm | `--max-context` | rope | Prompt read (ms) | Prompt tok/s | Decode tok/s | Total wall (s) | KV in pinned RAM |
-| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| A | 262,144 | none | 13,074 | 3,363.2 | 91.3 | 15.44 | 3.09 GiB |
-| B | 524,288 | yarn 2, ring off | 13,186 | 3,334.5 | 85.3 | 15.71 | 6.19 GiB |
-| C | **524,288** | yarn 2, ring on (default) | 13,896 | 3,164.1 | 90.8 | 16.27 | 6.19 GiB |
+| Arm | `--max-context` | rope                      | Prompt read (ms) | Prompt tok/s | Decode tok/s | Total wall (s) | KV in pinned RAM |
+| --- | --------------: | ------------------------- | ---------------: | -----------: | -----------: | -------------: | ---------------: |
+| A   |         262,144 | none                      |           13,074 |      3,363.2 |         91.3 |          15.44 |         3.09 GiB |
+| B   |         524,288 | yarn 2, ring off          |           13,186 |      3,334.5 |         85.3 |          15.71 |         6.19 GiB |
+| C   |     **524,288** | yarn 2, ring on (default) |           13,896 |      3,164.1 |         90.8 |          16.27 |         6.19 GiB |
 
 So 524,288 costs **+0.9…+6.3%** on the fresh read and **−0.5…−6.6%** on decode
 against 262,144 at the same prompt, and doubles pinned KV (3.09 → 6.19 GiB of
@@ -263,12 +263,12 @@ against 262,144 at the same prompt, and doubles pinned KV (3.09 → 6.19 GiB of
 
 Engine **0.1.38**, same instrument and prompt, for the tier above:
 
-| Arm | `--max-context` | rope | Prompt read (ms) | Decode tok/s | KV in pinned RAM |
-| --- | ---: | --- | ---: | ---: | ---: |
-| live | 262,144 | none | 2,581 | 103.9 | 3.09 GiB |
-| 512K | 524,288 | yarn 2 | 2,655 | 94.4 | 6.19 GiB |
-| 1M | 1,048,576 | yarn 4 | 4,065 | 46.4 | 12.38 GiB |
-| 1M | 1,048,576 | none | 5,303 | 39.3 | 12.38 GiB |
+| Arm  | `--max-context` | rope   | Prompt read (ms) | Decode tok/s | KV in pinned RAM |
+| ---- | --------------: | ------ | ---------------: | -----------: | ---------------: |
+| live |         262,144 | none   |            2,581 |        103.9 |         3.09 GiB |
+| 512K |         524,288 | yarn 2 |            2,655 |         94.4 |         6.19 GiB |
+| 1M   |       1,048,576 | yarn 4 |            4,065 |         46.4 |        12.38 GiB |
+| 1M   |       1,048,576 | none   |            5,303 |         39.3 |        12.38 GiB |
 
 The expert cache reported **11,631 slots / 22.07 GiB at all four settings** — the
 context tier costs host RAM and time, not VRAM capacity. (The cache is identical, but the
@@ -298,19 +298,19 @@ failing — with nothing in the log.
 Measured on 0.1.39, IQ3_S, one card, fresh 43,969 / 45,670 / 47,956-token prompts with 200
 generated each, one engine start per row, at `--max-context 1048576`:
 
-| cache | slots | free VRAM at READY (engine's own line) | decode tok/s |
-| --- | ---: | --- | --- |
-| explicit 8900 | 11,631 | **0 MiB** (`LOW`, suggests `--vram-reserve-mib 1212`) | **13.7 / 14.7** |
-| `auto` | 11,178 | 217 MiB (`LOW`) | 102.1 / 122.3 |
-| `auto` + `--vram-reserve-mib 1500` | 10,766 | 1,075 MiB | 88.9 / 96.5 / 101.4 |
-| explicit 7000 | 9,148 | 4,130 MiB | 94.1 / 97.3 |
-| *the same 11,631-slot cache at 524,288, for reference* | 11,631 | 299 MiB | 113.2 / 107.9 |
+| cache                                                  |  slots | free VRAM at READY (engine's own line)                | decode tok/s        |
+| ------------------------------------------------------ | -----: | ----------------------------------------------------- | ------------------- |
+| explicit 8900                                          | 11,631 | **0 MiB** (`LOW`, suggests `--vram-reserve-mib 1212`) | **13.7 / 14.7**     |
+| `auto`                                                 | 11,178 | 217 MiB (`LOW`)                                       | 102.1 / 122.3       |
+| `auto` + `--vram-reserve-mib 1500`                     | 10,766 | 1,075 MiB                                             | 88.9 / 96.5 / 101.4 |
+| explicit 7000                                          |  9,148 | 4,130 MiB                                             | 94.1 / 97.3         |
+| _the same 11,631-slot cache at 524,288, for reference_ | 11,631 | 299 MiB                                               | 113.2 / 107.9       |
 
 **453 slots — 0.86 GiB — is the difference between 13.7 and 102 tok/s**, and the slower
 arm had the **higher** cache hit rate (91.4 / 94.7% against 90.4 / 93.9%), so this is not
 misses: being at 0 MiB free is what costs 7x. With a cache that fits, **1,048,576 costs
 almost nothing** — read ~13.4 s against 12.6 s at 524,288, decode ~95 against ~110.
-`--vram-reserve-mib` is the direct lever, because the engine deducts it *before* sizing:
+`--vram-reserve-mib` is the direct lever, because the engine deducts it _before_ sizing:
 700 → 1000 → 1500 took the free figure from 217 to 575 to 1,075 MiB and cost only about
 400 slots.
 
@@ -318,15 +318,15 @@ The per-window profiler table was taken at a fixed expert cache on 0.1.38, so it
 a 1M run **with the over-sized cache**: it is the shape of the 7x, not a cost of
 `--max-context` itself.
 
-| Per window | 262,144 | 524,288 | 1,048,576 |
-| --- | ---: | ---: | ---: |
-| ms/window | 38.47 | 35.30 | **69.15** |
-| GPU-reach wait | 12.94 | 12.33 | **41.52** |
-| GDN `VRAM hits` | 3.61 | 3.58 | **25.35** |
-| QSA `VRAM hits` | 1.23 | 1.23 | **10.27** |
-| GDN `PCIe grp` | 0.28 | 0.28 | **1.81** |
-| q8 gemv / attention / out-proj | 1.26 / 0.74 / 0.93 | 1.27 / 0.73 / 0.89 | 1.37 / 0.78 / 1.00 |
-| Work: experts per layer, VRAM hits per window | 2.51, 33.24 | 2.58, 34.22 | 2.54, 33.74 |
+| Per window                                    |            262,144 |            524,288 |          1,048,576 |
+| --------------------------------------------- | -----------------: | -----------------: | -----------------: |
+| ms/window                                     |              38.47 |              35.30 |          **69.15** |
+| GPU-reach wait                                |              12.94 |              12.33 |          **41.52** |
+| GDN `VRAM hits`                               |               3.61 |               3.58 |          **25.35** |
+| QSA `VRAM hits`                               |               1.23 |               1.23 |          **10.27** |
+| GDN `PCIe grp`                                |               0.28 |               0.28 |           **1.81** |
+| q8 gemv / attention / out-proj                | 1.26 / 0.74 / 0.93 | 1.27 / 0.73 / 0.89 | 1.37 / 0.78 / 1.00 |
+| Work: experts per layer, VRAM hits per window |        2.51, 33.24 |        2.58, 34.22 |        2.54, 33.74 |
 
 The work counters are the same at all three tiers and the pure-compute stages move about
 10%, while the stages that reach VRAM cost 7–8x more and the host's wait for the GPU grows
@@ -335,7 +335,7 @@ The work counters are the same at all three tiers and the pure-compute stages mo
 **One negative result, reported as such.** The Windows counters suggested in #781 —
 `\GPU Process Memory(*)\Shared Usage` and `Dedicated Usage`, sampled once a second for
 `strata.exe` through all of the above — **do not separate the slow arm from the fast ones
-on this machine**. `Shared` reads ~55.5 GB at 262/524K and ~62.4 GB at 1M in *every* arm;
+on this machine**. `Shared` reads ~55.5 GB at 262/524K and ~62.4 GB at 1M in _every_ arm;
 the +6.9 GB is our pinned K/V going from 6.19 to 12.38 GiB. The arm that ran at 13.7 tok/s
 read 62,931 MB, against 62,409 MB for the arm at 102–122 tok/s. On this box the counter
 tracks the deliberately pinned memory (the 50.3 GB expert arena plus the pinned K/V), so

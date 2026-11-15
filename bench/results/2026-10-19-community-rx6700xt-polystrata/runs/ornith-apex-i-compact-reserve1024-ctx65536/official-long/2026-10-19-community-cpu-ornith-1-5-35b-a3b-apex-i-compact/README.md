@@ -31,13 +31,13 @@ Run by `python tools/strata_bench.py --clients 2 --long` against the HTTP API of
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| short chat | 46 (43-51) | 0 | 100 (100-100) | 9 | not measured | 69.2 (62.6-77.8) | 0.36 (0.35-0.40) |
-| 4K prompt, fresh | 4019 (4019-4019) | 0 (0-0) | 24 cap | 3 | 1047.5 (1040.0-1047.5) | not measured | 3.84 (3.84-3.87) |
-| 16K prompt, fresh | 16058 (16058-16058) | 0 (0-0) | 24 cap | 3 | 991.5 (988.3-991.7) | not measured | 16.21 (16.21-16.26) |
-| 32K prompt, fresh | 32049 (32049-32049) | 0 (0-0) | 24 cap | 3 | 781.9 (776.0-782.8) | not measured | 41.02 (40.97-41.33) |
-| agent session, follow-up turns | 15155 (15128-15164) at the last turn | see below | up to 64 | 3 | see below | 64.5 (54.7-71.0) | 4.18 (2.17-5.39) |
+| Configuration                  |                 Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ------------------------------ | -----------------------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| short chat                     |                           46 (43-51) |             0 |    100 (100-100) |    9 | not measured                  | 69.2 (62.6-77.8)              | 0.36 (0.35-0.40)              |
+| 4K prompt, fresh               |                     4019 (4019-4019) |       0 (0-0) |           24 cap |    3 | 1047.5 (1040.0-1047.5)        | not measured                  | 3.84 (3.84-3.87)              |
+| 16K prompt, fresh              |                  16058 (16058-16058) |       0 (0-0) |           24 cap |    3 | 991.5 (988.3-991.7)           | not measured                  | 16.21 (16.21-16.26)           |
+| 32K prompt, fresh              |                  32049 (32049-32049) |       0 (0-0) |           24 cap |    3 | 781.9 (776.0-782.8)           | not measured                  | 41.02 (40.97-41.33)           |
+| agent session, follow-up turns | 15155 (15128-15164) at the last turn |     see below |         up to 64 |    3 | see below                     | 64.5 (54.7-71.0)              | 4.18 (2.17-5.39)              |
 
 Ranges are the lowest and highest of the runs; `Runs` counts requests that returned a token.
 
@@ -46,13 +46,13 @@ Ranges are the lowest and highest of the runs; `Runs` counts requests that retur
 Cache hit over the follow-up turns: 68.7 % (68.7-68.8); earlier-turn tokens read again per session: 267 (240-276) (earlier turns that the cache did not hold; the 14314 (14314-14314) new tokens of the files are read once); first turn (nothing cached) first token: 1.15 s (1.14-1.26).
 
 | Turn (run 1) | Prompt tokens | Reused | Read | Prompt tok/s | First token (s) | Decode tok/s |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 609 | 0 | 609 | 539.8 | 1.138 | 69.3 |
-| 1 | 4187 | 602 | 3585 | 857.3 | 4.19 | 67.7 |
-| 2 | 5825 | 4180 | 1645 | 760.0 | 2.171 | 68.2 |
-| 3 | 9249 | 5818 | 3431 | 668.1 | 5.145 | 60.4 |
-| 4 | 12218 | 9242 | 2976 | 724.4 | 4.118 | 66.7 |
-| 5 | 15155 | 12211 | 2944 | 552.1 | 5.342 | 54.7 |
+| -----------: | ------------: | -----: | ---: | -----------: | --------------: | -----------: |
+|            0 |           609 |      0 |  609 |        539.8 |           1.138 |         69.3 |
+|            1 |          4187 |    602 | 3585 |        857.3 |            4.19 |         67.7 |
+|            2 |          5825 |   4180 | 1645 |        760.0 |           2.171 |         68.2 |
+|            3 |          9249 |   5818 | 3431 |        668.1 |           5.145 |         60.4 |
+|            4 |         12218 |   9242 | 2976 |        724.4 |           4.118 |         66.7 |
+|            5 |         15155 |  12211 | 2944 |        552.1 |           5.342 |         54.7 |
 
 ### Concurrency: 2 clients
 

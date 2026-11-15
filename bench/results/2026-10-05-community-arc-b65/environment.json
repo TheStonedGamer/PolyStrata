@@ -11,10 +11,7 @@
     "OMP_NUM_THREADS": "4",
     "MKL_NUM_THREADS": "4"
   },
-  "explicitly_unset": [
-    "STRATA_DBG_NAN",
-    "STRATA_VERIFY_EAGER"
-  ],
+  "explicitly_unset": ["STRATA_DBG_NAN", "STRATA_VERIFY_EAGER"],
   "measured_deployment_wrapper_sha256": "f41302a176d548fbebe4c3559ce9308cb46d64e3a43dfb5f8704d6550de03836",
   "public_fixture_additional_variable": {
     "STRATA_TRACE": "1"

@@ -631,18 +631,9 @@
   "parallel": {
     "batch_exact": {
       "slots": 2,
-      "identical": [
-        true,
-        true
-      ],
-      "solo_token_counts": [
-        150,
-        150
-      ],
-      "batch_token_counts": [
-        150,
-        150
-      ]
+      "identical": [true, true],
+      "solo_token_counts": [150, 150],
+      "batch_token_counts": [150, 150]
     },
     "parallel-qfuse0-borrow0": [
       {

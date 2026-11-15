@@ -19,6 +19,7 @@ records which per tensor.  It never has to decide correctly: `verify` re-checks 
 choice is a failed build rather than a silently lossy pack.  The expert arena is the exception and is FP16 by
 construction - architecture §3.2 fixes the blob at exactly 1,382,400 bytes and pack_layer.py asserts it.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -34,15 +35,22 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "ref"))
 
-import gguf_reader as G                                                    # noqa: E402
-import pack_layer as PL                                                    # noqa: E402
-from canonical_xcheck import (MAPPINGS, KV_IQ4NL, open_shard,             # noqa: E402
-                              data_section_offset, reference_values)
+import gguf_reader as G  # noqa: E402
+import pack_layer as PL  # noqa: E402
+from canonical_xcheck import (
+    MAPPINGS,
+    KV_IQ4NL,
+    open_shard,  # noqa: E402
+    data_section_offset,
+    reference_values,
+)
 
 FORMAT_VERSION = 1
-ALIGN = 64                       # every plane starts on a 64-byte boundary (P1.S7)
+ALIGN = 64  # every plane starts on a 64-byte boundary (P1.S7)
 _HERE = pathlib.Path(__file__).resolve()
-STRATA = _HERE.parents[min(3, len(_HERE.parents) - 1)]   # the development layout; build takes the shard from --gguf
+STRATA = _HERE.parents[
+    min(3, len(_HERE.parents) - 1)
+]  # the development layout; build takes the shard from --gguf
 SHARD2 = STRATA / "Q2_0" / "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf"
 
 EXPERT_RE = ("ffn_gate_exps.weight", "ffn_up_exps.weight", "ffn_down_exps.weight")
@@ -68,7 +76,9 @@ def pack_codes(codes: np.ndarray, bits: int) -> bytes:
         return flat.tobytes()
     per = 8 // bits
     if flat.size % per:
-        raise ValueError("code count %d is not a multiple of %d per byte" % (flat.size, per))
+        raise ValueError(
+            "code count %d is not a multiple of %d per byte" % (flat.size, per)
+        )
     g = flat.reshape(-1, per).astype(np.uint16)
     out = np.zeros(g.shape[0], dtype=np.uint16)
     for k in range(per):
@@ -120,10 +130,17 @@ def tensor_entry(name, meta, tname, raw, seg_offset):
         return {"offset": off, "bytes": len(b)}
 
     common = {
-        "name": name, "source_type": tname, "form": m.form, "codebook": m.codebook,
-        "code_bias": m.code_bias, "has_offset": m.has_offset,
-        "block_elems": m.block_elems, "block_bytes": m.block_bytes, "group_elems": m.group_elems,
-        "shape": list(meta.shape), "source_offset": meta.offset,
+        "name": name,
+        "source_type": tname,
+        "form": m.form,
+        "codebook": m.codebook,
+        "code_bias": m.code_bias,
+        "has_offset": m.has_offset,
+        "block_elems": m.block_elems,
+        "block_bytes": m.block_bytes,
+        "group_elems": m.group_elems,
+        "shape": list(meta.shape),
+        "source_offset": meta.offset,
     }
 
     # ---- P16/P32 are pass-through: one value plane, no codes, no scale, no offset
@@ -134,7 +151,9 @@ def tensor_entry(name, meta, tname, raw, seg_offset):
         else:
             a16 = vals.astype(np.float16)
             if not np.array_equal(a16.astype(np.float32), vals):
-                raise ValueError("%s: P16 would lose precision, so this tensor needs P32" % name)
+                raise ValueError(
+                    "%s: P16 would lose precision, so this tensor needs P32" % name
+                )
             vb, v16 = a16.tobytes(), True
         ent = dict(common, elements=int(vals.size), values_fp16=v16)
         ent["values"] = put(vb)
@@ -153,7 +172,9 @@ def tensor_entry(name, meta, tname, raw, seg_offset):
     ent["scales"] = put(scales_b)
     ent["scales_fp16"] = sc16
     if offsets is not None:
-        ob, o16 = choose_scale_dtype(np.ascontiguousarray(offsets.reshape(-1), dtype=np.float32))
+        ob, o16 = choose_scale_dtype(
+            np.ascontiguousarray(offsets.reshape(-1), dtype=np.float32)
+        )
         ent["offsets"] = put(ob)
         ent["offsets_fp16"] = o16
     return bytes(body), ent
@@ -166,17 +187,33 @@ def decode_entry(head: bytes, ent: dict) -> np.ndarray:
     silently fall back on knowledge of the source type, and the omission becomes a failure here.
     """
     if ent["form"] in ("P16", "P32"):
-        vb = head[ent["values"]["offset"]: ent["values"]["offset"] + ent["values"]["bytes"]]
-        return np.frombuffer(vb, dtype="<f2" if ent["values_fp16"] else "<f4").astype(np.float32)
+        vb = head[
+            ent["values"]["offset"] : ent["values"]["offset"] + ent["values"]["bytes"]
+        ]
+        return np.frombuffer(vb, dtype="<f2" if ent["values_fp16"] else "<f4").astype(
+            np.float32
+        )
 
     n = ent["elements"]
-    codes = unpack_codes(head[ent["codes"]["offset"]: ent["codes"]["offset"] + ent["codes"]["bytes"]],
-                         ent["code_bits"], n)
-    sc = head[ent["scales"]["offset"]: ent["scales"]["offset"] + ent["scales"]["bytes"]]
-    sc = np.frombuffer(sc, dtype="<f2" if ent["scales_fp16"] else "<f4").astype(np.float32)
+    codes = unpack_codes(
+        head[ent["codes"]["offset"] : ent["codes"]["offset"] + ent["codes"]["bytes"]],
+        ent["code_bits"],
+        n,
+    )
+    sc = head[
+        ent["scales"]["offset"] : ent["scales"]["offset"] + ent["scales"]["bytes"]
+    ]
+    sc = np.frombuffer(sc, dtype="<f2" if ent["scales_fp16"] else "<f4").astype(
+        np.float32
+    )
     if "offsets" in ent:
-        ob = head[ent["offsets"]["offset"]: ent["offsets"]["offset"] + ent["offsets"]["bytes"]]
-        off = np.frombuffer(ob, dtype="<f2" if ent.get("offsets_fp16") else "<f4").astype(np.float32)
+        ob = head[
+            ent["offsets"]["offset"] : ent["offsets"]["offset"]
+            + ent["offsets"]["bytes"]
+        ]
+        off = np.frombuffer(
+            ob, dtype="<f2" if ent.get("offsets_fp16") else "<f4"
+        ).astype(np.float32)
     else:
         off = None
     if ent["codebook"] == "IQ4NL":
@@ -184,8 +221,10 @@ def decode_entry(head: bytes, ent: dict) -> np.ndarray:
     else:
         v = (codes.astype(np.int32) + ent["code_bias"]).astype(np.float32)
     g = ent["group_elems"]
-    if g == 1:                       # one scale for the whole tensor
-        return (v * sc[0]).reshape(-1) if off is None else (v * sc[0] + off[0]).reshape(-1)
+    if g == 1:  # one scale for the whole tensor
+        return (
+            (v * sc[0]).reshape(-1) if off is None else (v * sc[0] + off[0]).reshape(-1)
+        )
     out = v.reshape(-1, g) * sc[:, None]
     if off is not None:
         out = out + off[:, None]
@@ -217,13 +256,23 @@ def occupied(out_dir: pathlib.Path) -> pathlib.Path | None:
     return None
 
 
-def build(gguf: pathlib.Path, out_dir: pathlib.Path, n_layers: int | None, skip_hash: bool, force: bool = False) -> int:
+def build(
+    gguf: pathlib.Path,
+    out_dir: pathlib.Path,
+    n_layers: int | None,
+    skip_hash: bool,
+    force: bool = False,
+) -> int:
     # refused before anything is opened or written: build used to mkdir(exist_ok=True) and overwrite experts.bin,
     # dense.bin, embd.bin and manifest.json of whatever pack was there, with nothing said
-    marker = None if force else occupied(out_dir)   # --force: setup rebuilding a pack that lost index.txt or experts.bin
+    marker = (
+        None if force else occupied(out_dir)
+    )  # --force: setup rebuilding a pack that lost index.txt or experts.bin
     if marker is not None:
-        print("%s already holds a pack (%s is there) - refusing to build; delete the directory, pass another "
-              "--out, or --force to rebuild it" % (out_dir, marker.name))
+        print(
+            "%s already holds a pack (%s is there) - refusing to build; delete the directory, pass another "
+            "--out, or --force to rebuild it" % (out_dir, marker.name)
+        )
         return 1
     out_dir.mkdir(parents=True, exist_ok=True)
     if force:
@@ -240,11 +289,15 @@ def build(gguf: pathlib.Path, out_dir: pathlib.Path, n_layers: int | None, skip_
 
     n_layers = 48 if n_layers is None else n_layers
     man = {
-        "format": "strata-pack", "format_version": FORMAT_VERSION,
+        "format": "strata-pack",
+        "format_version": FORMAT_VERSION,
         "source": {"shard1": str(gguf), "shard2": str(SHARD2)},
-        "n_layers": n_layers, "align": ALIGN,
+        "n_layers": n_layers,
+        "align": ALIGN,
         "codebooks": {"IQ4NL": [float(x) for x in KV_IQ4NL]},
-        "tensors": {}, "experts": {}, "n_experts_per_layer": PL.NE,
+        "tensors": {},
+        "experts": {},
+        "n_experts_per_layer": PL.NE,
     }
 
     # ---- experts.bin: delegated to pack_layer so the blob layout has exactly ONE implementation
@@ -255,11 +308,20 @@ def build(gguf: pathlib.Path, out_dir: pathlib.Path, n_layers: int | None, skip_
     shard2 = pathlib.Path(str(PL.SHARD1).replace("00001-of-00002", "00002-of-00002"))
     man["source"]["shard2"] = str(shard2)
     exp_path = out_dir / "experts.bin"
-    print("experts.bin: %d layers, %.2f GiB" % (n_layers, n_layers * PL.NE * PL.BLOB_BYTES / 2**30))
+    print(
+        "experts.bin: %d layers, %.2f GiB"
+        % (n_layers, n_layers * PL.NE * PL.BLOB_BYTES / 2**30)
+    )
     em = PL.build(n_layers, exp_path)
-    man["experts"] = {"blob_bytes": em["blob_bytes"], "offsets": em["offsets"],
-                      "layers": em["layers"], "total_bytes": em["total_bytes"],
-                      "scales_fp16": True, "source_type": "Q2_0", "form": "S2"}
+    man["experts"] = {
+        "blob_bytes": em["blob_bytes"],
+        "offsets": em["offsets"],
+        "layers": em["layers"],
+        "total_bytes": em["total_bytes"],
+        "scales_fp16": True,
+        "source_type": "Q2_0",
+        "form": "S2",
+    }
 
     # ---- dense.bin and embd.bin
     dense = []
@@ -275,9 +337,16 @@ def build(gguf: pathlib.Path, out_dir: pathlib.Path, n_layers: int | None, skip_
         with open(path, "wb") as fh:
             for t in group:
                 if t.type_name not in MAPPINGS:
-                    print("  %s: NO MAPPING for %s - refusing to build" % (t.name, t.type_name))
+                    print(
+                        "  %s: NO MAPPING for %s - refusing to build"
+                        % (t.name, t.type_name)
+                    )
                     return 1
-                raw = head[data_off + t.offset: data_off + t.offset + (t.expected_bytes() or 0)]
+                raw = head[
+                    data_off + t.offset : data_off
+                    + t.offset
+                    + (t.expected_bytes() or 0)
+                ]
                 if len(raw) != (t.expected_bytes() or 0):
                     print("  %s: SHORT READ - refusing to build" % t.name)
                     return 1
@@ -286,11 +355,16 @@ def build(gguf: pathlib.Path, out_dir: pathlib.Path, n_layers: int | None, skip_
                 fh.write(blob)
                 seg_base += len(blob)
                 man["tensors"][t.name] = ent
-        print("%s: %d tensors, %.2f GiB" % (fname, len(group), path.stat().st_size / 2**30))
+        print(
+            "%s: %d tensors, %.2f GiB"
+            % (fname, len(group), path.stat().st_size / 2**30)
+        )
 
-    man["files"] = {"experts.bin": exp_path.stat().st_size,
-                    "dense.bin": (out_dir / "dense.bin").stat().st_size,
-                    "embd.bin": (out_dir / "embd.bin").stat().st_size}
+    man["files"] = {
+        "experts.bin": exp_path.stat().st_size,
+        "dense.bin": (out_dir / "dense.bin").stat().st_size,
+        "embd.bin": (out_dir / "embd.bin").stat().st_size,
+    }
     if not skip_hash:
         print("hashing shards (this is the slow part)...")
         man["source"]["shard1_sha256"] = sha256(gguf)
@@ -299,9 +373,14 @@ def build(gguf: pathlib.Path, out_dir: pathlib.Path, n_layers: int | None, skip_
     if shard2.exists():
         g2 = G.GGUFFile(shard2)
         t2 = [t for t in g2.tensors if t.name == "per_layer_token_embd.weight"][0]
-        man["shard2_tensor"] = {"name": t2.name, "type": t2.type_name, "shape": list(t2.shape),
-                                "offset": t2.offset, "elements": t2.elements,
-                                "path": str(shard2)}
+        man["shard2_tensor"] = {
+            "name": t2.name,
+            "type": t2.type_name,
+            "shape": list(t2.shape),
+            "offset": t2.offset,
+            "elements": t2.elements,
+            "path": str(shard2),
+        }
     (out_dir / "manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
     print("manifest.json: %d tensor entries" % len(man["tensors"]))
     return 0
@@ -327,12 +406,14 @@ def rebuild_role(blob: bytes, role: str) -> bytes:
             slot = 2 * row + (0 if role == "gate" else 1)
             co = O["gate_up_codes"] + slot * PL.ROW_BYTES_GU + b_in * 16
             so = O["gate_up_scales"] + (slot * PL.SCALES_GU + b_in) * 2
-        out += blob[so:so + 2]          # fp16 d first, as block_q2_0 has it
-        out += blob[co:co + 16]         # then the 16 packed code bytes
+        out += blob[so : so + 2]  # fp16 d first, as block_q2_0 has it
+        out += blob[co : co + 16]  # then the 16 packed code bytes
     return bytes(out)
 
 
-def verify_experts(gguf: pathlib.Path, out_dir: pathlib.Path, man: dict, every: int) -> int:
+def verify_experts(
+    gguf: pathlib.Path, out_dir: pathlib.Path, man: dict, every: int
+) -> int:
     """Verify the expert arena: 85% of the pack by bytes and the part Phase 2 reads 480x per token."""
     g = G.GGUFFile(gguf)
     head, flen = open_shard(gguf)
@@ -345,25 +426,44 @@ def verify_experts(gguf: pathlib.Path, out_dir: pathlib.Path, man: dict, every: 
     for layer in range(n_layers):
         for e in range(0, PL.NE, every):
             base = (layer * PL.NE + e) * blob
-            b = exp_mm[base:base + blob]
+            b = exp_mm[base : base + blob]
             for role in ("gate", "up", "down"):
                 t = by_name["blk.%d.ffn_%s_exps.weight" % (layer, role)]
                 per_expert = t.elements // PL.NE
                 nbytes = per_expert * PL.BLOCK_BYTES // PL.QK
-                src = head[data_off + t.offset + e * nbytes: data_off + t.offset + (e + 1) * nbytes]
+                src = head[
+                    data_off + t.offset + e * nbytes : data_off
+                    + t.offset
+                    + (e + 1) * nbytes
+                ]
                 ref = reference_values("Q2_0", src)
-                got = MAPPINGS["Q2_0"].dec(canonicalise(t.name, "Q2_0", rebuild_role(b, role))[:2])
+                got = MAPPINGS["Q2_0"].dec(
+                    canonicalise(t.name, "Q2_0", rebuild_role(b, role))[:2]
+                )
                 checked += 1
                 if not np.array_equal(ref, got):
-                    print("  layer %d expert %d %-4s *** MISMATCH *** max|d| %.3e"
-                          % (layer, e, role, np.abs(ref.astype(np.float64) - got.astype(np.float64)).max()))
+                    print(
+                        "  layer %d expert %d %-4s *** MISMATCH *** max|d| %.3e"
+                        % (
+                            layer,
+                            e,
+                            role,
+                            np.abs(
+                                ref.astype(np.float64) - got.astype(np.float64)
+                            ).max(),
+                        )
+                    )
                     bad += 1
-    print("experts: %d layer/expert/role checks (%d layers, every %dth expert), %d bad"
-          % (checked, n_layers, every, bad))
+    print(
+        "experts: %d layer/expert/role checks (%d layers, every %dth expert), %d bad"
+        % (checked, n_layers, every, bad)
+    )
     return bad
 
 
-def verify(gguf: pathlib.Path, out_dir: pathlib.Path, limit: int | None, expert_every: int) -> int:
+def verify(
+    gguf: pathlib.Path, out_dir: pathlib.Path, limit: int | None, expert_every: int
+) -> int:
     """P1.T3 over the pack: decode it from disk and compare with the source, bit for bit."""
     man = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     # A full verify also reads back the source hash build recorded (absent after --skip-hash, which is how setup
@@ -372,7 +472,9 @@ def verify(gguf: pathlib.Path, out_dir: pathlib.Path, limit: int | None, expert_
     if want and limit is None:
         got = sha256(gguf)
         if got != want:
-            print("%s: sha256 %s, but the pack was built from %s" % (gguf.name, got, want))
+            print(
+                "%s: sha256 %s, but the pack was built from %s" % (gguf.name, got, want)
+            )
             print("tools/strata_pack.py verify FAIL")
             return 1
     g = G.GGUFFile(gguf)
@@ -388,18 +490,33 @@ def verify(gguf: pathlib.Path, out_dir: pathlib.Path, limit: int | None, expert_
         if ent["file"] not in files:
             files[ent["file"]] = open_shard(out_dir / ent["file"])[0]
         t = by_name[name]
-        raw = head[data_off + t.offset: data_off + t.offset + (t.expected_bytes() or 0)]
+        raw = head[
+            data_off + t.offset : data_off + t.offset + (t.expected_bytes() or 0)
+        ]
         ref = reference_values(t.type_name, raw)
         got = decode_entry(files[ent["file"]], ent)
         n_t += 1
         n_el += ref.size
         if ref.shape != got.shape or not np.array_equal(ref, got):
-            d = np.abs(ref.astype(np.float64) - got.astype(np.float64)) if ref.shape == got.shape else None
-            print("  %-40s *** MISMATCH *** %s" % (name, ("max|d| %.3e" % d.max()) if d is not None else
-                                                   "shape %s vs %s" % (ref.shape, got.shape)))
+            d = (
+                np.abs(ref.astype(np.float64) - got.astype(np.float64))
+                if ref.shape == got.shape
+                else None
+            )
+            print(
+                "  %-40s *** MISMATCH *** %s"
+                % (
+                    name,
+                    ("max|d| %.3e" % d.max())
+                    if d is not None
+                    else "shape %s vs %s" % (ref.shape, got.shape),
+                )
+            )
             bad += 1
         elif i < 3 or i % 200 == 0:
-            print("  %-40s bit-exact  (%d elements, %s)" % (name, ref.size, ent["form"]))
+            print(
+                "  %-40s bit-exact  (%d elements, %s)" % (name, ref.size, ent["form"])
+            )
     print()
     print("verify: %d tensors, %d elements, %d bad" % (n_t, n_el, bad))
     if expert_every > 0:
@@ -416,9 +533,18 @@ def info(out_dir: pathlib.Path) -> int:
     forms = {}
     for e in man["tensors"].values():
         forms[e["form"]] = forms.get(e["form"], 0) + 1
-    print("  dense/embd by form: %s" % ", ".join("%s=%d" % kv for kv in sorted(forms.items())))
-    print("  experts: %d blobs x %d B, %s" % (man["experts"]["layers"].__len__() * man["n_experts_per_layer"],
-                                              man["experts"]["blob_bytes"], man["experts"]["source_type"]))
+    print(
+        "  dense/embd by form: %s"
+        % ", ".join("%s=%d" % kv for kv in sorted(forms.items()))
+    )
+    print(
+        "  experts: %d blobs x %d B, %s"
+        % (
+            man["experts"]["layers"].__len__() * man["n_experts_per_layer"],
+            man["experts"]["blob_bytes"],
+            man["experts"]["source_type"],
+        )
+    )
     return 0
 
 
@@ -428,23 +554,44 @@ def main() -> int:
     b = sub.add_parser("build")
     b.add_argument("--gguf", required=True)
     b.add_argument("--out", required=True)
-    b.add_argument("--layers", type=int, default=None, help="expert layers to emit (default 48)")
+    b.add_argument(
+        "--layers", type=int, default=None, help="expert layers to emit (default 48)"
+    )
     b.add_argument("--skip-hash", action="store_true")
-    b.add_argument("--force", action="store_true", help="build into a directory that already holds a pack, unmaking that pack first (#634)")
+    b.add_argument(
+        "--force",
+        action="store_true",
+        help="build into a directory that already holds a pack, unmaking that pack first (#634)",
+    )
     v = sub.add_parser("verify")
     v.add_argument("--gguf", required=True)
     v.add_argument("--out", required=True)
     v.add_argument("--limit", type=int, default=None)
-    v.add_argument("--expert-every", type=int, default=32,
-                   help="verify every Nth expert per layer in the arena (0 disables; the arena is 85%% of "
-                        "the pack and verifying NONE of it is how a pack passes while being wrong)")
+    v.add_argument(
+        "--expert-every",
+        type=int,
+        default=32,
+        help="verify every Nth expert per layer in the arena (0 disables; the arena is 85%% of "
+        "the pack and verifying NONE of it is how a pack passes while being wrong)",
+    )
     n = sub.add_parser("info")
     n.add_argument("--out", required=True)
     args = ap.parse_args()
     if args.cmd == "build":
-        return build(pathlib.Path(args.gguf), pathlib.Path(args.out), args.layers, args.skip_hash, args.force)
+        return build(
+            pathlib.Path(args.gguf),
+            pathlib.Path(args.out),
+            args.layers,
+            args.skip_hash,
+            args.force,
+        )
     if args.cmd == "verify":
-        return verify(pathlib.Path(args.gguf), pathlib.Path(args.out), args.limit, args.expert_every)
+        return verify(
+            pathlib.Path(args.gguf),
+            pathlib.Path(args.out),
+            args.limit,
+            args.expert_every,
+        )
     return info(pathlib.Path(args.out))
 
 

@@ -37,12 +37,12 @@ suite and makes no claim beyond this hardware.
 All GGUFs SHA-256 verified the same day (hashes in
 [provenance.json](provenance.json)):
 
-| Model | File | Repository |
-| --- | --- | --- |
-| Qwen3.6-35B-A3B UD-Q4_K_XL | `Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | unsloth/Qwen3.6-35B-A3B-MTP-GGUF |
-| LFM2.5-24B-A2B UD-Q4_K_XL | `LFM2.5-24B-A2B-UD-Q4_K_XL.gguf` | unsloth/LFM2.5-24B-A2B-GGUF |
+| Model                             | File                                     | Repository                                   |
+| --------------------------------- | ---------------------------------------- | -------------------------------------------- |
+| Qwen3.6-35B-A3B UD-Q4_K_XL        | `Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf`        | unsloth/Qwen3.6-35B-A3B-MTP-GGUF             |
+| LFM2.5-24B-A2B UD-Q4_K_XL         | `LFM2.5-24B-A2B-UD-Q4_K_XL.gguf`         | unsloth/LFM2.5-24B-A2B-GGUF                  |
 | Tiel Coder 35B-A3B MTP UD-Q3_K_XL | `Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf` | peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP |
-| Gemma-4-26B-A4B it QAT UD-Q4_K_XL | `gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | unsloth/gemma-4-26B-A4B-it-GGUF |
+| Gemma-4-26B-A4B it QAT UD-Q4_K_XL | `gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | unsloth/gemma-4-26B-A4B-it-GGUF              |
 
 Common launch settings (the community-parity profile): `--kv-whole`
 `--conversation-cache-mib 0` `--vram-reserve-mib 1024`, `backend: hip` in
@@ -69,17 +69,17 @@ that started its own).
 
 Full tables in each run folder's README; medians:
 
-| Profile | Stage | Date / commit | Short chat decode | 4K prompt | 16K prompt | 32K prompt |
-| --- | --- | --- | ---: | ---: | ---: | ---: |
-| Qwen3.6 Q4_K_XL, ctx32768 | official-standard | 10-20 / c54f0eaf | 79.7 | 1053.1 | 999.7 | — |
-| Qwen3.6 Q4_K_XL, ctx32768 | official-standard | 10-22 / e97c8aa | 82.2 | 1016.7 | 999.7 | — |
-| Qwen3.6 Q4_K_XL, ctx65536 | official-long | 10-20 / c54f0eaf | 81.4 | 1000.9 | 997.5 | 775.0 |
-| Qwen3.6 Q4_K_XL, ctx65536 | official-long | 10-22 / e97c8aa | 84.5 | 998.2 | 993.7 | 773.2 |
-| LFM2.5 Q4_K_XL, ctx32768 | official-standard | 10-20 / c54f0eaf | 88.5 | 1778.8 | 1414.0 | — |
-| LFM2.5 Q4_K_XL, ctx65536 | official-long | 10-20 / c54f0eaf | 86.4 | 1616.4 | 1407.0 | 1043.7 |
-| Tiel Coder Q3_K_XL, ctx32768 | official-standard | 10-21 / c54f0eaf | 73.1 | 1241.5 | 1031.6 | — |
-| Gemma-4 QAT Q4_K_XL, ctx32768, QAT-paired draft | official-standard | 10-21 / c54f0eaf | 87.7 | 1172.0 | 1009.3 | — |
-| Gemma-4 QAT Q4_K_XL, ctx32768, repo Q8_0 draft | official-control | 10-21 / c54f0eaf | 81.4 | 1186.5 | 1024.3 | — |
+| Profile                                         | Stage             | Date / commit    | Short chat decode | 4K prompt | 16K prompt | 32K prompt |
+| ----------------------------------------------- | ----------------- | ---------------- | ----------------: | --------: | ---------: | ---------: |
+| Qwen3.6 Q4_K_XL, ctx32768                       | official-standard | 10-20 / c54f0eaf |              79.7 |    1053.1 |      999.7 |          — |
+| Qwen3.6 Q4_K_XL, ctx32768                       | official-standard | 10-22 / e97c8aa  |              82.2 |    1016.7 |      999.7 |          — |
+| Qwen3.6 Q4_K_XL, ctx65536                       | official-long     | 10-20 / c54f0eaf |              81.4 |    1000.9 |      997.5 |      775.0 |
+| Qwen3.6 Q4_K_XL, ctx65536                       | official-long     | 10-22 / e97c8aa  |              84.5 |     998.2 |      993.7 |      773.2 |
+| LFM2.5 Q4_K_XL, ctx32768                        | official-standard | 10-20 / c54f0eaf |              88.5 |    1778.8 |     1414.0 |          — |
+| LFM2.5 Q4_K_XL, ctx65536                        | official-long     | 10-20 / c54f0eaf |              86.4 |    1616.4 |     1407.0 |     1043.7 |
+| Tiel Coder Q3_K_XL, ctx32768                    | official-standard | 10-21 / c54f0eaf |              73.1 |    1241.5 |     1031.6 |          — |
+| Gemma-4 QAT Q4_K_XL, ctx32768, QAT-paired draft | official-standard | 10-21 / c54f0eaf |              87.7 |    1172.0 |     1009.3 |          — |
+| Gemma-4 QAT Q4_K_XL, ctx32768, repo Q8_0 draft  | official-control  | 10-21 / c54f0eaf |              81.4 |    1186.5 |     1024.3 |          — |
 
 All tok/s, engine-timed, medians of 3 runs (chat: median of 9 requests).
 Agent-session stages and per-turn tables are in each run README; LFM's

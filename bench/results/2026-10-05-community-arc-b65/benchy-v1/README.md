@@ -19,10 +19,10 @@ and all repetitions match each other. All three native shutdowns exit0.
 Each rate/time cell is median [minimum–maximum] of three repetitions; rates
 tok/s and times seconds. Separate native prompt/decode timers are used.
 
-|Input|Generated|Runs|Reused|Prompt tok/s|Decode tok/s|TTFT s|Total s|Draft acceptance|
-|---:|---:|---:|---:|---|---|---|---|---:|
-|20|256|3|0|52.92 [52.38–54.26]|47.71 [47.09–49.39]|0.41 [0.40–0.42]|5.74 [5.55–5.82]|72.6%|
-|2185|256|3|0|308.81 [305.20–318.05]|47.58 [47.22–48.26]|7.13 [6.93–7.22]|12.46 [12.18–12.58]|77.4%|
+| Input | Generated | Runs | Reused | Prompt tok/s           | Decode tok/s        | TTFT s           | Total s             | Draft acceptance |
+| ----: | --------: | ---: | -----: | ---------------------- | ------------------- | ---------------- | ------------------- | ---------------: |
+|    20 |       256 |    3 |      0 | 52.92 [52.38–54.26]    | 47.71 [47.09–49.39] | 0.41 [0.40–0.42] | 5.74 [5.55–5.82]    |            72.6% |
+|  2185 |       256 |    3 |      0 | 308.81 [305.20–318.05] | 47.58 [47.22–48.26] | 7.13 [6.93–7.22] | 12.46 [12.18–12.58] |            77.4% |
 
 [All records](results.json), [CSV](results.csv), [summary](summary.json),
 [native timing lines](native-timings.log), [lifecycle](lifecycle.json),

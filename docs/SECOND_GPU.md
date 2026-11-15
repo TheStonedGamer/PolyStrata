@@ -194,26 +194,26 @@ critical path - usually less than the CPU rows and page faults they replace,
 which is why the 6600 (about 2-3x the 6800's cost per row) still pays off as a
 cache tier.
 
-**Size a helper against the card's *real* free VRAM.** `--expert-cache-device1
-auto` reads `cudaMemGetInfo`, which on Windows reports the *process's* WDDM
+**Size a helper against the card's _real_ free VRAM.** `--expert-cache-device1
+auto` reads `cudaMemGetInfo`, which on Windows reports the _process's_ WDDM
 budget: it cannot see the desktop, the vision encoder (a separate process), a
-streaming host or other apps on that card.  A helper auto-sized on a card that
+streaming host or other apps on that card. A helper auto-sized on a card that
 also drives the display or the encoder over-commits, WDDM backs the excess with
 system RAM ("shared GPU memory"), and that memory leaves the machine's RAM - on
 a 32 GB PC it pushed the resident complement into the pagefile and made the
-helper read its own cache over PCIe.  An explicit count
+helper read its own cache over PCIe. An explicit count
 (`--expert-cache-device1 3800` here, of ~4100 that fit an empty card) kept the
 cache in real VRAM; freeing another app's sticky allocation on the same card
-was worth about the same again.  Prefer explicit counts on a card that shares
+was worth about the same again. Prefer explicit counts on a card that shares
 its VRAM with anything else.
 
 ## Choosing the primary device on Windows (`STRATA_PRIMARY_DEVICE`)
 
-The engine runs the model on the device the runtime numbers 0.  Windows' HIP
+The engine runs the model on the device the runtime numbers 0. Windows' HIP
 runtime enumerates the cards in a fixed order that `HIP_VISIBLE_DEVICES` only
 filters - it cannot reorder - so on a PC whose faster card comes second (an RX
 6800 after an RX 6600, say) a run with both visible could only put the model on
-the slow one.  `STRATA_PRIMARY_DEVICE=N` picks another visible ordinal as the
+the slow one. `STRATA_PRIMARY_DEVICE=N` picks another visible ordinal as the
 primary; unset or 0 is upstream's behavior.
 
 - the helper caches (`--expert-cache-device1..3`) take the visible devices

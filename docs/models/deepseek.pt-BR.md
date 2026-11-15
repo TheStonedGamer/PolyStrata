@@ -12,9 +12,9 @@ Medido para o PolyStrata na mesma estação de trabalho que o [GLM 5.3 Flash](gl
 <tr><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 120 GB de RAM</th></tr>
 <tr><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **UD-IQ2_XXS** | 56 tokens/s | 1,040 tokens/s |
+| Tamanho        | Escreve respostas |  Lê seu prompt |
+| -------------- | ----------------: | -------------: |
+| **UD-IQ2_XXS** |       56 tokens/s | 1,040 tokens/s |
 
 </td></tr>
 </table>
@@ -25,12 +25,12 @@ No mesmo PC, o llama.cpp escrevia 25 a 28 tokens por segundo e lia um prompt de 
 
 ## Do que você precisa
 
-| | |
-| --- | --- |
+|                    |                                                                                                                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Placa de vídeo** | Uma placa **NVIDIA** GeForce RTX série 20 ou mais nova. Ele só rodou com **32 GB de VRAM**. Cerca de 11,5 GB são ocupados antes do primeiro expert, então uma placa de 12 GB não consegue iniciá-lo. |
-| **RAM** | Ao lado de uma placa de 32 GB, **72 GB ou mais**, pela estimativa do instalador. Uma placa menor precisa de mais RAM ([quanto](#qual-modelo-devo-escolher)). Ele rodou com 120 GB. |
-| **Disco** | 91 GB para os três arquivos do modelo, num SSD. |
-| **Sistema** | Linux e um driver NVIDIA atual. |
+| **RAM**            | Ao lado de uma placa de 32 GB, **72 GB ou mais**, pela estimativa do instalador. Uma placa menor precisa de mais RAM ([quanto](#qual-modelo-devo-escolher)). Ele rodou com 120 GB.                   |
+| **Disco**          | 91 GB para os três arquivos do modelo, num SSD.                                                                                                                                                      |
+| **Sistema**        | Linux e um driver NVIDIA atual.                                                                                                                                                                      |
 
 O instalador cuida de todo o resto, como no GLM 5.3 Flash. Ainda não testado: placas AMD, duas placas. Ele só
 lê texto. Um usuário roda no Windows com uma placa de 24 GB e 128 GB de RAM ([relato](https://github.com/VecSzn/PolyStrata/issues/21)).
@@ -41,9 +41,9 @@ A lista completa: [docs/DEEPSEEK.md](../DEEPSEEK.md#what-you-need) (em inglês).
 
 Um tamanho só, por enquanto.
 
-| Tamanho | O que é | Download | RAM ao lado de uma placa de 32 GB |
-| --- | --- | ---: | ---: |
-| **UD-IQ2_XXS** | o modelo inteiro, com cerca de 2 bits ([Unsloth](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF)) | 91 GB | 72 GB |
+| Tamanho        | O que é                                                                                                       | Download | RAM ao lado de uma placa de 32 GB |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | -------: | --------------------------------: |
+| **UD-IQ2_XXS** | o modelo inteiro, com cerca de 2 bits ([Unsloth](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF)) |    91 GB |                             72 GB |
 
 Como no GLM 5.3 Flash, os experts que a placa não guarda ficam na RAM: pela estimativa do instalador, cerca de 80 GB ao
 lado de uma placa de 24 GB e 89 GB ao lado de uma de 16 GB; uma placa de 12 GB não consegue iniciá-lo. Só a placa de

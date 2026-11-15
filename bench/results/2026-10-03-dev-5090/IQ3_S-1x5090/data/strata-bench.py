@@ -25,11 +25,46 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-NOMINAL = {"1k": 1024, "2.7k": 2765, "4k": 4096, "8k": 8192, "16k": 16384, "28k": 28672,
-           "32k": 32768, "64k": 65536, "128k": 131072, "262k": 262144}
-CODE_EXT = {".py", ".cpp", ".cc", ".h", ".hpp", ".cu", ".cuh", ".js", ".md", ".txt", ".cmake"}
-SKIP_DIRS = {".git", ".venv", "build", "engine", "third_party", "node_modules", "models",
-             "packs", "mtp", "bench", "data", "__pycache__", "Strata-data"}
+NOMINAL = {
+    "1k": 1024,
+    "2.7k": 2765,
+    "4k": 4096,
+    "8k": 8192,
+    "16k": 16384,
+    "28k": 28672,
+    "32k": 32768,
+    "64k": 65536,
+    "128k": 131072,
+    "262k": 262144,
+}
+CODE_EXT = {
+    ".py",
+    ".cpp",
+    ".cc",
+    ".h",
+    ".hpp",
+    ".cu",
+    ".cuh",
+    ".js",
+    ".md",
+    ".txt",
+    ".cmake",
+}
+SKIP_DIRS = {
+    ".git",
+    ".venv",
+    "build",
+    "engine",
+    "third_party",
+    "node_modules",
+    "models",
+    "packs",
+    "mtp",
+    "bench",
+    "data",
+    "__pycache__",
+    "Strata-data",
+}
 LOG_PATTERNS = [
     re.compile(r"decode expert cache hit rate", re.I),
     re.compile(r"\bPCIe\b"),
@@ -51,7 +86,9 @@ def load_corpus(dirs):
                 continue
             text = p.read_text(encoding="utf-8", errors="ignore")
             if text.strip():
-                parts.append(f"### {p.relative_to(root).as_posix()}\n```\n{text}\n```\n")
+                parts.append(
+                    f"### {p.relative_to(root).as_posix()}\n```\n{text}\n```\n"
+                )
     if not parts:
         sys.exit(f"no source files found in {dirs}")
     return parts
@@ -71,8 +108,13 @@ def build_text(parts, n_chars):
 
 def post_stream(url, payload, api_key, timeout):
     req = urllib.request.Request(
-        f"{url}/v1/chat/completions", data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key or 'none'}"})
+        f"{url}/v1/chat/completions",
+        data=json.dumps(payload).encode(),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key or 'none'}",
+        },
+    )
     t0 = time.perf_counter()
     t_first, text, reasoning, usage, chunks = None, [], [], {}, 0
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -100,13 +142,22 @@ def post_stream(url, payload, api_key, timeout):
                 text.append(piece)
                 reasoning.append(rpiece)
     t_end = time.perf_counter()
-    return {"t_start": t0, "t_first": t_first or t_end, "t_end": t_end, "text": "".join(text),
-            "reasoning": "".join(reasoning), "usage": usage, "chunks": chunks}
+    return {
+        "t_start": t0,
+        "t_first": t_first or t_end,
+        "t_end": t_end,
+        "text": "".join(text),
+        "reasoning": "".join(reasoning),
+        "usage": usage,
+        "chunks": chunks,
+    }
 
 
 def get_json(url, path, api_key, timeout=10):
     try:
-        req = urllib.request.Request(f"{url}{path}", headers={"Authorization": f"Bearer {api_key or 'none'}"})
+        req = urllib.request.Request(
+            f"{url}{path}", headers={"Authorization": f"Bearer {api_key or 'none'}"}
+        )
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read().decode("utf-8", errors="ignore")
         try:
@@ -170,10 +221,14 @@ def make_messages(mode, parts, n_chars, run_id):
         task = "What is the secret code word mentioned in the files above? Answer with the word only."
     else:
         word = None
-        task = ("Task: explain what the last file above does, then propose one concrete improvement "
-                "as a unified diff.")
-    msgs = [{"role": "system", "content": system},
-            {"role": "user", "content": f"Repository files:\n\n{body}\n\n{task}"}]
+        task = (
+            "Task: explain what the last file above does, then propose one concrete improvement "
+            "as a unified diff."
+        )
+    msgs = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": f"Repository files:\n\n{body}\n\n{task}"},
+    ]
     return msgs, word, repeated
 
 
@@ -181,12 +236,26 @@ def run_once(a, parts, key, run, cpt):
     tgt = target_tokens(key, a.max_tokens)
     run_id = uuid.uuid4().hex[:12]
     msgs, word, repeated = make_messages(a.mode, parts, int(tgt * cpt), run_id)
-    payload = {"model": a.model, "messages": msgs, "max_tokens": a.max_tokens, "stream": True,
-               "stream_options": {"include_usage": True}, "temperature": 0,
-               "reasoning_effort": a.reasoning_effort}
+    payload = {
+        "model": a.model,
+        "messages": msgs,
+        "max_tokens": a.max_tokens,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+        "temperature": 0,
+        "reasoning_effort": a.reasoning_effort,
+    }
     off = log_offset(a.log)
-    rec = {"label": a.label, "mode": a.mode, "ctx": key, "target_tokens": tgt, "run": run,
-           "run_id": run_id, "corpus_repeated": repeated, "time": datetime.now().isoformat(timespec="seconds")}
+    rec = {
+        "label": a.label,
+        "mode": a.mode,
+        "ctx": key,
+        "target_tokens": tgt,
+        "run": run,
+        "run_id": run_id,
+        "corpus_repeated": repeated,
+        "time": datetime.now().isoformat(timespec="seconds"),
+    }
     for attempt in range(2):
         try:
             r = post_stream(a.url, payload, a.api_key, a.timeout)
@@ -204,11 +273,15 @@ def run_once(a, parts, key, run, cpt):
                 allowed = a.max_context - a.max_tokens - 64
                 scale = allowed / int(mtok.group(1))
                 if scale >= 1:
-                    rec["error"] = f"HTTP 400: prompt {mtok.group(1)} tokens, scale {scale:.2f} >= 1"
+                    rec["error"] = (
+                        f"HTTP 400: prompt {mtok.group(1)} tokens, scale {scale:.2f} >= 1"
+                    )
                     return rec, cpt
                 # rebuild messages with the scaled char budget
                 scaled_chars = int(len(msgs[1]["content"]) * scale)
-                msgs, word, repeated = make_messages(a.mode, parts, scaled_chars, run_id)
+                msgs, word, repeated = make_messages(
+                    a.mode, parts, scaled_chars, run_id
+                )
                 payload["messages"] = msgs
                 continue
             rec["error"] = f"HTTP {e.code}: {body[:200]}"
@@ -222,21 +295,38 @@ def run_once(a, parts, key, run, cpt):
     dec_t = r["t_end"] - r["t_first"]
     lines = log_lines_since(a.log, off)
     e_prompt, e_decode = engine_numbers(lines)
-    rec.update({
-        "prompt_tokens": pt, "completion_tokens": ct,
-        "ttft_s": round(ttft, 3), "e2e_s": round(r["t_end"] - r["t_start"], 3),
-        "api_prompt_tps": round(pt / ttft, 1) if pt and ttft > 0 else None,
-        "api_decode_tps": round((ct - 1) / dec_t, 1) if ct and ct > 1 and dec_t > 0 else None,
-        "engine_prompt_tps": e_prompt, "engine_decode_tps": e_decode,
-        "log_lines": lines, "answer_head": r["text"][:300],
-    })
+    rec.update(
+        {
+            "prompt_tokens": pt,
+            "completion_tokens": ct,
+            "ttft_s": round(ttft, 3),
+            "e2e_s": round(r["t_end"] - r["t_start"], 3),
+            "api_prompt_tps": round(pt / ttft, 1) if pt and ttft > 0 else None,
+            "api_decode_tps": round((ct - 1) / dec_t, 1)
+            if ct and ct > 1 and dec_t > 0
+            else None,
+            "engine_prompt_tps": e_prompt,
+            "engine_decode_tps": e_decode,
+            "log_lines": lines,
+            "answer_head": r["text"][:300],
+        }
+    )
     if word:
-        rec["needle_found"] = word in r["text"].upper() or word in r["reasoning"].upper()
+        rec["needle_found"] = (
+            word in r["text"].upper() or word in r["reasoning"].upper()
+        )
     if a.mode == "two-turn":
-        follow = msgs + [{"role": "assistant", "content": r["text"]},
-                         {"role": "user", "content": "Summarize your answer in one sentence."}]
+        follow = msgs + [
+            {"role": "assistant", "content": r["text"]},
+            {"role": "user", "content": "Summarize your answer in one sentence."},
+        ]
         off2 = log_offset(a.log)
-        r2 = post_stream(a.url, {**payload, "messages": follow, "max_tokens": 64}, a.api_key, a.timeout)
+        r2 = post_stream(
+            a.url,
+            {**payload, "messages": follow, "max_tokens": 64},
+            a.api_key,
+            a.timeout,
+        )
         rec["turn2_ttft_s"] = round(r2["t_first"] - r2["t_start"], 3)
         rec["turn2_prompt_tokens"] = r2["usage"].get("prompt_tokens")
         rec["turn2_log_lines"] = log_lines_since(a.log, off2)
@@ -250,9 +340,11 @@ def write_md(path, recs, label):
         vals = [v for v in vals if v is not None]
         return round(statistics.median(vals), 1) if vals else None
 
-    rows = ["| ctx | prompt tokens | runs | TTFT s (med) | prompt tok/s engine / API (med) "
-            "| decode tok/s engine / API (run 1) | decode tok/s engine / API (med) | needle |",
-            "|---|---|---|---|---|---|---|---|"]
+    rows = [
+        "| ctx | prompt tokens | runs | TTFT s (med) | prompt tok/s engine / API (med) "
+        "| decode tok/s engine / API (run 1) | decode tok/s engine / API (med) | needle |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for key in dict.fromkeys(r["ctx"] for r in recs):
         rs = [r for r in recs if r["ctx"] == key and "error" not in r]
         errs = sum(1 for r in recs if r["ctx"] == key and "error" in r)
@@ -260,35 +352,72 @@ def write_md(path, recs, label):
             rows.append(f"| {key} | - | 0 ({errs} errors) | | | | | |")
             continue
         first = rs[0]
-        needle = "" if rs[0].get("needle_found") is None else f"{sum(r['needle_found'] for r in rs)}/{len(rs)}"
+        needle = (
+            ""
+            if rs[0].get("needle_found") is None
+            else f"{sum(r['needle_found'] for r in rs)}/{len(rs)}"
+        )
         rows.append(
             f"| {key} | {rs[0]['prompt_tokens']} | {len(rs)}{f' ({errs} err)' if errs else ''} "
             f"| {med(r['ttft_s'] for r in rs)} "
             f"| {med(r['engine_prompt_tps'] for r in rs)} / {med(r['api_prompt_tps'] for r in rs)} "
             f"| {first['engine_decode_tps']} / {first['api_decode_tps']} "
-            f"| {med(r['engine_decode_tps'] for r in rs)} / {med(r['api_decode_tps'] for r in rs)} | {needle} |")
+            f"| {med(r['engine_decode_tps'] for r in rs)} / {med(r['api_decode_tps'] for r in rs)} | {needle} |"
+        )
     path.write_text(f"# {label}\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--url", default="http://127.0.0.1:8090")
-    ap.add_argument("--model", default="strata", help="model name sent (llama-swap: the model id)")
+    ap.add_argument(
+        "--model", default="strata", help="model name sent (llama-swap: the model id)"
+    )
     ap.add_argument("--api-key", default=os.environ.get("STRATA_API_KEY", ""))
     ap.add_argument("--label", required=True, help="e.g. IQ3_XXS-1x3090-calibrated")
-    ap.add_argument("--contexts", default="1k,4k,32k,128k", help=f"comma list of {','.join(NOMINAL)}")
+    ap.add_argument(
+        "--contexts",
+        default="1k,4k,32k,128k",
+        help=f"comma list of {','.join(NOMINAL)}",
+    )
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--max-tokens", type=int, default=256)
     ap.add_argument("--reasoning-effort", default="none")
     ap.add_argument("--mode", choices=["speed", "needle", "two-turn"], default="speed")
-    ap.add_argument("--source-dir", action="append", default=None,
-                    help="code corpus for the prompts (default: current directory, the Strata repo)")
-    ap.add_argument("--log", type=Path, default=None,
-                    help="engine log, e.g. ./strata-iq3_xxs.log")
-    ap.add_argument("--out", type=Path, default=Path(f"./benchmark-output/{datetime.now():%Y-%m-%d}"))
-    ap.add_argument("--timeout", type=float, default=1800, help="per request, seconds (262K prefill takes minutes)")
-    ap.add_argument("--chars-per-token", type=float, default=3.4, help="start value, refined after each run")
-    ap.add_argument("--max-context", type=int, default=131072, help="server context cap for the 400-rescale retry")
+    ap.add_argument(
+        "--source-dir",
+        action="append",
+        default=None,
+        help="code corpus for the prompts (default: current directory, the Strata repo)",
+    )
+    ap.add_argument(
+        "--log", type=Path, default=None, help="engine log, e.g. ./strata-iq3_xxs.log"
+    )
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=Path(f"./benchmark-output/{datetime.now():%Y-%m-%d}"),
+    )
+    ap.add_argument(
+        "--timeout",
+        type=float,
+        default=1800,
+        help="per request, seconds (262K prefill takes minutes)",
+    )
+    ap.add_argument(
+        "--chars-per-token",
+        type=float,
+        default=3.4,
+        help="start value, refined after each run",
+    )
+    ap.add_argument(
+        "--max-context",
+        type=int,
+        default=131072,
+        help="server context cap for the 400-rescale retry",
+    )
     a = ap.parse_args()
 
     keys = [k.strip().lower() for k in a.contexts.split(",") if k.strip()]
@@ -297,7 +426,10 @@ def main():
         sys.exit(f"unknown context(s): {bad}")
     parts = load_corpus(a.source_dir or ["."])
     if a.log and not a.log.exists():
-        print(f"warning: log {a.log} not found; engine numbers will be empty", file=sys.stderr)
+        print(
+            f"warning: log {a.log} not found; engine numbers will be empty",
+            file=sys.stderr,
+        )
     if not wait_healthy(a.url, a.api_key, 900):
         sys.exit(f"{a.url}/health not reachable")
 
@@ -309,9 +441,13 @@ def main():
             rec, cpt = run_once(a, parts, key, run, cpt)
             rec["metrics_after"] = get_json(a.url, "/metrics", a.api_key)
             recs.append(rec)
-            (out / "data" / f"{a.mode}-{key}-{run}.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
-            status = rec.get("error") or (f"prompt {rec['prompt_tokens']} tok, TTFT {rec['ttft_s']} s, "
-                                          f"decode engine {rec['engine_decode_tps']} / API {rec['api_decode_tps']} tok/s")
+            (out / "data" / f"{a.mode}-{key}-{run}.json").write_text(
+                json.dumps(rec, indent=1), encoding="utf-8"
+            )
+            status = rec.get("error") or (
+                f"prompt {rec['prompt_tokens']} tok, TTFT {rec['ttft_s']} s, "
+                f"decode engine {rec['engine_decode_tps']} / API {rec['api_decode_tps']} tok/s"
+            )
             print(f"[{a.label}] {a.mode} {key} run {run}: {status}", flush=True)
 
     matrix_path = out / "matrix.json"

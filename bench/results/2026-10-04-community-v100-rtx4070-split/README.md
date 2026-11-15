@@ -42,14 +42,14 @@ timings for prompt and decode; client TTFT with the model loaded. PCIe sampled w
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| V100 first, auto (K=39) | 4,096 | 0 | 256 | 3 | 996 (502–1,000) | 84.9 (76.8–89.6) | 4.14 (4.13–8.24) |
-| V100 first, auto (K=39) | 32,768 | 0 | 256 | 3 | 1,602 (1,502–1,605) | 81.5 (78.6–83.0) | 20.53 (20.48–21.90) |
-| V100 first, auto (K=39) | 128,000 | 0 | 256 | 3 | 1,552 (1,547–1,554) | 75.1 (73.9–79.0) | 82.61 (82.52–82.89) |
-| 4070 first, auto (K=11) | 4,096 | 0 | 256 | 3 | 985 (370–996) | 79.1 (78.9–82.5) | 4.19 (4.14–11.16) |
-| 4070 first, auto (K=11) | 32,768 | 0 | 256 | 3 | 1,535 (1,287–1,542) | 83.8 (75.3–86.0) | 21.45 (21.31–25.56) |
-| 4070 first, auto (K=11) | 128,000 | 0 | 256 | 3 | 1,533 (1,532–1,535) | 77.1 (76.9–77.7) | 83.64 (83.58–83.71) |
+| Configuration           | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ----------------------- | -------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| V100 first, auto (K=39) |                4,096 |             0 |              256 |    3 | 996 (502–1,000)               | 84.9 (76.8–89.6)              | 4.14 (4.13–8.24)              |
+| V100 first, auto (K=39) |               32,768 |             0 |              256 |    3 | 1,602 (1,502–1,605)           | 81.5 (78.6–83.0)              | 20.53 (20.48–21.90)           |
+| V100 first, auto (K=39) |              128,000 |             0 |              256 |    3 | 1,552 (1,547–1,554)           | 75.1 (73.9–79.0)              | 82.61 (82.52–82.89)           |
+| 4070 first, auto (K=11) |                4,096 |             0 |              256 |    3 | 985 (370–996)                 | 79.1 (78.9–82.5)              | 4.19 (4.14–11.16)             |
+| 4070 first, auto (K=11) |               32,768 |             0 |              256 |    3 | 1,535 (1,287–1,542)           | 83.8 (75.3–86.0)              | 21.45 (21.31–25.56)           |
+| 4070 first, auto (K=11) |              128,000 |             0 |              256 |    3 | 1,533 (1,532–1,535)           | 77.1 (76.9–77.7)              | 83.64 (83.58–83.71)           |
 
 - The slow first run at 4K (502 / 370 tok/s prompt, 8.2 / 11.2 s TTFT) is the first request after the warm-up; the other two
   runs agree with each other.

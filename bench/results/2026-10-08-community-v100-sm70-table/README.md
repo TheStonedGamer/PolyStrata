@@ -70,12 +70,12 @@ at different speed.
 
 ### Engine-level, paired and order-swapped (UD-IQ4_XS, 262144 context, int8 KV)
 
-| Pair | Order | Arm | Decode tok/s | Prefill tok/s | TTFT s | Draft accept | Tokens/round | pool ms/round | host ms/round |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | A→B | A `STRATA_SM70_TABLE=0` | 28.16 | 1626.8 | 5.91 | 0.612 | 2.23 | 46.5 | 19.1 |
-| 1 | A→B | **B `=1`** | **30.92** | 1633.1 | 5.87 | 0.612 | 2.23 | 39.9 | 12.6 |
-| 2 | B→A | **B `=1`** | **32.94** | 1619.0 | 5.81 | 0.612 | 2.23 | 37.3 | 18.2 |
-| 2 | B→A | A `STRATA_SM70_TABLE=0` | 28.64 | 1629.3 | 5.99 | 0.612 | 2.23 | 45.8 | 18.6 |
+| Pair | Order | Arm                     | Decode tok/s | Prefill tok/s | TTFT s | Draft accept | Tokens/round | pool ms/round | host ms/round |
+| ---- | ----- | ----------------------- | -----------: | ------------: | -----: | -----------: | -----------: | ------------: | ------------: |
+| 1    | A→B   | A `STRATA_SM70_TABLE=0` |        28.16 |        1626.8 |   5.91 |        0.612 |         2.23 |          46.5 |          19.1 |
+| 1    | A→B   | **B `=1`**              |    **30.92** |        1633.1 |   5.87 |        0.612 |         2.23 |          39.9 |          12.6 |
+| 2    | B→A   | **B `=1`**              |    **32.94** |        1619.0 |   5.81 |        0.612 |         2.23 |          37.3 |          18.2 |
+| 2    | B→A   | A `STRATA_SM70_TABLE=0` |        28.64 |        1629.3 |   5.99 |        0.612 |         2.23 |          45.8 |          18.6 |
 
 **Decode: +9.8% (pair 1) and +15.0% (pair 2); the two A runs agree within 1.7%** (28.16 / 28.64),
 so the difference is larger than the run-to-run spread. Prompt throughput is unchanged
@@ -93,11 +93,11 @@ Q2_0 (official GSQ-RCO Q2_0, fp16 KV, `--prefill 8192`) with `STRATA_SM70_TABLE=
 ### `tools/ab_engine.py`, 3 rounds, medians
 
 | Request | Prompt tokens | A decode | B decode | A prompt | B prompt |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| chat0 | 34 | 26.2 | 21.5 | 34.9 | 31.1 |
-| chat1 | 27 | 31.4 | 30.3 | 33.0 | 30.2 |
-| chat2 | 29 | 27.2 | 26.4 | 29.7 | 30.6 |
-| long | 6345 | 30.2 | **31.7** | 291.9 | 287.9 |
+| ------- | ------------: | -------: | -------: | -------: | -------: |
+| chat0   |            34 |     26.2 |     21.5 |     34.9 |     31.1 |
+| chat1   |            27 |     31.4 |     30.3 |     33.0 |     30.2 |
+| chat2   |            29 |     27.2 |     26.4 |     29.7 |     30.6 |
+| long    |          6345 |     30.2 | **31.7** |    291.9 |    287.9 |
 
 The three short chats do **not** resolve the two arms on this machine: their per-round decode
 medians swing between 20.9 and 37.2 tok/s within one arm, more than the effect being measured

@@ -65,16 +65,10 @@
     "threads": 12
   },
   "log": "/opt/strata-bmtp/strata-q4xl-prod.log",
-  "lib_dirs": [
-    "/usr/local/cuda-13.3/bin",
-    "/usr/local/cuda-13.3/lib64"
-  ],
+  "lib_dirs": ["/usr/local/cuda-13.3/bin", "/usr/local/cuda-13.3/lib64"],
   "port": 8000,
   "host": "0.0.0.0",
-  "gpu": [
-    0,
-    1
-  ],
+  "gpu": [0, 1],
   "gpus_asked": true,
   "layer_split": "23",
   "env": {

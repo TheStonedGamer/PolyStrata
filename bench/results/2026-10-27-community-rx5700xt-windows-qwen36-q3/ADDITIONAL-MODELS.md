@@ -9,22 +9,22 @@ an unvalidated RX 5700 XT route, not a proposed support-list change.
 
 ## Exact models and configurations
 
-| Family | Tested artifact | Decimal GB, model + draft | Revision |
-|---|---|---:|---|
-| Ornith | APEX-I-COMPACT, embedded MTP | 17.438 | `4c326713c52d13fdb40983a2a09a46cca8e88739` |
-| Tiel | UD-Q3_K_XL MTP | 17.235 | `bb5f3f441849fc24c2d9037c310bc995404bfa0c` |
-| Gemma 4 | QAT-UD-Q4_K_XL + matching QAT Q8_0 draft | 14.711 | `7b92b5b28818151e8669af2e45e88d6086f490dd` |
+| Family  | Tested artifact                          | Decimal GB, model + draft | Revision                                   |
+| ------- | ---------------------------------------- | ------------------------: | ------------------------------------------ |
+| Ornith  | APEX-I-COMPACT, embedded MTP             |                    17.438 | `4c326713c52d13fdb40983a2a09a46cca8e88739` |
+| Tiel    | UD-Q3_K_XL MTP                           |                    17.235 | `bb5f3f441849fc24c2d9037c310bc995404bfa0c` |
+| Gemma 4 | QAT-UD-Q4_K_XL + matching QAT Q8_0 draft |                    14.711 | `7b92b5b28818151e8669af2e45e88d6086f490dd` |
 
 The per-family `model.json` files retain repository names, exact filenames,
 byte sizes and SHA256 hashes. Gemma's QAT draft has SHA256
 `75f58e20c32281d1adc086c0569d53f147e8d81a7b8493cf4a73a028415f67af`;
 the same-named draft from another repository is not interchangeable evidence.
 
-| Family | Official per-request JSON | Model / config / profile / quality files |
-|---|---|---|
-| Ornith | [results.json](additional-models/ornith/results.json) | [folder](additional-models/ornith/) |
-| Tiel | [results.json](additional-models/tiel/results.json) | [folder](additional-models/tiel/) |
-| Gemma | [results.json](additional-models/gemma4/results.json) | [folder](additional-models/gemma4/) |
+| Family | Official per-request JSON                             | Model / config / profile / quality files |
+| ------ | ----------------------------------------------------- | ---------------------------------------- |
+| Ornith | [results.json](additional-models/ornith/results.json) | [folder](additional-models/ornith/)      |
+| Tiel   | [results.json](additional-models/tiel/results.json)   | [folder](additional-models/tiel/)        |
+| Gemma  | [results.json](additional-models/gemma4/results.json) | [folder](additional-models/gemma4/)      |
 
 All three tool-sanitized official JSON files are copied byte-for-byte. Each ran
 33 measured requests, three repeats, configured context 32768, `--long` absent,
@@ -51,13 +51,13 @@ zero reused input tokens. Rows below include the original Qwen probes to make
 the actual workload sizes clear. These are not repeated official-suite medians.
 
 | Model / configured window | Input tokens | Output tokens | Engine prefill s | Prompt tok/s | Decode tok/s | Client total s |
-|---|---:|---:|---:|---:|---:|---:|
-| Qwen / 65536 | 58117 | 48 | 168.249 | 345.4 | 28.1 | 170.028 |
-| Qwen / 131072 | 116115 | 48 | 498.695 | 232.8 | 22.8 | 500.899 |
-| Ornith / 65536 | 58117 | 53 | 188.185 | 308.8 | 19.2 | 191.016 |
-| Tiel / 65536 | 58122 | 39 | 170.647 | 340.6 | 21.5 | 172.549 |
-| Gemma QAT / 65536 | 59539 | 52 | 187.151 | 318.1 | 27.9 | 190.947 |
-| Gemma QAT / 131072 | 119038 | 52 | 529.203 | 224.9 | 20.1 | 536.089 |
+| ------------------------- | -----------: | ------------: | ---------------: | -----------: | -----------: | -------------: |
+| Qwen / 65536              |        58117 |            48 |          168.249 |        345.4 |         28.1 |        170.028 |
+| Qwen / 131072             |       116115 |            48 |          498.695 |        232.8 |         22.8 |        500.899 |
+| Ornith / 65536            |        58117 |            53 |          188.185 |        308.8 |         19.2 |        191.016 |
+| Tiel / 65536              |        58122 |            39 |          170.647 |        340.6 |         21.5 |        172.549 |
+| Gemma QAT / 65536         |        59539 |            52 |          187.151 |        318.1 |         27.9 |        190.947 |
+| Gemma QAT / 131072        |       119038 |            52 |          529.203 |        224.9 |         20.1 |        536.089 |
 
 Prefill is engine-reported prompt time; total and TTFT are client wall timings.
 They have different boundaries and must not be equated. Full timing/usage fields
@@ -74,11 +74,11 @@ configs and profile snapshots are retained alongside the results.
 
 ## Correctness failures, not just successful requests
 
-| Model | Two short probes | Coding, primary strict result | Long retrieval |
-|---|---|---|---|
-| Ornith | 2/2 pass | JSON accepted; 8/8 functional cases pass | All 3 codes; strict JSON fails because of Markdown fences |
-| Tiel | 2/2 pass | JSON format fails; secondary offline normalization leaves unchanged code at6/8 cases | All3 codes and strict JSON pass |
-| Gemma QAT | 1/2 pass; sorting is fenced | JSON format fails; secondary offline fence removal leaves unchanged code at8/8 | All3 codes at64K/128K; strict JSON fails at both |
+| Model     | Two short probes            | Coding, primary strict result                                                        | Long retrieval                                            |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| Ornith    | 2/2 pass                    | JSON accepted; 8/8 functional cases pass                                             | All 3 codes; strict JSON fails because of Markdown fences |
+| Tiel      | 2/2 pass                    | JSON format fails; secondary offline normalization leaves unchanged code at6/8 cases | All3 codes and strict JSON pass                           |
+| Gemma QAT | 1/2 pass; sorting is fenced | JSON format fails; secondary offline fence removal leaves unchanged code at8/8       | All3 codes at64K/128K; strict JSON fails at both          |
 
 The synthetic coding task requests a pure `merge_intervals` function, correct
 touching-endpoint behavior, preservation of input and JSON-only output. Tiel's
@@ -97,11 +97,11 @@ peaks. RAM was sampled at a target2seconds; GPU counters at5seconds. Peak values
 can miss short spikes; physical memory, RSS, private commit and GPU shared pages
 overlap and must not be added.
 
-| Model | Whole-system peak GiB | Engine RSS peak GiB | Engine private commit peak GiB |
-|---|---:|---:|---:|
-| Ornith | 38.675 | 20.319 | 4.416 |
-| Tiel | 38.946 | 20.516 | 5.050 |
-| Gemma QAT | 39.935 | 21.423 | 7.831 |
+| Model     | Whole-system peak GiB | Engine RSS peak GiB | Engine private commit peak GiB |
+| --------- | --------------------: | ------------------: | -----------------------------: |
+| Ornith    |                38.675 |              20.319 |                          4.416 |
+| Tiel      |                38.946 |              20.516 |                          5.050 |
+| Gemma QAT |                39.935 |              21.423 |                          7.831 |
 
 Aggregate byte counts, baselines, sample counts and GPU dedicated/shared peaks
 are in each `memory-summary.json`. Gemma128 separately peaked at35.849GiB

@@ -15,6 +15,7 @@ means a bug in `tools/gguf_writer.dequantize_q2_0` cannot hide behind gguf-py an
     w = g.tensor("blk.0.attn_gate.weight")      # (out, in) fp32, whole tensor
     e = g.expert("blk.0.ffn_gate_exps.weight", 7)  # (out, in) fp32, ONE expert only
 """
+
 from __future__ import annotations
 
 import pathlib
@@ -24,18 +25,38 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
-from gguf_reader import GGUFFile                     # noqa: E402
-from gguf_writer import dequantize_q2_0              # noqa: E402
+from gguf_reader import GGUFFile  # noqa: E402
+from gguf_writer import dequantize_q2_0  # noqa: E402
 
 # gguf-py names differ from our reader's names in a few places; map only what differs.
-_GGUF_PY_NAME = {"Q4_0": "Q4_0", "Q8_0": "Q8_0", "Q4_K": "Q4_K", "Q5_K": "Q5_K", "Q6_K": "Q6_K",
-                 "Q3_K": "Q3_K", "IQ4_NL": "IQ4_NL", "IQ4_XS": "IQ4_XS", "Q5_0": "Q5_0"}
+_GGUF_PY_NAME = {
+    "Q4_0": "Q4_0",
+    "Q8_0": "Q8_0",
+    "Q4_K": "Q4_K",
+    "Q5_K": "Q5_K",
+    "Q6_K": "Q6_K",
+    "Q3_K": "Q3_K",
+    "IQ4_NL": "IQ4_NL",
+    "IQ4_XS": "IQ4_XS",
+    "Q5_0": "Q5_0",
+}
 
 # (elements per block, bytes per block) - mirrors block_geometry() in src/artifact/gguf_reader.cpp
-GEOM = {"F32": (1, 4), "F16": (1, 2), "BF16": (1, 2),
-        "Q4_0": (32, 18), "Q5_0": (32, 22), "Q8_0": (32, 34), "IQ4_NL": (32, 18),
-        "Q3_K": (256, 110), "Q4_K": (256, 144), "Q5_K": (256, 176), "Q6_K": (256, 210),
-        "IQ4_XS": (256, 136), "Q2_0": (64, 18)}
+GEOM = {
+    "F32": (1, 4),
+    "F16": (1, 2),
+    "BF16": (1, 2),
+    "Q4_0": (32, 18),
+    "Q5_0": (32, 22),
+    "Q8_0": (32, 34),
+    "IQ4_NL": (32, 18),
+    "Q3_K": (256, 110),
+    "Q4_K": (256, 144),
+    "Q5_K": (256, 176),
+    "Q6_K": (256, 210),
+    "IQ4_XS": (256, 136),
+    "Q2_0": (64, 18),
+}
 
 
 def _dequant_flat(type_name: str, raw: np.ndarray) -> np.ndarray:
@@ -54,6 +75,7 @@ def _dequant_flat(type_name: str, raw: np.ndarray) -> np.ndarray:
     if type_name == "F16":
         return raw.view(np.float16).astype(np.float32)
     from gguf import quants, GGMLQuantizationType as Q
+
     return quants.dequantize(raw, Q[_GGUF_PY_NAME[type_name]]).astype(np.float32)
 
 
@@ -80,11 +102,18 @@ def _discover_shards(path) -> list[pathlib.Path]:
         # subdirectory) and an unrelated `mmproj-*.gguf`.  Globbing `*.gguf` there silently loaded
         # the multimodal projector instead of the model.  So prefer an explicit shard set, accept a
         # single unambiguous file, and REFUSE to guess otherwise.
-        shards = sorted(p.glob("*-[0-9][0-9][0-9][0-9][0-9]-of-[0-9][0-9][0-9][0-9][0-9].gguf"))
+        shards = sorted(
+            p.glob("*-[0-9][0-9][0-9][0-9][0-9]-of-[0-9][0-9][0-9][0-9][0-9].gguf")
+        )
         if shards:
-            totals = {re.match(r"^.*-(\d{5})-of-(\d{5})\.gguf$", s.name).group(2) for s in shards}
+            totals = {
+                re.match(r"^.*-(\d{5})-of-(\d{5})\.gguf$", s.name).group(2)
+                for s in shards
+            }
             if len(totals) != 1:
-                raise ValueError(f"{p}: shard files from more than one split: {sorted(totals)}")
+                raise ValueError(
+                    f"{p}: shard files from more than one split: {sorted(totals)}"
+                )
             return shards
         found = sorted(p.glob("*.gguf"))
         if len(found) == 1:
@@ -93,14 +122,16 @@ def _discover_shards(path) -> list[pathlib.Path]:
             raise FileNotFoundError(f"no .gguf files in {p}")
         raise ValueError(
             f"{p}: {len(found)} .gguf files and none is a shard set, so which is the model is "
-            f"ambiguous: {[f.name for f in found]}. Pass one file explicitly.")
+            f"ambiguous: {[f.name for f in found]}. Pass one file explicitly."
+        )
     m = re.match(r"^(.*)-(\d{5})-of-(\d{5})\.gguf$", p.name)
     if m:
         stem, _, total = m.groups()
         sibs = sorted(p.parent.glob(f"{stem}-*-of-{total}.gguf"))
         if len(sibs) != int(total):
             raise FileNotFoundError(
-                f"{p.name}: expected {total} shards, found {len(sibs)} in {p.parent}")
+                f"{p.name}: expected {total} shards, found {len(sibs)} in {p.parent}"
+            )
         return sibs
     return [p]
 
@@ -122,9 +153,11 @@ class Gguf:
             self.shards.append((gf, sp.open("rb")))
             for t in gf.tensors:
                 if t.name in self._by_name:
-                    raise ValueError(f"{sp.name}: duplicate tensor {t.name} across shards")
+                    raise ValueError(
+                        f"{sp.name}: duplicate tensor {t.name} across shards"
+                    )
                 self._by_name[t.name] = (i, t)
-        self.g = self.shards[0][0]           # metadata / directory / alignment live in shard 1
+        self.g = self.shards[0][0]  # metadata / directory / alignment live in shard 1
 
     # ---- raw bytes
     def _raw(self, name: str, nbytes: int, byte_offset: int = 0) -> bytes:
@@ -171,7 +204,9 @@ class Gguf:
         el, by = GEOM[t.type_name]
         width = t.shape[0]
         if width % el:
-            raise ValueError(f"{name}: row width {width} is not a multiple of block {el}")
+            raise ValueError(
+                f"{name}: row width {width} is not a multiple of block {el}"
+            )
         rb = self.row_bytes(t)
         idx = np.asarray(idx, dtype=np.int64).ravel()
         if idx.size and (idx.min() < 0 or idx.max() >= t.shape[1]):
@@ -196,14 +231,20 @@ class Gguf:
             raise ValueError(f"{name}: not a fused expert tensor (shape {t.shape})")
         in_f, out_f, n_exp = t.shape
         if not 0 <= expert_id < n_exp:
-            raise ValueError(f"{name}: expert {expert_id} out of range (0..{n_exp - 1})")
+            raise ValueError(
+                f"{name}: expert {expert_id} out of range (0..{n_exp - 1})"
+            )
         el, by = GEOM[t.type_name]
         per_expert = in_f * out_f
         if per_expert % el:
-            raise ValueError(f"{name}: per-expert element count {per_expert} not a multiple of {el}")
+            raise ValueError(
+                f"{name}: per-expert element count {per_expert} not a multiple of {el}"
+            )
         # byte offset of expert e: whole experts before it, in blocks
         start = expert_id * (per_expert // el) * by
-        raw = np.frombuffer(self._raw(name, per_expert // el * by, start), dtype=np.uint8)
+        raw = np.frombuffer(
+            self._raw(name, per_expert // el * by, start), dtype=np.uint8
+        )
         flat = _dequant_flat(t.type_name, raw)
         return flat.reshape((out_f, in_f))
 

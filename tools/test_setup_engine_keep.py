@@ -3,6 +3,7 @@ nothing, and `setup.py --rollback-engine` puts the kept one back.
 
     python -m unittest tools.test_setup_engine_keep
 """
+
 from __future__ import annotations
 
 import json
@@ -20,7 +21,9 @@ import setup  # noqa: E402
 
 def engine(folder: Path, version: str, exe: bytes) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "BUILD.json").write_text(json.dumps({"version": version}), encoding="utf-8")
+    (folder / "BUILD.json").write_text(
+        json.dumps({"version": version}), encoding="utf-8"
+    )
     (folder / "strata.exe").write_bytes(exe)
     (folder / "lib").mkdir(exist_ok=True)
     (folder / "lib" / "x.dll").write_bytes(exe)
@@ -48,7 +51,7 @@ class KeepPrevious(unittest.TestCase):
             self.assertEqual(setup.rollback_engine(), 0)
             self.assertEqual((self.eng / "strata.exe").read_bytes(), b"old")
             self.assertEqual(setup.engine_version_of(self.eng), "0.1.39")
-            self.assertEqual(setup.engine_version_of(prev), "0.1.40")     # forward again
+            self.assertEqual(setup.engine_version_of(prev), "0.1.40")  # forward again
             self.assertEqual(setup.rollback_engine(), 0)
             self.assertEqual((self.eng / "strata.exe").read_bytes(), b"new")
 
@@ -68,7 +71,9 @@ class KeepPrevious(unittest.TestCase):
         for version, exe in (("0.1.39", b"b"), ("0.1.40", b"c")):
             engine(self.new, version, exe)
             setup.install_unpacked(self.new, self.eng)
-            for p in self.new.iterdir():          # (get_prebuilt removes what is left of the unpack)
+            for p in (
+                self.new.iterdir()
+            ):  # (get_prebuilt removes what is left of the unpack)
                 p.unlink() if p.is_file() else None
         self.assertEqual(setup.engine_version_of(self.eng / ".previous"), "0.1.39")
 

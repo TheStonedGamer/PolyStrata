@@ -56,15 +56,15 @@ Example, with the local server already ready:
 
 Median of three runs; parentheses show min–max. All speeds are tokens/s. TTFT and total latency are seconds. Every row uses the same 65,536 context capacity, INT8 KV with 32,768 resident cells, auto prefill (8,192), auto expert cache, original supplied Coder expert profile, MTP `--spec 4 --spec-min-p 0.5`, and no experimental speed projection.
 
-| CPU workers | Actual input tokens | Prompt tokens/s | Decode tokens/s | TTFT median | Total median |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 63 (setup default) | 94 | 41.6 (23.4–42.2) | 12.5 (11.3–12.9) | 2.45 | 22.70 |
-| 63 (setup default) | 4,022 | 313.2 (282.4–313.9) | 11.6 (9.7–12.6) | 13.04 | 34.96 |
-| 63 (setup default) | 32,685 | 349.8 (348.7–353.7) | 6.1 (5.9–7.2) | 94.07 | 135.65 |
-| **31 (selected)** | **94** | **46.8 (31.8–47.0)** | **48.0 (44.9–49.5)** | **2.04** | **7.34** |
-| **31 (selected)** | **4,022** | **312.5 (295.8–315.1)** | **45.3 (43.6–45.4)** | **12.93** | **18.54** |
-| **31 (selected)** | **32,685** | **352.1 (351.7–353.5)** | **46.0 (41.5–46.8)** | **93.02** | **98.55** |
-| 15 (comparison) | 94 | 45.6 (31.4–46.2) | 44.4 (40.9–44.4) | 2.10 | 7.83 |
+|        CPU workers | Actual input tokens |         Prompt tokens/s |      Decode tokens/s | TTFT median | Total median |
+| -----------------: | ------------------: | ----------------------: | -------------------: | ----------: | -----------: |
+| 63 (setup default) |                  94 |        41.6 (23.4–42.2) |     12.5 (11.3–12.9) |        2.45 |        22.70 |
+| 63 (setup default) |               4,022 |     313.2 (282.4–313.9) |      11.6 (9.7–12.6) |       13.04 |        34.96 |
+| 63 (setup default) |              32,685 |     349.8 (348.7–353.7) |        6.1 (5.9–7.2) |       94.07 |       135.65 |
+|  **31 (selected)** |              **94** |    **46.8 (31.8–47.0)** | **48.0 (44.9–49.5)** |    **2.04** |     **7.34** |
+|  **31 (selected)** |           **4,022** | **312.5 (295.8–315.1)** | **45.3 (43.6–45.4)** |   **12.93** |    **18.54** |
+|  **31 (selected)** |          **32,685** | **352.1 (351.7–353.5)** | **46.0 (41.5–46.8)** |   **93.02** |    **98.55** |
+|    15 (comparison) |                  94 |        45.6 (31.4–46.2) |     44.4 (40.9–44.4) |        2.10 |         7.83 |
 
 31 workers were fastest among the tested counts (63, 31, 15), not an exhaustive optimum. The short-prompt decode median improved **3.83x** over setup's default. Input processing changed little; CPU worker selection chiefly improved generation in these runs.
 

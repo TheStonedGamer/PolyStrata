@@ -1,7 +1,8 @@
 """DeepSeek V4 Flash behind the server: its pre-tokenizer, its DSML tool calls, its turn openers and its template.
 
-    python -m unittest serve.test_dsv4
+python -m unittest serve.test_dsv4
 """
+
 import sys
 import tempfile
 import unittest
@@ -19,8 +20,27 @@ D = "｜DSML｜"
 
 
 class PreTokenizer(unittest.TestCase):
-    TOKENS = ["1", "2", "3", "4", "5", "12", "123", "45", "a", "b", "ab", " ", "你", "好", "你好",
-              "'", "s", "'s", "x"]
+    TOKENS = [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "12",
+        "123",
+        "45",
+        "a",
+        "b",
+        "ab",
+        " ",
+        "你",
+        "好",
+        "你好",
+        "'",
+        "s",
+        "'s",
+        "x",
+    ]
     MERGES = ["1 2", "12 3", "4 5", "a b", "你 好", "' s"]
 
     def pieces(self, text):
@@ -40,21 +60,61 @@ class PreTokenizer(unittest.TestCase):
 
 
 class ToolCalls(unittest.TestCase):
-    SCHEMA = [{"name": "write", "parameters": {"properties": {"path": {"type": "string"}, "n": {"type": "integer"},
-                                                              "content": {"type": "string"}}}},
-              {"name": "now", "parameters": {"properties": {}}}]
-    CONTENT = 'a value may hold </' + D + 'invoke> and "quotes"\nend'
-    TEXT = ("thinking</think>I will write it.\n\n<" + D + "tool_calls>\n<" + D + 'invoke name="write">\n<' + D +
-            'parameter name="path" string="true">doc.md</' + D + 'parameter>\n<' + D + 'parameter name="n" '
-            'string="false">3</' + D + 'parameter>\n<' + D + 'parameter name="content" string="true">' + CONTENT +
-            "</" + D + "parameter>\n</" + D + "invoke>\n<" + D + 'invoke name="now">\n</' + D + "invoke>\n</" + D +
-            "tool_calls>")
+    SCHEMA = [
+        {
+            "name": "write",
+            "parameters": {
+                "properties": {
+                    "path": {"type": "string"},
+                    "n": {"type": "integer"},
+                    "content": {"type": "string"},
+                }
+            },
+        },
+        {"name": "now", "parameters": {"properties": {}}},
+    ]
+    CONTENT = "a value may hold </" + D + 'invoke> and "quotes"\nend'
+    TEXT = (
+        "thinking</think>I will write it.\n\n<"
+        + D
+        + "tool_calls>\n<"
+        + D
+        + 'invoke name="write">\n<'
+        + D
+        + 'parameter name="path" string="true">doc.md</'
+        + D
+        + "parameter>\n<"
+        + D
+        + 'parameter name="n" '
+        'string="false">3</'
+        + D
+        + "parameter>\n<"
+        + D
+        + 'parameter name="content" string="true">'
+        + CONTENT
+        + "</"
+        + D
+        + "parameter>\n</"
+        + D
+        + "invoke>\n<"
+        + D
+        + 'invoke name="now">\n</'
+        + D
+        + "invoke>\n</"
+        + D
+        + "tool_calls>"
+    )
 
     def events(self, stream_tools, step):
-        p = OutputParser(thinking=True, tools=self.SCHEMA, stream_tools=stream_tools, call_format="dsml")
+        p = OutputParser(
+            thinking=True,
+            tools=self.SCHEMA,
+            stream_tools=stream_tools,
+            call_format="dsml",
+        )
         evs = []
         for i in range(0, len(self.TEXT), step):
-            evs += p.feed(self.TEXT[i:i + step])
+            evs += p.feed(self.TEXT[i : i + step])
         return evs + p.finish()
 
     def test_calls_are_parsed_however_they_arrive(self):
@@ -62,11 +122,29 @@ class ToolCalls(unittest.TestCase):
             for step in (1, 7, 10_000):
                 with self.subTest(stream_tools=stream_tools, step=step):
                     evs = self.events(stream_tools, step)
-                    calls = [(e.call.name, e.call.arguments) for e in evs if e.kind == "tool_call"]
-                    self.assertEqual(calls, [("write", {"path": "doc.md", "n": 3, "content": self.CONTENT}),
-                                             ("now", {})])
-                    self.assertEqual("".join(e.text for e in evs if e.kind == "reasoning"), "thinking")
-                    self.assertEqual("".join(e.text for e in evs if e.kind == "content"), "I will write it.")
+                    calls = [
+                        (e.call.name, e.call.arguments)
+                        for e in evs
+                        if e.kind == "tool_call"
+                    ]
+                    self.assertEqual(
+                        calls,
+                        [
+                            (
+                                "write",
+                                {"path": "doc.md", "n": 3, "content": self.CONTENT},
+                            ),
+                            ("now", {}),
+                        ],
+                    )
+                    self.assertEqual(
+                        "".join(e.text for e in evs if e.kind == "reasoning"),
+                        "thinking",
+                    )
+                    self.assertEqual(
+                        "".join(e.text for e in evs if e.kind == "content"),
+                        "I will write it.",
+                    )
 
     def test_streamed_call_is_announced_first(self):
         kinds = [e.kind for e in self.events(True, 1) if e.kind.startswith("tool_")]
@@ -93,10 +171,17 @@ TEMPLATE = """{%- set thinking = enable_thinking | default(false) -%}{%- set d =
 
 
 class DsTokens(ByteTokenizer):
-    SPECIALS = ["<｜begin▁of▁sentence｜>", "<｜end▁of▁sentence｜>",
-                "<｜User｜>", "<｜Assistant｜>"]
+    SPECIALS = [
+        "<｜begin▁of▁sentence｜>",
+        "<｜end▁of▁sentence｜>",
+        "<｜User｜>",
+        "<｜Assistant｜>",
+    ]
     pre = "joyai-llm"
-    special_ids = {"tokenizer.ggml.bos_token_id": 256, "tokenizer.ggml.eos_token_id": 257}
+    special_ids = {
+        "tokenizer.ggml.bos_token_id": 256,
+        "tokenizer.ggml.eos_token_id": 257,
+    }
 
 
 class ServiceForDsv4(unittest.TestCase):
@@ -113,11 +198,24 @@ class ServiceForDsv4(unittest.TestCase):
         self.assertEqual(self.svc.turn_ids, frozenset({258, 259}))
 
     def test_prompt_with_tools_and_a_call_in_the_history(self):
-        tools = [{"name": "now", "description": "the time", "parameters": {"type": "object", "properties": {}}}]
-        messages = [{"role": "user", "content": "time?"},
-                    {"role": "assistant", "content": "", "tool_calls": [
-                        {"type": "function", "function": {"name": "now", "arguments": "{}"}}]},
-                    {"role": "tool", "content": "12:00"}]
+        tools = [
+            {
+                "name": "now",
+                "description": "the time",
+                "parameters": {"type": "object", "properties": {}},
+            }
+        ]
+        messages = [
+            {"role": "user", "content": "time?"},
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {"type": "function", "function": {"name": "now", "arguments": "{}"}}
+                ],
+            },
+            {"role": "tool", "content": "12:00"},
+        ]
         prompt = self.svc.render_prompt(messages, tools, {"enable_thinking": False})
         self.assertTrue(prompt.startswith("<｜begin▁of▁sentence｜>## Tools"))
         self.assertIn('"name": "now"', prompt)

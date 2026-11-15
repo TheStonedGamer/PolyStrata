@@ -1,4 +1,5 @@
 """Record Windows host memory and physical-disk counters during a local experiment."""
+
 from __future__ import annotations
 
 import argparse
@@ -12,15 +13,32 @@ import psutil
 
 
 class PerformanceInformation(ctypes.Structure):
-    _fields_ = [("cb", wintypes.DWORD)] + [
-        (name, ctypes.c_size_t) for name in (
-            "CommitTotal", "CommitLimit", "CommitPeak", "PhysicalTotal",
-            "PhysicalAvailable", "SystemCache", "KernelTotal", "KernelPaged",
-            "KernelNonpaged", "PageSize",
-        )
-    ] + [(name, wintypes.DWORD) for name in (
-        "HandleCount", "ProcessCount", "ThreadCount",
-    )]
+    _fields_ = (
+        [("cb", wintypes.DWORD)]
+        + [
+            (name, ctypes.c_size_t)
+            for name in (
+                "CommitTotal",
+                "CommitLimit",
+                "CommitPeak",
+                "PhysicalTotal",
+                "PhysicalAvailable",
+                "SystemCache",
+                "KernelTotal",
+                "KernelPaged",
+                "KernelNonpaged",
+                "PageSize",
+            )
+        ]
+        + [
+            (name, wintypes.DWORD)
+            for name in (
+                "HandleCount",
+                "ProcessCount",
+                "ThreadCount",
+            )
+        ]
+    )
 
 
 performance = ctypes.WinDLL("psapi", use_last_error=True).GetPerformanceInfo
@@ -29,14 +47,25 @@ performance.restype = wintypes.BOOL
 
 
 class ProcessMemoryCounters(ctypes.Structure):
-    _fields_ = [("cb", wintypes.DWORD), ("page_fault_count", wintypes.DWORD)] + [
-        (name, ctypes.c_size_t) for name in (
-            "peak_working_set_bytes", "working_set_bytes", "peak_paged_pool_bytes",
-            "paged_pool_bytes", "peak_nonpaged_pool_bytes", "nonpaged_pool_bytes",
-            "commit_bytes", "peak_commit_bytes", "private_commit_bytes",
-            "private_working_set_bytes",
-        )
-    ] + [("shared_commit_bytes", ctypes.c_ulonglong)]
+    _fields_ = (
+        [("cb", wintypes.DWORD), ("page_fault_count", wintypes.DWORD)]
+        + [
+            (name, ctypes.c_size_t)
+            for name in (
+                "peak_working_set_bytes",
+                "working_set_bytes",
+                "peak_paged_pool_bytes",
+                "paged_pool_bytes",
+                "peak_nonpaged_pool_bytes",
+                "nonpaged_pool_bytes",
+                "commit_bytes",
+                "peak_commit_bytes",
+                "private_commit_bytes",
+                "private_working_set_bytes",
+            )
+        ]
+        + [("shared_commit_bytes", ctypes.c_ulonglong)]
+    )
 
 
 kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -45,12 +74,18 @@ kernel.OpenProcess.restype = wintypes.HANDLE
 kernel.CloseHandle.argtypes = [wintypes.HANDLE]
 kernel.CloseHandle.restype = wintypes.BOOL
 process_memory = ctypes.WinDLL("psapi", use_last_error=True).GetProcessMemoryInfo
-process_memory.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessMemoryCounters), wintypes.DWORD]
+process_memory.argtypes = [
+    wintypes.HANDLE,
+    ctypes.POINTER(ProcessMemoryCounters),
+    wintypes.DWORD,
+]
 process_memory.restype = wintypes.BOOL
 
 
 def extended_memory(process):
-    handle = kernel.OpenProcess(0x1000, False, process.pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    handle = kernel.OpenProcess(
+        0x1000, False, process.pid
+    )  # PROCESS_QUERY_LIMITED_INFORMATION
     if not handle:
         if not process.is_running():
             raise psutil.NoSuchProcess(process.pid)
@@ -79,14 +114,16 @@ def sample(server):
         for process in descendants:
             try:
                 with process.oneshot():
-                    processes.append({
-                        "pid": process.pid,
-                        "name": process.name(),
-                        "memory": process.memory_info()._asdict(),
-                        "windows_memory": extended_memory(process),
-                        "cpu_seconds": process.cpu_times()._asdict(),
-                        "io_counters": process.io_counters()._asdict(),
-                    })
+                    processes.append(
+                        {
+                            "pid": process.pid,
+                            "name": process.name(),
+                            "memory": process.memory_info()._asdict(),
+                            "windows_memory": extended_memory(process),
+                            "cpu_seconds": process.cpu_times()._asdict(),
+                            "io_counters": process.io_counters()._asdict(),
+                        }
+                    )
             except psutil.NoSuchProcess:
                 continue
     battery = psutil.sensors_battery()

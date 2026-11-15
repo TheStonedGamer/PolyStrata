@@ -14,17 +14,17 @@ Medido como o [Flint 40B-A2.5B](flint.pt-BR.md), com um prompt de 31,676 tokens.
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB de RAM</th><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 120 GB de RAM</th></tr>
 <tr><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **Q4_K_M** | Não medido | Não medido |
-| **Q2_K** | Não medido | Não medido |
-| **Q3_K_M** | Não medido | Não medido |
+| Tamanho    | Escreve respostas | Lê seu prompt |
+| ---------- | ----------------: | ------------: |
+| **Q4_K_M** |        Não medido |    Não medido |
+| **Q2_K**   |        Não medido |    Não medido |
+| **Q3_K_M** |        Não medido |    Não medido |
 
 </td><td>
 
-| Tamanho | Escreve respostas | Lê seu prompt |
-| --- | ---: | ---: |
-| **Q2_K** | 189-192 tokens/s | 4,980-5,070 tokens/s |
+| Tamanho  | Escreve respostas |        Lê seu prompt |
+| -------- | ----------------: | -------------------: |
+| **Q2_K** |  189-192 tokens/s | 4,980-5,070 tokens/s |
 
 </td></tr>
 </table>
@@ -43,12 +43,12 @@ a segunda ou terceira opção deste motor em todos os passos menos um, quase tã
 
 ## Do que você precisa
 
-| | |
-| --- | --- |
+|                    |                                                                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Placa de vídeo** | Uma placa **NVIDIA** GeForce RTX série 20 ou mais nova com **8 GB de VRAM ou mais**. Cerca de 4 GB são ocupados antes do primeiro expert. Ele rodou numa placa de 12 GB, numa Tesla V100 de 32 GB e numa RTX 5090 de 32 GB. |
-| **RAM** | Cerca de **52, 33 ou 42 GB** ao lado de uma placa de 8 GB para Q4_K_M, Q2_K e Q3_K_M, pela estimativa do instalador. Ao lado de uma placa de 32 GB, o Q2_K precisa de cerca de 10 GB e o Q4_K_M de cerca de 26 GB. |
-| **Disco** | 29 a 48 GB para o arquivo do modelo. |
-| **Sistema** | Linux ou Windows 10 / 11, e um driver NVIDIA atual. |
+| **RAM**            | Cerca de **52, 33 ou 42 GB** ao lado de uma placa de 8 GB para Q4_K_M, Q2_K e Q3_K_M, pela estimativa do instalador. Ao lado de uma placa de 32 GB, o Q2_K precisa de cerca de 10 GB e o Q4_K_M de cerca de 26 GB.          |
+| **Disco**          | 29 a 48 GB para o arquivo do modelo.                                                                                                                                                                                        |
+| **Sistema**        | Linux ou Windows 10 / 11, e um driver NVIDIA atual.                                                                                                                                                                         |
 
 O instalador prepara todo o resto, como para o [Qwen3.6-35B-A3B](qwen36.pt-BR.md). Ainda não foi testado numa placa AMD.
 Ele só lê texto e não tem modelo de rascunho, então escreve um token por vez. A licença é Apache 2.0.
@@ -59,11 +59,11 @@ Três tamanhos, da conversão da [Hob-forge](https://huggingface.co/Hob-forge/Ko
 8 GB, o instalador escolhe o Q4_K_M a partir de cerca de 48 GB de RAM e o Q2_K abaixo disso; ao lado de uma placa maior,
 os dois precisam de menos. O Q3_K_M é escolhido pelo nome: `--model Q3_K_M`.
 
-| Tamanho | O que é | Download | RAM ao lado de uma placa de 8 GB |
-| --- | --- | ---: | ---: |
-| **Q4_K_M** | 4 bits, com projeções down de 6 bits em metade das camadas | 48 GB | cerca de 52 GB |
-| **Q2_K** | 2 bits: a menor RAM | 29 GB | cerca de 33 GB |
-| **Q3_K_M** | 3 bits | 38 GB | cerca de 42 GB |
+| Tamanho    | O que é                                                    | Download | RAM ao lado de uma placa de 8 GB |
+| ---------- | ---------------------------------------------------------- | -------: | -------------------------------: |
+| **Q4_K_M** | 4 bits, com projeções down de 6 bits em metade das camadas |    48 GB |                   cerca de 52 GB |
+| **Q2_K**   | 2 bits: a menor RAM                                        |    29 GB |                   cerca de 33 GB |
+| **Q3_K_M** | 3 bits                                                     |    38 GB |                   cerca de 42 GB |
 
 ## Como funciona?
 

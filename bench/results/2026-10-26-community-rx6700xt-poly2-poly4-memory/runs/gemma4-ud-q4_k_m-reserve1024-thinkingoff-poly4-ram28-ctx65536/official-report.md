@@ -31,13 +31,13 @@ Run by `python tools/strata_bench.py --long` against the HTTP API of a PolyStrat
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| short chat | 48 (45-53) | 0 | 100 (100-100) | 9 | not measured | 75.2 (56.0-83.3) | 0.58 (0.50-0.62) |
-| 4K prompt, fresh | 4101 (4101-4101) | 0 (0-0) | 24 cap | 3 | 891.9 (885.3-892.2) | not measured | 4.60 (4.60-4.68) |
-| 16K prompt, fresh | 16390 (16390-16390) | 0 (0-0) | 24 cap | 3 | 970.2 (952.3-972.7) | not measured | 16.90 (16.86-17.47) |
-| 32K prompt, fresh | 32774 (32774-32774) | 0 (0-0) | 24 cap | 3 | 812.5 (809.3-815.3) | not measured | 40.35 (40.21-41.15) |
-| agent session, follow-up turns | 15414 (15411-15440) at the last turn | see below | up to 64 | 3 | see below | 66.5 (52.1-73.9) | 4.79 (2.57-5.44) |
+| Configuration                  |                 Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ------------------------------ | -----------------------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| short chat                     |                           48 (45-53) |             0 |    100 (100-100) |    9 | not measured                  | 75.2 (56.0-83.3)              | 0.58 (0.50-0.62)              |
+| 4K prompt, fresh               |                     4101 (4101-4101) |       0 (0-0) |           24 cap |    3 | 891.9 (885.3-892.2)           | not measured                  | 4.60 (4.60-4.68)              |
+| 16K prompt, fresh              |                  16390 (16390-16390) |       0 (0-0) |           24 cap |    3 | 970.2 (952.3-972.7)           | not measured                  | 16.90 (16.86-17.47)           |
+| 32K prompt, fresh              |                  32774 (32774-32774) |       0 (0-0) |           24 cap |    3 | 812.5 (809.3-815.3)           | not measured                  | 40.35 (40.21-41.15)           |
+| agent session, follow-up turns | 15414 (15411-15440) at the last turn |     see below |         up to 64 |    3 | see below                     | 66.5 (52.1-73.9)              | 4.79 (2.57-5.44)              |
 
 Ranges are the lowest and highest of the runs; `Runs` counts requests that returned a token.
 
@@ -46,13 +46,13 @@ Ranges are the lowest and highest of the runs; `Runs` counts requests that retur
 Cache hit over the follow-up turns: 68.1 % (68.1-68.1); earlier-turn tokens read again per session: 247 (244-273) (earlier turns that the cache did not hold; the 14806 (14806-14806) new tokens of the files are read once); first turn (nothing cached) first token: 1.08 s (1.06-1.19).
 
 | Turn (run 1) | Prompt tokens | Reused | Read | Prompt tok/s | First token (s) | Decode tok/s |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 396 | 0 | 396 | 333.5 | 1.192 | 74.5 |
-| 1 | 4162 | 389 | 3773 | 818.4 | 4.626 | 66.8 |
-| 2 | 5870 | 4155 | 1715 | 654.5 | 2.634 | 70.1 |
-| 3 | 9365 | 5863 | 3502 | 646.4 | 5.437 | 58.9 |
-| 4 | 12386 | 9358 | 3028 | 634.0 | 4.798 | 61.2 |
-| 5 | 15440 | 12379 | 3061 | 623.5 | 4.93 | 57.3 |
+| -----------: | ------------: | -----: | ---: | -----------: | --------------: | -----------: |
+|            0 |           396 |      0 |  396 |        333.5 |           1.192 |         74.5 |
+|            1 |          4162 |    389 | 3773 |        818.4 |           4.626 |         66.8 |
+|            2 |          5870 |   4155 | 1715 |        654.5 |           2.634 |         70.1 |
+|            3 |          9365 |   5863 | 3502 |        646.4 |           5.437 |         58.9 |
+|            4 |         12386 |   9358 | 3028 |        634.0 |           4.798 |         61.2 |
+|            5 |         15440 |  12379 | 3061 |        623.5 |            4.93 |         57.3 |
 
 Per-request data: `results.json`. Engine log lines from the start: `engine-log-excerpt.txt` (when this run started the server).
 

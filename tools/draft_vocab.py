@@ -21,6 +21,7 @@ frequent ones that together cover --coverage (default 0.99) of the corpus's toke
 It prints the share of the corpus's occurrences outside the base and outside the new subset.  --add and --corpus
 can be combined.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,7 +39,13 @@ SCRIPTS = {
     "hangul": [(0x1100, 0x11FF), (0x3130, 0x318F), (0xAC00, 0xD7AF)],
     "cjk_punct": [(0x3000, 0x303F), (0xFF00, 0xFF65), (0xFFA0, 0xFFEF)],
     # Ukrainian, Russian, Bulgarian, Serbian...: the shipped subset held 142 of the vocabulary's 18,580 Cyrillic tokens
-    "cyrillic": [(0x0400, 0x04FF), (0x0500, 0x052F), (0x1C80, 0x1C8F), (0x2DE0, 0x2DFF), (0xA640, 0xA69F)],
+    "cyrillic": [
+        (0x0400, 0x04FF),
+        (0x0500, 0x052F),
+        (0x1C80, 0x1C8F),
+        (0x2DE0, 0x2DFF),
+        (0xA640, 0xA69F),
+    ],
 }
 GROUPS = {"cjk": ["han", "kana", "hangul", "cjk_punct"]}
 
@@ -89,20 +96,44 @@ def outside(counts: Counter, ids) -> float:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--gguf", required=True, help="the model's (first) GGUF file: its vocabulary")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--gguf", required=True, help="the model's (first) GGUF file: its vocabulary"
+    )
     ap.add_argument("--base", help="the subset to extend (int32 ids)")
-    ap.add_argument("--add", default="", help="comma list: han, kana, hangul, cjk_punct, cjk, cyrillic")
-    ap.add_argument("--corpus", nargs="+", default=[], help="UTF-8 text files in the language to add (#597)")
-    ap.add_argument("--coverage", type=float, default=0.99,
-                    help="with --corpus: the share of its token occurrences the added tokens cover (default 0.99)")
+    ap.add_argument(
+        "--add",
+        default="",
+        help="comma list: han, kana, hangul, cjk_punct, cjk, cyrillic",
+    )
+    ap.add_argument(
+        "--corpus",
+        nargs="+",
+        default=[],
+        help="UTF-8 text files in the language to add (#597)",
+    )
+    ap.add_argument(
+        "--coverage",
+        type=float,
+        default=0.99,
+        help="with --corpus: the share of its token occurrences the added tokens cover (default 0.99)",
+    )
     ap.add_argument("--out", help="where to write the new subset")
-    ap.add_argument("--stats", action="store_true", help="print what the base (and the new) subset holds")
+    ap.add_argument(
+        "--stats",
+        action="store_true",
+        help="print what the base (and the new) subset holds",
+    )
     a = ap.parse_args()
 
     tok = ST.Tokenizer.from_gguf(a.gguf)
     n = len(tok.tokens)
-    kinds = [scripts_of(t) if (t := token_text(tok, i)) is not None else set() for i in range(n)]
+    kinds = [
+        scripts_of(t) if (t := token_text(tok, i)) is not None else set()
+        for i in range(n)
+    ]
     base = list(array("i", Path(a.base).read_bytes())) if a.base else []
     if any(i < 0 or i >= n for i in base):
         sys.exit(f"{a.base} has ids outside the vocabulary ({n})")
@@ -118,13 +149,18 @@ def main() -> int:
     counts = corpus_counts(tok, a.corpus) if a.corpus else Counter()
     from_corpus = set(covering(counts, a.coverage)) if counts else set()
     have = set(base)
-    added = [i for i in range(n) if i not in have and (kinds[i] & want or i in from_corpus)]
+    added = [
+        i for i in range(n) if i not in have and (kinds[i] & want or i in from_corpus)
+    ]
     ids = base + added
 
     def stats(label, sel):
         counts = {nm: sum(1 for i in sel if nm in kinds[i]) for nm in SCRIPTS}
         full = {nm: sum(1 for k in kinds if nm in k) for nm in SCRIPTS}
-        print(f"{label}: {len(sel)} ids; " + ", ".join(f"{nm} {counts[nm]}/{full[nm]}" for nm in SCRIPTS))
+        print(
+            f"{label}: {len(sel)} ids; "
+            + ", ".join(f"{nm} {counts[nm]}/{full[nm]}" for nm in SCRIPTS)
+        )
 
     if a.stats or not a.out:
         if base:
@@ -132,10 +168,14 @@ def main() -> int:
         if added:
             stats("new", ids)
     if counts:
-        print(f"corpus: {sum(counts.values())} token occurrences, {len(counts)} distinct; "
-              f"{len(from_corpus)} tokens cover {a.coverage:g}, {len(from_corpus - have)} of them not in the base")
-        print(f"corpus occurrences outside the base: {outside(counts, base):.2%}, outside the new subset: "
-              f"{outside(counts, ids):.2%}")
+        print(
+            f"corpus: {sum(counts.values())} token occurrences, {len(counts)} distinct; "
+            f"{len(from_corpus)} tokens cover {a.coverage:g}, {len(from_corpus - have)} of them not in the base"
+        )
+        print(
+            f"corpus occurrences outside the base: {outside(counts, base):.2%}, outside the new subset: "
+            f"{outside(counts, ids):.2%}"
+        )
     if a.out:
         Path(a.out).write_bytes(array("i", ids).tobytes())
         print(f"wrote {a.out}: {len(ids)} ids ({len(added)} added)")

@@ -7,6 +7,7 @@ one finished request per needle case, or someone else's request ran in between a
 
     python run_needles.py --key-config <server config.json> --lengths 32k,128k --depths 10,50,90 ...
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,22 +41,51 @@ def main():
     elog.mark(), slog.mark()
     t0 = time.time()
     out = a.out / "needles.json"
-    cmd = [sys.executable, str(ROOT / "tools" / "needle_bench.py"), "--url", a.url, "--api-key", key,
-           "--lengths", a.lengths, "--depths", a.depths, "--out", str(out)]
+    cmd = [
+        sys.executable,
+        str(ROOT / "tools" / "needle_bench.py"),
+        "--url",
+        a.url,
+        "--api-key",
+        key,
+        "--lengths",
+        a.lengths,
+        "--depths",
+        a.depths,
+        "--out",
+        str(out),
+    ]
     proc = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True)
     time.sleep(1.5)
     after = server.totals()
     elines, slines = elog.since(), slog.since()
     parsed = parse_engine(elines)
     cases = len(a.lengths.split(",")) * len(a.depths.split(","))
-    meta = {"command": "python tools/needle_bench.py --url http://127.0.0.1:8080 --api-key <redacted> "
-                       f"--lengths {a.lengths} --depths {a.depths} --out needles.json",
-            "epoch_start": t0, "epoch_end": time.time(), "exit_code": proc.returncode, "stdout": proc.stdout,
-            "stderr": proc.stderr[-2000:], "totals_before": before, "totals_after": after,
-            "foreign_overlap": after - before != cases or len(parsed) != cases,
-            "engine": parsed, "engine_log": scrub_lines(elines), "server_log": scrub_lines(slines)}
-    (a.out / "needles-run.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
-    print(proc.stdout, proc.stderr[-2000:], "foreign_overlap:", meta["foreign_overlap"], flush=True)
+    meta = {
+        "command": "python tools/needle_bench.py --url http://127.0.0.1:8080 --api-key <redacted> "
+        f"--lengths {a.lengths} --depths {a.depths} --out needles.json",
+        "epoch_start": t0,
+        "epoch_end": time.time(),
+        "exit_code": proc.returncode,
+        "stdout": proc.stdout,
+        "stderr": proc.stderr[-2000:],
+        "totals_before": before,
+        "totals_after": after,
+        "foreign_overlap": after - before != cases or len(parsed) != cases,
+        "engine": parsed,
+        "engine_log": scrub_lines(elines),
+        "server_log": scrub_lines(slines),
+    }
+    (a.out / "needles-run.json").write_text(
+        json.dumps(meta, indent=1, ensure_ascii=False) + "\n"
+    )
+    print(
+        proc.stdout,
+        proc.stderr[-2000:],
+        "foreign_overlap:",
+        meta["foreign_overlap"],
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

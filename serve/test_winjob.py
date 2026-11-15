@@ -3,6 +3,7 @@ when that process is killed outright (the console window closed, Task Manager), 
 
     python -m unittest serve.test_winjob      (Windows only; skipped elsewhere)
 """
+
 import os
 import subprocess
 import sys
@@ -28,7 +29,9 @@ time.sleep(120)
 
 
 def running(pid: int) -> bool:
-    out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True
+    ).stdout
     return str(pid) in out
 
 
@@ -37,29 +40,36 @@ class TestWinJob(unittest.TestCase):
     def test_children_end_with_a_killed_server(self):
         # a venv's python.exe is a launcher that runs the real interpreter as its child: kill() must reach the latter
         python = getattr(sys, "_base_executable", None) or sys.executable
-        parent = subprocess.Popen([python, "-c", PARENT], stdout=subprocess.PIPE, text=True)
+        parent = subprocess.Popen(
+            [python, "-c", PARENT], stdout=subprocess.PIPE, text=True
+        )
         child = grandchild = None
         try:
             ok, child, grandchild = parent.stdout.readline().split()
             child, grandchild = int(child), int(grandchild)
             self.assertEqual(ok, "True")
             self.assertTrue(running(child) and running(grandchild))
-            parent.kill()                       # TerminateProcess: no atexit, no finally - like closing the window
+            parent.kill()  # TerminateProcess: no atexit, no finally - like closing the window
             parent.wait(10)
             deadline = time.monotonic() + 10
-            while (running(child) or running(grandchild)) and time.monotonic() < deadline:
+            while (
+                running(child) or running(grandchild)
+            ) and time.monotonic() < deadline:
                 time.sleep(0.2)
             self.assertFalse(running(child), "the child outlived the server")
             self.assertFalse(running(grandchild), "the grandchild outlived the server")
         finally:
             if parent.poll() is None:
                 parent.kill()
-            for pid in (child, grandchild):              # on a failure, don't leave them sleeping
+            for pid in (child, grandchild):  # on a failure, don't leave them sleeping
                 if pid and running(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+                    subprocess.run(
+                        ["taskkill", "/PID", str(pid), "/F"], capture_output=True
+                    )
 
     def test_elsewhere_or_without_a_process_it_is_a_no_op(self):
         from serve.winjob import contain
+
         self.assertFalse(contain(None))
 
 
@@ -73,6 +83,7 @@ class TestNoThrottle(unittest.TestCase):
         # #691: contain() also sets ProcessPowerThrottling (EcoQoS off), so a minimized server window does not move the
         # engine to the E-cores
         from serve import winjob
+
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
         try:
             self.assertTrue(winjob.no_throttle(int(child._handle)))

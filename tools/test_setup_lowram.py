@@ -4,6 +4,7 @@ n).  Mocked input - no GPU, no downloads.
 
     python -m unittest tools.test_setup_lowram
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -40,16 +41,20 @@ def run(fn, *args, stdin=None):
 
 class OneGpuWhy(unittest.TestCase):
     def test_auto_shows_the_ram_math(self):
-        lines = setup.low_ram_one_gpu_why("IQ3_XXS", 46, "auto")       # the #250 report: 46 GB, IQ3_XXS
+        lines = setup.low_ram_one_gpu_why(
+            "IQ3_XXS", 46, "auto"
+        )  # the #250 report: 46 GB, IQ3_XXS
         text = "\n".join(lines)
         arena = setup.MODELS["IQ3_XXS"]["arena_gb"]
         need = arena + setup.LOW_RAM_HEADROOM_GB
-        self.assertIn(f"{arena:.0f} + {setup.LOW_RAM_HEADROOM_GB} = {need:.0f} GB", text)
+        self.assertIn(
+            f"{arena:.0f} + {setup.LOW_RAM_HEADROOM_GB} = {need:.0f} GB", text
+        )
         self.assertIn("this PC has 46 GB", text)
-        self.assertIn("layer split", text)                            # why one GPU is recommended
-        self.assertIn("--gpus 0,1", text)                             # #364 #384: and the way to use them all
+        self.assertIn("layer split", text)  # why one GPU is recommended
+        self.assertIn("--gpus 0,1", text)  # #364 #384: and the way to use them all
         self.assertIn("OS file cache", text)
-        self.assertNotIn("--low-ram off", text)                       # (that pages the experts: not the way)
+        self.assertNotIn("--low-ram off", text)  # (that pages the experts: not the way)
 
     def test_an_explicit_choice_says_so(self):
         text = "\n".join(setup.low_ram_one_gpu_why("Q2_0", 64, "resident"))
@@ -57,24 +62,38 @@ class OneGpuWhy(unittest.TestCase):
 
 
 class PagingQuestion(unittest.TestCase):
-    MODEL, RAM = "IQ3_XXS", 46                                       # 60 GB wanted, 46 here
+    MODEL, RAM = "IQ3_XXS", 46  # 60 GB wanted, 46 here
 
     def test_yes_with_low_ram_off_installs(self):
         code, out, asked = run(setup.confirm_paging, self.MODEL, self.RAM, "off", True)
         self.assertIsNone(code, out)
         self.assertEqual(asked, [])
-        self.assertIn("installing IQ3_XXS with 46 GB of RAM, as you chose (--low-ram off)", out)
+        self.assertIn(
+            "installing IQ3_XXS with 46 GB of RAM, as you chose (--low-ram off)", out
+        )
 
     def test_yes_with_auto_still_stops(self):
         code, out, asked = run(setup.confirm_paging, self.MODEL, self.RAM, "auto", True)
         self.assertEqual(code, 1)
         self.assertIn("IQ3_XXS needs about 60 GB of RAM; this PC has 46 GB", out)
-        self.assertIn("--low-ram off --yes", out)                    # the way to insist
+        self.assertIn("--low-ram off --yes", out)  # the way to insist
 
     def test_interactive(self):
-        for choice, answer, want in (("off", "", None), ("auto", "", 1), ("auto", "y", None), ("off", "n", 1)):
+        for choice, answer, want in (
+            ("off", "", None),
+            ("auto", "", 1),
+            ("auto", "y", None),
+            ("off", "n", 1),
+        ):
             with self.subTest(choice=choice, answer=answer):
-                code, out, asked = run(setup.confirm_paging, self.MODEL, self.RAM, choice, False, stdin=answer)
+                code, out, asked = run(
+                    setup.confirm_paging,
+                    self.MODEL,
+                    self.RAM,
+                    choice,
+                    False,
+                    stdin=answer,
+                )
                 self.assertEqual(code, want, out)
                 self.assertEqual(len(asked), 1)
                 self.assertIn("[y]" if choice == "off" else "[n]", asked[0])

@@ -5,7 +5,7 @@ the README, summaries, configs and per-run results are unchanged. The files belo
 
 2 files, 0.0 MB:
 
-| file | bytes | why |
-|---|---:|---|
-| `data/strata-device.log` | 927 | log/raw dump |
-| `data/strata-iq3_s.log` | 6,735 | log/raw dump |
+| file                     | bytes | why          |
+| ------------------------ | ----: | ------------ |
+| `data/strata-device.log` |   927 | log/raw dump |
+| `data/strata-iq3_s.log`  | 6,735 | log/raw dump |

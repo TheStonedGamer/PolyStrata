@@ -9,6 +9,7 @@ or correct it: an object of model names, each with any of the keys of an entry.
 
 Nothing here starts or stops an engine: that is the server's (Service.switch_model).
 """
+
 from __future__ import annotations
 
 import json
@@ -21,7 +22,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 # what an architecture is run by, and what the registry calls it
 BACKENDS = {
-    "glm5-next": "glm5-next", "glm5next": "glm5-next",
+    "glm5-next": "glm5-next",
+    "glm5next": "glm5-next",
     "qwen35moe": "qwen35moe",
     "clover_moe": "clover_moe",
     "gemma4": "gemma4",
@@ -32,7 +34,7 @@ BACKENDS = {
 }
 # a routed expert's tensors: they stay in the file and are held in VRAM as far as it has room
 EXPERT = re.compile(r"\.ffn_(gate|up|down|gate_up)_exps\.weight$")
-_seen: dict = {}   # (path, size, mtime) -> what the file says
+_seen: dict = {}  # (path, size, mtime) -> what the file says
 
 
 def _arg(args: list, flag: str):
@@ -47,6 +49,7 @@ def _gguf(path: Path) -> dict:
     if key in _seen:
         return _seen[key]
     from gguf_reader import GGUFFile
+
     g = GGUFFile(path)
     m = g.metadata
     arch = str(m.get("general.architecture") or "")
@@ -69,7 +72,9 @@ def _gguf(path: Path) -> dict:
         "experts": m.get(arch + ".expert_count"),
         "experts_used": m.get(arch + ".expert_used_count"),
         "mtp": bool(m.get(arch + ".nextn_predict_layers")),
-        "dense_bytes": dense, "expert_bytes": experts, "parts": parts,
+        "dense_bytes": dense,
+        "expert_bytes": experts,
+        "parts": parts,
         "types": g.by_type(),
     }
     _seen[key] = out
@@ -78,13 +83,19 @@ def _gguf(path: Path) -> dict:
 
 def _params(label) -> tuple[str | None, str | None]:
     """("35B", "3B") from a size label like "35B-A3B": all the parameters, and the ones a token uses."""
-    m = re.match(r"^(\d+(?:\.\d+)?[BMK])(?:-A(\d+(?:\.\d+)?[BMK]))?", str(label or ""), re.I)
+    m = re.match(
+        r"^(\d+(?:\.\d+)?[BMK])(?:-A(\d+(?:\.\d+)?[BMK]))?", str(label or ""), re.I
+    )
     return (m.group(1), m.group(2)) if m else (None, None)
 
 
 def _quant(name: str, types: dict) -> str | None:
     """The quantization a file's name states (UD-Q3_K_M, 3.0bit, ...), or else its most common tensor type."""
-    m = re.search(r"((?:UD-)?I?Q\d[A-Z0-9_]*|\d(?:\.\d)?bit[\w-]*|APEX[\w-]*|BF16|F16)", name, re.I)
+    m = re.search(
+        r"((?:UD-)?I?Q\d[A-Z0-9_]*|\d(?:\.\d)?bit[\w-]*|APEX[\w-]*|BF16|F16)",
+        name,
+        re.I,
+    )
     if m:
         return m.group(1)
     quantized = [t for t in types if t not in ("F32", "F16", "BF16")]
@@ -95,7 +106,11 @@ def _aliases(value) -> list[str]:
     """The config's other names for the model (#297: a list, or one comma-separated string); [] for anything else."""
     if isinstance(value, str):
         value = value.split(",")
-    return [x.strip() for x in value if isinstance(x, str) and x.strip()] if isinstance(value, list) else []
+    return (
+        [x.strip() for x in value if isinstance(x, str) and x.strip()]
+        if isinstance(value, list)
+        else []
+    )
 
 
 def describe(config: Path) -> dict | None:
@@ -104,25 +119,41 @@ def describe(config: Path) -> dict | None:
         cfg = json.loads(Path(config).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
-    if not isinstance(cfg, dict) or not cfg.get("exe") or not isinstance(cfg.get("args"), list):
+    if (
+        not isinstance(cfg, dict)
+        or not cfg.get("exe")
+        or not isinstance(cfg.get("args"), list)
+    ):
         return None
     args = [str(a) for a in cfg["args"]]
     cwd = Path(cfg.get("cwd") or ROOT)
     model = _arg(args, "--model")
-    path = (cwd / model) if model and not Path(model).is_absolute() else Path(model) if model else None
+    path = (
+        (cwd / model)
+        if model and not Path(model).is_absolute()
+        else Path(model)
+        if model
+        else None
+    )
     exe = Path(cfg["exe"]) if Path(cfg["exe"]).is_absolute() else cwd / cfg["exe"]
     ctx = _arg(args, "--max-context") or _arg(args, "--ctx")
     e = {
         "id": str(cfg.get("model_name") or Path(config).stem.replace("strata-", "", 1)),
         "config": str(config),
-        "display_name": None, "backend": "qwen4exp", "path": str(path) if path else None,
-        "quantization": None, "params_total": None, "params_active": None,
+        "display_name": None,
+        "backend": "qwen4exp",
+        "path": str(path) if path else None,
+        "quantization": None,
+        "params_total": None,
+        "params_active": None,
         "context": int(ctx) if ctx and str(ctx).isdigit() else None,
         "multimodal": bool(cfg.get("vision")),
         "aliases": _aliases(cfg.get("aliases")),
         "mtp": bool(_arg(args, "--draft-model")) and "--no-draft" not in args,
-        "ram_gb": None, "vram_gb": None,
-        "status": "available", "problem": None,
+        "ram_gb": None,
+        "vram_gb": None,
+        "status": "available",
+        "problem": None,
     }
     tok = Path(cfg.get("tokenizer") or "")
     if not exe.exists():
@@ -131,12 +162,18 @@ def describe(config: Path) -> dict | None:
         e["status"], e["problem"] = "unavailable", f"the tokenizer is missing ({tok})"
     if path is not None and path.suffix == ".gguf":
         if not path.exists():
-            e["status"], e["problem"] = "unavailable", f"the model file is missing ({path})"
+            e["status"], e["problem"] = (
+                "unavailable",
+                f"the model file is missing ({path})",
+            )
         else:
             try:
                 g = _gguf(path)
             except (OSError, ValueError, KeyError) as err:
-                e["status"], e["problem"] = "unavailable", f"the model file cannot be read ({err})"
+                e["status"], e["problem"] = (
+                    "unavailable",
+                    f"the model file cannot be read ({err})",
+                )
             else:
                 e["backend"] = g["backend"]
                 e["display_name"] = g["display_name"]
@@ -147,10 +184,17 @@ def describe(config: Path) -> dict | None:
                     # the file is read in place: all of it is file cache at most, and VRAM holds the dense
                     # weights whole and the experts as far as the card has room
                     e["ram_gb"] = round((g["dense_bytes"] + g["expert_bytes"]) / 1e9, 1)
-                    e["vram_gb"] = {"least": round(g["dense_bytes"] / 1e9 + 1.0, 1),
-                                    "all": round((g["dense_bytes"] + g["expert_bytes"]) / 1e9 + 1.0, 1)}
+                    e["vram_gb"] = {
+                        "least": round(g["dense_bytes"] / 1e9 + 1.0, 1),
+                        "all": round(
+                            (g["dense_bytes"] + g["expert_bytes"]) / 1e9 + 1.0, 1
+                        ),
+                    }
                 if not g["runnable"]:
-                    e["status"], e["problem"] = "unavailable", f"no engine here runs a '{g['backend']}' model"
+                    e["status"], e["problem"] = (
+                        "unavailable",
+                        f"no engine here runs a '{g['backend']}' model",
+                    )
     # the name setup gave it, else the file's own (a file's can be a converter's leftover), else the id
     e["display_name"] = cfg.get("display_name") or e["display_name"] or e["id"]
     return e
@@ -164,13 +208,21 @@ def discover(root: Path = ROOT) -> list[dict]:
     except (OSError, ValueError):
         extra = {}
     out: dict[str, dict] = {}
-    for p in sorted(root.glob("strata-*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+    for p in sorted(
+        root.glob("strata-*.json"), key=lambda p: p.stat().st_mtime, reverse=True
+    ):
         e = describe(p)
         if e is None or e["id"] in out:
             continue
         more = extra.get(e["id"]) if isinstance(extra, dict) else None
         if isinstance(more, dict):
-            e.update({k: v for k, v in more.items() if k not in ("id", "config", "status", "problem")})
+            e.update(
+                {
+                    k: v
+                    for k, v in more.items()
+                    if k not in ("id", "config", "status", "problem")
+                }
+            )
         out[e["id"]] = e
     return sorted(out.values(), key=lambda e: e["id"])
 
@@ -180,7 +232,11 @@ def find(models: list[dict], name: str) -> dict | None:
     name = name.strip()
     low = name.lower()
     for e in models:
-        if low in (e["id"].lower(), Path(e["config"]).name.lower(), Path(e["config"]).stem.lower()):
+        if low in (
+            e["id"].lower(),
+            Path(e["config"]).name.lower(),
+            Path(e["config"]).stem.lower(),
+        ):
             return e
     close = [e for e in models if low and low in e["id"].lower()]
     return close[0] if len(close) == 1 else None
@@ -195,19 +251,46 @@ def resolve(models: list[dict], name) -> dict | None:
     low = name.strip().lower()
     for e in models:
         config = Path(e["config"])
-        if low in (e["id"].lower(), config.name.lower(), config.stem.lower(), *(a.lower() for a in e.get("aliases", ()))):
+        if low in (
+            e["id"].lower(),
+            config.name.lower(),
+            config.stem.lower(),
+            *(a.lower() for a in e.get("aliases", ())),
+        ):
             return e
     return None
 
 
 def line(e: dict, current: str | None = None) -> str:
     """One line of a listing."""
-    size = "-".join(x for x in (e["params_total"], "A" + e["params_active"] if e["params_active"] else None) if x)
+    size = "-".join(
+        x
+        for x in (
+            e["params_total"],
+            "A" + e["params_active"] if e["params_active"] else None,
+        )
+        if x
+    )
     vram = e["vram_gb"]
-    need = f"VRAM {vram['least']:g}-{vram['all']:g} GB, file {e['ram_gb']:g} GB" if vram else ""
+    need = (
+        f"VRAM {vram['least']:g}-{vram['all']:g} GB, file {e['ram_gb']:g} GB"
+        if vram
+        else ""
+    )
     mark = "*" if e["id"] == current else " "
-    what = ", ".join(x for x in (size, e["quantization"], e["backend"], f"context {e['context']}" if e["context"] else "",
-                                 "images" if e["multimodal"] else "", "MTP" if e["mtp"] else "", need) if x)
+    what = ", ".join(
+        x
+        for x in (
+            size,
+            e["quantization"],
+            e["backend"],
+            f"context {e['context']}" if e["context"] else "",
+            "images" if e["multimodal"] else "",
+            "MTP" if e["mtp"] else "",
+            need,
+        )
+        if x
+    )
     tail = "" if e["status"] != "unavailable" else f"  [{e['problem']}]"
     return f"{mark} {e['id']:28s} {what}{tail}"
 

@@ -16,6 +16,7 @@ adds `--dump-routing PATH` (the CUDA/HIP engines and the SYCL host path).  Then,
 A prompt takes a start-up of the engine (20-60 s) and ~10 s of decoding; 45 prompts are ~30 minutes.  The traces are the
 generated text's routing only (decode windows); the prompt's own routing is not counted.
 """
+
 import argparse
 import json
 import os
@@ -34,15 +35,18 @@ def load_tokenizer(tdir):
     toks = [None] * len(vocab)
     for t, i in vocab.items():
         toks[i] = t
-    return ST.Tokenizer(toks, (tdir / "merges.txt").read_text(encoding="utf-8").split("\n"),
-                        json.loads((tdir / "token_type.json").read_text()))
+    return ST.Tokenizer(
+        toks,
+        (tdir / "merges.txt").read_text(encoding="utf-8").split("\n"),
+        json.loads((tdir / "token_type.json").read_text()),
+    )
 
 
 def drop(args, flag, with_value=False):
     args = list(args)
     while flag in args:
         i = args.index(flag)
-        del args[i:i + (2 if with_value else 1)]
+        del args[i : i + (2 if with_value else 1)]
     return args
 
 
@@ -70,18 +74,26 @@ def main():
         trace = out / f"c{n:02d}.trace"
         if trace.exists() and trace.stat().st_size > 0:
             continue
-        ids = tok.encode(f"<|im_start|>user\n{c['p']}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-                         parse_special=True)
+        ids = tok.encode(
+            f"<|im_start|>user\n{c['p']}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+            parse_special=True,
+        )
         tf = out / f"c{n:02d}.tok"
         tf.write_text(",".join(str(i) for i in ids))
-        cmd = [cfg["exe"]] + args + ["--tokens-file", str(tf), "--max-new", str(a.max_new), "--greedy"]
+        cmd = (
+            [cfg["exe"]]
+            + args
+            + ["--tokens-file", str(tf), "--max-new", str(a.max_new), "--greedy"]
+        )
         env = dict(env0)
         if a.mode == "usage":
             env["STRATA_USAGE_DUMP"] = str(trace)
         else:
             cmd += ["--dump-routing", str(trace)]
         print(f"[{n + 1}/{len(corpus)}] {c['d']}: {len(ids)} prompt tokens", flush=True)
-        r = subprocess.run(cmd, cwd=cfg.get("cwd") or None, env=env, capture_output=True, text=True)
+        r = subprocess.run(
+            cmd, cwd=cfg.get("cwd") or None, env=env, capture_output=True, text=True
+        )
         if r.returncode != 0 or not trace.exists():
             print(f"  failed (rc {r.returncode}): {r.stderr[-300:]}", file=sys.stderr)
             sys.exit(1)

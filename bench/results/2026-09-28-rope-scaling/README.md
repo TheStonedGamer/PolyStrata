@@ -18,16 +18,16 @@ model: a 64-token greedy run produces the same token ids as the ready-made 0.1.1
 **Method:** `tools/needle_bench.py` against a running server (launch recipes in `config-*.json`),
 `temperature 0`, thinking off, depth 50%, one probe per length.
 
-| Arm | Scaling | Context | Probe | Prompt tokens | Result | Probe time |
-| --- | --- | --- | --- | --- | --- | --- |
-| A | none | 262,144 | 1k @ 50% | 1,442 | FOUND | 4 s |
-| A | none | 262,144 | 32k @ 50% | 31,763 | FOUND | 27 s |
-| A | none | 262,144 | 128k @ 50% | 128,328 | FOUND | 86 s |
-| B | linear, factor 2 | 560,000 | 262k @ 50% | 274,222 | FOUND | 232 s |
-| B | linear, factor 2 | 560,000 | 512k @ 50% | 527,051 | FOUND | 619 s |
-| C | yarn, factor 2 | 560,000 | 262k @ 50% | 274,215 | FOUND | 236 s |
-| C | yarn, factor 2 | 560,000 | 512k @ 50% | 526,988 | FOUND | 615 s |
-| C | yarn, factor 2 | 560,000 | 262k @ 50% (the rebase re-check) | 273,708 | FOUND | 235 s |
+| Arm | Scaling          | Context | Probe                            | Prompt tokens | Result | Probe time |
+| --- | ---------------- | ------- | -------------------------------- | ------------- | ------ | ---------- |
+| A   | none             | 262,144 | 1k @ 50%                         | 1,442         | FOUND  | 4 s        |
+| A   | none             | 262,144 | 32k @ 50%                        | 31,763        | FOUND  | 27 s       |
+| A   | none             | 262,144 | 128k @ 50%                       | 128,328       | FOUND  | 86 s       |
+| B   | linear, factor 2 | 560,000 | 262k @ 50%                       | 274,222       | FOUND  | 232 s      |
+| B   | linear, factor 2 | 560,000 | 512k @ 50%                       | 527,051       | FOUND  | 619 s      |
+| C   | yarn, factor 2   | 560,000 | 262k @ 50%                       | 274,215       | FOUND  | 236 s      |
+| C   | yarn, factor 2   | 560,000 | 512k @ 50%                       | 526,988       | FOUND  | 615 s      |
+| C   | yarn, factor 2   | 560,000 | 262k @ 50% (the rebase re-check) | 273,708       | FOUND  | 235 s      |
 
 All 8 of 8 probes found the needle; JSON per arm: `needle-A-none.json`, `needle-B-linear2.json`,
 `needle-B-linear2-512k.json`, `needle-C-yarn2.json` (+ the rebase re-check in

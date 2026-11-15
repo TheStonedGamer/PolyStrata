@@ -21,12 +21,12 @@ already rides the Turing tensor cores (`mma.sync.m16n8k8`, the #270 path); can t
 
 ## Results (best TC config per shape)
 
-| Shape (decode, n_in = 2560, BF16 W) | Baseline us | Best TC us | Speedup | Config |
-| --- | ---: | ---: | ---: | --- |
-| ssm_alpha/beta [2560, 48] | 8.73 | 11.32 | 0.77x | pc, ks=16 |
-| indexer.k_proj [2560, 128] | 7.14 | 12.09 | 0.59x | pc, ks=16 |
-| indexer.q_proj / router [2560, 512] | 9.48 | 15.78 | 0.60x | pc, ks=4 |
-| ple_value [2560, 2560] | 35.08 | 77.73 | 0.45x | pc, ks=40 |
+| Shape (decode, n_in = 2560, BF16 W) | Baseline us | Best TC us | Speedup | Config    |
+| ----------------------------------- | ----------: | ---------: | ------: | --------- |
+| ssm_alpha/beta [2560, 48]           |        8.73 |      11.32 |   0.77x | pc, ks=16 |
+| indexer.k_proj [2560, 128]          |        7.14 |      12.09 |   0.59x | pc, ks=16 |
+| indexer.q_proj / router [2560, 512] |        9.48 |      15.78 |   0.60x | pc, ks=4  |
+| ple_value [2560, 2560]              |       35.08 |      77.73 |   0.45x | pc, ks=40 |
 
 - Numerics pass: TC max error vs fp64 reference 1.7e-6 .. 7.2e-6 (fp16-accumulation level), baseline
   0.7e-6 .. 2.3e-6. The TC variant computes the same thing, it is just slower.

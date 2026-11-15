@@ -18,6 +18,7 @@ Layout: dense tensors (attention, indexer, hyper-connections, shared expert, rou
 This is round-to-nearest, not GSQ: the plan picks the expert format by MEASURED draft acceptance (P0.3/P6), not
 by this file's reconstruction error, which is reported per tensor only as a sanity check. No model runs here.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,14 +33,19 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _paths import add_gguf_py  # noqa: E402
+
 add_gguf_py()
 import gguf  # noqa: E402  (the pinned llama.cpp gguf-py, which knows Q2_0 = type 42)
 
-EXPERT_TENSORS = ("mtp.layers.0.mlp.experts.gate_up_proj", "mtp.layers.0.mlp.experts.down_proj")
+EXPERT_TENSORS = (
+    "mtp.layers.0.mlp.experts.gate_up_proj",
+    "mtp.layers.0.mlp.experts.down_proj",
+)
 
 
 class _Experts:
     """Index an expert out of a BF16 memmap as float32 on demand."""
+
     def __init__(self, raw):
         self.raw = raw
 
@@ -71,11 +77,13 @@ def q2_0(w: np.ndarray) -> np.ndarray:
         best_err = np.where(better, err, best_err)
         best_d = np.where(better, d, best_d)
     d16 = best_d.astype(np.float16)
-    d = d16.astype(np.float32)                                   # quantize against the STORED scale
+    d = d16.astype(np.float32)  # quantize against the STORED scale
     inv = np.where(d > 0, 1.0 / np.where(d > 0, d, 1.0), 0.0)
-    codes = (np.clip(np.rint(x * inv), -1, 2) + 1).astype(np.uint8)          # 0..3
+    codes = (np.clip(np.rint(x * inv), -1, 2) + 1).astype(np.uint8)  # 0..3
     c = codes.reshape(-1, 16, 4)
-    packed = (c[:, :, 0] | (c[:, :, 1] << 2) | (c[:, :, 2] << 4) | (c[:, :, 3] << 6)).astype(np.uint8)
+    packed = (
+        c[:, :, 0] | (c[:, :, 1] << 2) | (c[:, :, 2] << 4) | (c[:, :, 3] << 6)
+    ).astype(np.uint8)
     out = np.empty((x.shape[0], 18), dtype=np.uint8)
     out[:, :2] = d16.view(np.uint8).reshape(-1, 2)
     out[:, 2:] = packed
@@ -113,7 +121,11 @@ def dequant(kind: str, blob: np.ndarray, n: int) -> np.ndarray:
         b = blob.reshape(-1, 18)
         d = b[:, :2].copy().view(np.float16).astype(np.float32)
         qs = b[:, 2:]
-        codes = np.stack([(qs >> s) & 3 for s in (0, 2, 4, 6)], axis=2).reshape(-1, 64).astype(np.float32)
+        codes = (
+            np.stack([(qs >> s) & 3 for s in (0, 2, 4, 6)], axis=2)
+            .reshape(-1, 64)
+            .astype(np.float32)
+        )
         return ((codes - 1.0) * d).reshape(-1)[:n]
     if kind == "q4_0":
         b = blob.reshape(-1, 18)
@@ -126,27 +138,49 @@ def dequant(kind: str, blob: np.ndarray, n: int) -> np.ndarray:
     return (b[:, 2:].view(np.int8).astype(np.float32) * d).reshape(-1)[:n]
 
 
-QUANT = {"q2_0": (q2_0, gguf.GGMLQuantizationType.Q2_0, 64, 18),
-         "q4_0": (q4_0, gguf.GGMLQuantizationType.Q4_0, 32, 18),
-         "q8_0": (q8_0, gguf.GGMLQuantizationType.Q8_0, 32, 34)}
+QUANT = {
+    "q2_0": (q2_0, gguf.GGMLQuantizationType.Q2_0, 64, 18),
+    "q4_0": (q4_0, gguf.GGMLQuantizationType.Q4_0, 32, 18),
+    "q8_0": (q8_0, gguf.GGMLQuantizationType.Q8_0, 32, 34),
+}
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", required=True, help="directory written by tools/mtp_fetch.py fetch")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--src", required=True, help="directory written by tools/mtp_fetch.py fetch"
+    )
     ap.add_argument("--experts", choices=sorted(QUANT), default="q2_0")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--check-experts", type=int, default=8, help="experts per tensor used for the error report")
+    ap.add_argument(
+        "--check-experts",
+        type=int,
+        default=8,
+        help="experts per tensor used for the error report",
+    )
     a = ap.parse_args()
     src = Path(a.src)
     manifest = json.loads((src / "mtp-manifest.json").read_text())
     fn, qtype, block, block_bytes = QUANT[a.experts]
     w = gguf.GGUFWriter(a.out, "qwen4exp-mtp")
-    w.add_string("strata.mtp.source", "Qwen/Qwen3.8-Flash-Next BF16 checkpoint, mtp.* tensors")
-    w.add_string("strata.mtp.source_sha256", hashlib.sha256(
-        json.dumps({t["name"]: t["sha256"] for t in manifest}, sort_keys=True).encode()).hexdigest())
+    w.add_string(
+        "strata.mtp.source", "Qwen/Qwen3.8-Flash-Next BF16 checkpoint, mtp.* tensors"
+    )
+    w.add_string(
+        "strata.mtp.source_sha256",
+        hashlib.sha256(
+            json.dumps(
+                {t["name"]: t["sha256"] for t in manifest}, sort_keys=True
+            ).encode()
+        ).hexdigest(),
+    )
     w.add_string("strata.mtp.expert_format", a.experts)
-    w.add_string("strata.mtp.expert_quantizer", "per-block MSE scale search" if a.experts == "q2_0" else "ggml reference")
+    w.add_string(
+        "strata.mtp.expert_quantizer",
+        "per-block MSE scale search" if a.experts == "q2_0" else "ggml reference",
+    )
     report = []
     for t in sorted(manifest, key=lambda t: t["name"]):
         name, shape = t["name"], t["shape"]
@@ -157,19 +191,39 @@ def main() -> int:
             raw = np.memmap(src / t["file"], dtype="<u2", mode="r", shape=tuple(shape))
             x = _Experts(raw)
             if shape[-1] % block:
-                raise ValueError(f"{name}: inner dim {shape[-1]} not a multiple of {block}")
-            parts = [fn(x[e]) for e in range(shape[0])]            # one expert at a time bounds memory
+                raise ValueError(
+                    f"{name}: inner dim {shape[-1]} not a multiple of {block}"
+                )
+            parts = [
+                fn(x[e]) for e in range(shape[0])
+            ]  # one expert at a time bounds memory
             blob = np.concatenate(parts)
             errs = []
             for e in range(min(a.check_experts, shape[0])):
                 ref = x[e].reshape(-1)
                 got = dequant(a.experts, parts[e], ref.size)
-                errs.append(float(np.sqrt(((got - ref) ** 2).mean()) / (np.sqrt((ref ** 2).mean()) + 1e-12)))
+                errs.append(
+                    float(
+                        np.sqrt(((got - ref) ** 2).mean())
+                        / (np.sqrt((ref**2).mean()) + 1e-12)
+                    )
+                )
             # gguf-py takes the quantized bytes with the ELEMENT shape; ggml order is innermost-first.
-            w.add_tensor(name, blob, raw_shape=list(shape[:-1]) + [shape[-1] // block * block_bytes], raw_dtype=qtype)
-            report.append({"tensor": name, "format": a.experts, "bytes": int(blob.size),
-                           "relative_rms_error_first_experts": round(float(np.mean(errs)), 5),
-                           "seconds": round(time.time() - t0, 1)})
+            w.add_tensor(
+                name,
+                blob,
+                raw_shape=list(shape[:-1]) + [shape[-1] // block * block_bytes],
+                raw_dtype=qtype,
+            )
+            report.append(
+                {
+                    "tensor": name,
+                    "format": a.experts,
+                    "bytes": int(blob.size),
+                    "relative_rms_error_first_experts": round(float(np.mean(errs)), 5),
+                    "seconds": round(time.time() - t0, 1),
+                }
+            )
         elif len(shape) == 1:
             x = load_bf16(src / t["file"], shape)
             w.add_tensor(name, x.astype(np.float32))
@@ -178,13 +232,18 @@ def main() -> int:
             bf = np.fromfile(src / t["file"], dtype="<u2").reshape(shape)
             w.add_tensor(name, bf, raw_dtype=gguf.GGMLQuantizationType.BF16)
             report.append({"tensor": name, "format": "BF16", "bytes": bf.size * 2})
-        print(f"{name}: {report[-1]['format']} {report[-1]['bytes'] / 1e6:.1f} MB", flush=True)
+        print(
+            f"{name}: {report[-1]['format']} {report[-1]['bytes'] / 1e6:.1f} MB",
+            flush=True,
+        )
     w.write_header_to_file()
     w.write_kv_data_to_file()
     w.write_tensors_to_file()
     w.close()
     total = sum(r["bytes"] for r in report)
-    Path(a.out + ".report.json").write_text(json.dumps({"total_bytes": total, "tensors": report}, indent=1))
+    Path(a.out + ".report.json").write_text(
+        json.dumps({"total_bytes": total, "tensors": report}, indent=1)
+    )
     print(f"wrote {a.out}: {total / 1e9:.3f} GB of tensor data")
     return 0
 

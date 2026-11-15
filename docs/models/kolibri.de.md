@@ -14,17 +14,17 @@ Gemessen wie [Flint 40B-A2.5B](flint.de.md), mit einem Prompt von 31,676 Tokens.
 <tr><th>NVIDIA: RTX 4070 Laptop (8 GB), Core i7-14700HX, 32 GB RAM</th><th>NVIDIA: RTX 5090 (32 GB), Xeon Platinum 8470Q (25 vCPU), 120 GB RAM</th></tr>
 <tr><td>
 
-| Größe | Schreibt Antworten | Liest deinen Prompt |
-| --- | ---: | ---: |
-| **Q4_K_M** | Nicht gemessen | Nicht gemessen |
-| **Q2_K** | Nicht gemessen | Nicht gemessen |
-| **Q3_K_M** | Nicht gemessen | Nicht gemessen |
+| Größe      | Schreibt Antworten | Liest deinen Prompt |
+| ---------- | -----------------: | ------------------: |
+| **Q4_K_M** |     Nicht gemessen |      Nicht gemessen |
+| **Q2_K**   |     Nicht gemessen |      Nicht gemessen |
+| **Q3_K_M** |     Nicht gemessen |      Nicht gemessen |
 
 </td><td>
 
-| Größe | Schreibt Antworten | Liest deinen Prompt |
-| --- | ---: | ---: |
-| **Q2_K** | 189-192 tokens/s | 4,980-5,070 tokens/s |
+| Größe    | Schreibt Antworten |  Liest deinen Prompt |
+| -------- | -----------------: | -------------------: |
+| **Q2_K** |   189-192 tokens/s | 4,980-5,070 tokens/s |
 
 </td></tr>
 </table>
@@ -44,12 +44,12 @@ gleich wahrscheinlich.
 
 ## Was du brauchst
 
-| | |
-| --- | --- |
+|                 |                                                                                                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Grafikkarte** | Eine **NVIDIA** GeForce RTX 20 oder neuer mit **8 GB VRAM oder mehr**. Etwa 4 GB sind belegt, bevor ein Experte geladen ist. Gelaufen ist es auf einer 12-GB-Karte, einer Tesla V100 mit 32 GB und einer RTX 5090 mit 32 GB. |
-| **RAM** | Etwa **52, 33 oder 42 GB** neben einer 8-GB-Karte für Q4_K_M, Q2_K und Q3_K_M, nach der Schätzung des Installers. Neben einer 32-GB-Karte braucht Q2_K etwa 10 GB und Q4_K_M etwa 26 GB. |
-| **Festplatte** | 29 bis 48 GB für die Modelldatei. |
-| **System** | Linux oder Windows 10 / 11 und ein aktueller NVIDIA-Treiber. |
+| **RAM**         | Etwa **52, 33 oder 42 GB** neben einer 8-GB-Karte für Q4_K_M, Q2_K und Q3_K_M, nach der Schätzung des Installers. Neben einer 32-GB-Karte braucht Q2_K etwa 10 GB und Q4_K_M etwa 26 GB.                                     |
+| **Festplatte**  | 29 bis 48 GB für die Modelldatei.                                                                                                                                                                                            |
+| **System**      | Linux oder Windows 10 / 11 und ein aktueller NVIDIA-Treiber.                                                                                                                                                                 |
 
 Alles andere richtet der Installer ein, wie bei [Qwen3.6-35B-A3B](qwen36.de.md). Auf einer AMD-Karte wurde es noch nicht
 ausprobiert. Es liest nur Text und hat kein Entwurfsmodell, schreibt also ein Token nach dem anderen. Seine Lizenz ist
@@ -61,11 +61,11 @@ Drei Größen aus der Umwandlung von [Hob-forge](https://huggingface.co/Hob-forg
 nimmt der Installer Q4_K_M ab etwa 48 GB RAM und darunter Q2_K; neben einer größeren Karte brauchen beide weniger.
 Q3_K_M wählt man mit Namen: `--model Q3_K_M`.
 
-| Größe | Was es ist | Download | RAM neben einer 8-GB-Karte |
-| --- | --- | ---: | ---: |
-| **Q4_K_M** | 4 Bit, mit 6-Bit-Down-Projektionen in der Hälfte der Schichten | 48 GB | etwa 52 GB |
-| **Q2_K** | 2 Bit: am wenigsten RAM | 29 GB | etwa 33 GB |
-| **Q3_K_M** | 3 Bit | 38 GB | etwa 42 GB |
+| Größe      | Was es ist                                                     | Download | RAM neben einer 8-GB-Karte |
+| ---------- | -------------------------------------------------------------- | -------: | -------------------------: |
+| **Q4_K_M** | 4 Bit, mit 6-Bit-Down-Projektionen in der Hälfte der Schichten |    48 GB |                 etwa 52 GB |
+| **Q2_K**   | 2 Bit: am wenigsten RAM                                        |    29 GB |                 etwa 33 GB |
+| **Q3_K_M** | 3 Bit                                                          |    38 GB |                 etwa 42 GB |
 
 ## Wie funktioniert es?
 

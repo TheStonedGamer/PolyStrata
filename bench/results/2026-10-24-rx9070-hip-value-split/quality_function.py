@@ -1,8 +1,10 @@
-import re,subprocess,sys,json
-def code_check(text,kind):
-    blocks=re.findall(r'```(?:python)?\s*\n(.*?)```',text,re.S)
-    code=blocks[0] if blocks else text.strip()
-    runner=r'''
+import re, subprocess, sys, json
+
+
+def code_check(text, kind):
+    blocks = re.findall(r"```(?:python)?\s*\n(.*?)```", text, re.S)
+    code = blocks[0] if blocks else text.strip()
+    runner = r"""
 import ast,json,sys,resource
 resource.setrlimit(resource.RLIMIT_CPU,(3,3))
 resource.setrlimit(resource.RLIMIT_AS,(256*1024**2,256*1024**2))
@@ -23,6 +25,12 @@ else:
  cases=[('',{}),(' a = 1\nb=two=three\n#comment\ninvalid\na=last\n =bad',{'a':'last','b':'two=three'}),(' x = \n# k=v\n ü = été ',{'x':'','ü':'été'})]
  for inp,expected in cases:assert ns['parse_config'](inp)==expected
 print('PASS')
-'''
-    r=subprocess.run([sys.executable,'-I','-S','-c',runner],input=json.dumps({'code':code,'kind':kind}),text=True,capture_output=True,timeout=6)
-    return r.returncode==0,(r.stdout+r.stderr)[-1200:]
+"""
+    r = subprocess.run(
+        [sys.executable, "-I", "-S", "-c", runner],
+        input=json.dumps({"code": code, "kind": kind}),
+        text=True,
+        capture_output=True,
+        timeout=6,
+    )
+    return r.returncode == 0, (r.stdout + r.stderr)[-1200:]

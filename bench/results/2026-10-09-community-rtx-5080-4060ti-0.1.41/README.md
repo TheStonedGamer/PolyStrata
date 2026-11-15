@@ -15,7 +15,7 @@ Main limitation: one machine, one IQ3_S file, three runs per size, temperature 0
   PRO 2 TB (PCIe 5.0 NVMe) holds the model files.
 - OS: an Ubuntu 24.04-based distribution, Linux 7.0. NVIDIA driver 610.57.04, CUDA 13.3 (nvcc 13.3.73).
 - Strata: tag v0.1.41 (`fb58e0db`), source build: Release, `-DSTRATA_ENABLE_CUDA=ON -DSTRATA_BUILD_TESTS=OFF
-  -DCMAKE_CUDA_ARCHITECTURES="89;120"`, ggml from llama.cpp `3cf03257` (the commit `setup.py` pins). No other options.
+-DCMAKE_CUDA_ARCHITECTURES="89;120"`, ggml from llama.cpp `3cf03257` (the commit `setup.py` pins). No other options.
 - Background: a desktop session on the integrated graphics, otherwise idle. One model server at a time.
 
 ## Model and configuration
@@ -59,10 +59,10 @@ served by serve/server.py on 127.0.0.1
 ## Results: stock v0.1.41
 
 | Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT seconds median (range) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4K | 4,096–4,097 | 0 | 143, 163, 178 | 3 | 3,451 (3,436–3,500) | 146.0 (135.8–147.3) | 1.20 (1.19–1.21) |
-| 32K | 32,768–32,774 | 0 | 238, 168, 252 | 3 | 4,277 (4,202–4,300) | 132.2 (127.9–137.8) | 7.70 (7.67–7.84) |
-| 128K | 128,001 | 0 | 256, 225, 231 | 3 | 4,166 (4,165–4,166) | 124.9 (123.7–126.7) | 30.80 (30.79–30.81) |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------- | --------------------------- | --------------------------- |
+| 4K            |          4,096–4,097 |             0 |    143, 163, 178 |    3 | 3,451 (3,436–3,500)         | 146.0 (135.8–147.3)         | 1.20 (1.19–1.21)            |
+| 32K           |        32,768–32,774 |             0 |    238, 168, 252 |    3 | 4,277 (4,202–4,300)         | 132.2 (127.9–137.8)         | 7.70 (7.67–7.84)            |
+| 128K          |              128,001 |             0 |    256, 225, 231 |    3 | 4,166 (4,165–4,166)         | 124.9 (123.7–126.7)         | 30.80 (30.79–30.81)         |
 
 - Total latency (client, whole request): 2.2–2.5 s at 4K, 9.1–9.5 s at 32K, 32.6–32.9 s at 128K.
 - The first 128K run stopped at the 256-token cap; the other eight ended on their own.
@@ -83,10 +83,10 @@ length, decode kernel changes, a conversation cache in RAM, transplants of #567 
 of Strata; the numbers are here only so they are not taken for the release's.
 
 | Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median (range) | Decode tok/s median (range) | TTFT seconds median (range) |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4K | 4,096–4,097 | 0 | 124, 150, 196 | 3 | 3,430 (3,424–3,486) | 154.7 (148.3–158.3) | 1.21 (1.19–1.21) |
-| 32K | 32,768–32,774 | 0 | 176, 169, 256 | 3 | 4,259 (4,168–4,273) | 151.4 (145.3–152.2) | 7.73 (7.70–7.90) |
-| 128K | 128,001 | 0 | 256, 225, 236 | 3 | 4,135 (4,132–4,152) | 137.6 (130.5–139.2) | 31.02 (30.92–31.06) |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------- | --------------------------- | --------------------------- |
+| 4K            |          4,096–4,097 |             0 |    124, 150, 196 |    3 | 3,430 (3,424–3,486)         | 154.7 (148.3–158.3)         | 1.21 (1.19–1.21)            |
+| 32K           |        32,768–32,774 |             0 |    176, 169, 256 |    3 | 4,259 (4,168–4,273)         | 151.4 (145.3–152.2)         | 7.73 (7.70–7.90)            |
+| 128K          |              128,001 |             0 |    256, 225, 236 |    3 | 4,135 (4,132–4,152)         | 137.6 (130.5–139.2)         | 31.02 (30.92–31.06)         |
 
 Recall 6 of 6. MemAvailable at least 21.4 GiB (its conversation cache holds parked conversations in RAM), process tree at
 most 64.8 GiB RSS. Prompt reads are within 1 % of the release's; decode is 6–15 % higher. Per-run data: `results-private.json`, `needles-private.json`.
@@ -99,11 +99,11 @@ v0.1.40.2 with 27 local patches (not v0.1.41, not the stock engine), served, wit
 choice), and the largest RAM budget that a memory guard (it stops the server when MemAvailable stays below 6 GiB for 0.6 s)
 let through a full session; the local file's session had one 0.2-s sample at 5.67 GiB.
 
-| File | Routed experts | Placement | Decode tok/s (7 requests: math and code reasoning to 4,096 tokens, five short checks) | TTFT 8K / 32K / 64K / 120K (s) | Needle at 120K |
-| --- | ---: | --- | ---: | --- | --- |
-| unsloth Qwen3.8-Flash-Next Q8_0 | 119.5 GiB | RTX 5080 + the 4060 Ti as a peer expert tier (`--peer-device 1`) + `--resident-budget-gib 71` | 18.1 | 6.5 / 19.4 / 31.3 / 50.4 | 6 of 6 |
-| the same | 119.5 GiB | RTX 5080 + `--resident-budget-gib 71` | 15.9 | 6.5 / 19.3 / 31.3 / 50.7 | 6 of 6 |
-| a local file: UD-Q5_K_XL's routed experts with IQ3_S's other tensors | 91.6 GiB | RTX 5080 + `--resident-budget-gib 72` | 40.1 | 5.1 / 12.4 / 20.6 / 39.4 | 6 of 6 |
+| File                                                                 | Routed experts | Placement                                                                                     | Decode tok/s (7 requests: math and code reasoning to 4,096 tokens, five short checks) | TTFT 8K / 32K / 64K / 120K (s) | Needle at 120K |
+| -------------------------------------------------------------------- | -------------: | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------: | ------------------------------ | -------------- |
+| unsloth Qwen3.8-Flash-Next Q8_0                                      |      119.5 GiB | RTX 5080 + the 4060 Ti as a peer expert tier (`--peer-device 1`) + `--resident-budget-gib 71` |                                                                                  18.1 | 6.5 / 19.4 / 31.3 / 50.4       | 6 of 6         |
+| the same                                                             |      119.5 GiB | RTX 5080 + `--resident-budget-gib 71`                                                         |                                                                                  15.9 | 6.5 / 19.3 / 31.3 / 50.7       | 6 of 6         |
+| a local file: UD-Q5_K_XL's routed experts with IQ3_S's other tensors |       91.6 GiB | RTX 5080 + `--resident-budget-gib 72`                                                         |                                                                                  40.1 | 5.1 / 12.4 / 20.6 / 39.4       | 6 of 6         |
 
 - One session each; TTFT from one fresh prompt per size (local prompts, not included). The needle check is a local
   120K-token document with six questions.

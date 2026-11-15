@@ -46,12 +46,12 @@ Completion requires:
 
 Measured progress, not estimates:
 
-| Configuration | Warm decode | Notes |
-| --- | --- | --- |
-| Pinned mirror, 4.46 GiB VRAM experts | about 2.5 tok/s | Most missing experts read by GPU over PCIe |
-| CPU misses, larger cache and tuned prompt reservation | about 9-11 tok/s | Same context capacity |
+| Configuration                                          | Warm decode            | Notes                                            |
+| ------------------------------------------------------ | ---------------------- | ------------------------------------------------ |
+| Pinned mirror, 4.46 GiB VRAM experts                   | about 2.5 tok/s        | Most missing experts read by GPU over PCIe       |
+| CPU misses, larger cache and tuned prompt reservation  | about 9-11 tok/s       | Same context capacity                            |
 | Fast router plus borrowing and paired mapped transfers | 13.5, 11.9, 12.3 tok/s | 546 input tokens, 128 generated, no prefix reuse |
-| Same final configuration, short warm prompt | 11.4 tok/s | 73 input tokens, 128 generated |
+| Same final configuration, short warm prompt            | 11.4 tok/s             | 73 input tokens, 128 generated                   |
 
 The final configuration had 4,717 expert slots, approximately 8.98 GiB in VRAM
 and 15.08 GiB of resident RAM experts. Existing runs did not test a full 128K
@@ -157,14 +157,14 @@ not replace the bitwise old/new comparison.
 Interpret shapes as `[N output rows, K input columns]`, applied to T activation
 vectors. Use T in `{1, 2, 3, 4, 6, 8}` and at least:
 
-| N | K | Purpose |
-| ---: | ---: | --- |
-| 4 | 10240 | Hyper-connection inject; few output rows |
-| 320 | 10240 | Hyper-connection down |
-| 10240 | 320 | Hyper-connection up |
-| 256 | 2560 | Coder router |
-| 2560 | 2560 | Dense projection |
-| 10240 | 2560 | Wide dense projection |
+|     N |     K | Purpose                                  |
+| ----: | ----: | ---------------------------------------- |
+|     4 | 10240 | Hyper-connection inject; few output rows |
+|   320 | 10240 | Hyper-connection down                    |
+| 10240 |   320 | Hyper-connection up                      |
+|   256 |  2560 | Coder router                             |
+|  2560 |  2560 | Dense projection                         |
+| 10240 |  2560 | Wide dense projection                    |
 
 Include padded even `ldx` and `ldy`, a non-full output tile (for example N=65),
 zero-size/no-op or rejected shapes according to the public API, guard regions,
@@ -284,7 +284,7 @@ SYCL multi-GPU paths:
   refuses: "the second-GPU expert tier is not ported to SYCL yet" (also INTEL.md:639).
 - **`--expert-cache-remote`:** disallowed across a layer split (generate.cpp:1970).
 - **`--layer-split auto` with `ONEAPI_DEVICE_SELECTOR=level_zero:1,0`: loads, then
-  crashes.** It configures *ideally* — "layer split across 2 GPUs", K=2, 5946 of
+  crashes.** It configures _ideally_ — "layer split across 2 GPUs", K=2, 5946 of
   12288 profiled pairs in the caches (**~97.5% of the routed mass**), CUDA1 = A770
   runs layers 2-47 with a 10.06 GiB expert cache, and the window runs as the
   **"100% VRAM resident: zero-doorbell graph"** (no CPU handshake — exactly the
@@ -292,7 +292,7 @@ SYCL multi-GPU paths:
   - `level_zero backend failed with error: 20 (UR_RESULT_ERROR_DEVICE_LOST)` in
     the prefill path (caught at prefill.cpp:4509), then
   - `Cannot submit to a queue with a dependency from a graph that is associated
-    with a different context` (verify.cpp:1706).
+with a different context` (verify.cpp:1706).
 
 The second error is the root: the port's command-graph capture is **single-context**,
 and a two-device layer split has **two SYCL contexts**, so the captured window
@@ -577,11 +577,11 @@ the critical path, not the GPU waiting on the CPU. Hypothesis: move experts off
 the GPU onto the underused CPU (CPU pool ~36 ms vs GPU ~123 ms/window) by
 shrinking the VRAM cache. Result, warm runs, 546-token prompt, 192 generated:
 
-| VRAM cache | decode | GPU-reach wait | CPU/layer | note |
-| --- | --- | --- | --- | --- |
-| auto 4717 slots (8.98 GiB) | 10.9 tok/s | 123 ms | 25 ms | reference |
-| 3200 slots (7.93 GiB) | 10.8 tok/s | 121 ms | 30 ms | neutral |
-| 2400 slots (5.95 GiB) | 9.6 tok/s | 152 ms | 51 ms | worse |
+| VRAM cache                 | decode     | GPU-reach wait | CPU/layer | note      |
+| -------------------------- | ---------- | -------------- | --------- | --------- |
+| auto 4717 slots (8.98 GiB) | 10.9 tok/s | 123 ms         | 25 ms     | reference |
+| 3200 slots (7.93 GiB)      | 10.8 tok/s | 121 ms         | 30 ms     | neutral   |
+| 2400 slots (5.95 GiB)      | 9.6 tok/s  | 152 ms         | 51 ms     | worse     |
 
 Shrinking the cache did not reduce GPU-reach wait: it grew (the resident RAM
 complement spills partly to the model folder and the CPU pool lengthens), so
@@ -633,12 +633,12 @@ the ~121-123 ms/window GPU time. No external GPU tracer (`unitrace`/`onetrace`/
 `native_expert_grouped` kernel on real GGUF rows (10 experts x 4 entries = 40
 expert computations, host-wall per call). Coder IQ1_M, A770:
 
-| layer | expert types | blob | GPU grouped |
-|---|---:|---:|---:|
-| 0 | iq3_xxs / iq4_nl | 2.18 MB | 0.328 ms |
-| 1 | iq2_s / q2_0 | 1.51 MB | 0.375 ms |
-| 2, 3, 24 | iq2_s / iq4_nl | 1.97 MB | 0.351 / 0.361 / 0.383 ms |
-| 47 | iq4_xs / iq4_nl | 2.66 MB | 1.205 ms |
+| layer    |     expert types |    blob |              GPU grouped |
+| -------- | ---------------: | ------: | -----------------------: |
+| 0        | iq3_xxs / iq4_nl | 2.18 MB |                 0.328 ms |
+| 1        |     iq2_s / q2_0 | 1.51 MB |                 0.375 ms |
+| 2, 3, 24 |   iq2_s / iq4_nl | 1.97 MB | 0.351 / 0.361 / 0.383 ms |
+| 47       |  iq4_xs / iq4_nl | 2.66 MB |                 1.205 ms |
 
 So the grouped-expert kernel is ~0.33-0.38 ms/layer for the common types and
 ~1.2 ms on layer 47. Even the pessimistic 48 x 0.5 ms is **~24 ms/window**, a
@@ -757,5 +757,5 @@ and its per-layer host<->GPU handoff**, not by GPU compute. WP4/WP5 (kernel
 optimization) are closed. The path to 20 tok/s is architectural: cut the
 per-layer handoff latency and/or overlap the CPU pool with GPU work. (Note the
 absolute stage numbers are inflated and `NOCHECK` distorts the pipeline, so the
-next step is an *honest* profiler — fix the eager payload path — to size the real
+next step is an _honest_ profiler — fix the eager payload path — to size the real
 handoff cost before designing the change.)

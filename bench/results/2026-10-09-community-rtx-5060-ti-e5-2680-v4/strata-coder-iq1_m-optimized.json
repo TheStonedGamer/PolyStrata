@@ -54,9 +54,7 @@
   "tokenizer": "<strata>/data/packs/coder-iq1_m/tokenizer",
   "model_name": "qwen3.8-flash-next-coder-iq1_m",
   "log": "<results>/engine.log",
-  "lib_dirs": [
-    "<strata>/.venv/Lib/site-packages/nvidia/cu13/bin/x86_64"
-  ],
+  "lib_dirs": ["<strata>/.venv/Lib/site-packages/nvidia/cu13/bin/x86_64"],
   "gpu": 0,
   "gpus_asked": true,
   "draft_vocab": "en",

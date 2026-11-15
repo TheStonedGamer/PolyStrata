@@ -13,6 +13,7 @@ same ~100K-token prompt (turn 1), then the same prompt plus a short suffix
 Results are appended to results.json after every request, so a crash keeps
 what was measured.
 """
+
 import copy
 import json
 import os
@@ -52,15 +53,19 @@ def vram_used_mib():
     try:
         out = subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=30)
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
         return int(out.stdout.strip().splitlines()[0])
     except Exception:
         return None
 
 
 def kill_tree(proc):
-    subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
-                   capture_output=True, text=True)
+    subprocess.run(
+        ["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, text=True
+    )
 
 
 def wait_ready(key, timeout=900):
@@ -87,7 +92,9 @@ def ask(key, content, max_tokens=64):
         "stream": False,
     }
     t0 = time.time()
-    r = requests.post(URL + "/v1/chat/completions", headers=headers, json=body, timeout=1800)
+    r = requests.post(
+        URL + "/v1/chat/completions", headers=headers, json=body, timeout=1800
+    )
     wall = time.time() - t0
     r.raise_for_status()
     return r.json(), wall
@@ -96,7 +103,9 @@ def ask(key, content, max_tokens=64):
 def engine_lines(log_path):
     try:
         with open(log_path, encoding="utf-8", errors="replace") as f:
-            return [ln.rstrip() for ln in f if "strata-poly:" in ln or "[strata]" in ln][-14:]
+            return [
+                ln.rstrip() for ln in f if "strata-poly:" in ln or "[strata]" in ln
+            ][-14:]
     except OSError:
         return []
 
@@ -120,20 +129,33 @@ def main():
         log(f"=== {name} env={env} extra={extra}")
         srv_log = open(os.path.join(OUT, f"server-{name}.log"), "w", encoding="utf-8")
         proc = subprocess.Popen(
-            [PY, os.path.join(ROOT, "serve", "server.py"), "--engine", "strata",
-             "--config", cfg_path, "--port", str(PORT)],
-            cwd=ROOT, stdout=srv_log, stderr=subprocess.STDOUT)
+            [
+                PY,
+                os.path.join(ROOT, "serve", "server.py"),
+                "--engine",
+                "strata",
+                "--config",
+                cfg_path,
+                "--port",
+                str(PORT),
+            ],
+            cwd=ROOT,
+            stdout=srv_log,
+            stderr=subprocess.STDOUT,
+        )
         try:
             ready = wait_ready(key)
             arm["ready_s"] = round(ready, 1)
             arm["vram_idle_mib"] = vram_used_mib()
             log(f"ready in {ready:.0f}s, VRAM {arm['vram_idle_mib']} MiB")
 
-            for tname, content in (("turn1-prefill", PROMPT),
-                                   ("turn2-cache", PROMPT + SUFFIX)):
+            for tname, content in (
+                ("turn1-prefill", PROMPT),
+                ("turn2-cache", PROMPT + SUFFIX),
+            ):
                 try:
                     resp, wall = ask(key, content)
-                except Exception as exc:                      # noqa: BLE001
+                except Exception as exc:  # noqa: BLE001
                     arm["turns"].append({"turn": tname, "error": repr(exc)[:400]})
                     log(f"{tname}: ERROR {exc}")
                     break
@@ -146,16 +168,22 @@ def main():
                     "prompt_n": tm.get("prompt_n") or usage.get("prompt_tokens"),
                     "prompt_tok_s": tm.get("prompt_per_second"),
                     "prompt_ms": tm.get("prompt_ms"),
-                    "predicted_n": tm.get("predicted_n") or usage.get("completion_tokens"),
+                    "predicted_n": tm.get("predicted_n")
+                    or usage.get("completion_tokens"),
                     "decode_tok_s": tm.get("predicted_per_second"),
-                    "cached_tokens": details.get("cached_tokens") or usage.get("cached_tokens"),
+                    "cached_tokens": details.get("cached_tokens")
+                    or usage.get("cached_tokens"),
                     "vram_after_mib": vram_used_mib(),
-                    "answer_head": (resp["choices"][0]["message"]["content"] or "")[:160],
+                    "answer_head": (resp["choices"][0]["message"]["content"] or "")[
+                        :160
+                    ],
                 }
                 arm["turns"].append(rec)
-                log(f"{tname}: prompt {rec['prompt_n']} tok in {rec['prompt_ms']} ms "
+                log(
+                    f"{tname}: prompt {rec['prompt_n']} tok in {rec['prompt_ms']} ms "
                     f"= {rec['prompt_tok_s']:.0f} tok/s | decode {rec['decode_tok_s']:.1f} tok/s "
-                    f"| cached {rec['cached_tokens']} | wall {wall:.1f}s")
+                    f"| cached {rec['cached_tokens']} | wall {wall:.1f}s"
+                )
         finally:
             arm["engine_log"] = engine_lines(cfg["log"])
             kill_tree(proc)

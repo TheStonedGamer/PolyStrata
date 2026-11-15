@@ -12,12 +12,12 @@ residual write is bitwise the fused hyper-connection read's own, so a loaded-but
 
 ## Teacher-forced, stock vs projection (`esp_kl.py`, per-token path)
 
-| Text | Tokens | Same top-1 | Mean KL | p99 KL | Perplexity stock | With the vector |
-|---|---:|---:|---:|---:|---:|---:|
-| Code | 511 | 92.8% | 0.098 | 1.69 | 2.594 | 2.982 |
-| Document | 1,023 | 89.8% | 0.058 | 0.84 | 30.299 | 30.984 |
-| Chat | 1,023 | 89.6% | 0.050 | 0.33 | 18.409 | 18.485 |
-| **All** | 2,557 | | **0.063** (max 4.10) | 1.00 | | |
+| Text     | Tokens | Same top-1 |              Mean KL | p99 KL | Perplexity stock | With the vector |
+| -------- | -----: | ---------: | -------------------: | -----: | ---------------: | --------------: |
+| Code     |    511 |      92.8% |                0.098 |   1.69 |            2.594 |           2.982 |
+| Document |  1,023 |      89.8% |                0.058 |   0.84 |           30.299 |          30.984 |
+| Chat     |  1,023 |      89.6% |                0.050 |   0.33 |           18.409 |          18.485 |
+| **All**  |  2,557 |            | **0.063** (max 4.10) |   1.00 |                  |                 |
 
 The package reports a mean KL of 0.186 on its own neutral text with UD-Q2_K_XL in llama.cpp.
 

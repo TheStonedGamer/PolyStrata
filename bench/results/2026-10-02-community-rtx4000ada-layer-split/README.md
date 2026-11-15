@@ -70,10 +70,10 @@ Several responses also reach the configured output-token cap before emitting the
 
 ## Results
 
-| Configuration | Suite wall time | Median decode tok/s | Mean decode tok/s | 16.6K prompt tok/s | 16.6K decode tok/s | 16.6K wall time |
-|---|---:|---:|---:|---:|---:|---:|
-| 2 x 130 W RTX 4000 Ada | 85.044 s | 72.95 | 71.83 | **2,110.3** | 72.9 | **9.843 s** |
-| 2 x 130 W + 1 x 70 W RTX 4000 SFF Ada | 97.275 s | 73.70 | 72.08 | **778.6** | 75.0 | **23.146 s** |
+| Configuration                         | Suite wall time | Median decode tok/s | Mean decode tok/s | 16.6K prompt tok/s | 16.6K decode tok/s | 16.6K wall time |
+| ------------------------------------- | --------------: | ------------------: | ----------------: | -----------------: | -----------------: | --------------: |
+| 2 x 130 W RTX 4000 Ada                |        85.044 s |               72.95 |             71.83 |        **2,110.3** |               72.9 |     **9.843 s** |
+| 2 x 130 W + 1 x 70 W RTX 4000 SFF Ada |        97.275 s |               73.70 |             72.08 |          **778.6** |               75.0 |    **23.146 s** |
 
 For this workload, adding the third card changed median decode throughput by only about **+1.0%**, while the 16.6K fresh-prompt throughput fell by about **63.1%** and the long-request wall time increased by about **135.2%**. Total suite wall time increased by about **14.4%**.
 
@@ -130,10 +130,10 @@ After persistent setup state was regenerated, the resolved engine argument list 
 
 The exact vision-encoder repository/revision, pack hash, expert-profile hash, CPU worker count, and storage device were **not retained** in the benchmark artifact. No explicit low-RAM, calibration, or experimental speed-projection flag was present in the retained resolved argument list.
 
-| Configuration | Short decode mean | Short decode median | 16.6K prefill | Long decode | Long wall |
-|---|---:|---:|---:|---:|---:|
-| pure 2-GPU, current config | **68.52 tok/s** | **68.0 tok/s** | **2,117.5 tok/s** | **68.9 tok/s** | **10.064 s** |
-| + SFF secondary expert cache, 4,000 slots | **70.60 tok/s** | **71.9 tok/s** | **2,116.9 tok/s** | **70.1 tok/s** | **10.387 s** |
+| Configuration                             | Short decode mean | Short decode median |     16.6K prefill |    Long decode |    Long wall |
+| ----------------------------------------- | ----------------: | ------------------: | ----------------: | -------------: | -----------: |
+| pure 2-GPU, current config                |   **68.52 tok/s** |      **68.0 tok/s** | **2,117.5 tok/s** | **68.9 tok/s** | **10.064 s** |
+| + SFF secondary expert cache, 4,000 slots |   **70.60 tok/s** |      **71.9 tok/s** | **2,116.9 tok/s** | **70.1 tok/s** | **10.387 s** |
 
 The helper therefore did perform useful work: short decode improved by about 3% on average and long decode by about 1.7%. Prefill was effectively unchanged. The gain was small relative to the extra device and synchronization complexity.
 
@@ -185,10 +185,10 @@ At the time of these measurements, the R7515 had **4 x 32 GB DDR4-3200 ECC RDIMM
 
 A separate STREAM run on this 4-channel configuration measured:
 
-| Threads | Copy | Scale | Add | Triad |
-|---|---:|---:|---:|---:|
-| 8 | **80.78 GB/s** | **55.15 GB/s** | **59.26 GB/s** | **60.13 GB/s** |
-| 16 | **79.66 GB/s** | — | — | — |
+| Threads |           Copy |          Scale |            Add |          Triad |
+| ------- | -------------: | -------------: | -------------: | -------------: |
+| 8       | **80.78 GB/s** | **55.15 GB/s** | **59.26 GB/s** | **60.13 GB/s** |
+| 16      | **79.66 GB/s** |              — |              — |              — |
 
 The lack of improvement from 8 to 16 threads on Copy suggests the current configuration is already close to its available memory-bandwidth ceiling rather than being core-count limited.
 
@@ -218,6 +218,7 @@ This should not be generalized to all three-GPU systems. A third card may still 
 `summary.json` contains the aggregates used for the original 2026-10-02 comparison. The JSONL files are the original result records with only the shell prompt line containing the local user/host name removed.
 
 The 2026-10-03 follow-up adds:
+
 - `results-2gpu-current.csv`: per-request current-production pure-2GPU timing/token data;
 - `power-2gpu-current-summary.csv`: per-GPU statistics from the retained 500 ms power trace;
 - `expert-cache-sweep-summary.csv`: retained aggregate results for 0/2000/3000/4000/6000/8000 helper slots.

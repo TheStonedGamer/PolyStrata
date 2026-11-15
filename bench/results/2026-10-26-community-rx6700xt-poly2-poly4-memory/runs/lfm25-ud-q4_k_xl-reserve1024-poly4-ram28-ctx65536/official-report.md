@@ -31,13 +31,13 @@ Run by `python tools/strata_bench.py --long` against the HTTP API of a PolyStrat
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| short chat | 39 (36-45) | 0 | 100 (100-100) | 9 | not measured | 78.4 (69.8-85.8) | 0.22 (0.20-0.25) |
-| 4K prompt, fresh | 4126 (4126-4126) | 0 (0-0) | 24 cap | 3 | 1546.0 (1509.5-1548.6) | not measured | 2.69 (2.68-2.75) |
-| 16K prompt, fresh | 16490 (16490-16490) | 0 (0-0) | 24 cap | 3 | 1480.7 (1467.7-1481.8) | not measured | 11.17 (11.16-11.27) |
-| 32K prompt, fresh | 32875 (32875-32875) | 0 (0-0) | 24 cap | 3 | 1120.8 (1113.7-1121.4) | not measured | 29.38 (29.36-29.56) |
-| agent session, follow-up turns | 14448 (14448-14448) at the last turn | see below | up to 64 | 1 | see below | 70.3 (59.3-74.0) | 2.82 (2.00-3.19) |
+| Configuration                  |                 Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ------------------------------ | -----------------------------------: | ------------: | ---------------: | ---: | ----------------------------- | ----------------------------- | ----------------------------- |
+| short chat                     |                           39 (36-45) |             0 |    100 (100-100) |    9 | not measured                  | 78.4 (69.8-85.8)              | 0.22 (0.20-0.25)              |
+| 4K prompt, fresh               |                     4126 (4126-4126) |       0 (0-0) |           24 cap |    3 | 1546.0 (1509.5-1548.6)        | not measured                  | 2.69 (2.68-2.75)              |
+| 16K prompt, fresh              |                  16490 (16490-16490) |       0 (0-0) |           24 cap |    3 | 1480.7 (1467.7-1481.8)        | not measured                  | 11.17 (11.16-11.27)           |
+| 32K prompt, fresh              |                  32875 (32875-32875) |       0 (0-0) |           24 cap |    3 | 1120.8 (1113.7-1121.4)        | not measured                  | 29.38 (29.36-29.56)           |
+| agent session, follow-up turns | 14448 (14448-14448) at the last turn |     see below |         up to 64 |    1 | see below                     | 70.3 (59.3-74.0)              | 2.82 (2.00-3.19)              |
 
 Ranges are the lowest and highest of the runs; `Runs` counts requests that returned a token.
 
@@ -46,13 +46,13 @@ Ranges are the lowest and highest of the runs; `Runs` counts requests that retur
 Cache hit over the follow-up turns: 67.8 % (67.8-67.8); earlier-turn tokens read again per session: 0 (0-311) (earlier turns that the cache did not hold; the 0 (0-13766) new tokens of the files are read once); first turn (nothing cached) first token: 0.63 s (0.63-0.63).
 
 | Turn (run 1) | Prompt tokens | Reused | Read | Prompt tok/s | First token (s) | Decode tok/s |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 396 | 0 | 396 | 631.8 | 0.629 | 59.7 |
-| 1 | 3730 | 391 | 3339 | 1516.8 | 2.22 | 59.3 |
-| 2 | 5402 | 3725 | 1677 | 839.8 | 2.003 | 70.3 |
-| 3 | 8568 | 5397 | 3171 | 1081.7 | 2.94 | 73.1 |
-| 4 | 11595 | 8563 | 3032 | 1078.3 | 2.821 | 74.0 |
-| 5 | 14448 | 11590 | 2858 | 898.1 | 3.192 | 66.7 |
+| -----------: | ------------: | -----: | ---: | -----------: | --------------: | -----------: |
+|            0 |           396 |      0 |  396 |        631.8 |           0.629 |         59.7 |
+|            1 |          3730 |    391 | 3339 |       1516.8 |            2.22 |         59.3 |
+|            2 |          5402 |   3725 | 1677 |        839.8 |           2.003 |         70.3 |
+|            3 |          8568 |   5397 | 3171 |       1081.7 |            2.94 |         73.1 |
+|            4 |         11595 |   8563 | 3032 |       1078.3 |           2.821 |         74.0 |
+|            5 |         14448 |  11590 | 2858 |        898.1 |           3.192 |         66.7 |
 
 ### Skipped and failed
 

@@ -1,6 +1,6 @@
 <h1 align="center">PolyStrata</h1>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Türkçe](README.tr.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt-BR.md)
 
 <p align="center"><b>大きな AI モデルを、手元の PC で動かす</b><br>
 Qwen3.8-Flash-Next、GLM 5.3 Flash、DeepSeek V4 Flash、LFM2.5、Flint、Qwen3.6、Clover、Ornith 1.5、Gemma 4、Tiel Coder、MiniCPM-V、Kolibri 1 · 無料のオープンソース</p>
@@ -16,9 +16,6 @@ Qwen3.8-Flash-Next、GLM 5.3 Flash、DeepSeek V4 Flash、LFM2.5、Flint、Qwen3.
 
 PolyStrata は、ふつうはサーバーが必要な大きな AI モデルを普通の PC で動かします。チャットをしたり、コードを書いたり、
 アプリやコーディングエージェントと連携したりできます。データが PC の外に出ることはありません。
-
-[Linger](https://github.com/simplexai-labs/linger) は、あなたのコンピューターでローカルに動くオープンソースのパーソナルエージェントです。
-そのローカルモデルは PolyStrata で動いています。
 
 動かせるモデルは 12 個で、エンジンは 2 つです。
 
@@ -47,7 +44,6 @@ GLM 5.3 Flash と DeepSeek V4 Flash 以外は Windows でも動きます。ま�
 
 サーバーは動かしたまま、インストール済みのモデルを切り替えられます（[方法](docs/BACKENDS.md#changing-the-model)、英語）。
 
-PolyStrata は [VecSzn](https://github.com/VecSzn) が作りました。
 PolyStrata は Niko1221 の [Strata](https://github.com/Niko1221/Strata) をもとにしています。
 別のリポジトリにしている理由、AMD や VRAM の少ないカード、ファインチューンなどの質問は [FAQ](docs/FAQ.md)（英語）にあります。
 
@@ -60,19 +56,19 @@ PolyStrata は Niko1221 の [Strata](https://github.com/Niko1221/Strata) をも�
 
 表はインストーラーが選ぶサイズで、単位は毎秒のトークン数です。各サイズの数値、llama.cpp との比較、測り方は各モデルのページにあります。
 
-| モデル | 8 GB のカードのノート PC<br>書き出し / 読み込み | RTX 5090<br>書き出し / 読み込み | 全サイズ |
-| --- | ---: | ---: | --- |
-| LFM2.5-24B-A2B | 70-73 / 3,590-3,620 | 480-485 / 23,390-23,460 | [LFM2.5](docs/models/lfm25.ja.md) |
-| Flint 40B-A2.5B | 61-63 / 2,000-2,010 | 251-252 / 12,900 | [Flint](docs/models/flint.ja.md) |
-| Qwen3.6-35B-A3B | 94-100 / 1,690 | 394-395 / 7,800-7,810 | [Qwen3.6](docs/models/qwen36.ja.md) |
-| Clover-35B-A3B-Preview | 68-73 / 1,560-1,700 | 未測定 | [Clover](docs/models/clover.ja.md) |
-| Ornith 1.5 | 76-82 / 1,620 | 316-319 / 8,040-8,110 | [Ornith](docs/models/ornith.ja.md) |
-| Gemma 4 26B-A4B | 92-93 / 2,240 | 353-356 / 8,420-8,480 | [Gemma 4](docs/models/gemma4.ja.md) |
-| Tiel Coder 35B-A3B | 83 / 1,700 | 337-345 / 8,080-8,110 | [Tiel Coder](docs/models/tiel.ja.md) |
-| MiniCPM-V 4.7 35B-A3B | 64 / 1,150 | 308-311 / 7,910-7,950 | [MiniCPM-V](docs/models/minicpmv.ja.md) |
-| Kolibri 1 | 未測定 | 189-192 / 4,980-5,070 | [Kolibri 1](docs/models/kolibri.ja.md) |
-| GLM 5.3 Flash | 動きません（32 GB のカードが必要） | 59-66 / 820 | [GLM](docs/models/glm.ja.md) |
-| DeepSeek V4 Flash | 動きません（32 GB のカードが必要） | 56 / 1,040 | [DeepSeek](docs/models/deepseek.ja.md) |
+| モデル                 | 8 GB のカードのノート PC<br>書き出し / 読み込み | RTX 5090<br>書き出し / 読み込み | 全サイズ                                |
+| ---------------------- | ----------------------------------------------: | ------------------------------: | --------------------------------------- |
+| LFM2.5-24B-A2B         |                             70-73 / 3,590-3,620 |         480-485 / 23,390-23,460 | [LFM2.5](docs/models/lfm25.ja.md)       |
+| Flint 40B-A2.5B        |                             61-63 / 2,000-2,010 |                251-252 / 12,900 | [Flint](docs/models/flint.ja.md)        |
+| Qwen3.6-35B-A3B        |                                  94-100 / 1,690 |           394-395 / 7,800-7,810 | [Qwen3.6](docs/models/qwen36.ja.md)     |
+| Clover-35B-A3B-Preview |                             68-73 / 1,560-1,700 |                          未測定 | [Clover](docs/models/clover.ja.md)      |
+| Ornith 1.5             |                                   76-82 / 1,620 |           316-319 / 8,040-8,110 | [Ornith](docs/models/ornith.ja.md)      |
+| Gemma 4 26B-A4B        |                                   92-93 / 2,240 |           353-356 / 8,420-8,480 | [Gemma 4](docs/models/gemma4.ja.md)     |
+| Tiel Coder 35B-A3B     |                                      83 / 1,700 |           337-345 / 8,080-8,110 | [Tiel Coder](docs/models/tiel.ja.md)    |
+| MiniCPM-V 4.7 35B-A3B  |                                      64 / 1,150 |           308-311 / 7,910-7,950 | [MiniCPM-V](docs/models/minicpmv.ja.md) |
+| Kolibri 1              |                                          未測定 |           189-192 / 4,980-5,070 | [Kolibri 1](docs/models/kolibri.ja.md)  |
+| GLM 5.3 Flash          |              動きません（32 GB のカードが必要） |                     59-66 / 820 | [GLM](docs/models/glm.ja.md)            |
+| DeepSeek V4 Flash      |              動きません（32 GB のカードが必要） |                      56 / 1,040 | [DeepSeek](docs/models/deepseek.ja.md)  |
 
 ノート PC：RTX 4070 Laptop（8 GB）、Core i7-14700HX、RAM 32 GB。ワークステーション：RTX 5090（32 GB）、Xeon Platinum 8470Q（25 vCPU）、RAM 90〜120 GB。Flint はノート PC では UD-Q3_K_XL（RAM 32 GB でインストーラーが選ぶサイズ）、ワークステーションでは UD-Q4_K_XL です。Kolibri 1 はワークステーションでは Q2_K です。そこでインストーラーが選ぶ Q4_K_M は測っていません。
 
@@ -95,42 +91,23 @@ RAM に持たなくなったためです。ノート PC で Qwen3.6-35B-A3B が 
 さらに減らすには、`strata-<model>.json` の `"args"` に `"--ram-experts-mib", "6144"` を加えて
 （[場所](docs/INSTALL.md#where-things-are-stored)）再起動します。エンジンは VRAM の外に残るエキスパートのために、回答中も含めて
 その MiB だけ RAM を使い、起動時にそう表示します。残りはシステムのファイルキャッシュに残り、ほかのプログラムがそのメモリを
-使えます。トークンが必要とするときにそこから読みます。エキスパートが空いている RAM に収まるときは、書く速度が落ちるので既定では
-オフで、改善は続けています。収まらないときはエンジンが自分でオンにします（下記）。ノート PC
+使えます。トークンが必要とするときにそこから読みます。書く速度が落ちるので既定ではオフで、改善は続けています。ノート PC
 （RTX 4070 Laptop 8 GB、RAM 32 GB、Windows 11）で Qwen3.6-35B-A3B UD-Q3_K_M の場合：
 
-| | 既定 | `--ram-experts-mib 6144` |
-| --- | ---: | ---: |
-| 読み込み後にエンジンが使う RAM | 11.7 GiB | **6.5 GiB** |
-| 書いている間の最大：短い会話 / 32K プロンプトのあと | 14.3 / 14.0 GiB | **6.7 / 7.3 GiB** |
-| リクエストの合間 | 12.8 GiB | **7.1 GiB** |
-| 書く速度（トークン/秒）：最初の短い会話 | 71.6 | 69.4（3% 遅い） |
-| 32K プロンプトのあと | 65.4 | 63.7（3% 遅い） |
-| そのあとの短い会話 | 84.2 | 72.9（13% 遅い） |
-| 長い回答（短い会話で 1,024 トークン） | 90.6 | 78.3（14% 遅い） |
+|                                                     |            既定 | `--ram-experts-mib 6144` |
+| --------------------------------------------------- | --------------: | -----------------------: |
+| 読み込み後にエンジンが使う RAM                      |        11.7 GiB |              **6.5 GiB** |
+| 書いている間の最大：短い会話 / 32K プロンプトのあと | 14.3 / 14.0 GiB |        **6.7 / 7.3 GiB** |
+| リクエストの合間                                    |        12.8 GiB |              **7.1 GiB** |
+| 書く速度（トークン/秒）：最初の短い会話             |            71.6 |          69.4（3% 遅い） |
+| 32K プロンプトのあと                                |            65.4 |          63.7（3% 遅い） |
+| そのあとの短い会話                                  |            84.2 |         72.9（13% 遅い） |
+| 長い回答（短い会話で 1,024 トークン）               |            90.6 |         78.3（14% 遅い） |
 
 この測定ではほかのプログラムが VRAM の一部を使っていたので、どちらの列もカードが空いているときより遅くなっています。ほかの
 2 回では、32K プロンプトのあとで 6〜8%、そのあとの短い会話で 8〜10% 遅くなりました。Linux（約 8 GB に制限した RTX PRO
 6000）では既定の 12.3〜14.3 GiB が 7.0〜7.7 GiB になり、書く速度は 7〜14% 落ちました。エキスパートキャッシュを固定すると
 （リリース前の確認と同じ条件）、回答はトークン単位で同じです。
-
-VRAM の外のエキスパートが空いている RAM に収まらないとき、エンジンはその RAM から 4 GiB を引いた分を予算にして、よく使う
-エキスパートをそこに置き、残りはトークンが必要とするときに SSD から読むようになりました。起動時にそう表示します。以前はすべてを
-マップし、システムがページフォールトのたびに読み直していました。コンテナのメモリ上限も考慮します。Linux で、約 8 GB に制限した
-RTX PRO 6000、エンジンの RAM を 12 GB と 10 GB に制限（16 GB の PC でエンジンに残る分）、起動のたびにモデルファイルを
-ファイルキャッシュから外して測定：Qwen3.6-35B-A3B UD-Q3_K_M、最初の短い会話、24,000 トークンのプロンプトのあと、そのあとの
-短い会話でのトークン/秒。
-
-| エンジンの RAM | すべてマップ（以前） | 今の予算 |
-| --- | ---: | ---: |
-| 12 GB | 51 / 75-78 / 94-98 | **57-60 / 77-85 / 131-139** |
-| 10 GB | 39 / 48 / 69 | **51 / 64 / 92** |
-
-制限なしでは同じマシンで 63 / 169 / 203 です。Windows では測っていませんが、同じコードが動きます。
-`"--ram-experts-mib", "-1"` で以前どおりすべてをマップします。
-
-逆に `"--lock-experts"` を加えると、VRAM の外のエキスパートを RAM に固定します。システムがそのメモリをほかのプログラムに
-回して、あとで SSD から読み直すことがなくなります。Linux では `ulimit -l` の範囲までで、固定した量は起動時に表示されます。
 
 プロンプトを読むための VRAM も 350〜400 MiB 減りました。その分はエキスパートキャッシュが使うか（Qwen3.6 は VRAM の
 エキスパートが 2,444 個から 2,712 個に）、`--vram-reserve-mib` でほかのプログラムに残せます。
@@ -138,22 +115,22 @@ RTX PRO 6000、エンジンの RAM を 12 GB と 10 GB に制限（16 GB の PC 
 
 ## 必要なもの
 
-| モデル | グラフィックカード | RAM（インストーラーのサイズ） | ディスク | OS |
-| --- | --- | --- | --- | --- |
-| [Qwen3.8-Flash-Next](docs/models/qwen38.ja.md) | NVIDIA RTX 20〜50 シリーズ、または AMD RX 6800 / 6900, RX 7700 XT / 7800 XT / 7900 XT / XTX, RX 9060 XT / 9070 / 9070 XT, Radeon AI PRO R9700、12 GB 以上 | 32 GB 以上、64 GB ですべてのサイズ | 約 80 GB | Windows、Linux |
-| [GLM 5.3 Flash](docs/models/glm.ja.md) | NVIDIA RTX 20 シリーズ以降、32 GB のカードでのみ動作確認 | 32 GB のカードで 96 GB | 79〜114 GB、SSD に | Linux |
-| [DeepSeek V4 Flash](docs/models/deepseek.ja.md) | 同上 | 32 GB のカードで 72 GB | 91 GB、SSD に | Linux |
-| [LFM2.5-24B-A2B](docs/models/lfm25.ja.md) | NVIDIA RTX 20 シリーズ以降、8 GB 以上 | 8 GB のカードで約 20 GB | 11〜25 GB | Windows、Linux、Mac（ベータ版） |
-| [Flint 40B-A2.5B](docs/models/flint.ja.md) | 同上 | 8 GB のカードで約 22 GB | 18〜42 GB | Windows、Linux |
-| [Qwen3.6-35B-A3B](docs/models/qwen36.ja.md) | 同上、AMD はベータ | 8 GB のカードで約 21 GB | 13〜23 GB | Windows、Linux、Mac（ベータ版） |
-| [Clover-35B-A3B-Preview](docs/models/clover.ja.md) | NVIDIA RTX 20 シリーズ以降、8 GB 以上 | 8 GB のカードで約 20 GB | 13〜21 GB | Windows、Linux |
-| [Ornith 1.5](docs/models/ornith.ja.md) | 同上、AMD はベータ | 8 GB のカードで約 22 GB | 14〜24 GB | Windows、Linux |
-| [Gemma 4 26B-A4B](docs/models/gemma4.ja.md) | 同上、AMD はベータ | 8 GB のカードで約 18 GB | 11〜17 GB | Windows、Linux |
-| [Tiel Coder 35B-A3B](docs/models/tiel.ja.md) | 同上、AMD はベータ | 8 GB のカードで約 21 GB | 14〜23 GB | Windows、Linux |
-| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.ja.md) | 同上、AMD はベータ | 8 GB のカードで約 25 GB | 16〜29 GB | Windows、Linux |
-| [Kolibri 1](docs/models/kolibri.ja.md) | NVIDIA RTX 20 シリーズ以降、8 GB 以上 | 8 GB のカードで約 33 GB | 29〜48 GB | Windows、Linux |
+| モデル                                              | グラフィックカード                                                                                                                                        | RAM（インストーラーのサイズ）      | ディスク           | OS             |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------ | -------------- |
+| [Qwen3.8-Flash-Next](docs/models/qwen38.ja.md)      | NVIDIA RTX 20〜50 シリーズ、または AMD RX 6800 / 6900, RX 7700 XT / 7800 XT / 7900 XT / XTX, RX 9060 XT / 9070 / 9070 XT, Radeon AI PRO R9700、12 GB 以上 | 32 GB 以上、64 GB ですべてのサイズ | 約 80 GB           | Windows、Linux |
+| [GLM 5.3 Flash](docs/models/glm.ja.md)              | NVIDIA RTX 20 シリーズ以降、32 GB のカードでのみ動作確認                                                                                                  | 32 GB のカードで 96 GB             | 79〜114 GB、SSD に | Linux          |
+| [DeepSeek V4 Flash](docs/models/deepseek.ja.md)     | 同上                                                                                                                                                      | 32 GB のカードで 72 GB             | 91 GB、SSD に      | Linux          |
+| [LFM2.5-24B-A2B](docs/models/lfm25.ja.md)           | NVIDIA RTX 20 シリーズ以降、8 GB 以上                                                                                                                     | 8 GB のカードで約 20 GB            | 11〜25 GB          | Windows、Linux |
+| [Flint 40B-A2.5B](docs/models/flint.ja.md)          | 同上                                                                                                                                                      | 8 GB のカードで約 22 GB            | 18〜42 GB          | Windows、Linux |
+| [Qwen3.6-35B-A3B](docs/models/qwen36.ja.md)         | 同上、AMD はベータ                                                                                                                                        | 8 GB のカードで約 21 GB            | 13〜23 GB          | Windows、Linux |
+| [Clover-35B-A3B-Preview](docs/models/clover.ja.md)  | NVIDIA RTX 20 シリーズ以降、8 GB 以上                                                                                                                     | 8 GB のカードで約 20 GB            | 13〜21 GB          | Windows、Linux |
+| [Ornith 1.5](docs/models/ornith.ja.md)              | 同上、AMD はベータ                                                                                                                                        | 8 GB のカードで約 22 GB            | 14〜24 GB          | Windows、Linux |
+| [Gemma 4 26B-A4B](docs/models/gemma4.ja.md)         | 同上、AMD はベータ                                                                                                                                        | 8 GB のカードで約 18 GB            | 11〜17 GB          | Windows、Linux |
+| [Tiel Coder 35B-A3B](docs/models/tiel.ja.md)        | 同上、AMD はベータ                                                                                                                                        | 8 GB のカードで約 21 GB            | 14〜23 GB          | Windows、Linux |
+| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.ja.md) | 同上、AMD はベータ                                                                                                                                        | 8 GB のカードで約 25 GB            | 16〜29 GB          | Windows、Linux |
+| [Kolibri 1](docs/models/kolibri.ja.md)              | NVIDIA RTX 20 シリーズ以降、8 GB 以上                                                                                                                     | 8 GB のカードで約 33 GB            | 29〜48 GB          | Windows、Linux |
 
-RAM はインストーラーの見積もりで、カードが大きいほど少なくて済みます。ほかはすべてインストーラーが用意します。Windows ではビルド済みのエンジンをダウンロードし、AVX2 のないプロセッサーや、手元のエンジンが最新リリースより新しいときだけ PC でコンパイルします（足りないツールは入れるか聞きます）。2〜3 枚のカードで 1 つのモデルを分担できます（[マルチ GPU](docs/MULTI_GPU.md)）。古いグラフィックカード、Intel Arc、Apple シリコンの Mac（Qwen3.8-Flash-Next、ベータ版として Qwen3.6 と LFM2.5）、Strix Halo、AVX2 のない古いプロセッサー：[詳しい一覧](docs/INSTALL.md#what-you-need)。各モデルのカード、RAM、サイズの詳細はそれぞれのページにあります。
+RAM はインストーラーの見積もりで、カードが大きいほど少なくて済みます。ほかはすべてインストーラーが用意します。Windows ではビルド済みのエンジンをダウンロードし、AVX2 のないプロセッサーや、手元のエンジンが最新リリースより新しいときだけ PC でコンパイルします（足りないツールは入れるか聞きます）。2〜3 枚のカードで 1 つのモデルを分担できます（[マルチ GPU](docs/MULTI_GPU.md)）。古いグラフィックカード、Intel Arc、Strix Halo、AVX2 のない古いプロセッサー：[詳しい一覧](docs/INSTALL.md#what-you-need)。各モデルのカード、RAM、サイズの詳細はそれぞれのページにあります。
 
 Qwen3.6、Clover、Ornith 1.5、Gemma 4、Tiel Coder、MiniCPM-V の 6 つのモデルそれぞれに必要なものと確認の方法：[docs/BACKENDS.md](docs/BACKENDS.md#install)（英語）。
 
@@ -164,7 +141,7 @@ Qwen3.6、Clover、Ornith 1.5、Gemma 4、Tiel Coder、MiniCPM-V の 6 つのモ
 AI コーディングアシスタント（Claude Code、Cursor、Codex、GitHub Copilot など）を使っていますか？ これを貼り付けてください：
 
 ```text
-Set up PolyStrata on this PC for me: https://github.com/simplexai-labs/PolyStrata - follow docs/AI_SETUP.md in that repository.
+Set up PolyStrata on this PC for me: https://github.com/VecSzn/PolyStrata - follow docs/AI_SETUP.md in that repository.
 ```
 
 AI がグラフィックカード、RAM、ディスクを調べて、合うモデルを選びます。それからインストールして起動し、
@@ -173,7 +150,7 @@ PolyStrata のインストール、起動、停止もできます。
 
 ### 自分でやる
 
-[PolyStrata をダウンロード](https://github.com/simplexai-labs/PolyStrata/archive/refs/heads/main.zip)して展開します（または `git clone` します）。
+[PolyStrata をダウンロード](https://github.com/VecSzn/PolyStrata/archive/refs/heads/main.zip)して展開します（または `git clone` します）。
 **Windows：** **`START-HERE.bat`** をダブルクリック。**Linux：** PolyStrata フォルダーで **`./setup.sh`** を実行します。
 
 手順は NVIDIA でも AMD でも同じです。インストーラーがカードを見つけて、それに合うエンジンを用意します。
@@ -183,7 +160,7 @@ PolyStrata のインストール、起動、停止もできます。
 - コンテキストをどのくらいにするか（モデルが覚えておけるテキストの量）
 - 画像を読ませるかどうか（GLM 5.3 Flash、DeepSeek V4 Flash、LFM2.5、Flint、Clover、Kolibri 1 は画像を読めません）
 
-**Mac（Apple シリコン、M1〜M5、macOS 15 以降）：** まず一度だけ Apple の Command Line Tools をインストールします（ターミナルで `xcode-select --install`。Xcode 本体は不要です）。次に PolyStrata フォルダーでターミナルを開き、**`./setup.sh`** を実行します。Mac 用エンジンをお使いの Mac 上でビルドし（約 7 分）、同じ質問をしてからモデルをダウンロードして起動します。次回からは `./setup.sh` ですぐに起動します。どのサイズが Mac に合うかと速度：[docs/MAC.md](docs/MAC.md)。標準では Qwen3.8-Flash-Next をセットアップします。`./setup.sh --family qwen36` または `--family lfm25` を使うと、代わりに Qwen3.6 か LFM2.5 を strata-poly の Metal エンジンでセットアップします（ベータ版）。M5 Ultra では Qwen3.6 UD-Q2_K_XL が短いチャットで毎秒 134 トークンを書き、3,768 トークンのプロンプトを毎秒 2,978 トークンで読みました。GLM、DeepSeek、Ornith、Gemma 4、Tiel Coder、MiniCPM-V も Mac でセットアップできますが、Mac ではまだ実際の重みで動かしていません。Kolibri、Flint、Clover には NVIDIA か AMD のグラフィックカードが必要です。
+**Mac（Apple シリコン、M1〜M5、macOS 15 以降）：** まず一度だけ Apple の Command Line Tools をインストールします（ターミナルで `xcode-select --install`。Xcode 本体は不要です）。次に PolyStrata フォルダーでターミナルを開き、**`./setup.sh`** を実行します。Mac 用エンジンをお使いの Mac 上でビルドし（約 7 分）、同じ質問をしてからモデルをダウンロードして起動します。次回からは `./setup.sh` ですぐに起動します。どのサイズが Mac に合うかと速度：[docs/MAC.md](docs/MAC.md)。Mac 用エンジンで動くのは Qwen3.8-Flash-Next だけで、残りの 11 個には NVIDIA か AMD のグラフィックカードが必要です。
 
 毎回 Enter を押せば、おすすめの答えになります。そのあとモデル（Qwen3.8-Flash-Next は約 70 GB、GLM 5.3 Flash は 79〜114 GB、DeepSeek V4 Flash は 91 GB、Kolibri 1 は 29〜48 GB、ほかの 8 つは 11〜42 GB）をダウンロードして起動します。
 ダウンロードが止まったら、もう一度実行してください。続きから再開します。ブラウザーで PolyStrata アプリが
@@ -206,20 +183,20 @@ PolyStrata のインストール、起動、停止もできます。
 
 同じモデルにも圧縮の度合いが違うサイズがいくつかあります。小さいサイズほど速く RAM も少なくて済み、大きいほど元のモデルに近くなります。Enter を押せばインストーラーが RAM とカードに合わせて選びます。別のサイズはインストール時に `--model <サイズ>` を付けます。
 
-| モデル | インストーラーの選択 | RAM が足りないとき | 名前で指定 |
-| --- | --- | --- | --- |
-| [Qwen3.8-Flash-Next](docs/models/qwen38.ja.md) | RAM 32 GB：Coder、48〜64 GB：IQ2_XS、96 GB 以上：IQ3_S |  | Q2_0、IQ3_XXS、Unsloth の 4〜8 bit |
-| [GLM 5.3 Flash](docs/models/glm.ja.md) | 3.0BIT | UD-IQ2_XXS、さらに足りなければ REAP50-Q3_K_M |  |
-| [DeepSeek V4 Flash](docs/models/deepseek.ja.md) | UD-IQ2_XXS（これだけ） |  |  |
-| [LFM2.5-24B-A2B](docs/models/lfm25.ja.md) | UD-Q4_K_XL | UD-Q3_K_XL | QAD-Q4_0, UD-Q6_K_XL, Q8_0 |
-| [Flint 40B-A2.5B](docs/models/flint.ja.md) | RAM 約 40 GB から UD-Q4_K_XL | UD-Q3_K_XL | UD-Q6_K_XL, Q8_0 |
-| [Qwen3.6-35B-A3B](docs/models/qwen36.ja.md) | UD-Q3_K_M | UD-Q2_K_XL | UD-Q4_K_M |
-| [Clover-35B-A3B-Preview](docs/models/clover.ja.md) | Q3_K_M | APEX-I-NANOPLUS | Q4_K_M |
-| [Ornith 1.5](docs/models/ornith.ja.md) | APEX-I-COMPACT | APEX-I-MINI | APEX-I-QUALITY |
-| [Gemma 4 26B-A4B](docs/models/gemma4.ja.md) | UD-Q3_K_M | UD-Q2_K_XL | UD-Q4_K_M, QAT-UD-Q4_K_XL |
-| [Tiel Coder 35B-A3B](docs/models/tiel.ja.md) | UD-Q3_K_XL | UD-IQ3_XXS | UD-Q4_K_XL |
-| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.ja.md) | Q4_K_M | mix_q3gud_im | Q6_K |
-| [Kolibri 1](docs/models/kolibri.ja.md) | RAM 約 48 GB から Q4_K_M | Q2_K | Q3_K_M |
+| モデル                                              | インストーラーの選択                                   | RAM が足りないとき                           | 名前で指定                         |
+| --------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- | ---------------------------------- |
+| [Qwen3.8-Flash-Next](docs/models/qwen38.ja.md)      | RAM 32 GB：Coder、48〜64 GB：IQ2_XS、96 GB 以上：IQ3_S |                                              | Q2_0、IQ3_XXS、Unsloth の 4〜8 bit |
+| [GLM 5.3 Flash](docs/models/glm.ja.md)              | 3.0BIT                                                 | UD-IQ2_XXS、さらに足りなければ REAP50-Q3_K_M |                                    |
+| [DeepSeek V4 Flash](docs/models/deepseek.ja.md)     | UD-IQ2_XXS（これだけ）                                 |                                              |                                    |
+| [LFM2.5-24B-A2B](docs/models/lfm25.ja.md)           | UD-Q4_K_XL                                             | UD-Q3_K_XL                                   | QAD-Q4_0, UD-Q6_K_XL, Q8_0         |
+| [Flint 40B-A2.5B](docs/models/flint.ja.md)          | RAM 約 40 GB から UD-Q4_K_XL                           | UD-Q3_K_XL                                   | UD-Q6_K_XL, Q8_0                   |
+| [Qwen3.6-35B-A3B](docs/models/qwen36.ja.md)         | UD-Q3_K_M                                              | UD-Q2_K_XL                                   | UD-Q4_K_M                          |
+| [Clover-35B-A3B-Preview](docs/models/clover.ja.md)  | Q3_K_M                                                 | APEX-I-NANOPLUS                              | Q4_K_M                             |
+| [Ornith 1.5](docs/models/ornith.ja.md)              | APEX-I-COMPACT                                         | APEX-I-MINI                                  | APEX-I-QUALITY                     |
+| [Gemma 4 26B-A4B](docs/models/gemma4.ja.md)         | UD-Q3_K_M                                              | UD-Q2_K_XL                                   | UD-Q4_K_M, QAT-UD-Q4_K_XL          |
+| [Tiel Coder 35B-A3B](docs/models/tiel.ja.md)        | UD-Q3_K_XL                                             | UD-IQ3_XXS                                   | UD-Q4_K_XL                         |
+| [MiniCPM-V 4.7 35B-A3B](docs/models/minicpmv.ja.md) | Q4_K_M                                                 | mix_q3gud_im                                 | Q6_K                               |
+| [Kolibri 1](docs/models/kolibri.ja.md)              | RAM 約 48 GB から Q4_K_M                               | Q2_K                                         | Q3_K_M                             |
 
 各サイズの中身、ダウンロード量、ほかのカードでの必要 RAM、最大サイズとの差：各モデルのページ（「どのくらい速い？」の表のモデル名から）。
 
@@ -245,12 +222,12 @@ PolyStrata のインストール、起動、停止もできます。
 
 モデルによって違うところ：
 
-| | Qwen3.8-Flash-Next | GLM 5.3 Flash | DeepSeek V4 Flash | LFM2.5-24B-A2B | Flint 40B-A2.5B | Kolibri 1 | Qwen3.6-35B-A3B、Clover-35B-A3B-Preview、Ornith 1.5、Gemma 4 26B-A4B、Tiel Coder 35B-A3B、MiniCPM-V 4.7 35B-A3B |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **画像** | セットアップで「Images?」に yes と答えます。そのあとチャットで **Picture** をクリックするか、アプリで画像を添付します。AMD のカードは、Linux ではプロセッサーを使って画像を読みます。Windows ではまだ読めません。 | まだ読めません。 | テキストだけです。 | テキストだけです。 | テキストだけです。 | テキストだけです。 | セットアップで「Images?」に yes と答えます。あとは Qwen3.8-Flash-Next と同じです。16 GB 未満のカードでは画像エンコーダーがプロセッサーで動き、画像 1 枚に数秒かかります。Clover はテキストだけです。 |
-| **リクエストは 1 つずつ** | 初期設定では PolyStrata は 1 つのリクエストに答え、ほかは待ちます。複数に同時に答えるには`"parallel": 2` を設定します（[BATCHING.md](docs/BATCHING.md)）。12 GB のカードでは、それぞれの回答が遅くなります。 | 1 つずつ答え、ほかは待ちます。 | 1 つずつ答え、ほかは待ちます。 | 1 つずつ答え、ほかは待ちます。 | 1 つずつ答え、ほかは待ちます。 | 1 つずつ答え、ほかは待ちます。 | 1 つずつ答え、ほかは待ちます。 |
-| **複数の会話** | 直前の会話は保持されるので、2 通目以降は数秒で始まります。エンジンの引数を 2 つ足すと、複数の会話を RAM に保持できます（[詳細](docs/DETAILS.md#using-it)）。 | 直前の会話は保持されます。セットアップで、複数の会話を RAM に保持するかどうかを尋ねます。保持すると、エージェントとサブエージェントが交互に使っても、プロンプトを読み直しません（[仕組み](docs/GLM.md#several-conversations-at-once)）。 | GLM 5.3 Flash と同じです。 | GLM 5.3 Flash と同じです。 | GLM 5.3 Flash と同じです。 | GLM 5.3 Flash と同じです。 | GLM 5.3 Flash と同じです。 |
-| **長いプロンプト** | PolyStrata はチャットの最初のメッセージをすべて読みます。30,000 トークンあたり約 1 分かかります。2 通目以降のメッセージは数秒で始まります。 | 最初のメッセージはすべて読みます。30,000 トークンあたり約 40 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンあたり約 29 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンにワークステーションで 1.3〜1.5 秒、8 GB のノート PC で 8〜10 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンにワークステーションで約 2.3 秒、8 GB のノート PC で 15〜22 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンにワークステーションの Q2_K で約 6 秒かかります。 | 最初のメッセージは全部読みます。30,000 トークンで、ワークステーションは 4〜5 秒、8 GB のノート PC は 14〜27 秒です。 |
+|                           | Qwen3.8-Flash-Next                                                                                                                                                                                                | GLM 5.3 Flash                                                                                                                                                                                                                            | DeepSeek V4 Flash                                                           | LFM2.5-24B-A2B                                                                                                                | Flint 40B-A2.5B                                                                                                             | Kolibri 1                                                                                          | Qwen3.6-35B-A3B、Clover-35B-A3B-Preview、Ornith 1.5、Gemma 4 26B-A4B、Tiel Coder 35B-A3B、MiniCPM-V 4.7 35B-A3B                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **画像**                  | セットアップで「Images?」に yes と答えます。そのあとチャットで **Picture** をクリックするか、アプリで画像を添付します。AMD のカードは、Linux ではプロセッサーを使って画像を読みます。Windows ではまだ読めません。 | まだ読めません。                                                                                                                                                                                                                         | テキストだけです。                                                          | テキストだけです。                                                                                                            | テキストだけです。                                                                                                          | テキストだけです。                                                                                 | セットアップで「Images?」に yes と答えます。あとは Qwen3.8-Flash-Next と同じです。16 GB 未満のカードでは画像エンコーダーがプロセッサーで動き、画像 1 枚に数秒かかります。Clover はテキストだけです。 |
+| **リクエストは 1 つずつ** | 初期設定では PolyStrata は 1 つのリクエストに答え、ほかは待ちます。複数に同時に答えるには`"parallel": 2` を設定します（[BATCHING.md](docs/BATCHING.md)）。12 GB のカードでは、それぞれの回答が遅くなります。      | 1 つずつ答え、ほかは待ちます。                                                                                                                                                                                                           | 1 つずつ答え、ほかは待ちます。                                              | 1 つずつ答え、ほかは待ちます。                                                                                                | 1 つずつ答え、ほかは待ちます。                                                                                              | 1 つずつ答え、ほかは待ちます。                                                                     | 1 つずつ答え、ほかは待ちます。                                                                                                                                                                       |
+| **複数の会話**            | 直前の会話は保持されるので、2 通目以降は数秒で始まります。エンジンの引数を 2 つ足すと、複数の会話を RAM に保持できます（[詳細](docs/DETAILS.md#using-it)）。                                                      | 直前の会話は保持されます。セットアップで、複数の会話を RAM に保持するかどうかを尋ねます。保持すると、エージェントとサブエージェントが交互に使っても、プロンプトを読み直しません（[仕組み](docs/GLM.md#several-conversations-at-once)）。 | GLM 5.3 Flash と同じです。                                                  | GLM 5.3 Flash と同じです。                                                                                                    | GLM 5.3 Flash と同じです。                                                                                                  | GLM 5.3 Flash と同じです。                                                                         | GLM 5.3 Flash と同じです。                                                                                                                                                                           |
+| **長いプロンプト**        | PolyStrata はチャットの最初のメッセージをすべて読みます。30,000 トークンあたり約 1 分かかります。2 通目以降のメッセージは数秒で始まります。                                                                       | 最初のメッセージはすべて読みます。30,000 トークンあたり約 40 秒かかります。                                                                                                                                                              | 最初のメッセージはすべて読みます。30,000 トークンあたり約 29 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンにワークステーションで 1.3〜1.5 秒、8 GB のノート PC で 8〜10 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンにワークステーションで約 2.3 秒、8 GB のノート PC で 15〜22 秒かかります。 | 最初のメッセージはすべて読みます。30,000 トークンにワークステーションの Q2_K で約 6 秒かかります。 | 最初のメッセージは全部読みます。30,000 トークンで、ワークステーションは 4〜5 秒、8 GB のノート PC は 14〜27 秒です。                                                                                 |
 
 詳しくは：[チャットの保存場所](docs/INSTALL.md#where-things-are-stored)、[API](docs/DETAILS.md#using-it)。
 
@@ -279,7 +256,7 @@ PolyStrata のインストール、起動、停止もできます。
 - **ポート 8080 がすでに使われていると表示される。** PolyStrata はもう動いています。そのウィンドウを探してください。
 
 ほかの問題と解決方法：[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)。それでも解決しない場合は
-[issue](https://github.com/simplexai-labs/PolyStrata/issues) を作成し、PolyStrata フォルダーにある `strata-<model>.log` を添付してください。
+[issue](https://github.com/VecSzn/PolyStrata/issues) を作成し、PolyStrata フォルダーにある `strata-<model>.log` を添付してください。
 セキュリティの問題を見つけたら、非公開で報告してください：[SECURITY.md](SECURITY.md)。
 
 ## しくみ

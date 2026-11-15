@@ -54,12 +54,12 @@ own timings (`prompt_per_second`, `predicted_per_second`); `cached_tokens` is th
 Arm A-D were run twice, at 20:0x and again at 21:0x, each arm in a fresh process with its own config.
 Medians over the two runs, with the range:
 
-| Arm | Env / args | Prompt tok/s | Decode tok/s | Turn 1 | Turn 2 read | Turn 2 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| A baseline | as installed | 814 (806-822) | 32.1 (32.0-32.1) | 145.3-148.0 s | 11,519 | 25.1-25.2 s |
-| B | `STRATA_FATTN=1` | **1,318** (1,312-1,323) | 34.2 (33.5-34.9) | 90.7-91.5 s | 11,519 | 14.7-14.8 s |
-| C | `STRATA_FDEC=1` | 830 (829-830) | **51.0** (50.1-51.9) | 143.2-143.4 s | 11,519 | 23.9-24.1 s |
-| D | B + C + `--stage-read-mib 512` | **1,308** (1,303-1,312) | **51.4** (50.7-52.0) | 91.0-93.8 s | 11,519 | 14.3-14.4 s |
+| Arm        | Env / args                     |            Prompt tok/s |         Decode tok/s |        Turn 1 | Turn 2 read |      Turn 2 |
+| ---------- | ------------------------------ | ----------------------: | -------------------: | ------------: | ----------: | ----------: |
+| A baseline | as installed                   |           814 (806-822) |     32.1 (32.0-32.1) | 145.3-148.0 s |      11,519 | 25.1-25.2 s |
+| B          | `STRATA_FATTN=1`               | **1,318** (1,312-1,323) |     34.2 (33.5-34.9) |   90.7-91.5 s |      11,519 | 14.7-14.8 s |
+| C          | `STRATA_FDEC=1`                |           830 (829-830) | **51.0** (50.1-51.9) | 143.2-143.4 s |      11,519 | 23.9-24.1 s |
+| D          | B + C + `--stage-read-mib 512` | **1,308** (1,303-1,312) | **51.4** (50.7-52.0) |   91.0-93.8 s |      11,519 | 14.3-14.4 s |
 
 Against A, the median ratios are **1.62x prompt** and **1.60x decode**. Round to round, the 117,977-token
 prefill moved by at most 1.9% (A itself, 806.2 against 821.7) and turn-1 decode by at most 4.1% (B, 34.9
@@ -80,11 +80,11 @@ expert cache has been adapted by the first one. The first turn's decode is the n
 
 ### The prompt cache: checkpoints, not parking, decide a follow-up turn
 
-| Arm | Change from D | Turn 2 read | Reused | Turn 2 |
-| --- | --- | ---: | ---: | ---: |
-| D | — | 11,519 | 106,496 | 14.4 s |
-| E | `--prompt-cache 16 --prompt-cache-every 1024` | **5,375** | 112,640 | **8.1 s** |
-| F | `--prompt-cache 0` | **118,015** | 0 | 91.3 s |
+| Arm | Change from D                                 | Turn 2 read |  Reused |    Turn 2 |
+| --- | --------------------------------------------- | ----------: | ------: | --------: |
+| D   | —                                             |      11,519 | 106,496 |    14.4 s |
+| E   | `--prompt-cache 16 --prompt-cache-every 1024` |   **5,375** | 112,640 | **8.1 s** |
+| F   | `--prompt-cache 0`                            | **118,015** |       0 |    91.3 s |
 
 F's turn 1 is a cold-start outlier (664 tok/s) and is not used: its turn 2 read the same 118K tokens at
 1,306 tok/s, so the machine was not slow. F matters only for its turn-2 row: **with checkpoints off, a
@@ -93,13 +93,13 @@ ends after the generated tokens, while the modified prompt diverges before that.
 
 ### What a real client gets
 
-| Turn | Prompt read | Reused | Wall |
-| --- | ---: | ---: | ---: |
-| G1 chat shape: fresh 117,995-token prompt | 117,995 | — | 89.8 s (1,330 tok/s) |
-| G2 follow-up with the assistant's reply resent | 5,395 | 112,640 | 7.8 s |
-| G3 the same messages again (client retry) | **1** | 118,034 | **1.0 s** |
-| H1 harness shape: system + 12 tools + 108K prompt (111,318 tokens) | 111,318 | — | 82.4 s (1,373 tok/s) |
-| H2 after a tool result (111,425 tokens) | 8,001 | 103,424 (92.8%) | 10.4 s |
+| Turn                                                               | Prompt read |          Reused |                 Wall |
+| ------------------------------------------------------------------ | ----------: | --------------: | -------------------: |
+| G1 chat shape: fresh 117,995-token prompt                          |     117,995 |               — | 89.8 s (1,330 tok/s) |
+| G2 follow-up with the assistant's reply resent                     |       5,395 |         112,640 |                7.8 s |
+| G3 the same messages again (client retry)                          |       **1** |         118,034 |            **1.0 s** |
+| H1 harness shape: system + 12 tools + 108K prompt (111,318 tokens) |     111,318 |               — | 82.4 s (1,373 tok/s) |
+| H2 after a tool result (111,425 tokens)                            |       8,001 | 103,424 (92.8%) |               10.4 s |
 
 So at ~110K tokens with an agent prefix: **82 s for the first turn, ~10 s per follow-up**, and 1.0 s when the
 client resends identical messages. The 5,395-8,001 tokens a follow-up reads again are the gap to the newest
@@ -107,7 +107,7 @@ usable checkpoint plus the chat template around the assistant and tool messages,
 
 ### A client can defeat the cache, and that is worth knowing
 
-If a harness edits or replaces a message *earlier* in the history — a runtime-context block that "supersedes"
+If a harness edits or replaces a message _earlier_ in the history — a runtime-context block that "supersedes"
 the previous one, a re-rendered system prompt, a timestamp at the top, a compacted history — the prefix no
 longer matches and the engine reads the whole prompt again. The tell is `cached_tokens` per answer (or
 `/metrics` → `conversation_cache`): a stable conversation whose second turn reports ~0 reused is being

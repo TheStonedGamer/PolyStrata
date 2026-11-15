@@ -19,11 +19,11 @@ One server start per configuration (cold), a 2K warm-up request, then three prom
 (temperature 0, 48 tokens). The numbers are the server's own line `strata serve: prompt N tokens = 0 reused + N read in T ms`. One run per
 cell; repeated starts of the same configuration gave the same seconds.
 
-| Prompt tokens | old path | new kernel | gain | read time, old -> new |
-| ---: | ---: | ---: | ---: | ---: |
-| 7,194 | 1,010 tok/s | 1,164 tok/s | +15% | 7.1 s -> 6.2 s |
-| 28,650 | 1,063 tok/s | 1,251 tok/s | +18% | 26.9 s -> 22.9 s |
-| 114,338 | 973 tok/s | 1,123 tok/s | +15% | 117.5 s -> 101.8 s |
+| Prompt tokens |    old path |  new kernel | gain | read time, old -> new |
+| ------------: | ----------: | ----------: | ---: | --------------------: |
+|         7,194 | 1,010 tok/s | 1,164 tok/s | +15% |        7.1 s -> 6.2 s |
+|        28,650 | 1,063 tok/s | 1,251 tok/s | +18% |      26.9 s -> 22.9 s |
+|       114,338 |   973 tok/s | 1,123 tok/s | +15% |    117.5 s -> 101.8 s |
 
 Decode is unchanged within the noise (38-51 tok/s, 48 tokens per request): it does not use this kernel.
 
@@ -32,19 +32,19 @@ Decode is unchanged within the noise (38-51 tok/s, 48 tokens per request): it do
 `strata-1gpu-32k-*.nsys-rep`; the "before" capture is 0.1.35 (`d9ab843`), the "after" one is the same base with this change and the BF16 change
 of #540 / the closed #593 (BF16 GEMMs through FP16; that one only removes `magma_sgemmEx`, which is not in this table).
 
-| | before | after |
-| --- | ---: | ---: |
-| QSA attention on the decode kernel (`attn_chunk_kernel<1>`) | 5.78 s (19.2%) | 0.18 s (decode steps only) |
-| `prompt_attn_v70_kernel` | - | 2.16 s (9.0%; 12% of the prompt part) |
+|                                                             |         before |                                 after |
+| ----------------------------------------------------------- | -------------: | ------------------------------------: |
+| QSA attention on the decode kernel (`attn_chunk_kernel<1>`) | 5.78 s (19.2%) |            0.18 s (decode steps only) |
+| `prompt_attn_v70_kernel`                                    |              - | 2.16 s (9.0%; 12% of the prompt part) |
 
 ## Accuracy
 
 `qsa_prompt_attn_parity` (synthetic, no model; build with `-DSTRATA_PARITY_PROMPT_ATTN=ON`), V100, 32K context, 2,048 queries per chunk, output scale 3.6:
 
-| KV | error vs FP64, old kernel | error vs FP64, new kernel | time per chunk, old -> new |
-| --- | ---: | ---: | ---: |
-| int8 | 2.4e-6 | 5.1e-6 | 38.1 -> 13.4 ms (2.8x) |
-| fp16 | 1.9e-6 | 5.3e-6 | 37.3 -> 28.3 ms (1.3x) |
+| KV   | error vs FP64, old kernel | error vs FP64, new kernel | time per chunk, old -> new |
+| ---- | ------------------------: | ------------------------: | -------------------------: |
+| int8 |                    2.4e-6 |                    5.1e-6 |     38.1 -> 13.4 ms (2.8x) |
+| fp16 |                    1.9e-6 |                    5.3e-6 |     37.3 -> 28.3 ms (1.3x) |
 
 The 1,500- and 2,100-token contexts also pass (int8: 3.2x and 2.2x). The test's Q4_0 cases are skipped below sm_80, where the dispatcher keeps the
 old kernel (upstream's mode 4 is sm_80+ only).
@@ -65,13 +65,13 @@ The method of `docs/UNSLOTH_Q4.md`: `STRATA_LOGPOS=<file> STRATA_LOGPOS_TOPK=256
 batched prompt path, i.e. by the kernel under test), a short reply, and a last message of ~600 tokens of other repository text that goes through the verify
 windows, where every token is scored: 617 positions per prompt. KL is old || other over the old run's top 256 plus a bucket for the rest.
 
-| comparison | KL mean (8.5K / 33K / 99K) | argmax same | top-10 overlap |
-| --- | --- | --- | --- |
-| old path vs old path (a second run) | 0 / 0 / 0 | 100% | 100% |
-| new kernel vs new kernel (a second run) | 0 / 0 / 0 | 100% | 100% |
-| **old path vs new kernel** | 0.028 / 0.040 / 0.116 | 97.7 / 93.2 / 86.4% | 93.3 / 91.9 / 88.4% |
-| control A: old path, BF16 GEMMs without the FP16 detour (`STRATA_BF16_VIA_F16=0`) | 0.026 / 0.051 / 0.090 | 97.2 / 91.4 / 91.2% | 92.9 / 91.4 / 88.5% |
-| control B: old path, `--prefill 2048` instead of auto (8192) | 0.023 / 0.035 / 0.038 | 97.9 / 94.8 / 95.6% | 92.9 / 92.2 / 89.7% |
+| comparison                                                                        | KL mean (8.5K / 33K / 99K) | argmax same         | top-10 overlap      |
+| --------------------------------------------------------------------------------- | -------------------------- | ------------------- | ------------------- |
+| old path vs old path (a second run)                                               | 0 / 0 / 0                  | 100%                | 100%                |
+| new kernel vs new kernel (a second run)                                           | 0 / 0 / 0                  | 100%                | 100%                |
+| **old path vs new kernel**                                                        | 0.028 / 0.040 / 0.116      | 97.7 / 93.2 / 86.4% | 93.3 / 91.9 / 88.4% |
+| control A: old path, BF16 GEMMs without the FP16 detour (`STRATA_BF16_VIA_F16=0`) | 0.026 / 0.051 / 0.090      | 97.2 / 91.4 / 91.2% | 92.9 / 91.4 / 88.5% |
+| control B: old path, `--prefill 2048` instead of auto (8192)                      | 0.023 / 0.035 / 0.038      | 97.9 / 94.8 / 95.6% | 92.9 / 92.2 / 89.7% |
 
 Median KL old vs new: 0.0007 / 0.0088 / 0.022; p99: 0.35 / 0.39 / 1.12 (heavy-tailed). The perplexity of the true tokens moves a lot under every
 change (old 365 / 127 / 24; new 346 / 192 / 12; control A 395 / 161 / 18), so it says nothing about quality here.

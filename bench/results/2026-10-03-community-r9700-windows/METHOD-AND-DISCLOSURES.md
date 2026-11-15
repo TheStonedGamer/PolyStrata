@@ -123,7 +123,7 @@ Everything below is derived from the attached files (`benchmark.py`, the nine
   `run-iq2_xs-plebatch0.bat` (`STRATA_PLE_BATCH=0`). The other three legs
   (`default2`, `default4k`, `fused4k`) have no launcher, and no JSON records the environment
   of any leg — the `tag` string does not name a variable, and the engine log never echoes
-  either variable. `default` and `default2` are two sessions of the *same* configuration and
+  either variable. `default` and `default2` are two sessions of the _same_ configuration and
   differ by >10 %; `default4k`/`fused4k` ran only the 4K target, and there is no plebatch0-4K
   leg.
 - **The shipped log is named `engine-0.1.38.log`, but every JSON's `engine_log` field points
@@ -172,7 +172,7 @@ They are stated as missing in the report rather than guessed:
   output-quality baselines, and the opt-in RDNA4 matrix-core paths (`STRATA_HIP_WMMA=1`,
   `STRATA_SELECT_WMMA=1`) that `docs/AMD_HIP.md` records as taking R9700 4K prompts from
   1,784 to 2,427 tok/s.
-- **Answer quality, outside this packet:** in the same work session on the *previous* engine
+- **Answer quality, outside this packet:** in the same work session on the _previous_ engine
   (0.1.36), and outside this harness, the model produced accurate Traditional-Chinese summaries
   of long inputs (Alice in Wonderland at 53K, The Great Gatsby at 125K including its closing
   lines, Frankenstein at 229K). No transcript, prompt or log for those runs is in the packet, so
@@ -223,7 +223,7 @@ Of these, 56 are non-void requests.
   gfx1201 (#382)"; AMD caveat "the HIP zip builds; the AMD changes are untested on an AMD
   card here (we have none)".
 - **#382's state:** GitHub API `pulls/382` returns `state: closed, merged: false,
-  merged_at: null` (closed 2026-10-03T01:18:10Z), but the maintainer's own comment on it
+merged_at: null` (closed 2026-10-03T01:18:10Z), but the maintainer's own comment on it
   (Niko1221, 2026-10-03T01:18:09Z) says: "Released in 0.1.38: HIP builds run the drafter's
   prompt pass per group. With #453 in the same release the batched path also covers the ring
   now, so this fallback is reached less often. Merged under your name (GitHub doesn't show it
@@ -233,7 +233,7 @@ Of these, 56 are non-void requests.
   KVM/VFIO guest, engine 0.1.x, 12,288 slots / 23.4 GiB): 4K prompt **982 tok/s**, 4K decode
   **45.5**, 16K prompt 1,402, 16K decode 48.3; a warm layer-split row records 1,794 / 1,804
   prompt and 51–52 decode. `docs/DETAILS.md` records no R9700 throughput at all. So the 4K
-  prompt figure here (855.8) is *below* upstream's documented R9700 4K prompt, while decode is
+  prompt figure here (855.8) is _below_ upstream's documented R9700 4K prompt, while decode is
   about twice it — neither direction is a controlled comparison.
 - **Reps are different prompts:** each rep increments the filler seed, so the three runs at a
   length are three distinct prompts of the same nominal size; the median/range mixes
@@ -259,17 +259,17 @@ Of these, 56 are non-void requests.
 Every throughput figure rests on the engine's own log line. What the packet can and cannot
 check, measured over the raw files:
 
-| Quantity | Class | Cross-check inside the packet |
-|---|---|---|
-| `read_ms`, `gen_ms` | engine timing | Client timers bracket them and are never faster: TTFT − `read_ms` = +32…+414 ms; total − (`read_ms`+`gen_ms`) = +17…+395 ms (36 tabled rows) |
-| `read_tok_s`, `decode_tok_s` | engine-derived | Recompute exactly from tokens/ms (0 mismatches / 52 non-void rows); substituting client timers shifts prefill ≤0.91 % and long-generation decode ≤0.69 % |
-| prompt / generated / reused tokens | engine state | Log line and API `usage` agree 52/52 — two engine routes, not an independent one; **no external tokenizer exists in the packet** |
-| `reused_tokens = 0` | engine state | No client-visible cache state; the per-request nonce is design intent, not proof |
-| `finish_reason` | engine response | Self-consistency only (`length` ↔ generated == cap) |
-| cache/KV/PCIe/blob counters | engine state | **None** — used only to narrate the SSD-bound explanation |
-| `ttft_s`, `total_s`, `answer_len` | client | Internally consistent; `answer_len`/`generated_tokens` = 1.4–5.4 chars/token is an order-of-magnitude check only |
-| `needle_found` | client | Fully re-runnable (needle rows keep their text) |
-| GPU model, engine version, config | assertion | Log and config agree; no device inventory, no binary hash, no captured command line |
+| Quantity                           | Class           | Cross-check inside the packet                                                                                                                            |
+| ---------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read_ms`, `gen_ms`                | engine timing   | Client timers bracket them and are never faster: TTFT − `read_ms` = +32…+414 ms; total − (`read_ms`+`gen_ms`) = +17…+395 ms (36 tabled rows)             |
+| `read_tok_s`, `decode_tok_s`       | engine-derived  | Recompute exactly from tokens/ms (0 mismatches / 52 non-void rows); substituting client timers shifts prefill ≤0.91 % and long-generation decode ≤0.69 % |
+| prompt / generated / reused tokens | engine state    | Log line and API `usage` agree 52/52 — two engine routes, not an independent one; **no external tokenizer exists in the packet**                         |
+| `reused_tokens = 0`                | engine state    | No client-visible cache state; the per-request nonce is design intent, not proof                                                                         |
+| `finish_reason`                    | engine response | Self-consistency only (`length` ↔ generated == cap)                                                                                                      |
+| cache/KV/PCIe/blob counters        | engine state    | **None** — used only to narrate the SSD-bound explanation                                                                                                |
+| `ttft_s`, `total_s`, `answer_len`  | client          | Internally consistent; `answer_len`/`generated_tokens` = 1.4–5.4 chars/token is an order-of-magnitude check only                                         |
+| `needle_found`                     | client          | Fully re-runnable (needle rows keep their text)                                                                                                          |
+| GPU model, engine version, config  | assertion       | Log and config agree; no device inventory, no binary hash, no captured command line                                                                      |
 
 Consequences stated in the report: the engine's clocks are corroborated as **lower bounds**,
 its token counts are not independently checkable, the A/B leg identity rests on the `.bat`

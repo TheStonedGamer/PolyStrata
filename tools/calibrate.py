@@ -33,6 +33,7 @@ adaptive expert tier and the OS make single measurements noisy by a few percent.
 
     python tools/calibrate.py strata-q2_0.json        # measure and print; setup.py --calibrate also saves it
 """
+
 from __future__ import annotations
 
 import json
@@ -46,10 +47,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 
-MIN_GAIN = 0.03                    # a setting must beat the default by this much to be kept
-PCIE_FRACS = (0.0, 0.2, 0.35, 0.55, 0.75, 0.9, 1.0)   # 1.0: every miss over PCIe, the CPU pool gets no expert
+MIN_GAIN = 0.03  # a setting must beat the default by this much to be kept
+PCIE_FRACS = (
+    0.0,
+    0.2,
+    0.35,
+    0.55,
+    0.75,
+    0.9,
+    1.0,
+)  # 1.0: every miss over PCIe, the CPU pool gets no expert
 SPEC_MIN_PS = (0.3, 0.5, 0.7)
-SWEEP_ROUNDS = 3                   # how many times the sweep visits each value (see `sweep`)
+SWEEP_ROUNDS = 3  # how many times the sweep visits each value (see `sweep`)
 # the adaptive tier's candidates (every, swaps, decay) against the engine's own (None): swapping more and remembering
 # longer, the rest of the set as the engine has it
 # HIP: the shared-expert stream fork, off (the HIP default) against on; an engine environment variable, not an argument
@@ -62,7 +71,10 @@ MAX_NEW = 128
 TIER_MAX_NEW = 512
 # --prefill-pipe's values: 0 the buffers' chunks (the engine default), 1 their count evened out, then b/a in tokens
 PIPE_VALUES = (0, 1, 768, 1536, 3072, 6144)
-PIPE_TOKENS = (2048, 8192)        # fresh prompts read per value (their text: the install's docs/*.md)
+PIPE_TOKENS = (
+    2048,
+    8192,
+)  # fresh prompts read per value (their text: the install's docs/*.md)
 PROMPTS = (
     "Write a Python function that merges two sorted lists into one sorted list, with a docstring and two tests.",
     "Explain in two paragraphs how a refrigerator moves heat from inside to outside.",
@@ -71,12 +83,18 @@ PROMPTS = (
 
 
 def chat_ids(tok, text: str) -> list[int]:
-    return tok.encode(f"<|im_start|>user\n{text}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-                      parse_special=True)
+    return tok.encode(
+        f"<|im_start|>user\n{text}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+        parse_special=True,
+    )
 
 
 def arg_value(args: list[str], flag: str) -> str | None:
-    return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else None
+    return (
+        args[args.index(flag) + 1]
+        if flag in args and args.index(flag) + 1 < len(args)
+        else None
+    )
 
 
 def with_arg(args: list[str], flag: str, value: str | None) -> list[str]:
@@ -84,7 +102,7 @@ def with_arg(args: list[str], flag: str, value: str | None) -> list[str]:
     out = list(args)
     if flag in out:
         i = out.index(flag)
-        del out[i:i + 2]
+        del out[i : i + 2]
     if value is not None:
         out += [flag, value]
     return out
@@ -105,6 +123,7 @@ def host_worker_extras() -> list[int]:
     """P-cores - 1 (hybrid CPU) and one socket's cores - 1 (several sockets) of this PC: more counts to try."""
     try:
         import setup
+
         out = []
         cores, sockets = setup.cpu_cores(), setup.cpu_sockets()
         if cores:
@@ -120,13 +139,21 @@ def doc_prompt(tok):
     """`make(i, n)`: a fresh prompt of about n tokens - the same stretch of the docs' text for every i, after a header
     that differs for every i, so no read reuses an earlier one's cache and the reads differ only in their chunks (where
     experts are streamed, the read speed depends on the text: a different stretch per read measured the text)."""
-    text = "\n\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted((ROOT / "docs").glob("*.md")))
+    text = "\n\n".join(
+        p.read_text(encoding="utf-8", errors="replace")
+        for p in sorted((ROOT / "docs").glob("*.md"))
+    )
     body = tok.encode(text, parse_special=False) or [0]
-    tail = tok.encode("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n", parse_special=True)
+    tail = tok.encode(
+        "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n", parse_special=True
+    )
 
     def make(i: int, n: int) -> list[int]:
-        head = tok.encode(f"<|im_start|>user\n[calibration read {i}] Summarize:\n", parse_special=True)
+        head = tok.encode(
+            f"<|im_start|>user\n[calibration read {i}] Summarize:\n", parse_special=True
+        )
         return head + (body * (n // len(body) + 1))[:n] + tail
+
     return make
 
 
@@ -142,31 +169,46 @@ def measure_pipe(eng, make, say=print) -> tuple[float, dict]:
         ms = toks = 0.0
         for n in PIPE_TOKENS:
             reads[0] += 1
-            sampling = {"temperature": 0, "strata_checkpoint": False, "strata_tune": {"prefill_pipe": v}}
+            sampling = {
+                "temperature": 0,
+                "strata_checkpoint": False,
+                "strata_tune": {"prefill_pipe": v},
+            }
             for _ in eng.generate(make(reads[0], n), 1, sampling, threading.Event()):
                 pass
             last = eng.last or {}
             ms += float(last.get("prompt_ms") or 0.0)
-            toks += float(last.get("prompt_read") or (last.get("prompt_tokens") or 0) - (last.get("reused") or 0))
+            toks += float(
+                last.get("prompt_read")
+                or (last.get("prompt_tokens") or 0) - (last.get("reused") or 0)
+            )
         return toks / (ms / 1000.0) if ms > 0 and toks > 0 else 0.0
 
-    rate(0)                                            # the first long read after a start faults the weights in
+    rate(0)  # the first long read after a start faults the weights in
     by_value = {}
     for v in PIPE_VALUES:
         by_value[v] = [rate(v)]
-        say(f"    prompt chunks {'off' if v == 0 else 'evened out' if v == 1 else f'b/a {v}'}: {by_value[v][0]:.0f} tok/s")
+        say(
+            f"    prompt chunks {'off' if v == 0 else 'evened out' if v == 1 else f'b/a {v}'}: {by_value[v][0]:.0f} tok/s"
+        )
     best = max(by_value, key=lambda k: by_value[k][0])
     confirm = {0: [], best: []}
     chosen = 0
     if best != 0:
         for r in range(SWEEP_ROUNDS):
-            for k in ((0, best) if r % 2 == 0 else (best, 0)):
+            for k in (0, best) if r % 2 == 0 else (best, 0):
                 confirm[k].append(rate(k))
         gains = [c / d - 1.0 for d, c in zip(confirm[0], confirm[best]) if d > 0]
-        if len(gains) == SWEEP_ROUNDS and min(gains) > 0.0 and statistics.median(gains) > MIN_GAIN:
+        if (
+            len(gains) == SWEEP_ROUNDS
+            and min(gains) > 0.0
+            and statistics.median(gains) > MIN_GAIN
+        ):
             chosen = best
-    return chosen, {"pipe_sweep": {str(k): v for k, v in by_value.items()},
-                    "pipe_confirm": {str(k): v for k, v in confirm.items()}}
+    return chosen, {
+        "pipe_sweep": {str(k): v for k, v in by_value.items()},
+        "pipe_confirm": {str(k): v for k, v in confirm.items()},
+    }
 
 
 def pick(measured: dict, default_key, min_gain: float = MIN_GAIN):
@@ -191,8 +233,13 @@ class Session:
             sampling = {"temperature": 0}
             if tune:
                 sampling["strata_tune"] = tune
-            n = sum(1 for t in self.engine.generate(ids, max_new or MAX_NEW, sampling, threading.Event())
-                    if t is not None)
+            n = sum(
+                1
+                for t in self.engine.generate(
+                    ids, max_new or MAX_NEW, sampling, threading.Event()
+                )
+                if t is not None
+            )
             ms = (self.engine.last or {}).get("decode_ms") or 0.0
             if n > 8 and ms > 0:
                 rates.append(n / (ms / 1000.0))
@@ -212,18 +259,32 @@ def run(cfg: dict, say=print, start_engine=None) -> dict:
         def start_engine(args, env=None):
             e = child_env(cfg)
             e.update(env or {})
-            return StrataEngine(cfg["exe"], args, cwd=cfg.get("cwd"), log=cfg.get("log"), env=e)
+            return StrataEngine(
+                cfg["exe"], args, cwd=cfg.get("cwd"), log=cfg.get("log"), env=e
+            )
+
     import strata_tokenizer as ST
+
     tpath = Path(cfg["tokenizer"])
     vocab = json.loads((tpath / "vocab.json").read_text(encoding="utf-8"))
     toks = [None] * len(vocab)
     for t, i in vocab.items():
         toks[i] = t
-    tok = ST.Tokenizer(toks, (tpath / "merges.txt").read_text(encoding="utf-8").split("\n"),
-                       json.loads((tpath / "token_type.json").read_text()))
+    tok = ST.Tokenizer(
+        toks,
+        (tpath / "merges.txt").read_text(encoding="utf-8").split("\n"),
+        json.loads((tpath / "token_type.json").read_text()),
+    )
     ids_list = [chat_ids(tok, p) for p in PROMPTS]
-    return measure(engine_args(cfg), ids_list, start_engine, say, host_worker_extras(), doc_prompt(tok),
-                   hip=cfg.get("backend") == "hip")
+    return measure(
+        engine_args(cfg),
+        ids_list,
+        start_engine,
+        say,
+        host_worker_extras(),
+        doc_prompt(tok),
+        hip=cfg.get("backend") == "hip",
+    )
 
 
 def engine_args(cfg: dict) -> list[str]:
@@ -232,6 +293,7 @@ def engine_args(cfg: dict) -> list[str]:
     broke a one-card config with a helper card for the expert tier ("gpu": [0] + --expert-cache-device1: the engine
     refuses a split that leaves no card without a stage), missed the "0,2" spelling, and ignored split_skip_if_fits."""
     from serve.server import engine_args as server_args
+
     return server_args(cfg)
 
 
@@ -243,10 +305,17 @@ def engine_error(log: str | None, since: int = 0) -> str | None:
     try:
         with open(log, "rb") as f:
             f.seek(since)
-            lines = [x.strip() for x in f.read()[-16384:].decode("utf-8", "replace").splitlines() if x.strip()]
+            lines = [
+                x.strip()
+                for x in f.read()[-16384:].decode("utf-8", "replace").splitlines()
+                if x.strip()
+            ]
     except OSError:
         return None
-    return next((x for x in reversed(lines) if x.startswith(("strata", "ERR"))), lines[-1] if lines else None)
+    return next(
+        (x for x in reversed(lines) if x.startswith(("strata", "ERR"))),
+        lines[-1] if lines else None,
+    )
 
 
 def sweep(s, values: list, base_tune: dict, key: str, label: str, say) -> dict:
@@ -261,22 +330,38 @@ def sweep(s, values: list, base_tune: dict, key: str, label: str, say) -> dict:
     """
     out = {v: [] for v in values}
     for r in range(SWEEP_ROUNDS):
-        for v in (values if r % 2 == 0 else values[::-1]):
+        for v in values if r % 2 == 0 else values[::-1]:
             out[v].append(s.rate({**base_tune, key: v}))
-        say(f"    round {r + 1}/{SWEEP_ROUNDS} {label}: " +
-            "  ".join(f"{v:g} {out[v][-1]:.1f}" for v in values))
+        say(
+            f"    round {r + 1}/{SWEEP_ROUNDS} {label}: "
+            + "  ".join(f"{v:g} {out[v][-1]:.1f}" for v in values)
+        )
     med = {v: statistics.median(out[v]) for v in values}
-    say(f"    {label}, median of {SWEEP_ROUNDS}: " +
-        ", ".join(f"{v:g}: {med[v]:.1f} ({min(out[v]):.1f}-{max(out[v]):.1f})" for v in values) +
-        f" -> best {max(med, key=lambda k: med[k]):g}")
+    say(
+        f"    {label}, median of {SWEEP_ROUNDS}: "
+        + ", ".join(
+            f"{v:g}: {med[v]:.1f} ({min(out[v]):.1f}-{max(out[v]):.1f})" for v in values
+        )
+        + f" -> best {max(med, key=lambda k: med[k]):g}"
+    )
     return out
 
 
-def measure(base_args: list[str], ids_list, start_engine, say=print, extra_workers=(), long_prompt=None, hip: bool = False) -> dict:
+def measure(
+    base_args: list[str],
+    ids_list,
+    start_engine,
+    say=print,
+    extra_workers=(),
+    long_prompt=None,
+    hip: bool = False,
+) -> dict:
     t0 = time.time()
     report: dict = {}
     say("  Loading the model for the measurements ...")
-    base_args = apply(base_args, {})                   # the product defaults: what the measurements must beat
+    base_args = apply(
+        base_args, {}
+    )  # the product defaults: what the measurements must beat
     eng = start_engine(base_args)
     try:
         info = dict(getattr(eng, "info", {}) or {})
@@ -296,12 +381,24 @@ def measure(base_args: list[str], ids_list, start_engine, say=print, extra_worke
             pipe, rep_pipe = measure_pipe(eng, long_prompt, say)
             report.update(rep_pipe)
         # 1. the PCIe share, at the default draft floor
-        by_pcie = sweep(s, sorted(set(PCIE_FRACS) | {round(d_pcie, 2)}), {"spec_min_p": d_minp}, "pcie_frac",
-                        "PCIe share", say)
+        by_pcie = sweep(
+            s,
+            sorted(set(PCIE_FRACS) | {round(d_pcie, 2)}),
+            {"spec_min_p": d_minp},
+            "pcie_frac",
+            "PCIe share",
+            say,
+        )
         best_pcie = max(by_pcie, key=lambda k: statistics.median(by_pcie[k]))
         # 2. the draft floor, at that share
-        by_minp = sweep(s, sorted(set(SPEC_MIN_PS) | {round(d_minp, 2)}), {"pcie_frac": best_pcie}, "spec_min_p",
-                        "draft floor", say)
+        by_minp = sweep(
+            s,
+            sorted(set(SPEC_MIN_PS) | {round(d_minp, 2)}),
+            {"pcie_frac": best_pcie},
+            "spec_min_p",
+            "draft floor",
+            say,
+        )
         best_minp = max(by_minp, key=lambda k: statistics.median(by_minp[k]))
         # 3. the winner against the default, interleaved, the same number of rounds
         dflt, cand = (round(d_pcie, 2), round(d_minp, 2)), (best_pcie, best_minp)
@@ -311,10 +408,16 @@ def measure(base_args: list[str], ids_list, start_engine, say=print, extra_worke
                 for k in (dflt, cand):
                     confirm[k].append(s.rate({"pcie_frac": k[0], "spec_min_p": k[1]}))
         chosen = pick(confirm, dflt) if cand != dflt else dflt
-        report.update(default={"pcie_frac": dflt[0], "spec_min_p": dflt[1], "pool_workers": d_workers},
-                      pcie_sweep={str(k): v for k, v in by_pcie.items()},
-                      min_p_sweep={str(k): v for k, v in by_minp.items()},
-                      confirm={f"{k[0]}/{k[1]}": v for k, v in confirm.items()})
+        report.update(
+            default={
+                "pcie_frac": dflt[0],
+                "spec_min_p": dflt[1],
+                "pool_workers": d_workers,
+            },
+            pcie_sweep={str(k): v for k, v in by_pcie.items()},
+            min_p_sweep={str(k): v for k, v in by_minp.items()},
+            confirm={f"{k[0]}/{k[1]}": v for k, v in confirm.items()},
+        )
     finally:
         close(eng)
     settings = {}
@@ -326,12 +429,21 @@ def measure(base_args: list[str], ids_list, start_engine, say=print, extra_worke
     base_rate = statistics.median(confirm[chosen]) if confirm.get(chosen) else None
     # 4. fewer CPU workers (a restart each), with the chosen settings
     if d_workers and len(worker_candidates(d_workers, extra_workers)) > 1:
-        tuned = with_arg(with_arg(base_args, "--pcie-frac", f"{chosen[0]:.2f}"), "--spec-min-p", f"{chosen[1]:.2f}")
+        tuned = with_arg(
+            with_arg(base_args, "--pcie-frac", f"{chosen[0]:.2f}"),
+            "--spec-min-p",
+            f"{chosen[1]:.2f}",
+        )
         by_workers = {}
         for w in worker_candidates(d_workers, extra_workers):
             say(f"  Measuring with {w} CPU workers (restarts the engine) ...")
-            e = restart(start_engine, with_arg(tuned, "--pool-workers", None if w == d_workers else str(w)), f"{w} workers",
-                        say, report)
+            e = restart(
+                start_engine,
+                with_arg(tuned, "--pool-workers", None if w == d_workers else str(w)),
+                f"{w} workers",
+                say,
+                report,
+            )
             if e is None:
                 continue
             try:
@@ -356,14 +468,19 @@ def measure(base_args: list[str], ids_list, start_engine, say=print, extra_worke
         args = tuned
         for flag, v in zip(ADAPT_FLAGS, cand or (None,) * len(ADAPT_FLAGS)):
             args = with_arg(args, flag, v)
-        say(f"  Measuring the expert tier {'(the engine default)' if cand is None else 'every ' + cand[0] + ', ' + cand[1] + ' swaps, decay ' + cand[2]} (restarts the engine) ...")
+        say(
+            f"  Measuring the expert tier {'(the engine default)' if cand is None else 'every ' + cand[0] + ', ' + cand[1] + ' swaps, decay ' + cand[2]} (restarts the engine) ..."
+        )
         e = restart(start_engine, args, "the expert tier " + key, say, report)
         if e is None:
             continue
         try:
             sa = Session(e, ids_list)
             sa.warm_up(1)
-            by_adapt[key] = [sa.rate(max_new=TIER_MAX_NEW), sa.rate(max_new=TIER_MAX_NEW)]
+            by_adapt[key] = [
+                sa.rate(max_new=TIER_MAX_NEW),
+                sa.rate(max_new=TIER_MAX_NEW),
+            ]
             say(f"    {statistics.median(by_adapt[key]):.1f} tok/s")
         finally:
             close(e)
@@ -382,9 +499,17 @@ def measure(base_args: list[str], ids_list, start_engine, say=print, extra_worke
         tuned = apply(base_args, settings)
         by_fork = {}
         for v in ("0", "1"):
-            say(f"  Measuring the shared expert {'on its own stream' if v == '1' else 'on the main stream (the AMD default)'}"
-                " (restarts the engine) ...")
-            e = restart(lambda a: start_engine(a, {SH_STREAM: v}), tuned, f"{SH_STREAM}={v}", say, report)
+            say(
+                f"  Measuring the shared expert {'on its own stream' if v == '1' else 'on the main stream (the AMD default)'}"
+                " (restarts the engine) ..."
+            )
+            e = restart(
+                lambda a: start_engine(a, {SH_STREAM: v}),
+                tuned,
+                f"{SH_STREAM}={v}",
+                say,
+                report,
+            )
             if e is None:
                 continue
             try:
@@ -413,8 +538,12 @@ def restart(start_engine, args, what, say, report):
     try:
         return start_engine(args)
     except Exception as e:  # noqa: BLE001 - whatever the start raised (RuntimeError, EngineDied, OSError ...)
-        why = str(e).strip().splitlines()[0][:300] if str(e).strip() else type(e).__name__
-        say(f"    the engine did not start for {what}: {why} - this candidate is dropped, the earlier results are kept")
+        why = (
+            str(e).strip().splitlines()[0][:300] if str(e).strip() else type(e).__name__
+        )
+        say(
+            f"    the engine did not start for {what}: {why} - this candidate is dropped, the earlier results are kept"
+        )
         report.setdefault("failed_starts", {})[what] = why
         return None
 
@@ -432,8 +561,15 @@ def close(eng):
         proc.kill()
 
 
-DEFAULTS = {"--pcie-frac": None, "--spec-min-p": "0.5", "--pool-workers": None,   # None: the engine's own choice
-            "--adapt-every": None, "--adapt-swaps": None, "--adapt-decay": None, "--prefill-pipe": None}
+DEFAULTS = {
+    "--pcie-frac": None,
+    "--spec-min-p": "0.5",
+    "--pool-workers": None,  # None: the engine's own choice
+    "--adapt-every": None,
+    "--adapt-swaps": None,
+    "--adapt-decay": None,
+    "--prefill-pipe": None,
+}
 
 
 def apply(args: list[str], settings: dict) -> list[str]:

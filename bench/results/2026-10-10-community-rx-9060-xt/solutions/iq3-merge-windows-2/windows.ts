@@ -1,10 +1,10 @@
-export type Window = {start: number; end: number};
+export type Window = { start: number; end: number };
 
 function checkWindow(w: Window): void {
   if (w === null || typeof w !== "object") {
     throw new RangeError("window must be an object");
   }
-  const {start, end} = w;
+  const { start, end } = w;
   if (typeof start !== "number" || typeof end !== "number") {
     throw new RangeError("window start/end must be numbers");
   }
@@ -32,7 +32,7 @@ export function mergeWindows(windows: Window[], gap = 0): Window[] {
     if (last && w.start - last.end <= gap) {
       if (w.end > last.end) last.end = w.end;
     } else {
-      result.push({start: w.start, end: w.end});
+      result.push({ start: w.start, end: w.end });
     }
   }
   return result;

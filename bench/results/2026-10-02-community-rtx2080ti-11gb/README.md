@@ -135,7 +135,7 @@ The scripts are in this folder. Run them with the install's Python, which provid
 - [image_check.py](image_check.py): three newly drawn 768x512 PNGs, so the server's
   encoded-image cache cannot serve them. Each has a code in large type and a known
   number of red circles and blue squares. The answer must match `CODE; circles;
-  squares` exactly.
+squares` exactly.
 - [monitor.py](monitor.py): once per second, nvidia-smi memory/utilization/power,
   `/proc/meminfo` and the RSS of `strata` and `strata-vision`, written to
   [data/telemetry.jsonl](data/telemetry.jsonl). It ran through all measurements.
@@ -143,14 +143,16 @@ The scripts are in this folder. Run them with the install's Python, which provid
   [summary.json](summary.json), including per-run memory peaks.
 
 **Foreign-traffic check:**
+
 - Before every request, the scripts wait until `GET /status` reports `busy: false,
-  queued: 0` for 3 s.
+queued: 0` for 3 s.
 - After it, the run is discarded and repeated if `GET /metrics` counted more than
   one finished request or the engine log gained more than one `strata serve:
-  prompt` line.
+prompt` line.
 - No run was discarded. Each JSON file records `totals_before` / `totals_after`.
 
 **Warm-up and state:**
+
 - One 8-token warm-up request was excluded.
 - The server had been started about 6 minutes before the first run. It had served
   two short requests and was not restarted between runs.
@@ -159,6 +161,7 @@ The scripts are in this folder. Run them with the install's Python, which provid
 - Runs were serial, in increasing size.
 
 **Timing boundaries:**
+
 - Prompt tok/s is the freshly read tokens divided by the engine's `prompt_ms`.
 - Decode tok/s is the engine-generated tokens (draft-verified tokens included)
   divided by `decode_ms`.
@@ -171,6 +174,7 @@ The scripts are in this folder. Run them with the install's Python, which provid
 - All client times are over loopback and include the server's tokenization.
 
 **Memory:**
+
 - GPU memory is nvidia-smi `memory.used` for the whole card.
 - Host RAM is `MemTotal - MemAvailable` for the whole system, including other
   services. It is not process RSS.
@@ -185,27 +189,27 @@ Each cell is the median **[minimum-maximum]** of three runs, except where marked
 "1 run". Every speed request generated 400 tokens and stopped at the output cap. No
 speed request failed or was cancelled.
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| Fresh 4K | 4,096 | 0 | 400 | 3 | 496.9 [483.7-498.6] | 39.6 [39.3-41.2] | 8.30 [8.27-8.52] |
-| Fresh 32K | 32,768 | 0 | 400 | 3 | 636.9 [635.8-638.5] | 38.0 [37.7-40.0] | 51.61 [51.48-51.70] |
-| Fresh 128K | 128,000 | 0 | 400 | 3 | 566.2 [566.0-566.9] | 34.1 [33.7-34.3] | 226.59 [226.34-226.67] |
-| Fresh 250K | 250,000 | 0 | 400 | **1 run** | 466.6 | 31.8 | 536.80 |
-| Follow-up at 128K depth | 128,463 | 128,400 | 400 | 1 run | 63 tokens read in 1.28 s | 35.0 | 1.85 |
-| Follow-up at 250K depth | 250,463 | 249,993 | 400 | 1 run | 470 tokens read in 3.56 s | 34.6 | 4.55 |
+| Configuration           | Actual prompt tokens | Reused tokens | Generated tokens |      Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT seconds median and range |
+| ----------------------- | -------------------: | ------------: | ---------------: | --------: | ----------------------------- | ----------------------------- | ----------------------------- |
+| Fresh 4K                |                4,096 |             0 |              400 |         3 | 496.9 [483.7-498.6]           | 39.6 [39.3-41.2]              | 8.30 [8.27-8.52]              |
+| Fresh 32K               |               32,768 |             0 |              400 |         3 | 636.9 [635.8-638.5]           | 38.0 [37.7-40.0]              | 51.61 [51.48-51.70]           |
+| Fresh 128K              |              128,000 |             0 |              400 |         3 | 566.2 [566.0-566.9]           | 34.1 [33.7-34.3]              | 226.59 [226.34-226.67]        |
+| Fresh 250K              |              250,000 |             0 |              400 | **1 run** | 466.6                         | 31.8                          | 536.80                        |
+| Follow-up at 128K depth |              128,463 |       128,400 |              400 |     1 run | 63 tokens read in 1.28 s      | 35.0                          | 1.85                          |
+| Follow-up at 250K depth |              250,463 |       249,993 |              400 |     1 run | 470 tokens read in 3.56 s     | 34.6                          | 4.55                          |
 
 Further per-configuration values. Draft acceptance is MTP drafts accepted /
 proposed, from the engine line `drafts accepted A of B`. Hit rate and KV hits are
 from `decode expert cache hit rate` and `KV streaming: N% of block reads hit VRAM`.
 
-| Configuration | Total s | Draft acceptance | Decode expert-cache hit rate | KV block reads that hit VRAM | KV read from RAM |
-| --- | --- | --- | --- | --- | --- |
-| Fresh 4K | 18.34 [17.97-18.67] | 65.6% [62.2-67.0] (240/366, 234/349, 227/365) | 55.0% [50.2-55.1] | 99.59% | 54 MiB |
-| Fresh 32K | 62.18 [61.45-62.19] | 63.7% [62.6-67.2] (238/354, 228/364, 226/355) | 54.0% [52.9-54.6] | 97.71% [97.69-97.81] | 295-308 MiB |
-| Fresh 128K | 238.32 [238.03-238.42] | 55.7% [54.3-58.4] (195/350, 189/348, 187/320) | 55.2% [54.9-55.6] | 95.62% [95.54-95.73] | 596-616 MiB |
-| Fresh 250K (1 run) | 549.33 | 53.4% (195/365) | 54.9% | 94.25% | 825 MiB |
-| Follow-up 128K | 13.25 | 59.5% (209/351) | 54.2% | 95.86% | 1,177 MiB |
-| Follow-up 250K | 16.08 | 59.3% (214/361) | 57.2% | 94.66% | 1,498 MiB |
+| Configuration      | Total s                | Draft acceptance                              | Decode expert-cache hit rate | KV block reads that hit VRAM | KV read from RAM |
+| ------------------ | ---------------------- | --------------------------------------------- | ---------------------------- | ---------------------------- | ---------------- |
+| Fresh 4K           | 18.34 [17.97-18.67]    | 65.6% [62.2-67.0] (240/366, 234/349, 227/365) | 55.0% [50.2-55.1]            | 99.59%                       | 54 MiB           |
+| Fresh 32K          | 62.18 [61.45-62.19]    | 63.7% [62.6-67.2] (238/354, 228/364, 226/355) | 54.0% [52.9-54.6]            | 97.71% [97.69-97.81]         | 295-308 MiB      |
+| Fresh 128K         | 238.32 [238.03-238.42] | 55.7% [54.3-58.4] (195/350, 189/348, 187/320) | 55.2% [54.9-55.6]            | 95.62% [95.54-95.73]         | 596-616 MiB      |
+| Fresh 250K (1 run) | 549.33                 | 53.4% (195/365)                               | 54.9%                        | 94.25%                       | 825 MiB          |
+| Follow-up 128K     | 13.25                  | 59.5% (209/351)                               | 54.2%                        | 95.86%                       | 1,177 MiB        |
+| Follow-up 250K     | 16.08                  | 59.3% (214/361)                               | 57.2%                        | 94.66%                       | 1,498 MiB        |
 
 The engine's lines for the long runs, as logged:
 
@@ -231,7 +235,7 @@ the difference.
 
 - GPU: **10,525 MiB of 11,264 MiB** used, constant from the first to the last
   sample. The engine allocates everything at startup (`421 MiB of VRAM free with
-  everything loaded`), and VRAM use does not grow with prompt length.
+everything loaded`), and VRAM use does not grow with prompt length.
 - `strata` RSS: 52.3 GiB at 4K, rising to **52.9 GiB** at 128K and 250K. That
   includes the expert arena (`loaded 46.84 GiB`) and 3.09 GiB of pinned KV.
   `strata-vision` RSS: about 1.0 GiB.
@@ -243,11 +247,11 @@ the difference.
 
 ### Image questions (CPU encoder)
 
-| Run | Expected | Answer | Prompt tokens | Prompt read | Client TTFT | Approx. encode (TTFT - prompt_ms) |
-| --- | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | `KAZ-14; 2; 4` | `KAZ-14; 2; 4` | 441 | 3.44 s | 5.02 s | 1.58 s |
-| 2 | `NCC-91; 3; 4` | `NCC-91; 3; 4` | 441 | 3.43 s | 5.08 s | 1.65 s |
-| 3 | `JTT-57; 4; 3` | `JTT-57; 4; 3` | 441 | 3.39 s | 4.95 s | 1.56 s |
+| Run | Expected       | Answer         | Prompt tokens | Prompt read | Client TTFT | Approx. encode (TTFT - prompt_ms) |
+| --- | -------------- | -------------- | ------------: | ----------: | ----------: | --------------------------------: |
+| 1   | `KAZ-14; 2; 4` | `KAZ-14; 2; 4` |           441 |      3.44 s |      5.02 s |                            1.58 s |
+| 2   | `NCC-91; 3; 4` | `NCC-91; 3; 4` |           441 |      3.43 s |      5.08 s |                            1.65 s |
+| 3   | `JTT-57; 4; 3` | `JTT-57; 4; 3` |           441 |      3.39 s |      4.95 s |                            1.56 s |
 
 All three are exact. Each image was new, so each was encoded fresh by
 `strata-vision` on 24 CPU threads. The encode estimate also contains HTTP and
@@ -261,13 +265,13 @@ found **6 of 6** code words, each answer exactly the code word
 [data/needles-run.json](data/needles-run.json)).
 
 | Length | Depth | Prompt tokens | Reused | Seconds | Found |
-| --- | ---: | ---: | ---: | ---: | --- |
-| 32k | 10% | 31,075 | 0 | 50.5 | yes |
-| 32k | 50% | 31,075 | 0 | 50.2 | yes |
-| 32k | 90% | 31,076 | 0 | 50.3 | yes |
-| 128k | 10% | 122,151 | 0 | 214.7 | yes |
-| 128k | 50% | 122,149 | 0 | 214.9 | yes |
-| 128k | 90% | 122,149 | 55,296 | 129.9 | yes |
+| ------ | ----: | ------------: | -----: | ------: | ----- |
+| 32k    |   10% |        31,075 |      0 |    50.5 | yes   |
+| 32k    |   50% |        31,075 |      0 |    50.2 | yes   |
+| 32k    |   90% |        31,076 |      0 |    50.3 | yes   |
+| 128k   |   10% |       122,151 |      0 |   214.7 | yes   |
+| 128k   |   50% |       122,149 |      0 |   214.9 | yes   |
+| 128k   |   90% |       122,149 | 55,296 |   129.9 | yes   |
 
 The 128k/90% case reused the first 55,296 tokens, the part of the text it shares
 with the 50% case, so its time is not a fresh read. The code words at 40% depth in
@@ -285,12 +289,12 @@ for this report. Only the current configuration (CPU encoder, 256K) was re-measu
 above. Log excerpts: [earlier-encoder-comparison.log](earlier-encoder-comparison.log),
 with original log line numbers.
 
-| Encoder | Context, KV streaming | Expert cache | Prompt chunk | Fresh prompt read |
-| --- | --- | --- | --- | --- |
-| GPU | 131,072, 32,768 resident | 1,169 slots, 2.26 GiB | 1,024 | 33,038 tokens: 243.3 tok/s; 25,918: 242.8; 33,046: 242.5 |
-| GPU | 131,072, KV not streamed (no KV-streaming line in that start) | 509 slots, 0.99 GiB | 512 | 25,918: 162.6 tok/s; 33,046: 318.3 |
-| CPU | 131,072, 32,768 resident | 1,811 slots, 3.48 GiB | 4,096 | 25,918: 750.0 tok/s; 33,046: 774.5 |
-| CPU | 262,144, 32,768 resident | 1,694 slots, 3.26 GiB | 3,072 | 25,920: 621.9 tok/s; 33,048: 634.4 |
+| Encoder | Context, KV streaming                                         | Expert cache          | Prompt chunk | Fresh prompt read                                        |
+| ------- | ------------------------------------------------------------- | --------------------- | ------------ | -------------------------------------------------------- |
+| GPU     | 131,072, 32,768 resident                                      | 1,169 slots, 2.26 GiB | 1,024        | 33,038 tokens: 243.3 tok/s; 25,918: 242.8; 33,046: 242.5 |
+| GPU     | 131,072, KV not streamed (no KV-streaming line in that start) | 509 slots, 0.99 GiB   | 512          | 25,918: 162.6 tok/s; 33,046: 318.3                       |
+| CPU     | 131,072, 32,768 resident                                      | 1,811 slots, 3.48 GiB | 4,096        | 25,918: 750.0 tok/s; 33,046: 774.5                       |
+| CPU     | 262,144, 32,768 resident                                      | 1,694 slots, 3.26 GiB | 3,072        | 25,920: 621.9 tok/s; 33,048: 634.4                       |
 
 The last row is the configuration measured in this report. A restart later gave
 1,692 slots / 3.25 GiB, and its 32,768-token reads (636.9 tok/s median) agree with

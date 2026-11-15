@@ -6,14 +6,14 @@ the way [COMMUNITY_BENCHMARKS.md](../../../docs/COMMUNITY_BENCHMARKS.md) suggest
 
 ## Machine
 
-| | |
-|---|---|
-| GPU | AMD Radeon RX 9070 XT, 16 GB (gfx1201), Windows driver version 32.0.31041.3013 |
-| CPU | AMD Ryzen Threadripper 3960X, 24 cores / 48 threads (AVX2, no AVX-512) |
-| RAM | 128 GiB, 8x DDR4-3200 (quad channel) |
-| OS | Windows 11 Pro 10.0.26200 |
-| Storage | model files on drive F: (local disk) |
-| PCIe | engine probe: 28.6 GB/s host to device |
+|         |                                                                                |
+| ------- | ------------------------------------------------------------------------------ |
+| GPU     | AMD Radeon RX 9070 XT, 16 GB (gfx1201), Windows driver version 32.0.31041.3013 |
+| CPU     | AMD Ryzen Threadripper 3960X, 24 cores / 48 threads (AVX2, no AVX-512)         |
+| RAM     | 128 GiB, 8x DDR4-3200 (quad channel)                                           |
+| OS      | Windows 11 Pro 10.0.26200                                                      |
+| Storage | model files on drive F: (local disk)                                           |
+| PCIe    | engine probe: 28.6 GB/s host to device                                         |
 
 ## Software and settings
 
@@ -47,11 +47,11 @@ Per-run client results: [data/runs.json](data/runs.json). Engine log of the whol
 
 ## Results (engine timing lines; median [range] of 3 runs)
 
-| Test | Prompt tokens (reused) | Prompt read tok/s | Decode tok/s | Drafts accepted | Decode expert cache hits |
-|---|---:|---:|---:|---:|---:|
-| decode | 72 (0) | - | **45.2** [37.1-46.4] | 84.5% [84.1-86.3] | 84.6% [67.0-86.2] |
-| prefill 4K | 3,927 (0) | **370.4** [366.8-370.9] | - | - | - |
-| prefill 32K | 31,059 (0) | **601.5** [595.4-602.7] | - | - | - |
+| Test        | Prompt tokens (reused) |       Prompt read tok/s |         Decode tok/s |   Drafts accepted | Decode expert cache hits |
+| ----------- | ---------------------: | ----------------------: | -------------------: | ----------------: | -----------------------: |
+| decode      |                 72 (0) |                       - | **45.2** [37.1-46.4] | 84.5% [84.1-86.3] |        84.6% [67.0-86.2] |
+| prefill 4K  |              3,927 (0) | **370.4** [366.8-370.9] |                    - |                 - |                        - |
+| prefill 32K |             31,059 (0) | **601.5** [595.4-602.7] |                    - |                 - |                        - |
 
 - The first decode run (37.1 tok/s, cache hits 67.0%) is the expert cache adapting after the warm-up; runs 2 and 3
   give 45.2 and 46.4 tok/s at 84.6% / 86.2% hits.

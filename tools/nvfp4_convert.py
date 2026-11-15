@@ -21,6 +21,7 @@ PolyStrata's engine needs. The converter already repacks ModelOpt NVFP4 experts 
 
 The MTP head is dropped here as llama.cpp does; tools/mtp_pack.py packs it separately.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -42,11 +43,22 @@ T = gguf.GGMLQuantizationType
 
 # PolyStrata reads these as BF16 (tools/iq_pack.py BF16_PROJECTIONS + BF16_OUTPUT, and the routers).
 BF16_SUFFIXES = (
-    "hc_attn_down.weight", "hc_attn_up.weight", "hc_attn_inject.weight",
-    "hc_ffn_down.weight", "hc_ffn_up.weight", "hc_ffn_inject.weight",
-    "ssm_alpha.weight", "ssm_beta.weight", "indexer.q_proj.weight", "indexer.k_proj.weight",
-    "ple_value.weight", "ple_key.weight", "ffn_gate_inp.weight", "ffn_gate_inp_shexp.weight",
-    "output_hc_down.weight", "output_hc_up.weight",
+    "hc_attn_down.weight",
+    "hc_attn_up.weight",
+    "hc_attn_inject.weight",
+    "hc_ffn_down.weight",
+    "hc_ffn_up.weight",
+    "hc_ffn_inject.weight",
+    "ssm_alpha.weight",
+    "ssm_beta.weight",
+    "indexer.q_proj.weight",
+    "indexer.k_proj.weight",
+    "ple_value.weight",
+    "ple_key.weight",
+    "ffn_gate_inp.weight",
+    "ffn_gate_inp_shexp.weight",
+    "output_hc_down.weight",
+    "output_hc_up.weight",
 )
 F16_SUFFIXES = ("ple_conv1d.weight",)
 Q8_NAMES = {"token_embd.weight", "output.weight"}
@@ -83,7 +95,9 @@ def install_policy() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, help="the ModelOpt NVFP4 checkpoint directory")
+    ap.add_argument(
+        "--model", required=True, help="the ModelOpt NVFP4 checkpoint directory"
+    )
     ap.add_argument("--outfile", required=True)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -102,8 +116,12 @@ def main() -> int:
     rc = C.main()
     took = time.time() - t0
 
-    try:   # a release bundle ships the converter's files without git: its COMMIT file names the commit
-        commit = subprocess.run(["git", "-C", str(LLAMA), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    try:  # a release bundle ships the converter's files without git: its COMMIT file names the commit
+        commit = subprocess.run(
+            ["git", "-C", str(LLAMA), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
     except OSError:
         commit = ""
     if not commit and (LLAMA / "COMMIT").exists():
@@ -111,16 +129,29 @@ def main() -> int:
     manifest = {
         "source": str(model),
         "llama_cpp_commit": commit,
-        "policy": {"bf16": list(BF16_SUFFIXES), "f16": list(F16_SUFFIXES), "q8_0": sorted(Q8_NAMES),
-                   "default_2d": "Q8_0", "experts": "NVFP4 (lossless repack) + per-expert F32 .scale"},
-        "ple_table": {"written": False, "shards_dropped": len(dropped_ple),
-                      "use": "--ple-gguf with an IQ4_NL per_layer_token_embd (ISTA-DASLab shard 2)"},
+        "policy": {
+            "bf16": list(BF16_SUFFIXES),
+            "f16": list(F16_SUFFIXES),
+            "q8_0": sorted(Q8_NAMES),
+            "default_2d": "Q8_0",
+            "experts": "NVFP4 (lossless repack) + per-expert F32 .scale",
+        },
+        "ple_table": {
+            "written": False,
+            "shards_dropped": len(dropped_ple),
+            "use": "--ple-gguf with an IQ4_NL per_layer_token_embd (ISTA-DASLab shard 2)",
+        },
         "mtp": "dropped here; pack with tools/mtp_pack.py",
         "seconds": round(took, 1),
     }
     if not a.dry_run:
-        out.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print("nvfp4_convert: done in %.0f s, PLE shards dropped: %d" % (took, len(dropped_ple)))
+        out.with_suffix(".manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+    print(
+        "nvfp4_convert: done in %.0f s, PLE shards dropped: %d"
+        % (took, len(dropped_ple))
+    )
     return rc or 0
 
 

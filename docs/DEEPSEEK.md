@@ -8,21 +8,21 @@ with a 24 GB card and 128 GB of RAM ([issue 21](https://github.com/VecSzn/PolySt
 
 ## What it was measured on
 
-| | |
-| --- | --- |
-| Graphics card | RTX 5090, 32 GB |
-| CPU | Xeon Platinum 8470Q, 25 vCPU of it (a cloud machine) |
-| RAM | 120 GiB |
-| Built with | CUDA 12.8 |
-| Model | `DeepSeek-V4-Flash-0731-UD-IQ2_XXS`, three files, 90.9 GB, from [unsloth/DeepSeek-V4-Flash-0731-GGUF](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF) |
-| Context | 32K |
+|               |                                                                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Graphics card | RTX 5090, 32 GB                                                                                                                                                   |
+| CPU           | Xeon Platinum 8470Q, 25 vCPU of it (a cloud machine)                                                                                                              |
+| RAM           | 120 GiB                                                                                                                                                           |
+| Built with    | CUDA 12.8                                                                                                                                                         |
+| Model         | `DeepSeek-V4-Flash-0731-UD-IQ2_XXS`, three files, 90.9 GB, from [unsloth/DeepSeek-V4-Flash-0731-GGUF](https://huggingface.co/unsloth/DeepSeek-V4-Flash-0731-GGUF) |
+| Context       | 32K                                                                                                                                                               |
 
-| | `strata-poly` | llama.cpp, 10 layers' experts on the card | llama.cpp, every expert on the CPU |
-| --- | ---: | ---: | ---: |
-| Writes answers | 48 to 53 tokens/s | 25 to 28 tokens/s | 20 to 21 tokens/s |
-| Reads a prompt of 3,384 tokens | 1,003 tokens/s | 96 tokens/s | 56 tokens/s |
-| Reads a prompt of 10,398 tokens | 1,147 tokens/s | | |
-| Starts | 6 to 7 s with the files in the page cache | | |
+|                                 |                             `strata-poly` | llama.cpp, 10 layers' experts on the card | llama.cpp, every expert on the CPU |
+| ------------------------------- | ----------------------------------------: | ----------------------------------------: | ---------------------------------: |
+| Writes answers                  |                         48 to 53 tokens/s |                         25 to 28 tokens/s |                  20 to 21 tokens/s |
+| Reads a prompt of 3,384 tokens  |                            1,003 tokens/s |                               96 tokens/s |                        56 tokens/s |
+| Reads a prompt of 10,398 tokens |                            1,147 tokens/s |                                           |                                    |
+| Starts                          | 6 to 7 s with the files in the page cache |                                           |                                    |
 
 All of it ran on the machine above, with 24 CPU threads. The engine's numbers are with the expert profile it
 writes as it runs; the first answers after a start without one came at 42 to 43 tokens/s. For llama.cpp a small
@@ -81,10 +81,10 @@ as does `--max-context` in the run config. A context token takes 6,880 bytes of 
 Two prompts made of this repository's documents, with three facts planted at 15%, 50% and 85% of them and three
 questions after them, through the server with thinking off:
 
-| Context | Prompt | Read and answered in | Facts found |
-| --- | ---: | ---: | ---: |
-| 128K | 116,473 tokens | 174 s | 3 of 3 |
-| 512K | 487,529 tokens | 1,923 s | 3 of 3 |
+| Context |         Prompt | Read and answered in | Facts found |
+| ------- | -------------: | -------------------: | ----------: |
+| 128K    | 116,473 tokens |                174 s |      3 of 3 |
+| 512K    | 487,529 tokens |              1,923 s |      3 of 3 |
 
 A prompt is read more slowly as it grows. The indexer scores every compressed row of its layers for every token, so
 its work grows with the square of the prompt, and the layers of 128 positions read more rows too. Near the end of

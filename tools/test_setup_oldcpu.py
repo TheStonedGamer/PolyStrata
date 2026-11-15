@@ -4,6 +4,7 @@ No compiler, no GPU.
 
     python -m unittest tools.test_setup_oldcpu
 """
+
 from __future__ import annotations
 
 import io
@@ -21,7 +22,10 @@ import setup  # noqa: E402
 
 
 def cpuinfo(flags: str):
-    return mock.patch("builtins.open", lambda *a, **k: io.StringIO(f"model name\t: Old Xeon\nflags\t\t: {flags}\n"))
+    return mock.patch(
+        "builtins.open",
+        lambda *a, **k: io.StringIO(f"model name\t: Old Xeon\nflags\t\t: {flags}\n"),
+    )
 
 
 class FloorTest(unittest.TestCase):
@@ -46,7 +50,11 @@ class FloorTest(unittest.TestCase):
 
     def test_windows_probe(self):
         with mock.patch.object(setup, "WIN", True):
-            for probe, want in (("avx", "avx"), ("sse4.2", "none"), ("", "unsupported")):
+            for probe, want in (
+                ("avx", "avx"),
+                ("sse4.2", "none"),
+                ("", "unsupported"),
+            ):
                 with mock.patch.object(setup, "_cpuid_floor", lambda p=probe: p):
                     self.assertEqual(setup.cpu_floor(False), want)
 
@@ -59,7 +67,9 @@ class FloorTest(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "the CPUID stub runs on Windows")
     def test_this_pc_probe(self):
-        self.assertIn(setup._cpuid_floor(), ("avx", "sse4.2"))   # any x86-64 PC that runs the tests
+        self.assertIn(
+            setup._cpuid_floor(), ("avx", "sse4.2")
+        )  # any x86-64 PC that runs the tests
 
 
 class DefsTest(unittest.TestCase):
@@ -67,25 +77,42 @@ class DefsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             b = Path(d)
             cache = b / "CMakeCache.txt"
-            self.assertEqual(setup.isa_floor_defs("", b, {}), [])            # the normal build: nothing added
+            self.assertEqual(
+                setup.isa_floor_defs("", b, {}), []
+            )  # the normal build: nothing added
             cache.write_text("x")
-            self.assertEqual(setup.isa_floor_defs("avx", b, {"isa_floor": "avx"}), ["-DSTRATA_ISA_FLOOR=avx"])
-            self.assertTrue(cache.exists())                                  # same floor: the folder is kept
-            self.assertEqual(setup.isa_floor_defs("none", b, {"isa_floor": "avx"}), ["-DSTRATA_ISA_FLOOR=none"])
-            self.assertFalse(cache.exists())                                 # another floor: configured afresh
+            self.assertEqual(
+                setup.isa_floor_defs("avx", b, {"isa_floor": "avx"}),
+                ["-DSTRATA_ISA_FLOOR=avx"],
+            )
+            self.assertTrue(cache.exists())  # same floor: the folder is kept
+            self.assertEqual(
+                setup.isa_floor_defs("none", b, {"isa_floor": "avx"}),
+                ["-DSTRATA_ISA_FLOOR=none"],
+            )
+            self.assertFalse(cache.exists())  # another floor: configured afresh
             cache.write_text("x")
             self.assertEqual(setup.isa_floor_defs("", b, {"isa_floor": "none"}), [])
-            self.assertFalse(cache.exists())                                 # back to the normal build
+            self.assertFalse(cache.exists())  # back to the normal build
             cache.write_text("x")
             setup.isa_floor_defs("", b, {})
-            self.assertTrue(cache.exists())                                  # the normal build's folder untouched
+            self.assertTrue(cache.exists())  # the normal build's folder untouched
 
 
 class McpTest(unittest.TestCase):
     def test_no_avx2_is_a_note_not_a_refusal(self):
         import strata_mcp as M
+
         s = M.Strata(ROOT)
-        gpu = [{"index": 0, "name": "x", "vram_gb": 24.0, "usable": True, "vendor": "nvidia"}]
+        gpu = [
+            {
+                "index": 0,
+                "name": "x",
+                "vram_gb": 24.0,
+                "usable": True,
+                "vendor": "nvidia",
+            }
+        ]
         r = s.recommend({"ram_gb": 64, "gpus": gpu, "cpu": {"avx2": False}})
         self.assertIsNotNone(r["model"])
         self.assertTrue(any("no AVX2" in n and "EXPERIMENTAL" in n for n in r["notes"]))

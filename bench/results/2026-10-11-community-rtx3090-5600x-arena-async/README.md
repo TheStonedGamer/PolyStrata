@@ -17,10 +17,10 @@ time (the tier has adapted to it), so no prompt is repeated within a server.
 
 ## Cold short prompts
 
-| Arm | Median tok/s | Ratio vs `v0142` | Prompts faster |
-|---|---:|---:|---:|
-| `v0142` | 97.2 | 1.000 | — |
-| `pr1_on` | 107.7 | **1.071** | **12/12** |
+| Arm      | Median tok/s | Ratio vs `v0142` | Prompts faster |
+| -------- | -----------: | ---------------: | -------------: |
+| `v0142`  |         97.2 |            1.000 |              — |
+| `pr1_on` |        107.7 |        **1.071** |      **12/12** |
 
 An earlier run the same day, same protocol, when the learned profile was younger (fewer cache hits, more swaps): 92.8 →
 98.7 tok/s, x1.11, 12/12 (`cold_earlier.jsonl`). The gain follows how much the tier swaps.
@@ -31,9 +31,9 @@ An earlier run the same day, same protocol, when the learned profile was younger
 ## After a long prompt (prompt read once, decode = mean of 3 seeded answers on the cached prefix)
 
 | Prompt tokens | `v0142` prefill / decode | `pr1_on` prefill / decode |
-|---:|---|---|
-| 55,630 | 2,173 / 95.3 | 2,167 / 97.3 |
-| 116,833 | 2,092 / 97.0 | 2,088 / 96.1 |
+| ------------: | ------------------------ | ------------------------- |
+|        55,630 | 2,173 / 95.3             | 2,167 / 97.3              |
+|       116,833 | 2,092 / 97.0             | 2,088 / 96.1              |
 
 Level within the noise: reading a long prompt already moves its experts into VRAM (hit rate 97-99 %), the tier has little
 left to swap. The prompt read is not touched.

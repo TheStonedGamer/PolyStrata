@@ -10,21 +10,20 @@ a second machine, a Windows laptop whose card has 8 GB.
 
 ## What runs
 
-| Model | Architecture | Engine | File it was checked with | Guesses ahead |
-| --- | --- | --- | --- | --- |
-| Qwen3.8-Flash-Next and fine-tunes | `qwen4exp` | `strata` | the packs setup builds | separate MTP model |
-| GLM 5.3 Flash | `glm5-next` | `strata-poly` | GSQ-RCO 3.0bit, REAP50-Q3_K_M, UD-IQ2_XXS | draft block |
-| Qwen3.6-35B-A3B | `qwen35moe` | `strata-poly` | Unsloth UD-Q3_K_M, UD-Q2_K_XL and UD-Q4_K_M, 12.6 to 22.7 GB | draft block in the file |
-| Ornith 1.5 35B-A3B | `qwen35moe` | `strata-poly` | APEX-MTP-I-Compact, I-Mini and I-Quality, 14.4 to 23.7 GB | draft block in the file |
-| Ornith 1.5 122B | `qwen35moe` | `strata-poly` | Unsloth UD-Q3_K_XL, UD-Q2_K_XL, UD-IQ3_XXS, UD-Q4_K_XL and Q8_0, 44.5 to 132.6 GB | draft block in the file |
-| Gemma 4 26B-A4B | `gemma4` | `strata-poly` | Unsloth UD-Q3_K_M, UD-Q2_K_XL and UD-Q4_K_M, 10.5 to 16.9 GB | its draft model, a file of 0.46 GB |
-| Tiel Coder 35B-A3B | `qwen35moe` | `strata-poly` | peculiar-ragdoll's UD-Q3_K_XL, UD-IQ3_XXS and UD-Q4_K_XL, 13.6 to 22.7 GB | draft block in the file |
-| MiniCPM-V 4.7 35B-A3B | `qwen35moe` | `strata-poly` | OpenBMB Q4_K_M, mix_q3gud_im and Q6_K, 15.5 to 28.5 GB | none: it answers one token at a time |
-| DeepSeek V4 Flash | `deepseek4` | `strata-poly` | Unsloth UD-IQ2_XXS, three files, 90.9 GB | repeats only: its draft model is not run yet |
-| LFM2.5-24B-A2B | `lfm2moe` | `strata-poly` | Unsloth UD-Q4_K_XL, UD-Q3_K_XL, UD-Q6_K_XL and Q8_0, Liquid AI QAD-Q4_0, 10.9 to 25.5 GB | repeats only: there is no draft model |
-| Flint 40B-A2.5B | `flint` | `strata-poly` | Unsloth UD-Q4_K_XL, UD-Q3_K_XL, UD-Q6_K_XL and Q8_0, 18.5 to 42.3 GB | repeats only: there is no draft model |
-| Kolibri 1 | `kolibri1` | `strata-poly` | Hob-forge Q4_K_M, Q2_K and Q3_K_M, 28.6 to 47.5 GB | repeats only: there is no draft model |
-| Clover-35B-A3B-Preview | `clover_moe` | `strata-poly` | maternion Q3_K_M and Q4_K_M, IsValorum APEX-I-NanoPlus, 12.6 to 21.2 GB | repeats only: its own block guesses are off ([below](#clover-35b-a3b-preview)) |
+| Model                             | Architecture | Engine        | File it was checked with                                                                 | Guesses ahead                                                                  |
+| --------------------------------- | ------------ | ------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Qwen3.8-Flash-Next and fine-tunes | `qwen4exp`   | `strata`      | the packs setup builds                                                                   | separate MTP model                                                             |
+| GLM 5.3 Flash                     | `glm5-next`  | `strata-poly` | GSQ-RCO 3.0bit, REAP50-Q3_K_M, UD-IQ2_XXS                                                | draft block                                                                    |
+| Qwen3.6-35B-A3B                   | `qwen35moe`  | `strata-poly` | Unsloth UD-Q3_K_M, UD-Q2_K_XL and UD-Q4_K_M, 12.6 to 22.7 GB                             | draft block in the file                                                        |
+| Ornith 1.5 35B-A3B                | `qwen35moe`  | `strata-poly` | APEX-MTP-I-Compact, I-Mini and I-Quality, 14.4 to 23.7 GB                                | draft block in the file                                                        |
+| Gemma 4 26B-A4B                   | `gemma4`     | `strata-poly` | Unsloth UD-Q3_K_M, UD-Q2_K_XL and UD-Q4_K_M, 10.5 to 16.9 GB                             | its draft model, a file of 0.46 GB                                             |
+| Tiel Coder 35B-A3B                | `qwen35moe`  | `strata-poly` | peculiar-ragdoll's UD-Q3_K_XL, UD-IQ3_XXS and UD-Q4_K_XL, 13.6 to 22.7 GB                | draft block in the file                                                        |
+| MiniCPM-V 4.7 35B-A3B             | `qwen35moe`  | `strata-poly` | OpenBMB Q4_K_M, mix_q3gud_im and Q6_K, 15.5 to 28.5 GB                                   | none: it answers one token at a time                                           |
+| DeepSeek V4 Flash                 | `deepseek4`  | `strata-poly` | Unsloth UD-IQ2_XXS, three files, 90.9 GB                                                 | repeats only: its draft model is not run yet                                   |
+| LFM2.5-24B-A2B                    | `lfm2moe`    | `strata-poly` | Unsloth UD-Q4_K_XL, UD-Q3_K_XL, UD-Q6_K_XL and Q8_0, Liquid AI QAD-Q4_0, 10.9 to 25.5 GB | repeats only: there is no draft model                                          |
+| Flint 40B-A2.5B                   | `flint`      | `strata-poly` | Unsloth UD-Q4_K_XL, UD-Q3_K_XL, UD-Q6_K_XL and Q8_0, 18.5 to 42.3 GB                     | repeats only: there is no draft model                                          |
+| Kolibri 1                         | `kolibri1`   | `strata-poly` | Hob-forge Q4_K_M, Q2_K and Q3_K_M, 28.6 to 47.5 GB                                       | repeats only: there is no draft model                                          |
+| Clover-35B-A3B-Preview            | `clover_moe` | `strata-poly` | maternion Q3_K_M and Q4_K_M, IsValorum APEX-I-NanoPlus, 12.6 to 21.2 GB                  | repeats only: its own block guesses are off ([below](#clover-35b-a3b-preview)) |
 
 `strata` is the first engine and runs Qwen3.8 only; nothing in it changed. `strata-poly` is the engine that reads a
 GGUF in place, and it now has eight architectures. It was called `strata-glm`, after its first model; an install
@@ -36,8 +35,8 @@ The optional CUDA [GDN prefill adapter](DETAILS.md#strata-poly-chunked-gdn-prefi
 ## Install
 
 Setup installs all of them. They are in its list of models, and each has a family name that goes
-straight to it. The larger models have pages of their own,
-[GLM.md](GLM.md), [DEEPSEEK.md](DEEPSEEK.md) and [ORNITH.md](ORNITH.md):
+straight to it. GLM 5.3 Flash and DeepSeek V4 Flash, the two large ones, have pages of their own,
+[GLM.md](GLM.md) and [DEEPSEEK.md](DEEPSEEK.md):
 
 ```bash
 ./setup.sh --family qwen36
@@ -45,10 +44,6 @@ straight to it. The larger models have pages of their own,
 
 ```bash
 ./setup.sh --family ornith
-```
-
-```bash
-./setup.sh --family ornith122
 ```
 
 ```bash
@@ -71,34 +66,29 @@ straight to it. The larger models have pages of their own,
 ./setup.sh --family clover
 ```
 
-| Family | Model | File | Download | RAM beside an 8 GB card (estimate) |
-| --- | --- | --- | --- | --- |
-| `qwen36` | Qwen3.6-35B-A3B | Unsloth UD-Q3_K_M | 17.1 GB | about 21 GB |
-| | | Unsloth UD-Q2_K_XL | 12.6 GB | about 17 GB |
-| | | Unsloth UD-Q4_K_M | 22.7 GB | about 27 GB |
-| `ornith` | Ornith 1.5 35B-A3B | APEX-MTP-I-Compact | 17.4 GB | about 22 GB |
-| | | APEX-MTP-I-Mini | 14.4 GB | about 18 GB |
-| | | APEX-MTP-I-Quality | 23.7 GB | about 28 GB |
-| `ornith122` | Ornith 1.5 122B | Unsloth UD-Q3_K_XL, three files | 59.8 GB | about 47 GB (needs a 16 GB+ card, ~47 GB beside 24 GB) |
-| | | Unsloth UD-Q2_K_XL | 44.5 GB | about 32 GB beside a 24 GB card |
-| | | Unsloth UD-IQ3_XXS | 49.5 GB | about 37 GB beside a 24 GB card |
-| | | Unsloth UD-Q4_K_XL, three files | 79.7 GB | about 66 GB beside a 24 GB card |
-| | | Unsloth Q8_0, four files | 132.6 GB | about 119 GB beside a 24 GB card |
-| `gemma4` | Gemma 4 26B-A4B | Unsloth UD-Q3_K_M and its draft model | 13.2 GB | about 18 GB |
-| | | Unsloth UD-Q2_K_XL and the draft model | 11.0 GB | about 15 GB |
-| | | Unsloth UD-Q4_K_M and the draft model | 17.4 GB | about 21 GB |
-| `tiel` | Tiel Coder 35B-A3B | UD-Q3_K_XL | 17.2 GB | about 21 GB |
-| | | UD-IQ3_XXS | 13.6 GB | about 18 GB |
-| | | UD-Q4_K_XL | 22.7 GB | about 27 GB |
-| `minicpmv` | MiniCPM-V 4.7 35B-A3B | Q4_K_M | 21.2 GB | about 25 GB |
-| | | mix_q3gud_im | 15.5 GB | about 19 GB |
-| | | Q6_K | 28.5 GB | about 31 GB |
-| `kolibri` | Kolibri 1 | Hob-forge Q4_K_M | 47.5 GB | about 52 GB |
-| | | Hob-forge Q2_K | 28.6 GB | about 33 GB |
-| | | Hob-forge Q3_K_M | 37.5 GB | about 42 GB |
-| `clover` | Clover-35B-A3B-Preview | maternion Q3_K_M | 16.8 GB | about 20 GB |
-| | | IsValorum APEX-I-NanoPlus | 12.6 GB | about 16 GB |
-| | | maternion Q4_K_M | 21.2 GB | about 25 GB |
+| Family     | Model                  | File                                   | Download | RAM beside an 8 GB card (estimate) |
+| ---------- | ---------------------- | -------------------------------------- | -------- | ---------------------------------- |
+| `qwen36`   | Qwen3.6-35B-A3B        | Unsloth UD-Q3_K_M                      | 17.1 GB  | about 21 GB                        |
+|            |                        | Unsloth UD-Q2_K_XL                     | 12.6 GB  | about 17 GB                        |
+|            |                        | Unsloth UD-Q4_K_M                      | 22.7 GB  | about 27 GB                        |
+| `ornith`   | Ornith 1.5 35B-A3B     | APEX-MTP-I-Compact                     | 17.4 GB  | about 22 GB                        |
+|            |                        | APEX-MTP-I-Mini                        | 14.4 GB  | about 18 GB                        |
+|            |                        | APEX-MTP-I-Quality                     | 23.7 GB  | about 28 GB                        |
+| `gemma4`   | Gemma 4 26B-A4B        | Unsloth UD-Q3_K_M and its draft model  | 13.2 GB  | about 18 GB                        |
+|            |                        | Unsloth UD-Q2_K_XL and the draft model | 11.0 GB  | about 15 GB                        |
+|            |                        | Unsloth UD-Q4_K_M and the draft model  | 17.4 GB  | about 21 GB                        |
+| `tiel`     | Tiel Coder 35B-A3B     | UD-Q3_K_XL                             | 17.2 GB  | about 21 GB                        |
+|            |                        | UD-IQ3_XXS                             | 13.6 GB  | about 18 GB                        |
+|            |                        | UD-Q4_K_XL                             | 22.7 GB  | about 27 GB                        |
+| `minicpmv` | MiniCPM-V 4.7 35B-A3B  | Q4_K_M                                 | 21.2 GB  | about 25 GB                        |
+|            |                        | mix_q3gud_im                           | 15.5 GB  | about 19 GB                        |
+|            |                        | Q6_K                                   | 28.5 GB  | about 31 GB                        |
+| `kolibri`  | Kolibri 1              | Hob-forge Q4_K_M                       | 47.5 GB  | about 52 GB                        |
+|            |                        | Hob-forge Q2_K                         | 28.6 GB  | about 33 GB                        |
+|            |                        | Hob-forge Q3_K_M                       | 37.5 GB  | about 42 GB                        |
+| `clover`   | Clover-35B-A3B-Preview | maternion Q3_K_M                       | 16.8 GB  | about 20 GB                        |
+|            |                        | IsValorum APEX-I-NanoPlus              | 12.6 GB  | about 16 GB                        |
+|            |                        | maternion Q4_K_M                       | 21.2 GB  | about 25 GB                        |
 
 Kolibri 1's file is 29 to 48 GB, so its three numbers are the RAM beside an 8 GB card: an 8 GB card holds
 about a tenth of its 19,200 experts, reads the rest through the OS cache; a 32 GB card fits about two thirds
@@ -191,17 +181,17 @@ writes one token and the server adds the two that llama.cpp puts around the rows
 
 An architecture is a class derived from `Engine` (`Glm5Next`, `Qwen35`, `Gemma4`). It supplies:
 
-| Hook | What it does |
-| --- | --- |
-| `load_geometry()` | the model's shape from the metadata; `load_shape()` reads what all have |
-| `load_layer(il)` | a layer's weights to VRAM; `load_moe()` loads a MoE layer's router and finds its experts |
-| `recurrent_floats()`, `alloc_caches()`, `assign_scratch()`, `widest()` | its state, its attention caches, its scratch |
-| `layer_head()`, `layer_tail()` | a layer up to its router, and what happens to the experts' sum |
-| `route()`, `moe_shared()`, `router_scores()` | the routing rule, the shared expert, the router's input |
-| `output_rows()`, `finish_logits()`, `embed_scale()` | the output norm, a cap on the logits, a scale on embeddings |
-| `block_attend()`, `block_rows()` | the draft block's attention |
-| `sees()`, `whole()` | whether it reads pictures, and how many of a prompt's rows the next call takes |
-| `row_bytes()`, `save_rows()`, `load_rows()`, `extra_bytes()`, `save_extra()`, `load_extra()` | what a conversation keeps |
+| Hook                                                                                         | What it does                                                                             |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `load_geometry()`                                                                            | the model's shape from the metadata; `load_shape()` reads what all have                  |
+| `load_layer(il)`                                                                             | a layer's weights to VRAM; `load_moe()` loads a MoE layer's router and finds its experts |
+| `recurrent_floats()`, `alloc_caches()`, `assign_scratch()`, `widest()`                       | its state, its attention caches, its scratch                                             |
+| `layer_head()`, `layer_tail()`                                                               | a layer up to its router, and what happens to the experts' sum                           |
+| `route()`, `moe_shared()`, `router_scores()`                                                 | the routing rule, the shared expert, the router's input                                  |
+| `output_rows()`, `finish_logits()`, `embed_scale()`                                          | the output norm, a cap on the logits, a scale on embeddings                              |
+| `block_attend()`, `block_rows()`                                                             | the draft block's attention                                                              |
+| `sees()`, `whole()`                                                                          | whether it reads pictures, and how many of a prompt's rows the next call takes           |
+| `row_bytes()`, `save_rows()`, `load_rows()`, `extra_bytes()`, `save_extra()`, `load_extra()` | what a conversation keeps                                                                |
 
 A layer's own weights live in the class's `Block`, one a layer, beside the shared `Layer`. The engine calls a hook
 once a layer or once a call, never inside a kernel, so the calls cost nothing that can be measured: GLM writes at
@@ -224,15 +214,15 @@ A GGUF names its architecture in `general.architecture`. `Engine::open()` reads 
 file of an architecture the engine does not have is refused with its name. The server's registry reads the same
 key, so a model the engine cannot run is listed as unavailable with the reason instead of failing at a switch.
 
-| `general.architecture` | Class |
-| --- | --- |
-| `glm5-next`, `glm5next` | `Glm5Next` |
-| `qwen35moe` | `Qwen35` |
-| `gemma4` | `Gemma4` |
-| `deepseek4` | `DeepSeek4` |
-| `lfm2moe` | `Lfm2Moe` |
-| `kolibri1` | `Kolibri1` |
-| `clover_moe` | `Qwen35` |
+| `general.architecture`  | Class       |
+| ----------------------- | ----------- |
+| `glm5-next`, `glm5next` | `Glm5Next`  |
+| `qwen35moe`             | `Qwen35`    |
+| `gemma4`                | `Gemma4`    |
+| `deepseek4`             | `DeepSeek4` |
+| `lfm2moe`               | `Lfm2Moe`   |
+| `kolibri1`              | `Kolibri1`  |
+| `clover_moe`            | `Qwen35`    |
 
 Within an architecture the shape comes from the file: layer counts, widths, head counts, expert counts, which
 layers have which attention, whether there is a draft block. Qwen3.6 and Ornith 1.5 are one class because their
@@ -241,15 +231,15 @@ files describe the same layout with other weights.
 The server takes how a model talks from its tokenizer directory: the chat template, the tokens that end a reply,
 and, by the tokenizer's `pre` name, how the model writes its reasoning and its tool calls (`serve/frontend.py`).
 
-| Model | Reasoning | A tool call |
-| --- | --- | --- |
-| Qwen3.8, Qwen3.6, Ornith, Clover | the prompt opens it, `</think>` ends it | `<tool_call><function=NAME><parameter=P>...` |
-| GLM | the same | `<tool_call>NAME<arg_key>K</arg_key><arg_value>V</arg_value>...` |
-| Gemma 4 | `<\|channel>thought` to `<channel\|>`, opened by the model | `<\|tool_call>call:NAME{key:value,...}<tool_call\|>` |
-| DeepSeek V4 | the prompt opens it, `</think>` ends it | `<｜DSML｜invoke name="NAME"><｜DSML｜parameter name="K" string="true">V...` |
-| LFM2.5 | the prompt opens it, `</think>` ends it | `<\|tool_call_start\|>[NAME(K='V', ...), NAME2()]<\|tool_call_end\|>` |
-| Flint | `<think>` to `</think>`, opened by the model | as GLM's |
-| Kolibri 1 | the prompt opens it, `</think>` ends it | a JSON object in the wrapper: `{"name": NAME, "arguments": {...}}` |
+| Model                            | Reasoning                                                  | A tool call                                                                  |
+| -------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Qwen3.8, Qwen3.6, Ornith, Clover | the prompt opens it, `</think>` ends it                    | `<tool_call><function=NAME><parameter=P>...`                                 |
+| GLM                              | the same                                                   | `<tool_call>NAME<arg_key>K</arg_key><arg_value>V</arg_value>...`             |
+| Gemma 4                          | `<\|channel>thought` to `<channel\|>`, opened by the model | `<\|tool_call>call:NAME{key:value,...}<tool_call\|>`                         |
+| DeepSeek V4                      | the prompt opens it, `</think>` ends it                    | `<｜DSML｜invoke name="NAME"><｜DSML｜parameter name="K" string="true">V...` |
+| LFM2.5                           | the prompt opens it, `</think>` ends it                    | `<\|tool_call_start\|>[NAME(K='V', ...), NAME2()]<\|tool_call_end\|>`        |
+| Flint                            | `<think>` to `</think>`, opened by the model               | as GLM's                                                                     |
+| Kolibri 1                        | the prompt opens it, `</think>` ends it                    | a JSON object in the wrapper: `{"name": NAME, "arguments": {...}}`           |
 
 Gemma 4's template thinks only when it is told to, reads a tool in OpenAI's shape and starts with the tokenizer's
 `<bos>`; the server gives it all three. A tool's answers are put in the order of their calls for every model,
@@ -260,25 +250,30 @@ because a model reads them by position.
 `serve/models.py` lists the installation's models. A model is a run config, `strata-<name>.json`, beside
 `setup.py`: the engine, its arguments, the tokenizer directory. An entry has:
 
-| Field | From |
-| --- | --- |
-| `id` | the config's `model_name` |
-| `display_name` | the config's `display_name` (setup writes it), else the GGUF's `general.name` |
-| `backend` | the GGUF's architecture (`qwen4exp` for a pack) |
-| `path` | the config's `--model` |
-| `quantization` | the file's name (`UD-Q3_K_M`, `3.0bit`), else its most common tensor type |
-| `params_total`, `params_active` | the GGUF's size label (`35B-A3B`) |
-| `context` | the config's `--max-context` |
-| `multimodal` | the config has a vision encoder |
-| `mtp` | the file has a draft block, or the config names one |
-| `vram_gb` | `least`: the dense weights and 1 GB; `all`: with every expert too |
-| `ram_gb` | the file's size: it is read in place, so that much file cache at most |
-| `status` | `available`, `unavailable` with `problem`, and for the model in use `loaded` or `unloaded` |
+| Field                           | From                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `id`                            | the config's `model_name`                                                                  |
+| `display_name`                  | the config's `display_name` (setup writes it), else the GGUF's `general.name`              |
+| `backend`                       | the GGUF's architecture (`qwen4exp` for a pack)                                            |
+| `path`                          | the config's `--model`                                                                     |
+| `quantization`                  | the file's name (`UD-Q3_K_M`, `3.0bit`), else its most common tensor type                  |
+| `params_total`, `params_active` | the GGUF's size label (`35B-A3B`)                                                          |
+| `context`                       | the config's `--max-context`                                                               |
+| `multimodal`                    | the config has a vision encoder                                                            |
+| `mtp`                           | the file has a draft block, or the config names one                                        |
+| `vram_gb`                       | `least`: the dense weights and 1 GB; `all`: with every expert too                          |
+| `ram_gb`                        | the file's size: it is read in place, so that much file cache at most                      |
+| `status`                        | `available`, `unavailable` with `problem`, and for the model in use `loaded` or `unloaded` |
 
 `models.json` in the same folder may add to an entry or correct it:
 
 ```json
-{"qwen3.6-35b-a3b-ud-q3_k_m": {"display_name": "Qwen3.6 35B-A3B", "notes": "the daily one"}}
+{
+  "qwen3.6-35b-a3b-ud-q3_k_m": {
+    "display_name": "Qwen3.6 35B-A3B",
+    "notes": "the daily one"
+  }
+}
 ```
 
 The estimates are rough. `least` leaves out the attention caches, which grow with the context.
@@ -298,13 +293,13 @@ python polystrata.py --model qwen3.6
 `--model` chats with a model. If a server is already running on the port it is switched to the model; if none is,
 one is started and stopped again when the chat ends. In the chat:
 
-| Command | |
-| --- | --- |
-| `/model` | the model that answers |
-| `/model list` | the installed models |
+| Command                |                                              |
+| ---------------------- | -------------------------------------------- |
+| `/model`               | the model that answers                       |
+| `/model list`          | the installed models                         |
 | `/model switch <name>` | change to another; a new conversation starts |
-| `/model info [<name>]` | what a model is |
-| `/model unload` | give its memory back until the next message |
+| `/model info [<name>]` | what a model is                              |
+| `/model unload`        | give its memory back until the next message  |
 
 A part of a name is enough when only one name has it.
 
@@ -312,11 +307,11 @@ In the web page the header has a list of the models when more than one is instal
 
 Over HTTP:
 
-| | |
-| --- | --- |
-| `GET /api/models` | every model, the one in use marked `current` |
-| `GET /api/models/current` | the one in use, and whether it is loaded |
-| `POST /api/models/load` | `{"model": "<name>"}` |
+|                           |                                                   |
+| ------------------------- | ------------------------------------------------- |
+| `GET /api/models`         | every model, the one in use marked `current`      |
+| `GET /api/models/current` | the one in use, and whether it is loaded          |
+| `POST /api/models/load`   | `{"model": "<name>"}`                             |
 | `POST /api/models/unload` | stop the engine; the next request starts it again |
 
 All three ways go through `Service.switch_model()` in the server. A switch:
@@ -358,20 +353,20 @@ Tokens per second on the machine above, context 32768, every expert in VRAM for 
 installs them. The first build of each backend read the longest prompt at 636, 632 and 213 tokens/s and wrote
 after it at 68, 54 and 55; [What was tuned](#what-was-tuned) has the steps between.
 
-| Model | Prompt, tokens | First token, s | Reads, tokens/s | Writes, tokens/s | Experts from VRAM | Guesses right |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B | 21 | 0.10 | 231 | 323 | 100% | 84% |
-| | 2,568 | 0.63 | 4,239 | 268 | 100% | 86% |
-| | 10,039 | 1.4 | 5,789 | 179 | 100% | 84% |
-| Ornith 1.5 | 21 | 0.09 | 241 | 264 | 100% | 78% |
-| | 2,568 | 0.60 | 4,407 | 223 | 100% | 77% |
-| | 10,039 | 1.5 | 5,699 | 158 | 100% | 78% |
-| Gemma 4 26B-A4B | 26 | 0.16 | 185 | 276 | 100% | 72% |
-| | 2,656 | 0.63 | 4,498 | 233 | 100% | 84% |
-| | 10,393 | 1.6 | 5,645 | 166 | 100% | 77% |
-| GLM 5.3 Flash 3.0bit | 23 | 0.79 | 29 | 57 | 50% | 80% |
-| | 2,424 | 4.5 | 546 | 55 | 49% | 78% |
-| | 9,446 | 9.7 | 767 | 58 | 59% | 90% |
+| Model                | Prompt, tokens | First token, s | Reads, tokens/s | Writes, tokens/s | Experts from VRAM | Guesses right |
+| -------------------- | -------------: | -------------: | --------------: | ---------------: | ----------------: | ------------: |
+| Qwen3.6-35B-A3B      |             21 |           0.10 |             231 |              323 |              100% |           84% |
+|                      |          2,568 |           0.63 |           4,239 |              268 |              100% |           86% |
+|                      |         10,039 |            1.4 |           5,789 |              179 |              100% |           84% |
+| Ornith 1.5           |             21 |           0.09 |             241 |              264 |              100% |           78% |
+|                      |          2,568 |           0.60 |           4,407 |              223 |              100% |           77% |
+|                      |         10,039 |            1.5 |           5,699 |              158 |              100% |           78% |
+| Gemma 4 26B-A4B      |             26 |           0.16 |             185 |              276 |              100% |           72% |
+|                      |          2,656 |           0.63 |           4,498 |              233 |              100% |           84% |
+|                      |         10,393 |            1.6 |           5,645 |              166 |              100% |           77% |
+| GLM 5.3 Flash 3.0bit |             23 |           0.79 |              29 |               57 |               50% |           80% |
+|                      |          2,424 |            4.5 |             546 |               55 |               49% |           78% |
+|                      |          9,446 |            9.7 |             767 |               58 |               59% |           90% |
 
 A short prompt is read a few tokens at a time, which is why its reading speed is low. Gemma 4 thinks in this
 table, as the others do, and guesses with its draft model. GLM's second run read at 520 and 754 and wrote at
@@ -406,14 +401,14 @@ in VRAM here, where the CPU's share does not apply, and GLM's calls while it wri
 The table has each new model's first size. The other sizes by the same benchmark, one run each, every expert
 in VRAM:
 
-| Model and size | Reads its two long prompts, tokens/s | Writes after the three prompts, tokens/s |
-| --- | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | 4,088 and 5,670 | 345, 284, 190 |
-| Qwen3.6-35B-A3B UD-Q4_K_M | 4,205 and 5,572 | 324, 263, 180 |
-| Ornith 1.5 APEX-I-Mini | 4,296 and 5,380 | 270, 228, 154 |
-| Ornith 1.5 APEX-I-Quality | 4,224 and 5,389 | 264, 224, 152 |
-| Gemma 4 26B-A4B UD-Q2_K_XL | 4,302 and 5,476 | 276, 224, 166 |
-| Gemma 4 26B-A4B UD-Q4_K_M | 4,511 and 5,600 | 272, 212, 164 |
+| Model and size             | Reads its two long prompts, tokens/s | Writes after the three prompts, tokens/s |
+| -------------------------- | -----------------------------------: | ---------------------------------------: |
+| Qwen3.6-35B-A3B UD-Q2_K_XL |                      4,088 and 5,670 |                            345, 284, 190 |
+| Qwen3.6-35B-A3B UD-Q4_K_M  |                      4,205 and 5,572 |                            324, 263, 180 |
+| Ornith 1.5 APEX-I-Mini     |                      4,296 and 5,380 |                            270, 228, 154 |
+| Ornith 1.5 APEX-I-Quality  |                      4,224 and 5,389 |                            264, 224, 152 |
+| Gemma 4 26B-A4B UD-Q2_K_XL |                      4,302 and 5,476 |                            276, 224, 166 |
+| Gemma 4 26B-A4B UD-Q4_K_M  |                      4,511 and 5,600 |                            272, 212, 164 |
 
 The last change in [What was tuned](#what-was-tuned) is to what a guess costs. The build before it wrote 312,
 230 and 273 tokens/s after the three new models' short prompt, 249, 192 and 225 after the middle one and 177,
@@ -489,11 +484,11 @@ follows what the answer uses. This is not an 8 GB PC: the CPU, the RAM and the c
 above. The table is the engine of 2ba29a383baf, the last of 2026-10-11, one run of each.
 300-token answers, tokens per second; the two numbers are without and with guessed tokens.
 
-| Model | Experts from VRAM | Writes after a short prompt | after about 2,100 tokens | after about 7,700 | Reads about 2,100 tokens | about 7,700 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B | 61% to 76% | 157 to 162, 213 to 230 | 157, 210 | 142, 188 | 2,390 to 2,540 | 4,750 to 4,860 |
-| Ornith 1.5 | 53% to 76% | 179 to 185, 163 to 200 | 178, 207 | 171, 161 | 2,460 to 2,500 | 4,610 to 4,690 |
-| Gemma 4 26B-A4B | 67% to 82% | 177 to 182, 233 to 240 | 164, 191 | 157, 184 | 2,660 to 2,790 | 5,210 to 5,320 |
+| Model           | Experts from VRAM | Writes after a short prompt | after about 2,100 tokens | after about 7,700 | Reads about 2,100 tokens |    about 7,700 |
+| --------------- | ----------------: | --------------------------: | -----------------------: | ----------------: | -----------------------: | -------------: |
+| Qwen3.6-35B-A3B |        61% to 76% |      157 to 162, 213 to 230 |                 157, 210 |          142, 188 |           2,390 to 2,540 | 4,750 to 4,860 |
+| Ornith 1.5      |        53% to 76% |      179 to 185, 163 to 200 |                 178, 207 |          171, 161 |           2,460 to 2,500 | 4,610 to 4,690 |
+| Gemma 4 26B-A4B |        67% to 82% |      177 to 182, 233 to 240 |                 164, 191 |          157, 184 |           2,660 to 2,790 | 5,210 to 5,320 |
 
 The short prompts are the two of three whose answers run to 300 tokens for Qwen3.6 and Gemma 4; one of
 Ornith's two stops after 122 to 123, and its answer after the longest prompt after 245 with guesses. With
@@ -509,11 +504,11 @@ with the engine of 86d06703 ("poly: do not believe a round's time that is old"),
 The table before, from 2026-10-07 and before the changes that
 [a laptop whose card has 8 GB](#on-a-laptop-with-8-gb-of-vram) brought:
 
-| Model | Experts from VRAM | Writes after a short prompt | after about 2,100 tokens | after about 7,700 | Reads about 2,100 tokens | about 7,700 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B | 45% to 60% | 134, 164 to 166 | 122, 149 | 92, 104 | 2,250 to 2,300 | 4,020 to 4,160 |
-| Ornith 1.5 | 44% to 61% | 135 to 154, 137 to 166 | 137, 131 | 101, 110 | 2,270 to 2,310 | 4,050 to 4,120 |
-| Gemma 4 26B-A4B | 48% to 61% | 118 to 119, 150 to 152 | 97, 126 | 87, 93 | 2,450 to 2,540 | 4,190 to 4,660 |
+| Model           | Experts from VRAM | Writes after a short prompt | after about 2,100 tokens | after about 7,700 | Reads about 2,100 tokens |    about 7,700 |
+| --------------- | ----------------: | --------------------------: | -----------------------: | ----------------: | -----------------------: | -------------: |
+| Qwen3.6-35B-A3B |        45% to 60% |             134, 164 to 166 |                 122, 149 |           92, 104 |           2,250 to 2,300 | 4,020 to 4,160 |
+| Ornith 1.5      |        44% to 61% |      135 to 154, 137 to 166 |                 137, 131 |          101, 110 |           2,270 to 2,310 | 4,050 to 4,120 |
+| Gemma 4 26B-A4B |        48% to 61% |      118 to 119, 150 to 152 |                  97, 126 |            87, 93 |           2,450 to 2,540 | 4,190 to 4,660 |
 
 In it Ornith's answer after the longest prompt stopped after 231 tokens with guesses, with guesses 48% to 50%
 of Gemma 4's experts came from VRAM against 58% to 61% without, and after about 2,100 tokens Ornith wrote no
@@ -565,24 +560,24 @@ The first table is the current build, whose last change lets the CPU compute par
 end of [What was tuned](#what-was-tuned)). The four smaller models ran as setup installs them and GLM's three sizes
 from hand-written configs, as for the last table below.
 
-| Model | Card | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q3_K_M | whole model on it | 31,646 | 5.0 to 5.1 | 6,270 to 6,467 | 368 to 390 | 246 to 247 | 100% |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | whole model on it | 31,646 | 4.9 to 5.0 | 6,396 to 6,594 | 401 to 447 | 257 to 262 | 100% |
-| Qwen3.6-35B-A3B UD-Q4_K_M | whole model on it | 31,646 | 4.9 to 5.0 | 6,452 to 6,509 | 381 to 384 | 247 to 249 | 100% |
-| Ornith 1.5 APEX-I-Compact | whole model on it | 31,646 | 5.2 to 5.3 | 6,012 to 6,141 | 312 to 318 | 207 to 216 | 100% |
-| Ornith 1.5 APEX-I-Mini | whole model on it | 31,646 | 5.0 to 5.1 | 6,303 to 6,377 | 297 | 202 to 203 | 100% |
-| Ornith 1.5 APEX-I-Quality | whole model on it | 31,646 | 5.6 | 5,717 to 5,736 | 244 to 272 | 201 to 204 | 100% |
-| Gemma 4 26B-A4B UD-Q3_K_M | whole model on it | 31,296 | 3.9 | 8,061 to 8,136 | 353 to 356 | 233 to 246 | 100% |
-| Gemma 4 26B-A4B UD-Q2_K_XL | whole model on it | 31,296 | 4.0 to 4.2 | 7,495 to 7,848 | 326 to 333 | 242 to 243 | 100% |
-| Gemma 4 26B-A4B UD-Q4_K_M | whole model on it | 31,296 | 4.0 to 4.1 | 7,669 to 7,878 | 334 to 337 | 241 to 253 | 100% |
-| Tiel Coder 35B-A3B UD-Q3_K_XL | whole model on it | 31,825 | 4.7 to 4.9 | 6,574 to 6,827 | 337 to 345 | 220 to 226 | 100% |
-| Tiel Coder 35B-A3B UD-IQ3_XXS | whole model on it | 31,825 | 5.1 to 5.2 | 6,248 to 6,333 | 330 to 347 | 232 to 235 | 100% |
-| Tiel Coder 35B-A3B UD-Q4_K_XL | whole model on it | 31,825 | 5.0 to 5.1 | 6,390 to 6,444 | 313 to 318 | 215 to 218 | 100% |
-| GLM 5.3 Flash 3.0bit | 32 GB | 29,364 | 36.3 to 37.5 | 786 to 810 | 60 to 64 | 61 to 62 | 50% to 52% |
-| GLM 5.3 Flash UD-IQ2_XXS | 32 GB | 29,364 | 29.0 | 1,015 to 1,016 | 48 | 44 | 52% |
-| GLM 5.3 Flash REAP50-Q3_K_M | 32 GB | 29,364 | 22.8 to 22.9 | 1,289 to 1,292 | 62 | 60 to 64 | 58% to 59% |
-| DeepSeek V4 Flash UD-IQ2_XXS | 32 GB | 29,750 | 28.7 to 28.8 | 1,038 to 1,040 | 56 | 39 to 44 | 73% |
+| Model                         | Card              | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| ----------------------------- | ----------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: |
+| Qwen3.6-35B-A3B UD-Q3_K_M     | whole model on it |         31,646 |     5.0 to 5.1 |  6,270 to 6,467 |          368 to 390 |              246 to 247 |              100% |
+| Qwen3.6-35B-A3B UD-Q2_K_XL    | whole model on it |         31,646 |     4.9 to 5.0 |  6,396 to 6,594 |          401 to 447 |              257 to 262 |              100% |
+| Qwen3.6-35B-A3B UD-Q4_K_M     | whole model on it |         31,646 |     4.9 to 5.0 |  6,452 to 6,509 |          381 to 384 |              247 to 249 |              100% |
+| Ornith 1.5 APEX-I-Compact     | whole model on it |         31,646 |     5.2 to 5.3 |  6,012 to 6,141 |          312 to 318 |              207 to 216 |              100% |
+| Ornith 1.5 APEX-I-Mini        | whole model on it |         31,646 |     5.0 to 5.1 |  6,303 to 6,377 |                 297 |              202 to 203 |              100% |
+| Ornith 1.5 APEX-I-Quality     | whole model on it |         31,646 |            5.6 |  5,717 to 5,736 |          244 to 272 |              201 to 204 |              100% |
+| Gemma 4 26B-A4B UD-Q3_K_M     | whole model on it |         31,296 |            3.9 |  8,061 to 8,136 |          353 to 356 |              233 to 246 |              100% |
+| Gemma 4 26B-A4B UD-Q2_K_XL    | whole model on it |         31,296 |     4.0 to 4.2 |  7,495 to 7,848 |          326 to 333 |              242 to 243 |              100% |
+| Gemma 4 26B-A4B UD-Q4_K_M     | whole model on it |         31,296 |     4.0 to 4.1 |  7,669 to 7,878 |          334 to 337 |              241 to 253 |              100% |
+| Tiel Coder 35B-A3B UD-Q3_K_XL | whole model on it |         31,825 |     4.7 to 4.9 |  6,574 to 6,827 |          337 to 345 |              220 to 226 |              100% |
+| Tiel Coder 35B-A3B UD-IQ3_XXS | whole model on it |         31,825 |     5.1 to 5.2 |  6,248 to 6,333 |          330 to 347 |              232 to 235 |              100% |
+| Tiel Coder 35B-A3B UD-Q4_K_XL | whole model on it |         31,825 |     5.0 to 5.1 |  6,390 to 6,444 |          313 to 318 |              215 to 218 |              100% |
+| GLM 5.3 Flash 3.0bit          | 32 GB             |         29,364 |   36.3 to 37.5 |      786 to 810 |            60 to 64 |                61 to 62 |        50% to 52% |
+| GLM 5.3 Flash UD-IQ2_XXS      | 32 GB             |         29,364 |           29.0 |  1,015 to 1,016 |                  48 |                      44 |               52% |
+| GLM 5.3 Flash REAP50-Q3_K_M   | 32 GB             |         29,364 |   22.8 to 22.9 |  1,289 to 1,292 |                  62 |                60 to 64 |        58% to 59% |
+| DeepSeek V4 Flash UD-IQ2_XXS  | 32 GB             |         29,750 |   28.7 to 28.8 |  1,038 to 1,040 |                  56 |                39 to 44 |               73% |
 
 DeepSeek V4 Flash's row is of 2026-10-15, as setup installs the model, with the build that added it
 ([DEEPSEEK.md](DEEPSEEK.md)). LFM2.5-24B-A2B's five sizes ran the same test on this machine and on the laptop
@@ -604,37 +599,37 @@ last two below. The documents came to 31,986 tokens, 31,201 for Gemma 4. The eng
 6,432 tokens/s with Qwen3.6 and Ornith, the first token after 5.0 to 5.7 s, and at 7,224 to 7,823 with Gemma 4 (4.0
 to 4.4 s), and wrote at about the same speeds as this build. The README has the higher numbers of each cell.
 
-| Model | Card | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q3_K_M | whole model on it | 31,986 | 4.2 | 7,802 to 7,810 | 376 to 378 | 235 to 238 | 100% |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | whole model on it | 31,986 | 4.2 | 7,724 to 7,737 | 436 to 442 | 261 to 262 | 100% |
-| Qwen3.6-35B-A3B UD-Q4_K_M | whole model on it | 31,986 | 4.0 | 8,069 to 8,079 | 395 to 396 | 248 | 100% |
-| Ornith 1.5 APEX-I-Compact | whole model on it | 31,986 | 4.0 | 8,038 to 8,106 | 315 to 316 | 204 to 205 | 100% |
-| Ornith 1.5 APEX-I-Mini | whole model on it | 31,986 | 4.2 | 7,712 to 7,737 | 286 to 302 | 204 to 205 | 100% |
-| Ornith 1.5 APEX-I-Quality | whole model on it | 31,986 | 4.1 | 7,858 to 7,879 | 297 to 302 | 197 to 203 | 100% |
-| Gemma 4 26B-A4B UD-Q3_K_M | whole model on it | 31,201 | 3.7 to 3.8 | 8,420 to 8,478 | 346 | 258 to 263 | 100% |
-| Gemma 4 26B-A4B UD-Q2_K_XL | whole model on it | 31,201 | 4.0 | 7,941 to 7,968 | 332 to 338 | 248 to 252 | 100% |
-| Gemma 4 26B-A4B UD-Q4_K_M | whole model on it | 31,201 | 3.8 | 8,321 to 8,392 | 338 to 342 | 231 to 237 | 100% |
+| Model                      | Card              | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| -------------------------- | ----------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: |
+| Qwen3.6-35B-A3B UD-Q3_K_M  | whole model on it |         31,986 |            4.2 |  7,802 to 7,810 |          376 to 378 |              235 to 238 |              100% |
+| Qwen3.6-35B-A3B UD-Q2_K_XL | whole model on it |         31,986 |            4.2 |  7,724 to 7,737 |          436 to 442 |              261 to 262 |              100% |
+| Qwen3.6-35B-A3B UD-Q4_K_M  | whole model on it |         31,986 |            4.0 |  8,069 to 8,079 |          395 to 396 |                     248 |              100% |
+| Ornith 1.5 APEX-I-Compact  | whole model on it |         31,986 |            4.0 |  8,038 to 8,106 |          315 to 316 |              204 to 205 |              100% |
+| Ornith 1.5 APEX-I-Mini     | whole model on it |         31,986 |            4.2 |  7,712 to 7,737 |          286 to 302 |              204 to 205 |              100% |
+| Ornith 1.5 APEX-I-Quality  | whole model on it |         31,986 |            4.1 |  7,858 to 7,879 |          297 to 302 |              197 to 203 |              100% |
+| Gemma 4 26B-A4B UD-Q3_K_M  | whole model on it |         31,201 |     3.7 to 3.8 |  8,420 to 8,478 |                 346 |              258 to 263 |              100% |
+| Gemma 4 26B-A4B UD-Q2_K_XL | whole model on it |         31,201 |            4.0 |  7,941 to 7,968 |          332 to 338 |              248 to 252 |              100% |
+| Gemma 4 26B-A4B UD-Q4_K_M  | whole model on it |         31,201 |            3.8 |  8,321 to 8,392 |          338 to 342 |              231 to 237 |              100% |
 
 The build before that change, three hours earlier:
 
-| Model | Card | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q3_K_M | whole model on it | 31,646 | 4.9 to 5.0 | 6,485 to 6,499 | 394 to 395 | 246 to 247 | 100% |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | whole model on it | 31,646 | 5.0 | 6,466 to 6,468 | 450 | 267 to 271 | 100% |
-| Qwen3.6-35B-A3B UD-Q4_K_M | whole model on it | 31,646 | 4.8 to 5.3 | 6,031 to 6,686 | 363 to 401 | 238 to 251 | 100% |
-| Ornith 1.5 APEX-I-Compact | whole model on it | 31,646 | 4.8 to 4.9 | 6,551 to 6,744 | 316 to 319 | 217 | 100% |
-| Ornith 1.5 APEX-I-Mini | whole model on it | 31,646 | 5.4 to 5.5 | 5,888 to 5,989 | 295 to 297 | 202 to 206 | 100% |
-| Ornith 1.5 APEX-I-Quality | whole model on it | 31,646 | 5.1 to 5.5 | 5,806 to 6,283 | 282 to 296 | 201 to 204 | 100% |
-| Gemma 4 26B-A4B UD-Q3_K_M | whole model on it | 31,296 | 4.1 to 4.3 | 7,396 to 7,764 | 338 to 346 | 238 to 241 | 100% |
-| Gemma 4 26B-A4B UD-Q2_K_XL | whole model on it | 31,296 | 4.0 to 4.3 | 7,382 to 8,004 | 327 to 340 | 242 to 246 | 100% |
-| Gemma 4 26B-A4B UD-Q4_K_M | whole model on it | 31,296 | 4.0 to 4.1 | 7,810 to 7,936 | 335 to 346 | 238 to 245 | 100% |
-| Tiel Coder 35B-A3B UD-Q3_K_XL | whole model on it | 31,825 | 4.8 to 5.1 | 6,344 to 6,823 | 332 to 341 | 228 to 230 | 100% |
-| Tiel Coder 35B-A3B UD-IQ3_XXS | whole model on it | 31,825 | 5.0 to 5.3 | 6,091 to 6,523 | 339 to 351 | 232 to 233 | 100% |
-| Tiel Coder 35B-A3B UD-Q4_K_XL | whole model on it | 31,825 | 4.7 to 4.8 | 6,750 to 6,871 | 316 to 322 | 209 to 216 | 100% |
-| GLM 5.3 Flash 3.0bit | 32 GB | 29,364 | 37.3 to 37.5 | 784 to 789 | 64 to 65 | 63 to 65 | 50% to 51% |
-| GLM 5.3 Flash UD-IQ2_XXS | 32 GB | 29,364 | 28.3 to 28.5 | 1,035 to 1,042 | 50 to 52 | 46 to 47 | 52% |
-| GLM 5.3 Flash REAP50-Q3_K_M | 32 GB | 29,364 | 22.5 to 22.8 | 1,294 to 1,309 | 63 to 65 | 62 to 66 | 58% to 59% |
+| Model                         | Card              | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| ----------------------------- | ----------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: |
+| Qwen3.6-35B-A3B UD-Q3_K_M     | whole model on it |         31,646 |     4.9 to 5.0 |  6,485 to 6,499 |          394 to 395 |              246 to 247 |              100% |
+| Qwen3.6-35B-A3B UD-Q2_K_XL    | whole model on it |         31,646 |            5.0 |  6,466 to 6,468 |                 450 |              267 to 271 |              100% |
+| Qwen3.6-35B-A3B UD-Q4_K_M     | whole model on it |         31,646 |     4.8 to 5.3 |  6,031 to 6,686 |          363 to 401 |              238 to 251 |              100% |
+| Ornith 1.5 APEX-I-Compact     | whole model on it |         31,646 |     4.8 to 4.9 |  6,551 to 6,744 |          316 to 319 |                     217 |              100% |
+| Ornith 1.5 APEX-I-Mini        | whole model on it |         31,646 |     5.4 to 5.5 |  5,888 to 5,989 |          295 to 297 |              202 to 206 |              100% |
+| Ornith 1.5 APEX-I-Quality     | whole model on it |         31,646 |     5.1 to 5.5 |  5,806 to 6,283 |          282 to 296 |              201 to 204 |              100% |
+| Gemma 4 26B-A4B UD-Q3_K_M     | whole model on it |         31,296 |     4.1 to 4.3 |  7,396 to 7,764 |          338 to 346 |              238 to 241 |              100% |
+| Gemma 4 26B-A4B UD-Q2_K_XL    | whole model on it |         31,296 |     4.0 to 4.3 |  7,382 to 8,004 |          327 to 340 |              242 to 246 |              100% |
+| Gemma 4 26B-A4B UD-Q4_K_M     | whole model on it |         31,296 |     4.0 to 4.1 |  7,810 to 7,936 |          335 to 346 |              238 to 245 |              100% |
+| Tiel Coder 35B-A3B UD-Q3_K_XL | whole model on it |         31,825 |     4.8 to 5.1 |  6,344 to 6,823 |          332 to 341 |              228 to 230 |              100% |
+| Tiel Coder 35B-A3B UD-IQ3_XXS | whole model on it |         31,825 |     5.0 to 5.3 |  6,091 to 6,523 |          339 to 351 |              232 to 233 |              100% |
+| Tiel Coder 35B-A3B UD-Q4_K_XL | whole model on it |         31,825 |     4.7 to 4.8 |  6,750 to 6,871 |          316 to 322 |              209 to 216 |              100% |
+| GLM 5.3 Flash 3.0bit          | 32 GB             |         29,364 |   37.3 to 37.5 |      784 to 789 |            64 to 65 |                63 to 65 |        50% to 51% |
+| GLM 5.3 Flash UD-IQ2_XXS      | 32 GB             |         29,364 |   28.3 to 28.5 |  1,035 to 1,042 |            50 to 52 |                46 to 47 |               52% |
+| GLM 5.3 Flash REAP50-Q3_K_M   | 32 GB             |         29,364 |   22.5 to 22.8 |  1,294 to 1,309 |            63 to 65 |                62 to 66 |        58% to 59% |
 
 The twelve sizes of the four smaller models have every expert in VRAM, where the CPU's share is not used. Run in
 turns with the build before, three times each, the current build read the prompt at 6,833 to 6,857 tokens/s with
@@ -654,20 +649,20 @@ set up as for the last table below. Qwen3.6 UD-Q3_K_M and Gemma 4 UD-Q3_K_M have
 and 22 minutes apart. In the other they wrote the short chat at 370 to 380 and 321 to 339 tokens/s and read the
 prompt at 5,934 to 6,109 and 7,236 to 8,135.
 
-| Model | Card | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q3_K_M | whole model on it | 31,352 | 4.9 to 5.0 | 6,350 to 6,552 | 385 to 393 | 241 to 246 | 100% |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | whole model on it | 31,352 | 4.9 to 5.3 | 5,969 to 6,439 | 410 to 438 | 258 to 261 | 100% |
-| Qwen3.6-35B-A3B UD-Q4_K_M | whole model on it | 31,352 | 4.8 to 5.1 | 6,231 to 6,577 | 328 to 393 | 243 to 255 | 100% |
-| Ornith 1.5 APEX-I-Compact | whole model on it | 31,352 | 5.0 to 5.2 | 6,083 to 6,360 | 303 to 315 | 218 to 226 | 100% |
-| Ornith 1.5 APEX-I-Mini | whole model on it | 31,352 | 5.2 to 5.4 | 5,939 to 6,171 | 289 to 300 | 204 to 210 | 100% |
-| Ornith 1.5 APEX-I-Quality | whole model on it | 31,352 | 5.0 to 5.3 | 6,040 to 6,392 | 289 to 298 | 203 to 204 | 100% |
-| Gemma 4 26B-A4B UD-Q3_K_M | whole model on it | 31,217 | 3.8 to 4.0 | 7,880 to 8,230 | 326 to 349 | 254 to 261 | 100% |
-| Gemma 4 26B-A4B UD-Q2_K_XL | whole model on it | 31,217 | 4.0 to 4.5 | 7,117 to 7,858 | 316 to 331 | 237 to 245 | 100% |
-| Gemma 4 26B-A4B UD-Q4_K_M | whole model on it | 31,217 | 3.9 to 4.5 | 7,039 to 8,055 | 316 to 338 | 232 to 238 | 100% |
-| GLM 5.3 Flash 3.0bit | 32 GB | 29,154 | 35.5 to 35.6 | 820 to 824 | 59 to 66 | 62 to 64 | 50% to 51% |
-| GLM 5.3 Flash UD-IQ2_XXS | 32 GB | 29,154 | 27.7 to 28.1 | 1,038 to 1,053 | 47 to 50 | 41 to 43 | 51% to 52% |
-| GLM 5.3 Flash REAP50-Q3_K_M | 32 GB | 29,154 | 22.4 to 22.6 | 1,295 to 1,306 | 59 to 66 | 61 to 66 | 57% to 59% |
+| Model                       | Card              | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| --------------------------- | ----------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: |
+| Qwen3.6-35B-A3B UD-Q3_K_M   | whole model on it |         31,352 |     4.9 to 5.0 |  6,350 to 6,552 |          385 to 393 |              241 to 246 |              100% |
+| Qwen3.6-35B-A3B UD-Q2_K_XL  | whole model on it |         31,352 |     4.9 to 5.3 |  5,969 to 6,439 |          410 to 438 |              258 to 261 |              100% |
+| Qwen3.6-35B-A3B UD-Q4_K_M   | whole model on it |         31,352 |     4.8 to 5.1 |  6,231 to 6,577 |          328 to 393 |              243 to 255 |              100% |
+| Ornith 1.5 APEX-I-Compact   | whole model on it |         31,352 |     5.0 to 5.2 |  6,083 to 6,360 |          303 to 315 |              218 to 226 |              100% |
+| Ornith 1.5 APEX-I-Mini      | whole model on it |         31,352 |     5.2 to 5.4 |  5,939 to 6,171 |          289 to 300 |              204 to 210 |              100% |
+| Ornith 1.5 APEX-I-Quality   | whole model on it |         31,352 |     5.0 to 5.3 |  6,040 to 6,392 |          289 to 298 |              203 to 204 |              100% |
+| Gemma 4 26B-A4B UD-Q3_K_M   | whole model on it |         31,217 |     3.8 to 4.0 |  7,880 to 8,230 |          326 to 349 |              254 to 261 |              100% |
+| Gemma 4 26B-A4B UD-Q2_K_XL  | whole model on it |         31,217 |     4.0 to 4.5 |  7,117 to 7,858 |          316 to 331 |              237 to 245 |              100% |
+| Gemma 4 26B-A4B UD-Q4_K_M   | whole model on it |         31,217 |     3.9 to 4.5 |  7,039 to 8,055 |          316 to 338 |              232 to 238 |              100% |
+| GLM 5.3 Flash 3.0bit        | 32 GB             |         29,154 |   35.5 to 35.6 |      820 to 824 |            59 to 66 |                62 to 64 |        50% to 51% |
+| GLM 5.3 Flash UD-IQ2_XXS    | 32 GB             |         29,154 |   27.7 to 28.1 |  1,038 to 1,053 |            47 to 50 |                41 to 43 |        51% to 52% |
+| GLM 5.3 Flash REAP50-Q3_K_M | 32 GB             |         29,154 |   22.4 to 22.6 |  1,295 to 1,306 |            59 to 66 |                61 to 66 |        57% to 59% |
 
 The same engine read the benchmark's prompt without `--prompt-tokens`, 10,615 tokens (10,995 for Gemma 4), at
 6,069 to 6,265 tokens/s with Qwen3.6 UD-Q3_K_M, 5,540 to 5,692 with Ornith's APEX-I-Compact and 5,466 to 6,792
@@ -677,14 +672,14 @@ Tiel Coder's three sizes were measured later, with the source of 9b8fd02fc9f7, a
 without `--prompt-tokens` first, then two runs with it, which the table has; and held to 8 GB as in the last
 table below, three runs of which the first started the profile, and the table has the two after it.
 
-| Model | Card | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tiel Coder 35B-A3B UD-Q3_K_XL | whole model on it | 31,516 | 4.8 to 5.0 | 6,464 to 6,667 | 308 to 312 | 204 | 100% |
-| | held to 8 GB | | 6.7 to 6.9 | 4,608 to 4,779 | 151 to 166 | 130 to 137 | 57% to 58% |
-| Tiel Coder 35B-A3B UD-IQ3_XXS | whole model on it | 31,516 | 5.2 | 6,204 to 6,210 | 316 to 320 | 210 to 211 | 100% |
-| | held to 8 GB | | 7.8 to 7.9 | 4,050 to 4,074 | 172 to 187 | 144 to 148 | 72% to 74% |
-| Tiel Coder 35B-A3B UD-Q4_K_XL | whole model on it | 31,516 | 4.8 to 5.0 | 6,470 to 6,603 | 282 to 288 | 206 | 100% |
-| | held to 8 GB | | 6.6 to 6.7 | 4,789 to 4,793 | 162 to 163 | 131 to 137 | 40% to 43% |
+| Model                         | Card              | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| ----------------------------- | ----------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: |
+| Tiel Coder 35B-A3B UD-Q3_K_XL | whole model on it |         31,516 |     4.8 to 5.0 |  6,464 to 6,667 |          308 to 312 |                     204 |              100% |
+|                               | held to 8 GB      |                |     6.7 to 6.9 |  4,608 to 4,779 |          151 to 166 |              130 to 137 |        57% to 58% |
+| Tiel Coder 35B-A3B UD-IQ3_XXS | whole model on it |         31,516 |            5.2 |  6,204 to 6,210 |          316 to 320 |              210 to 211 |              100% |
+|                               | held to 8 GB      |                |     7.8 to 7.9 |  4,050 to 4,074 |          172 to 187 |              144 to 148 |        72% to 74% |
+| Tiel Coder 35B-A3B UD-Q4_K_XL | whole model on it |         31,516 |     4.8 to 5.0 |  6,470 to 6,603 |          282 to 288 |                     206 |              100% |
+|                               | held to 8 GB      |                |     6.6 to 6.7 |  4,789 to 4,793 |          162 to 163 |              131 to 137 |        40% to 43% |
 
 The first run read the benchmark's prompt without `--prompt-tokens`, 10,776 tokens, at 6,066 tokens/s with
 UD-Q3_K_XL, 5,591 with UD-IQ3_XXS and 6,035 with UD-Q4_K_XL. Held to 8 GB the card kept 2,962, 4,244 and 2,019
@@ -700,29 +695,29 @@ each. The three new models ran as setup installed them, and held to
 configs: 24 threads, the profile the repository ships for the size after a first run's counts, and for 3.0bit
 the draft block, which the other two files carry.
 
-| Model | Card | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q3_K_M | whole model on it | 30,126 and 31,369 | 5.7 to 5.8 | 5,523 to 5,580 | 332 to 334 | 186 to 189 | 100% |
-| | held to 8 GB | | 7.4 to 7.5 | 4,248 to 4,291 | 162 to 167 | 117 to 122 | 62% to 63% |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | whole model on it | 30,126 and 31,369 | 5.7 | 5,535 to 5,584 | 368 to 369 | 190 to 196 | 100% |
-| | held to 8 GB | | 7.9 | 3,876 to 3,901 | 178 to 196 | 134 to 140 | 81% |
-| Qwen3.6-35B-A3B UD-Q4_K_M | whole model on it | 30,126 and 31,369 | 5.6 | 5,633 to 5,656 | 333 to 337 | 182 to 183 | 100% |
-| | held to 8 GB | | 7.0 | 4,522 to 4,525 | 175 to 189 | 125 | 51% to 54% |
-| Ornith 1.5 APEX-I-Compact | whole model on it | 30,126 and 31,369 | 5.4 to 5.6 | 5,697 to 5,893 | 267 to 272 | 145 to 149 | 100% |
-| | held to 8 GB | | 7.4 to 7.7 | 4,135 to 4,281 | 160 to 161 | 107 | 64% |
-| Ornith 1.5 APEX-I-Mini | whole model on it | 30,126 and 31,369 | 5.8 | 5,448 to 5,506 | 265 to 279 | 143 to 144 | 100% |
-| | held to 8 GB | | 8.2 | 3,720 to 3,726 | 136 to 159 | 111 to 115 | 78% to 80% |
-| Ornith 1.5 APEX-I-Quality | whole model on it | 30,126 and 31,369 | 5.7 | 5,602 to 5,609 | 263 to 265 | 139 to 144 | 100% |
-| | held to 8 GB | | 7.2 to 7.4 | 4,284 to 4,366 | 147 to 150 | 102 to 106 | 49% |
-| Gemma 4 26B-A4B UD-Q3_K_M | whole model on it | 31,211 and 31,186 | 4.4 | 7,168 to 7,210 | 306 | 198 to 200 | 100% |
-| | held to 8 GB | | 5.2 | 6,068 to 6,114 | 173 to 181 | 111 to 114 | 63% |
-| Gemma 4 26B-A4B UD-Q2_K_XL | whole model on it | 31,211 and 31,186 | 4.6 | 6,920 to 6,924 | 315 | 208 to 209 | 100% |
-| | held to 8 GB | | 5.7 | 5,567 to 5,608 | 187 to 190 | 130 to 136 | 79% to 80% |
-| Gemma 4 26B-A4B UD-Q4_K_M | whole model on it | 31,211 and 31,186 | 4.4 | 7,116 to 7,207 | 301 | 199 to 203 | 100% |
-| | held to 8 GB | | 5.2 | 6,084 to 6,161 | 180 to 181 | 117 to 119 | 48% |
-| GLM 5.3 Flash 3.0bit | 32 GB | 28,354 and 29,156 | 36.2 to 36.3 | 784 to 785 | 58 to 59 | 54 to 57 | 49% to 50% |
-| GLM 5.3 Flash UD-IQ2_XXS | 32 GB | 28,354 and 29,156 | 27.8 | 1,027 to 1,029 | 40 to 44 | 37 to 39 | 49% to 52% |
-| GLM 5.3 Flash REAP50-Q3_K_M | 32 GB | 28,354 | 22.7 | 1,252 | 56 to 62 | 50 to 51 | 57% to 64% |
+| Model                       | Card              |    Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM |
+| --------------------------- | ----------------- | ----------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: |
+| Qwen3.6-35B-A3B UD-Q3_K_M   | whole model on it | 30,126 and 31,369 |     5.7 to 5.8 |  5,523 to 5,580 |          332 to 334 |              186 to 189 |              100% |
+|                             | held to 8 GB      |                   |     7.4 to 7.5 |  4,248 to 4,291 |          162 to 167 |              117 to 122 |        62% to 63% |
+| Qwen3.6-35B-A3B UD-Q2_K_XL  | whole model on it | 30,126 and 31,369 |            5.7 |  5,535 to 5,584 |          368 to 369 |              190 to 196 |              100% |
+|                             | held to 8 GB      |                   |            7.9 |  3,876 to 3,901 |          178 to 196 |              134 to 140 |               81% |
+| Qwen3.6-35B-A3B UD-Q4_K_M   | whole model on it | 30,126 and 31,369 |            5.6 |  5,633 to 5,656 |          333 to 337 |              182 to 183 |              100% |
+|                             | held to 8 GB      |                   |            7.0 |  4,522 to 4,525 |          175 to 189 |                     125 |        51% to 54% |
+| Ornith 1.5 APEX-I-Compact   | whole model on it | 30,126 and 31,369 |     5.4 to 5.6 |  5,697 to 5,893 |          267 to 272 |              145 to 149 |              100% |
+|                             | held to 8 GB      |                   |     7.4 to 7.7 |  4,135 to 4,281 |          160 to 161 |                     107 |               64% |
+| Ornith 1.5 APEX-I-Mini      | whole model on it | 30,126 and 31,369 |            5.8 |  5,448 to 5,506 |          265 to 279 |              143 to 144 |              100% |
+|                             | held to 8 GB      |                   |            8.2 |  3,720 to 3,726 |          136 to 159 |              111 to 115 |        78% to 80% |
+| Ornith 1.5 APEX-I-Quality   | whole model on it | 30,126 and 31,369 |            5.7 |  5,602 to 5,609 |          263 to 265 |              139 to 144 |              100% |
+|                             | held to 8 GB      |                   |     7.2 to 7.4 |  4,284 to 4,366 |          147 to 150 |              102 to 106 |               49% |
+| Gemma 4 26B-A4B UD-Q3_K_M   | whole model on it | 31,211 and 31,186 |            4.4 |  7,168 to 7,210 |                 306 |              198 to 200 |              100% |
+|                             | held to 8 GB      |                   |            5.2 |  6,068 to 6,114 |          173 to 181 |              111 to 114 |               63% |
+| Gemma 4 26B-A4B UD-Q2_K_XL  | whole model on it | 31,211 and 31,186 |            4.6 |  6,920 to 6,924 |                 315 |              208 to 209 |              100% |
+|                             | held to 8 GB      |                   |            5.7 |  5,567 to 5,608 |          187 to 190 |              130 to 136 |        79% to 80% |
+| Gemma 4 26B-A4B UD-Q4_K_M   | whole model on it | 31,211 and 31,186 |            4.4 |  7,116 to 7,207 |                 301 |              199 to 203 |              100% |
+|                             | held to 8 GB      |                   |            5.2 |  6,084 to 6,161 |          180 to 181 |              117 to 119 |               48% |
+| GLM 5.3 Flash 3.0bit        | 32 GB             | 28,354 and 29,156 |   36.2 to 36.3 |      784 to 785 |            58 to 59 |                54 to 57 |        49% to 50% |
+| GLM 5.3 Flash UD-IQ2_XXS    | 32 GB             | 28,354 and 29,156 |           27.8 |  1,027 to 1,029 |            40 to 44 |                37 to 39 |        49% to 52% |
+| GLM 5.3 Flash REAP50-Q3_K_M | 32 GB             |            28,354 |           22.7 |           1,252 |            56 to 62 |                50 to 51 |        57% to 64% |
 
 Each figure is the better of two passes on this machine, and a row's two prompt lengths are theirs: the prompt's
 text is this repository's documents, which changed between them. The first pass, of 2026-10-07, is what the next
@@ -771,20 +766,20 @@ The last pass is the README's test, `--prompt-tokens 24000`, with the ready-made
 from pip, and Qwen3.6 with `--tail-skip 6` as setup installs it. Three runs a size, one size after another, and the
 table has the two runs after a size's first. The card's memory was at 7.5 to 7.7 GiB of its 8 in every one of them.
 
-| Model | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemma 4 26B-A4B UD-Q3_K_M | 31,325 | 15.0 | 2,095 to 2,097 | 86 to 87 | 62 to 65 | 56% to 57% | 24.0 |
-| UD-Q2_K_XL | 31,325 | 15.6 | 2,020 to 2,021 | 98 to 99 | 73 to 74 | 72% to 73% | 21.9 |
-| UD-Q4_K_M | 31,325 | 15.6 to 15.7 | 2,011 | 80 to 82 | 59 | 41% to 42% | 27.9 |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 31,505 | 19.7 | 1,598 to 1,604 | 94 | 78 | 60% to 61% | 26.1 |
-| UD-Q2_K_XL | 31,515 | 21.0 | 1,503 to 1,504 | 119 to 121 | 88 to 92 | 79% | 21.8 to 21.9 |
-| UD-Q4_K_M | 31,515 | 32.1 to 32.4 | 974 to 982 | 80 to 81 | 62 to 63 | 54% | 31.1 |
-| Ornith 1.5 APEX-I-Compact | 31,515 | 20.6 | 1,531 to 1,532 | 76 to 78 | 68 to 69 | 58% to 60% | 26.6 |
-| APEX-I-Mini | 31,515 | 21.4 to 21.5 | 1,470 to 1,478 | 80 to 86 | 70 to 74 | 70% to 74% | 23.8 |
-| APEX-I-Quality | 31,515 | 26.4 to 28.1 | 1,124 to 1,194 | 48 to 50 | 46 to 50 | 44% to 45% | 31.3 to 31.4 |
-| Tiel Coder 35B-A3B UD-Q3_K_XL | 31,694 | 19.8 | 1,601 to 1,602 | 76 to 77 | 65 to 66 | 55% to 57% | 24.7 to 24.8 |
-| UD-IQ3_XXS | 31,694 | 20.9 | 1,517 to 1,518 | 93 to 95 | 70 to 74 | 68% to 69% | 21.5 to 21.6 |
-| UD-Q4_K_XL | 31,694 | 21.3 to 21.4 | 1,483 to 1,488 | 66 to 75 | 57 to 58 | 38% to 39% | 30.2 |
+| Model                         | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
+| ----------------------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: | -----------------: |
+| Gemma 4 26B-A4B UD-Q3_K_M     |         31,325 |           15.0 |  2,095 to 2,097 |            86 to 87 |                62 to 65 |        56% to 57% |               24.0 |
+| UD-Q2_K_XL                    |         31,325 |           15.6 |  2,020 to 2,021 |            98 to 99 |                73 to 74 |        72% to 73% |               21.9 |
+| UD-Q4_K_M                     |         31,325 |   15.6 to 15.7 |           2,011 |            80 to 82 |                      59 |        41% to 42% |               27.9 |
+| Qwen3.6-35B-A3B UD-Q3_K_M     |         31,505 |           19.7 |  1,598 to 1,604 |                  94 |                      78 |        60% to 61% |               26.1 |
+| UD-Q2_K_XL                    |         31,515 |           21.0 |  1,503 to 1,504 |          119 to 121 |                88 to 92 |               79% |       21.8 to 21.9 |
+| UD-Q4_K_M                     |         31,515 |   32.1 to 32.4 |      974 to 982 |            80 to 81 |                62 to 63 |               54% |               31.1 |
+| Ornith 1.5 APEX-I-Compact     |         31,515 |           20.6 |  1,531 to 1,532 |            76 to 78 |                68 to 69 |        58% to 60% |               26.6 |
+| APEX-I-Mini                   |         31,515 |   21.4 to 21.5 |  1,470 to 1,478 |            80 to 86 |                70 to 74 |        70% to 74% |               23.8 |
+| APEX-I-Quality                |         31,515 |   26.4 to 28.1 |  1,124 to 1,194 |            48 to 50 |                46 to 50 |        44% to 45% |       31.3 to 31.4 |
+| Tiel Coder 35B-A3B UD-Q3_K_XL |         31,694 |           19.8 |  1,601 to 1,602 |            76 to 77 |                65 to 66 |        55% to 57% |       24.7 to 24.8 |
+| UD-IQ3_XXS                    |         31,694 |           20.9 |  1,517 to 1,518 |            93 to 95 |                70 to 74 |        68% to 69% |       21.5 to 21.6 |
+| UD-Q4_K_XL                    |         31,694 |   21.3 to 21.4 |  1,483 to 1,488 |            66 to 75 |                57 to 58 |        38% to 39% |               30.2 |
 
 A README cell has the higher of this pass and the one below; the one below is higher in every cell but
 APEX-I-Mini's short chat. Run in turns afterwards, two runs of each, the engine of 1212621baadf was no faster: with
@@ -822,20 +817,20 @@ The pass before is the same test with the ready-made engine of the source of 121
 same way. Three runs a size. A size's first run is the first after another model was in memory, and the table has
 the two runs after it. The card's memory was at 7.7 to 7.8 GiB of its 8 in every one of them.
 
-| Model | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemma 4 26B-A4B UD-Q3_K_M | 31,063 | 13.9 to 14.0 | 2,238 to 2,243 | 92 to 93 | 64 | 56% | 23.9 |
-| UD-Q2_K_XL | 31,063 | 14.5 | 2,154 to 2,159 | 101 to 104 | 76 | 73% to 74% | 21.8 |
-| UD-Q4_K_M | 31,063 | 14.5 | 2,146 to 2,148 | 85 | 61 | 41% | 27.9 |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 31,344 | 18.6 | 1,688 to 1,690 | 94 to 100 | 79 to 82 | 62% to 63% | 27.0 |
-| UD-Q2_K_XL | 31,344 | 19.8 | 1,587 to 1,589 | 123 to 124 | 92 to 95 | 78% to 79% | 22.9 |
-| UD-Q4_K_M | 31,344 | 23.0 to 25.6 | 1,228 to 1,365 | 84 to 85 | 79 | 53% | 31.2 |
-| Ornith 1.5 APEX-I-Compact | 31,344 | 19.4 | 1,618 to 1,621 | 76 to 82 | 74 to 75 | 58% | 26.7 |
-| APEX-I-Mini | 31,344 | 20.2 | 1,553 to 1,555 | 83 to 84 | 76 to 79 | 69% | 23.9 |
-| APEX-I-Quality | 31,344 | 20.0 | 1,574 to 1,575 | 51 to 52 | 62 to 65 | 42% to 45% | 31.1 to 31.2 |
-| Tiel Coder 35B-A3B UD-Q3_K_XL | 31,504 | 18.6 | 1,698 to 1,699 | 83 | 70 to 75 | 50% to 55% | 24.9 |
-| UD-IQ3_XXS | 31,504 | 19.6 | 1,613 to 1,614 | 96 to 97 | 77 to 79 | 62% to 63% | 21.6 to 21.8 |
-| UD-Q4_K_XL | 31,523 | 19.0 | 1,660 to 1,665 | 74 to 79 | 64 to 66 | 36% to 43% | 29.9 |
+| Model                         | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
+| ----------------------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: | -----------------: |
+| Gemma 4 26B-A4B UD-Q3_K_M     |         31,063 |   13.9 to 14.0 |  2,238 to 2,243 |            92 to 93 |                      64 |               56% |               23.9 |
+| UD-Q2_K_XL                    |         31,063 |           14.5 |  2,154 to 2,159 |          101 to 104 |                      76 |        73% to 74% |               21.8 |
+| UD-Q4_K_M                     |         31,063 |           14.5 |  2,146 to 2,148 |                  85 |                      61 |               41% |               27.9 |
+| Qwen3.6-35B-A3B UD-Q3_K_M     |         31,344 |           18.6 |  1,688 to 1,690 |           94 to 100 |                79 to 82 |        62% to 63% |               27.0 |
+| UD-Q2_K_XL                    |         31,344 |           19.8 |  1,587 to 1,589 |          123 to 124 |                92 to 95 |        78% to 79% |               22.9 |
+| UD-Q4_K_M                     |         31,344 |   23.0 to 25.6 |  1,228 to 1,365 |            84 to 85 |                      79 |               53% |               31.2 |
+| Ornith 1.5 APEX-I-Compact     |         31,344 |           19.4 |  1,618 to 1,621 |            76 to 82 |                74 to 75 |               58% |               26.7 |
+| APEX-I-Mini                   |         31,344 |           20.2 |  1,553 to 1,555 |            83 to 84 |                76 to 79 |               69% |               23.9 |
+| APEX-I-Quality                |         31,344 |           20.0 |  1,574 to 1,575 |            51 to 52 |                62 to 65 |        42% to 45% |       31.1 to 31.2 |
+| Tiel Coder 35B-A3B UD-Q3_K_XL |         31,504 |           18.6 |  1,698 to 1,699 |                  83 |                70 to 75 |        50% to 55% |               24.9 |
+| UD-IQ3_XXS                    |         31,504 |           19.6 |  1,613 to 1,614 |            96 to 97 |                77 to 79 |        62% to 63% |       21.6 to 21.8 |
+| UD-Q4_K_XL                    |         31,523 |           19.0 |  1,660 to 1,665 |            74 to 79 |                64 to 66 |        36% to 43% |               29.9 |
 
 The two largest files, Qwen3.6 UD-Q4_K_M and APEX-I-Quality, took the machine's RAM to 31.1 to 31.2 GiB of its
 32, with other programs holding about 7 GB of it. Part of a file then came from the disk again: Qwen3.6
@@ -858,17 +853,17 @@ Ornith's APEX-I-Compact 4.2 (setup's figures, from the 5090).
 The release before, the source of f48fe541a646, built and installed the same way, measured the same way but for
 Qwen3.6, which ran without `--tail-skip`. The card's memory was at 7.3 GiB of its 8 in every run.
 
-| Model | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemma 4 26B-A4B UD-Q3_K_M | 31,091 | 14.9 | 2,095 to 2,098 | 85 | 58 to 60 | 51% | 22.8 |
-| UD-Q2_K_XL | 31,091 | 15.6 to 16.3 | 1,917 to 1,998 | 94 to 95 | 69 to 70 | 69% to 70% | 20.7 |
-| UD-Q4_K_M | 31,091 | 15.5 | 2,010 to 2,011 | 74 to 75 | 59 | 35% to 36% | 26.8 |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 31,285 | 19.3 to 21.0 | 1,495 to 1,620 | 84 to 87 | 70 to 73 | 51% to 53% | 24.7 |
-| UD-Q2_K_XL | 31,285 | 20.8 | 1,503 to 1,505 | 110 to 111 | 88 | 71% | 20.6 |
-| UD-Q4_K_M | 31,285 | 20.0 | 1,564 to 1,572 | 79 to 86 | 70 to 72 | 43% to 44% | 29.7 |
-| Ornith 1.5 APEX-I-Compact | 31,285 | 20.4 | 1,538 to 1,539 | 72 to 76 | 66 to 68 | 55% to 58% | 25.2 |
-| APEX-I-Mini | 31,285 | 21.2 to 21.3 | 1,474 | 77 to 79 | 72 to 73 | 69% to 72% | 22.4 |
-| APEX-I-Quality | 31,285 | 20.8 and 33.4 | 937 and 1,510 | 59 to 63 | 58 to 59 | 41% to 43% | 30.7 to 30.8 |
+| Model                     | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
+| ------------------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: | -----------------: |
+| Gemma 4 26B-A4B UD-Q3_K_M |         31,091 |           14.9 |  2,095 to 2,098 |                  85 |                58 to 60 |               51% |               22.8 |
+| UD-Q2_K_XL                |         31,091 |   15.6 to 16.3 |  1,917 to 1,998 |            94 to 95 |                69 to 70 |        69% to 70% |               20.7 |
+| UD-Q4_K_M                 |         31,091 |           15.5 |  2,010 to 2,011 |            74 to 75 |                      59 |        35% to 36% |               26.8 |
+| Qwen3.6-35B-A3B UD-Q3_K_M |         31,285 |   19.3 to 21.0 |  1,495 to 1,620 |            84 to 87 |                70 to 73 |        51% to 53% |               24.7 |
+| UD-Q2_K_XL                |         31,285 |           20.8 |  1,503 to 1,505 |          110 to 111 |                      88 |               71% |               20.6 |
+| UD-Q4_K_M                 |         31,285 |           20.0 |  1,564 to 1,572 |            79 to 86 |                70 to 72 |        43% to 44% |               29.7 |
+| Ornith 1.5 APEX-I-Compact |         31,285 |           20.4 |  1,538 to 1,539 |            72 to 76 |                66 to 68 |        55% to 58% |               25.2 |
+| APEX-I-Mini               |         31,285 |   21.2 to 21.3 |           1,474 |            77 to 79 |                72 to 73 |        69% to 72% |               22.4 |
+| APEX-I-Quality            |         31,285 |  20.8 and 33.4 |   937 and 1,510 |            59 to 63 |                58 to 59 |        41% to 43% |       30.7 to 30.8 |
 
 APEX-I-Quality's second run read the prompt at 937 tokens/s with the machine's RAM at 30.8 GiB: part of its
 23.7 GB file came from the disk again, as for Qwen3.6 UD-Q4_K_M in the pass below.
@@ -898,71 +893,69 @@ f48fe541a646, which What was tuned does not list. The same test, three runs a si
 started without a profile of the experts' use. The table has the two runs after it. The card's memory was at
 7.4 to 7.5 GiB of its 8 in every one of them.
 
-| Model | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemma 4 26B-A4B UD-Q3_K_M | 31,209 | 16.4 | 1,907 | 70 to 71 | 51 to 53 | 51% to 62% | 23.4 to 24.9 |
-| UD-Q2_K_XL | 31,209 | 17.0 | 1,844 to 1,845 | 86 to 87 | 60 to 62 | 70% to 78% | 21.3 to 22.8 |
-| UD-Q4_K_M | 31,209 | 17.0 to 17.1 | 1,837 to 1,839 | 67 | 53 to 54 | 36% to 50% | 27.3 to 28.9 |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 31,364 | 22.6 | 1,390 to 1,392 | 73 to 75 | 60 to 62 | 49% to 55% | 26.3 to 27.1 |
-| UD-Q2_K_XL | 31,364 | 23.8 | 1,320 | 91 | 70 to 72 | 62% to 76% | 22.2 to 23.0 |
-| UD-Q4_K_M | 31,364 | 23.2 and 28.6 | 1,354 and 1,096 | 58 to 61 | 56 | 42% to 55% | 25.6 to 31.3 |
-| Ornith 1.5 APEX-I-Compact | 31,364 | 23.4 | 1,343 to 1,345 | 70 | 59 | 57% to 58% | 26.4 to 27.2 |
-| APEX-I-Mini | 31,364 | 24.0 to 24.1 | 1,302 to 1,308 | 63 to 68 | 58 | 60% to 72% | 23.6 to 24.4 |
-| APEX-I-Quality | 31,364 | 23.8 to 24.3 | 1,294 to 1,322 | 42 to 48 | 55 to 56 | 43% to 49% | 27.3 to 31.4 |
+| Model                     | Prompt, tokens | First token, s | Reads, tokens/s | Writes a short chat | Writes after the prompt | Experts from VRAM | Machine's RAM, GiB |
+| ------------------------- | -------------: | -------------: | --------------: | ------------------: | ----------------------: | ----------------: | -----------------: |
+| Gemma 4 26B-A4B UD-Q3_K_M |         31,209 |           16.4 |           1,907 |            70 to 71 |                51 to 53 |        51% to 62% |       23.4 to 24.9 |
+| UD-Q2_K_XL                |         31,209 |           17.0 |  1,844 to 1,845 |            86 to 87 |                60 to 62 |        70% to 78% |       21.3 to 22.8 |
+| UD-Q4_K_M                 |         31,209 |   17.0 to 17.1 |  1,837 to 1,839 |                  67 |                53 to 54 |        36% to 50% |       27.3 to 28.9 |
+| Qwen3.6-35B-A3B UD-Q3_K_M |         31,364 |           22.6 |  1,390 to 1,392 |            73 to 75 |                60 to 62 |        49% to 55% |       26.3 to 27.1 |
+| UD-Q2_K_XL                |         31,364 |           23.8 |           1,320 |                  91 |                70 to 72 |        62% to 76% |       22.2 to 23.0 |
+| UD-Q4_K_M                 |         31,364 |  23.2 and 28.6 | 1,354 and 1,096 |            58 to 61 |                      56 |        42% to 55% |       25.6 to 31.3 |
+| Ornith 1.5 APEX-I-Compact |         31,364 |           23.4 |  1,343 to 1,345 |                  70 |                      59 |        57% to 58% |       26.4 to 27.2 |
+| APEX-I-Mini               |         31,364 |   24.0 to 24.1 |  1,302 to 1,308 |            63 to 68 |                      58 |        60% to 72% |       23.6 to 24.4 |
+| APEX-I-Quality            |         31,364 |   23.8 to 24.3 |  1,294 to 1,322 |            42 to 48 |                55 to 56 |        43% to 49% |       27.3 to 31.4 |
 
 The prompt is longer than in the tables above because its text is the start of two of this repository's
 documents, which have grown. For Gemma 4 it is more than the context, and the benchmark sends 95% of it.
 
 The first runs, with a cache filled without counts, wrote the short chat at 43 to 67 tokens/s (Gemma 4
 UD-Q2_K_XL at 83) and after the prompt at 40 to 60. For Gemma 4 that is within a tenth of the table. Qwen3.6
-UD-Q2_K_XL wrote the short chat at 66 where the table has 91, and UD-Q4_K_M wrote 44 and 40 where 58 to 61 and
-56.
+UD-Q2_K_XL wrote the short chat at 66 where the table has 91, and UD-Q4_K_M wrote 44 and 40 where 58 to 61 and 56.
 
 The two largest files, Qwen3.6 UD-Q4_K_M and Ornith APEX-I-Quality, take the machine's RAM to 31.3 and 31.4 GiB
 with what else runs on it. Part of a file then comes from the disk again: one of Qwen3.6 UD-Q4_K_M's two runs
-read the prompt at 1,096 tokens/s, and in the default benchmark below the two read the middle prompt at 458 and
-655.
+read the prompt at 1,096 tokens/s, and in the default benchmark below the two read the middle prompt at 458 and 655.
 
 The default benchmark, the second of two runs. The first wrote within a seventh of it.
 
-| Model | Prompt, tokens | First token, s | Reads, tokens/s | Writes, tokens/s | Experts from VRAM | Guesses right |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemma 4 26B-A4B UD-Q3_K_M | 26 | 0.61 | 48 | 72 | 62% | 69% |
-| | 2,847 | 1.98 | 1,482 | 70 | 49% | 79% |
-| | 10,980 | 4.65 | 1,952 | 70 | 61% | 75% |
-| UD-Q2_K_XL | 26 | 0.48 | 62 | 88 | 78% | 82% |
-| | 2,847 | 1.82 | 1,602 | 81 | 69% | 81% |
-| | 10,980 | 4.70 | 1,926 | 82 | 78% | 82% |
-| UD-Q4_K_M | 26 | 0.83 | 35 | 67 | 50% | 68% |
-| | 2,847 | 2.38 | 1,228 | 59 | 38% | 63% |
-| | 10,980 | 5.08 | 1,787 | 70 | 48% | 83% |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 21 | 0.41 | 54 | 72 | 49% | 83% |
-| | 2,743 | 2.51 | 1,097 | 69 | 52% | 81% |
-| | 10,600 | 5.92 | 1,448 | 74 | 64% | 87% |
-| UD-Q2_K_XL | 21 | 0.28 | 76 | 92 | 64% | 89% |
-| | 2,743 | 2.27 | 1,211 | 90 | 72% | 84% |
-| | 10,600 | 5.98 | 1,434 | 89 | 81% | 90% |
-| UD-Q4_K_M | 21 | 0.57 | 38 | 63 | 42% | 84% |
-| | 2,743 | 6.00 | 458 | 68 | 46% | 83% |
-| | 10,600 | 6.46 | 1,326 | 72 | 58% | 84% |
-| Ornith 1.5 APEX-I-Compact | 21 | 0.32 | 66 | 68 | 59% | 79% |
-| | 2,743 | 2.59 | 1,062 | 78 | 59% | 88% |
-| | 10,600 | 6.19 | 1,383 | 74 | 67% | 80% |
-| APEX-I-Mini | 21 | 0.28 | 76 | 67 | 63% | 75% |
-| | 2,743 | 2.40 | 1,143 | 81 | 69% | 83% |
-| | 10,600 | 6.18 | 1,386 | 76 | 80% | 81% |
-| APEX-I-Quality | 21 | 0.66 | 32 | 51 | 48% | 82% |
-| | 2,743 | 4.20 | 655 | 59 | 47% | 72% |
-| | 10,600 | 6.78 | 1,263 | 71 | 50% | 89% |
+| Model                     | Prompt, tokens | First token, s | Reads, tokens/s | Writes, tokens/s | Experts from VRAM | Guesses right |
+| ------------------------- | -------------: | -------------: | --------------: | ---------------: | ----------------: | ------------: |
+| Gemma 4 26B-A4B UD-Q3_K_M |             26 |           0.61 |              48 |               72 |               62% |           69% |
+|                           |          2,847 |           1.98 |           1,482 |               70 |               49% |           79% |
+|                           |         10,980 |           4.65 |           1,952 |               70 |               61% |           75% |
+| UD-Q2_K_XL                |             26 |           0.48 |              62 |               88 |               78% |           82% |
+|                           |          2,847 |           1.82 |           1,602 |               81 |               69% |           81% |
+|                           |         10,980 |           4.70 |           1,926 |               82 |               78% |           82% |
+| UD-Q4_K_M                 |             26 |           0.83 |              35 |               67 |               50% |           68% |
+|                           |          2,847 |           2.38 |           1,228 |               59 |               38% |           63% |
+|                           |         10,980 |           5.08 |           1,787 |               70 |               48% |           83% |
+| Qwen3.6-35B-A3B UD-Q3_K_M |             21 |           0.41 |              54 |               72 |               49% |           83% |
+|                           |          2,743 |           2.51 |           1,097 |               69 |               52% |           81% |
+|                           |         10,600 |           5.92 |           1,448 |               74 |               64% |           87% |
+| UD-Q2_K_XL                |             21 |           0.28 |              76 |               92 |               64% |           89% |
+|                           |          2,743 |           2.27 |           1,211 |               90 |               72% |           84% |
+|                           |         10,600 |           5.98 |           1,434 |               89 |               81% |           90% |
+| UD-Q4_K_M                 |             21 |           0.57 |              38 |               63 |               42% |           84% |
+|                           |          2,743 |           6.00 |             458 |               68 |               46% |           83% |
+|                           |         10,600 |           6.46 |           1,326 |               72 |               58% |           84% |
+| Ornith 1.5 APEX-I-Compact |             21 |           0.32 |              66 |               68 |               59% |           79% |
+|                           |          2,743 |           2.59 |           1,062 |               78 |               59% |           88% |
+|                           |         10,600 |           6.19 |           1,383 |               74 |               67% |           80% |
+| APEX-I-Mini               |             21 |           0.28 |              76 |               67 |               63% |           75% |
+|                           |          2,743 |           2.40 |           1,143 |               81 |               69% |           83% |
+|                           |         10,600 |           6.18 |           1,386 |               76 |               80% |           81% |
+| APEX-I-Quality            |             21 |           0.66 |              32 |               51 |               48% |           82% |
+|                           |          2,743 |           4.20 |             655 |               59 |               47% |           72% |
+|                           |         10,600 |           6.78 |           1,263 |               71 |               50% |           89% |
 
 What guessing gains here, over the engine's protocol and from the profile the benchmark left: two answers of
 400 tokens after short prompts, the second of two runs, in tokens/s.
 
-| Model | With guesses | Without |
-| --- | ---: | ---: |
-| Gemma 4 26B-A4B UD-Q3_K_M | 81 and 79 | 51 and 50 |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 75 and 80 | 55 and 56 |
-| Ornith 1.5 APEX-I-Compact | 72 and 70 | 62 and 65 |
+| Model                     | With guesses |   Without |
+| ------------------------- | -----------: | --------: |
+| Gemma 4 26B-A4B UD-Q3_K_M |    81 and 79 | 51 and 50 |
+| Qwen3.6-35B-A3B UD-Q3_K_M |    75 and 80 | 55 and 56 |
+| Ornith 1.5 APEX-I-Compact |    72 and 70 | 62 and 65 |
 
 Ornith's second answer ends after 332 tokens with guesses and after 122 without.
 
@@ -976,17 +969,17 @@ less from them: without them it already writes faster than Tiel, with 3,091 expe
 Without guesses and over the engine's protocol, against llama.cpp's 64 tokens after the five prompts of
 [the check](#how-each-backend-was-checked), whose references are from the first machine:
 
-| Model | Same tokens as llama.cpp (of 64) |
-| --- | --- |
-| Gemma 4 26B-A4B UD-Q3_K_M | 64, 64, 64, 64, 64 |
-| UD-Q2_K_XL | 64, 53, 22, 50, 55 |
-| UD-Q4_K_M | 64, 26, 64, 64, 46 |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 64, 64, 64, 64, 64 |
-| UD-Q2_K_XL | 64, 64, 64, 64, 64 |
-| UD-Q4_K_M | 64, 64, 64, 64, 43 |
-| Ornith 1.5 APEX-I-Compact | 60 of 60, 7, 64, 2, 30 |
-| APEX-I-Mini | 23 of 39, 64, 64, 13, 28 |
-| APEX-I-Quality | 61 of 61, 64, 64, 22, 64 |
+| Model                     | Same tokens as llama.cpp (of 64) |
+| ------------------------- | -------------------------------- |
+| Gemma 4 26B-A4B UD-Q3_K_M | 64, 64, 64, 64, 64               |
+| UD-Q2_K_XL                | 64, 53, 22, 50, 55               |
+| UD-Q4_K_M                 | 64, 26, 64, 64, 46               |
+| Qwen3.6-35B-A3B UD-Q3_K_M | 64, 64, 64, 64, 64               |
+| UD-Q2_K_XL                | 64, 64, 64, 64, 64               |
+| UD-Q4_K_M                 | 64, 64, 64, 64, 43               |
+| Ornith 1.5 APEX-I-Compact | 60 of 60, 7, 64, 2, 30           |
+| APEX-I-Mini               | 23 of 39, 64, 64, 13, 28         |
+| APEX-I-Quality            | 61 of 61, 64, 64, 22, 64         |
 
 The table there is of the first machine's build, from before the two changes to an answer's attention, which
 sum in another order. Through the server each size answered a picture, with the encoder on the CPU: in 3.9 to
@@ -1047,17 +1040,17 @@ which took the whole context at load.
 Measured on the laptop on 2026-10-10 with the engine of 27f9ec9dd4d0: `polystrata.py benchmark --prompt-tokens N`
 with `--max-context` set in the model's config, one run each, with a prompt of about nine tenths of the context.
 
-| Model | Context | Experts in VRAM at the start | Prompt, tokens | Reads, tokens/s | Writes after the prompt |
-| --- | --- | --- | ---: | ---: | ---: |
-| Qwen3.6-35B-A3B UD-Q3_K_M | 32K | 2.5 GiB | 31,366 | 1,345 | 58.5 |
-| | 64K | 1.9 GiB | 58,889 | 1,089 | 42.3 |
-| | 128K | 0.4 GiB | 117,273 | 731 | 29.5 |
-| Gemma 4 26B-A4B UD-Q3_K_M | 32K | 1.6 GiB | 31,223 | 1,908 | 52.0 |
-| | 64K | 0.9 GiB | 61,289 | 1,490 | 44.1 |
-| | 128K | none | 122,099 | 995 | 29.2 |
-| Ornith 1.5 APEX-I-Compact | 32K | 3.2 GiB | 31,366 | 1,341 | 58.3 |
-| | 64K | 2.5 GiB | 58,889 | 1,079 | 46.3 |
-| | 128K | 1.2 GiB | 117,273 | 750 | 28.2 |
+| Model                     | Context | Experts in VRAM at the start | Prompt, tokens | Reads, tokens/s | Writes after the prompt |
+| ------------------------- | ------- | ---------------------------- | -------------: | --------------: | ----------------------: |
+| Qwen3.6-35B-A3B UD-Q3_K_M | 32K     | 2.5 GiB                      |         31,366 |           1,345 |                    58.5 |
+|                           | 64K     | 1.9 GiB                      |         58,889 |           1,089 |                    42.3 |
+|                           | 128K    | 0.4 GiB                      |        117,273 |             731 |                    29.5 |
+| Gemma 4 26B-A4B UD-Q3_K_M | 32K     | 1.6 GiB                      |         31,223 |           1,908 |                    52.0 |
+|                           | 64K     | 0.9 GiB                      |         61,289 |           1,490 |                    44.1 |
+|                           | 128K    | none                         |        122,099 |             995 |                    29.2 |
+| Ornith 1.5 APEX-I-Compact | 32K     | 3.2 GiB                      |         31,366 |           1,341 |                    58.3 |
+|                           | 64K     | 2.5 GiB                      |         58,889 |           1,079 |                    46.3 |
+|                           | 128K    | 1.2 GiB                      |        117,273 |             750 |                    28.2 |
 
 A short chat is written at about the same speed with every context, 60 to 66 tokens/s. Qwen3.6 with a context of
 256K does not work on an 8 GB card: no expert is left in VRAM, 3.6 GB more goes to the shared memory the driver
@@ -1069,17 +1062,17 @@ measured; a larger card keeps more experts at every context.
 Against llama.cpp on the same file: greedy, 64 tokens after five chat prompts of about 25 to 8000 tokens, the
 token ids compared and the probabilities of the reference's five likeliest tokens at every step.
 
-| Model | Same tokens as llama.cpp (of 64) | Largest probability difference |
-| --- | --- | --- |
-| Qwen3.6-35B-A3B | 64, 64, 40, 64, 64 | 0.10 |
-| Ornith 1.5 | 8 of 60, 7, 64, 2, 64 | 0.37 |
-| Gemma 4 26B-A4B | 64, 64, 64, 64, 43 | 0.12 |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | 64, 46, 64, 64, 64 | 0.15 |
-| Qwen3.6-35B-A3B UD-Q4_K_M | 64, 64, 33, 64, 19 | 0.08 |
-| Ornith 1.5 APEX-I-Mini | 40 of 40, 64, 64, 13, 28 | 0.25 |
-| Ornith 1.5 APEX-I-Quality | 61 of 61, 7, 21, 22, 34 | 0.16 |
-| Gemma 4 26B-A4B UD-Q2_K_XL | 64, 53, 22, 50, 33 | 0.09 |
-| Gemma 4 26B-A4B UD-Q4_K_M | 64, 26, 52, 25, 64 | 0.15 |
+| Model                      | Same tokens as llama.cpp (of 64) | Largest probability difference |
+| -------------------------- | -------------------------------- | ------------------------------ |
+| Qwen3.6-35B-A3B            | 64, 64, 40, 64, 64               | 0.10                           |
+| Ornith 1.5                 | 8 of 60, 7, 64, 2, 64            | 0.37                           |
+| Gemma 4 26B-A4B            | 64, 64, 64, 64, 43               | 0.12                           |
+| Qwen3.6-35B-A3B UD-Q2_K_XL | 64, 46, 64, 64, 64               | 0.15                           |
+| Qwen3.6-35B-A3B UD-Q4_K_M  | 64, 64, 33, 64, 19               | 0.08                           |
+| Ornith 1.5 APEX-I-Mini     | 40 of 40, 64, 64, 13, 28         | 0.25                           |
+| Ornith 1.5 APEX-I-Quality  | 61 of 61, 7, 21, 22, 34          | 0.16                           |
+| Gemma 4 26B-A4B UD-Q2_K_XL | 64, 53, 22, 50, 33               | 0.09                           |
+| Gemma 4 26B-A4B UD-Q4_K_M  | 64, 26, 52, 25, 64               | 0.15                           |
 
 The first three rows are the sizes setup takes first, UD-Q3_K_M and APEX-I-Compact. With the build of
 2026-10-10 they were 64, 64, 40, 29 and 64 within 0.12, 60 of 60, 7, 56, 2 and 64 within 0.29, and five times
@@ -1184,17 +1177,17 @@ server code rendered each prompt. llama.cpp's server got it as text with its med
 and encoded the pictures itself; the engine got the ids and `strata-vision`'s rows. Both read the same number of
 prompt tokens.
 
-| Model | Picture rows in the prompt | Same tokens as llama.cpp | Largest probability difference |
-| --- | --- | --- | --- |
-| Qwen3.6-35B-A3B | 280, 440, 160 | 0 of 11, 33 of 64, 64 of 64 | 0.14 |
-| Ornith 1.5 | 280, 440, 160 | 17 of 17, 4 of 35, 59 of 59 | 0.17 |
-| Gemma 4 26B-A4B | 117, 194, 77 | 14 of 14, 19 of 19, 55 of 55 | 0.12 |
-| Qwen3.6-35B-A3B UD-Q2_K_XL | 280, 440, 160 | 12 of 12, 64 of 64, 64 of 64 | 0.11 |
-| Qwen3.6-35B-A3B UD-Q4_K_M | 280, 440, 160 | 11 of 11, 11 of 64, 64 of 64 | 0.07 |
-| Ornith 1.5 APEX-I-Mini | 280, 440, 160 | 6 of 18, 54 of 54, 16 of 64 | 0.29 |
-| Ornith 1.5 APEX-I-Quality | 280, 440, 160 | 18 of 18, 40 of 40, 50 of 50 | 0.22 |
-| Gemma 4 26B-A4B UD-Q2_K_XL | 117, 194, 77 | 14 of 14, 7 of 25, 55 of 55 | 0.11 |
-| Gemma 4 26B-A4B UD-Q4_K_M | 117, 194, 77 | 14 of 14, 19 of 19, 55 of 55 | 0.07 |
+| Model                      | Picture rows in the prompt | Same tokens as llama.cpp     | Largest probability difference |
+| -------------------------- | -------------------------- | ---------------------------- | ------------------------------ |
+| Qwen3.6-35B-A3B            | 280, 440, 160              | 0 of 11, 33 of 64, 64 of 64  | 0.14                           |
+| Ornith 1.5                 | 280, 440, 160              | 17 of 17, 4 of 35, 59 of 59  | 0.17                           |
+| Gemma 4 26B-A4B            | 117, 194, 77               | 14 of 14, 19 of 19, 55 of 55 | 0.12                           |
+| Qwen3.6-35B-A3B UD-Q2_K_XL | 280, 440, 160              | 12 of 12, 64 of 64, 64 of 64 | 0.11                           |
+| Qwen3.6-35B-A3B UD-Q4_K_M  | 280, 440, 160              | 11 of 11, 11 of 64, 64 of 64 | 0.07                           |
+| Ornith 1.5 APEX-I-Mini     | 280, 440, 160              | 6 of 18, 54 of 54, 16 of 64  | 0.29                           |
+| Ornith 1.5 APEX-I-Quality  | 280, 440, 160              | 18 of 18, 40 of 40, 50 of 50 | 0.22                           |
+| Gemma 4 26B-A4B UD-Q2_K_XL | 117, 194, 77               | 14 of 14, 7 of 25, 55 of 55  | 0.11                           |
+| Gemma 4 26B-A4B UD-Q4_K_M  | 117, 194, 77               | 14 of 14, 19 of 19, 55 of 55 | 0.07                           |
 
 Ornith's second answer leaves llama.cpp's where that has a near tie: 0.504 against 0.495 there and 0.444
 against 0.555 here. Qwen3.6's first answer starts with another token than llama.cpp's, which has five tokens
@@ -1272,11 +1265,11 @@ place, and a window checks the guesses as it checks a draft block's, so the answ
 
 They did not pay. With every expert in VRAM on the RTX PRO 6000:
 
-| Prompt | Without the guesses | With them | Guesses right |
-| --- | ---: | ---: | ---: |
-| 27 tokens | 242 tokens/s | 179 | 78% |
-| 5,573 tokens | 205 | 192 | 86% |
-| 30,476 tokens, a build before the block was recorded | 204 | 157 | 74% |
+| Prompt                                               | Without the guesses | With them | Guesses right |
+| ---------------------------------------------------- | ------------------: | --------: | ------------: |
+| 27 tokens                                            |        242 tokens/s |       179 |           78% |
+| 5,573 tokens                                         |                 205 |       192 |           86% |
+| 30,476 tokens, a build before the block was recorded |                 204 |       157 |           74% |
 
 A token alone took 4.4 ms there, a block 12 ms after a short prompt and 16 ms after 30,000 tokens, and a window of 2
 tokens 1.5 times a token alone, of 4 tokens 1.8 times. Each token of a call brings experts of its own, so a call costs
@@ -1286,120 +1279,120 @@ blocks only while the card holds every expert, and then only under the switch.
 
 ## What was tuned
 
-| Change | Model | Before | After |
-| --- | --- | --- | --- |
-| The batched kernels also take matrices whose rows end inside one of their steps | Gemma 4, reading 8001 tokens | 229 tokens/s | 1216 |
-| A prompt batch's attention through cuBLAS | Gemma 4, reading 8001 tokens | 1216 | 3200 |
-| | Qwen3.6, reading 7709 tokens | 750 | 931 |
-| The attention's sum over values in eight shares | Qwen3.6, writing after 7709 tokens | 57 | 78 |
-| | Gemma 4, writing after 8001 tokens | 53 | 68 |
-| A layer's cached experts in a few launches, by how many rows each has | Qwen3.6, reading 7709 tokens | 932 | 1,114 |
-| The delta net's state update a warp a column, its norms outside the walk over the tokens | Qwen3.6, reading 7709 tokens | 1,114 | 3,189 |
-| A prompt batch's routing on every host thread | Qwen3.6, reading 7709 tokens | 3,189 | 4,241 |
-| | Gemma 4, reading 8001 tokens | 3,254 | 4,663 |
-| One launch adds up a call's cached experts | Qwen3.6, writing after a short prompt | 122 to 129 | 132 to 138 |
-| Gemma 4's draft model | Gemma 4, writing after a short prompt | 94 | 126 to 141 |
-| | Gemma 4, writing after 8001 tokens | 73 | 99 |
-| A call's cached experts eight at a time, a launch a stage for all of them | Qwen3.6, writing after a short prompt | 132 to 138 | 241 to 269 |
-| | Gemma 4, writing after a short prompt | 126 to 141 | 220 to 232 |
-| | Gemma 4, writing after 8001 tokens | 99 | 134 |
-| Attention layers and windows of guessed tokens recorded, the position read on the card | Qwen3.6, writing after a short prompt | 241 to 269 | 255 to 281 |
-| | Gemma 4, writing after a short prompt | 220 to 232 | 236 to 248 |
-| | Gemma 4, writing after 8001 tokens | 134 | 148 |
-| The draft block asked only while asking it writes faster | Ornith, writing after a short prompt | 154 to 183 | 182 to 197 |
-| The experts' pages read once after load, so they are mapped when a token needs them | GLM 5.3 Flash, the first answer after a load | 43 | 47 |
-| | Qwen3.6 held to 8 GB, writing after a short prompt | 97 to 106 | 121 to 125 |
-| Q2_K experts eight at a time too | GLM 5.3 Flash, one token at a time | 43 to 44 | 44 |
-| A vector summed by up to 1,024 threads a block | GLM 5.3 Flash, one token at a time | 43 to 44 | 50 |
-| | Gemma 4, one token at a time, 64 tokens | 123 to 124 | 134 to 139 |
-| The recurrent attention's step with eight threads a column of its state | GLM 5.3 Flash, one token at a time | 50 | 49 to 52 |
-| | GLM 5.3 Flash, reading 9,446 tokens | 321 | 341 |
-| The last four together | GLM 5.3 Flash, writing after its three prompts | 43, 43 to 46, 46 to 48 | 50 to 52, 48, 53 to 54 |
-| A window's tokens one behind the other, the card's layers during the CPU's experts; the policy gets no time from a round that recorded, and counts the asking | GLM 5.3 Flash, writing after its three prompts | 52 to 53, 48, 51 to 55 | 56 to 59, 55 to 56, 53 to 55 |
-| | Qwen3.6 held to 8 GB, with guesses, after a short prompt | 134 to 135 | 144 to 152 |
-| | Gemma 4 held to 8 GB, with guesses, after about 2,200 tokens | 109 | 123 |
-| | Qwen3.6 with every expert in VRAM, after 2,568 tokens | 191 | 217 to 222 |
-| The experts to swap listed in one pass over them | GLM 5.3 Flash, a 600-token answer | 182 ms of 9,736 | 33 ms |
-| A token picked, and a guess's logits read, without a candidate for each of the vocabulary | the same answer | 159 and 96 ms | 25 and 29 ms |
-| The two together | GLM 5.3 Flash, writing after its three prompts | 55 to 57, 53 to 54, 52 to 55 | 59, 56 to 57, 56 to 57 |
-| | Qwen3.6 with every expert in VRAM, after its three prompts | 267, 222, 167 | 309, 247, 180 |
-| | Gemma 4 with every expert in VRAM, after its three prompts | 232, 202, 146 | 276, 229, 160 |
-| | Qwen3.6 held to 8 GB, with guesses, after a short prompt | 144 to 152 | 156 to 159 |
-| | Gemma 4 held to 8 GB, with guesses, after a short prompt | 128 to 134 | 150 to 152 |
-| A prompt batch's float matrices as cuBLAS products | GLM 5.3 Flash, reading 7,788 tokens | 363 | 419 |
-| | Qwen3.6 with every expert in VRAM, reading 10,039 tokens | 3,375 | 3,810 |
-| | Gemma 4 with every expert in VRAM, reading 10,393 tokens | 3,137 | 3,445 |
-| A prompt's calls through a layer one after the other, the layer's experts copied to the card once | GLM 5.3 Flash, reading 7,788 tokens | 417 | 516 |
-| | Qwen3.6 held to 8 GB, reading 7,709 tokens | 2,407 | 2,520 |
-| The two together | GLM 5.3 Flash through the server, 9,446 tokens: seconds to the first token | 22.8 | 15.9 |
-| A read past its checkpoints, up to 8,192 tokens, the calls' residual waiting in host memory | GLM 5.3 Flash, reading 7,788 tokens | 514 to 531 | 602 to 616 |
-| | GLM 5.3 Flash through the server, 7,398 tokens read: seconds to the first token | 15.7 to 15.9 | 14.5 to 14.6 |
-| | Qwen3.6 held to 8 GB, reading 7,709 tokens | 2,740 to 2,800 | 3,740 to 3,790 |
-| | Gemma 4 held to 8 GB, reading 8,001 tokens | 3,180 to 3,190 | 4,030 to 4,040 |
-| A round of a layer's experts left in the staging buffer for the layer's next call | GLM 5.3 Flash, reading 7,788 tokens | 599 to 602 | 639 to 643 |
-| | GLM 5.3 Flash through the server, 7,398 tokens read: seconds to the first token | 14.2 to 14.5 | 13.8 to 13.9 |
-| A small call in a read of several copies ahead like the others | GLM 5.3 Flash, reading 7,398 tokens that end in a call of 230 | 582 to 585 | 629 to 630 |
-| | GLM 5.3 Flash through the server, the same number read: seconds to the first token | 13.8 to 13.9 | 12.7 to 12.8 |
-| | Qwen3.6 held to 8 GB, reading 2,112 tokens | 2,060 to 2,080 | 2,250 to 2,300 |
-| | Gemma 4 held to 8 GB, reading 2,212 tokens | 2,050 to 2,130 | 2,340 |
-| A prompt batch's attention a block of rows at a time, the call's tokens together | Qwen3.6, reading 30,126 tokens | 2,214 to 2,218 | 3,835 to 3,860 |
-| | Gemma 4, reading 31,211 tokens | 2,389 to 2,408 | 3,846 to 3,852 |
-| | Qwen3.6 held to 8 GB, reading 30,126 tokens | 1,975 to 1,987 | 3,156 to 3,190 |
-| | Qwen3.6, reading 10,039 tokens | 3,798 to 3,811 | 4,841 to 4,862 |
-| The attention's rows as floats in a block's worth of scratch | Gemma 4 held to 8 GB: experts in VRAM at a start | 182 | 271 |
-| The products of a prompt batch's attention on the tensor cores, halves in and floats summed | Qwen3.6, reading 30,126 tokens | 3,835 to 3,860 | 5,114 to 5,173 |
-| | Gemma 4, reading 31,211 tokens | 3,846 to 3,852 | 5,529 to 5,710 |
-| | Qwen3.6 held to 8 GB, reading 30,126 tokens | 3,156 to 3,190 | 3,918 to 3,999 |
-| | Qwen3.6, reading 10,039 tokens | 4,841 | 5,529 |
-| | Gemma 4 held to 8 GB: experts in VRAM at a start | 271 | 289 |
-| GLM's recurrent step for a prompt batch in three launches, a column of the state in registers | GLM 5.3 Flash, reading 7,788 tokens | 644 | 708 |
-| GLM's indexer scores of a prompt batch as a cuBLAS product | GLM 5.3 Flash, reading 28,354 tokens | 580 | 725 |
-| | GLM 5.3 Flash, reading 7,788 tokens | 712 | 761 |
-| GLM's sparse selection of a prompt batch on the card | GLM 5.3 Flash, reading 28,354 tokens | 736 | 813 |
-| | GLM 5.3 Flash, reading 7,788 tokens | 755 | 806 |
-| The three together | GLM 5.3 Flash through the server, 28,354 tokens: seconds to the first token | 53.5 to 53.6 | 36.2 to 36.3 |
-| | GLM 5.3 Flash through the server, 7,398 tokens read: seconds to the first token | 12.7 to 12.8 | 9.7 to 9.9 |
-| A guess's token and its probability found on the card | Qwen3.6 with every expert in VRAM, after its three prompts | 312, 249, 177 | 323, 268, 179 |
-| | Ornith with every expert in VRAM, after its three prompts | 230, 192, 158 | 264, 223, 158 |
-| | Gemma 4 with every expert in VRAM, after its three prompts | 273, 225, 160 | 276, 233, 166 |
-| | Ornith, a 256-token answer about code | 238 | 291 |
-| | Ornith held to 8 GB, the same answer | 152 | 166 |
-| | Qwen3.6 UD-Q2_K_XL, an answer whose first 16 rounds take 3 ms longer each | 243 to 310 | 332 to 342 |
-| The staging buffer no larger than a layer's experts | Gemma 4 on the laptop's 8 GB card: experts in VRAM at a start | 0 | 625 |
-| A worker of the CPU's pool leaves a finished batch alone and sleeps on the batch count | Gemma 4 on the laptop, one token at a time, its experts on the CPU: 20 threads on 12 cores | 0.33 | 16.6 |
-| | the same, 12 threads | 16.3 | 23.3 |
-| A window with experts on the CPU in two halves or whole, by what each has taken | Gemma 4 on the laptop, writing two 400-token answers | 48 to 50 | 62 to 69 |
-| | Qwen3.6 there | 54 to 57 | 70 to 76 |
-| | Ornith there | 61 to 65 | 66 to 75 |
-| The reserve a sixteenth of the card, 512 to 1,024 MiB | Gemma 4 on the laptop: experts in VRAM at a start | 435 | 635 |
-| | Qwen3.6 there | 1,574 | 1,958 |
-| A prompt in one read | Qwen3.6 on the laptop, reading 30,836 tokens | 1,130 to 1,209 | 1,365 to 1,465 |
-| | Gemma 4 there, reading 31,000 tokens | 1,420 to 1,564 | 1,772 to 1,829 |
-| | Ornith there, reading 30,836 tokens | 1,107 to 1,196 | 1,361 to 1,362 |
-| | Qwen3.6 there: seconds from a stop to the engine's answer | up to 7 | 0.13 |
-| An answer's attention scores read a key side by side | Gemma 4 on the laptop, writing 300 tokens after a 31,000-token prompt | 32 | 56 |
-| | Qwen3.6 there, after 30,836 tokens | 35 to 36 | 51 to 52 |
-| | Ornith there | 37 | 50 to 52 |
-| A window's tokens read the keys and values once between them | Gemma 4 there | 56 | 62 to 72 |
-| | Qwen3.6 there | 50 to 52 | 56 |
-| | Ornith there | 49 to 51 | 55 to 58 |
-| A time of the window way that is behind counts for half | Gemma 4 there, the runs that kept to halves | 62 | 68 |
-| The expert profile saved over the old one, and after answers | Gemma 4 there, the run after one that left a profile | 68 | 79 |
-| A repeat fills a window of eight where a guess costs no VRAM | Gemma 4 there, giving a file back with a name changed | 88 | 100 to 107 |
-| | Gemma 4 there, quoting a function and explaining it | 74 to 78 | 83 to 88 |
-| A long window leaves the recurrent state after three of its tokens | Qwen3.6 there, giving the file back | 90 to 92 | 112 to 113 |
-| | Qwen3.6 there, quoting the function | 77 | 83 to 85 |
-| | Ornith there, giving the file back | 99 to 102 | 120 to 121 |
-| | Ornith there, quoting the function | 82 to 83 | 86 to 90 |
-| A window past four tokens only from a repeat of eight | Gemma 4 there, a story of 400 tokens | 72 to 79 | 76 to 86 |
-| The engine out of Windows' power throttling | Qwen3.6 there, the answer after a 31,000-token prompt, through the server | 39 | 57 to 62 |
-| | the same after 7,709 tokens, the engine started from a shell | 48 to 50 in four runs of six | 66 to 72 |
-| A checkpoint where the prompt's last turn begins, the place sent by the server | Qwen3.6 on the laptop under Claude Code, one task: tokens read by a request after the first, on average | 1,442 over six | 399 over nine |
-| | the same: seconds reading such a request, on average | 1.9 | 1.5 |
-| The reserve a thirty-second of the card, 256 to 768 MiB, half of it kept from the second request on (a sixteenth, 512 to 1,024, kept whole, when the PC's free RAM is within 4 GiB of the model's files), and VRAM that comes free taken back | Qwen3.6 UD-Q3_K_M on the laptop: experts in VRAM at a start | 2,449 | 2,642 |
-| | the same, writing after a 31,337-token prompt | 77.7 | 80.6 |
-| | Qwen3.6 UD-Q3_K_M on an RTX 3080 under Linux: experts in VRAM once 2 GiB another program held came free | 2,880 | 4,368 |
-| | the same, writing | 159 | 169 to 177 |
+| Change                                                                                                                                                                                                                                        | Model                                                                                                   | Before                       | After                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------- |
+| The batched kernels also take matrices whose rows end inside one of their steps                                                                                                                                                               | Gemma 4, reading 8001 tokens                                                                            | 229 tokens/s                 | 1216                         |
+| A prompt batch's attention through cuBLAS                                                                                                                                                                                                     | Gemma 4, reading 8001 tokens                                                                            | 1216                         | 3200                         |
+|                                                                                                                                                                                                                                               | Qwen3.6, reading 7709 tokens                                                                            | 750                          | 931                          |
+| The attention's sum over values in eight shares                                                                                                                                                                                               | Qwen3.6, writing after 7709 tokens                                                                      | 57                           | 78                           |
+|                                                                                                                                                                                                                                               | Gemma 4, writing after 8001 tokens                                                                      | 53                           | 68                           |
+| A layer's cached experts in a few launches, by how many rows each has                                                                                                                                                                         | Qwen3.6, reading 7709 tokens                                                                            | 932                          | 1,114                        |
+| The delta net's state update a warp a column, its norms outside the walk over the tokens                                                                                                                                                      | Qwen3.6, reading 7709 tokens                                                                            | 1,114                        | 3,189                        |
+| A prompt batch's routing on every host thread                                                                                                                                                                                                 | Qwen3.6, reading 7709 tokens                                                                            | 3,189                        | 4,241                        |
+|                                                                                                                                                                                                                                               | Gemma 4, reading 8001 tokens                                                                            | 3,254                        | 4,663                        |
+| One launch adds up a call's cached experts                                                                                                                                                                                                    | Qwen3.6, writing after a short prompt                                                                   | 122 to 129                   | 132 to 138                   |
+| Gemma 4's draft model                                                                                                                                                                                                                         | Gemma 4, writing after a short prompt                                                                   | 94                           | 126 to 141                   |
+|                                                                                                                                                                                                                                               | Gemma 4, writing after 8001 tokens                                                                      | 73                           | 99                           |
+| A call's cached experts eight at a time, a launch a stage for all of them                                                                                                                                                                     | Qwen3.6, writing after a short prompt                                                                   | 132 to 138                   | 241 to 269                   |
+|                                                                                                                                                                                                                                               | Gemma 4, writing after a short prompt                                                                   | 126 to 141                   | 220 to 232                   |
+|                                                                                                                                                                                                                                               | Gemma 4, writing after 8001 tokens                                                                      | 99                           | 134                          |
+| Attention layers and windows of guessed tokens recorded, the position read on the card                                                                                                                                                        | Qwen3.6, writing after a short prompt                                                                   | 241 to 269                   | 255 to 281                   |
+|                                                                                                                                                                                                                                               | Gemma 4, writing after a short prompt                                                                   | 220 to 232                   | 236 to 248                   |
+|                                                                                                                                                                                                                                               | Gemma 4, writing after 8001 tokens                                                                      | 134                          | 148                          |
+| The draft block asked only while asking it writes faster                                                                                                                                                                                      | Ornith, writing after a short prompt                                                                    | 154 to 183                   | 182 to 197                   |
+| The experts' pages read once after load, so they are mapped when a token needs them                                                                                                                                                           | GLM 5.3 Flash, the first answer after a load                                                            | 43                           | 47                           |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, writing after a short prompt                                                      | 97 to 106                    | 121 to 125                   |
+| Q2_K experts eight at a time too                                                                                                                                                                                                              | GLM 5.3 Flash, one token at a time                                                                      | 43 to 44                     | 44                           |
+| A vector summed by up to 1,024 threads a block                                                                                                                                                                                                | GLM 5.3 Flash, one token at a time                                                                      | 43 to 44                     | 50                           |
+|                                                                                                                                                                                                                                               | Gemma 4, one token at a time, 64 tokens                                                                 | 123 to 124                   | 134 to 139                   |
+| The recurrent attention's step with eight threads a column of its state                                                                                                                                                                       | GLM 5.3 Flash, one token at a time                                                                      | 50                           | 49 to 52                     |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash, reading 9,446 tokens                                                                     | 321                          | 341                          |
+| The last four together                                                                                                                                                                                                                        | GLM 5.3 Flash, writing after its three prompts                                                          | 43, 43 to 46, 46 to 48       | 50 to 52, 48, 53 to 54       |
+| A window's tokens one behind the other, the card's layers during the CPU's experts; the policy gets no time from a round that recorded, and counts the asking                                                                                 | GLM 5.3 Flash, writing after its three prompts                                                          | 52 to 53, 48, 51 to 55       | 56 to 59, 55 to 56, 53 to 55 |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, with guesses, after a short prompt                                                | 134 to 135                   | 144 to 152                   |
+|                                                                                                                                                                                                                                               | Gemma 4 held to 8 GB, with guesses, after about 2,200 tokens                                            | 109                          | 123                          |
+|                                                                                                                                                                                                                                               | Qwen3.6 with every expert in VRAM, after 2,568 tokens                                                   | 191                          | 217 to 222                   |
+| The experts to swap listed in one pass over them                                                                                                                                                                                              | GLM 5.3 Flash, a 600-token answer                                                                       | 182 ms of 9,736              | 33 ms                        |
+| A token picked, and a guess's logits read, without a candidate for each of the vocabulary                                                                                                                                                     | the same answer                                                                                         | 159 and 96 ms                | 25 and 29 ms                 |
+| The two together                                                                                                                                                                                                                              | GLM 5.3 Flash, writing after its three prompts                                                          | 55 to 57, 53 to 54, 52 to 55 | 59, 56 to 57, 56 to 57       |
+|                                                                                                                                                                                                                                               | Qwen3.6 with every expert in VRAM, after its three prompts                                              | 267, 222, 167                | 309, 247, 180                |
+|                                                                                                                                                                                                                                               | Gemma 4 with every expert in VRAM, after its three prompts                                              | 232, 202, 146                | 276, 229, 160                |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, with guesses, after a short prompt                                                | 144 to 152                   | 156 to 159                   |
+|                                                                                                                                                                                                                                               | Gemma 4 held to 8 GB, with guesses, after a short prompt                                                | 128 to 134                   | 150 to 152                   |
+| A prompt batch's float matrices as cuBLAS products                                                                                                                                                                                            | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 363                          | 419                          |
+|                                                                                                                                                                                                                                               | Qwen3.6 with every expert in VRAM, reading 10,039 tokens                                                | 3,375                        | 3,810                        |
+|                                                                                                                                                                                                                                               | Gemma 4 with every expert in VRAM, reading 10,393 tokens                                                | 3,137                        | 3,445                        |
+| A prompt's calls through a layer one after the other, the layer's experts copied to the card once                                                                                                                                             | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 417                          | 516                          |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, reading 7,709 tokens                                                              | 2,407                        | 2,520                        |
+| The two together                                                                                                                                                                                                                              | GLM 5.3 Flash through the server, 9,446 tokens: seconds to the first token                              | 22.8                         | 15.9                         |
+| A read past its checkpoints, up to 8,192 tokens, the calls' residual waiting in host memory                                                                                                                                                   | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 514 to 531                   | 602 to 616                   |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash through the server, 7,398 tokens read: seconds to the first token                         | 15.7 to 15.9                 | 14.5 to 14.6                 |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, reading 7,709 tokens                                                              | 2,740 to 2,800               | 3,740 to 3,790               |
+|                                                                                                                                                                                                                                               | Gemma 4 held to 8 GB, reading 8,001 tokens                                                              | 3,180 to 3,190               | 4,030 to 4,040               |
+| A round of a layer's experts left in the staging buffer for the layer's next call                                                                                                                                                             | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 599 to 602                   | 639 to 643                   |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash through the server, 7,398 tokens read: seconds to the first token                         | 14.2 to 14.5                 | 13.8 to 13.9                 |
+| A small call in a read of several copies ahead like the others                                                                                                                                                                                | GLM 5.3 Flash, reading 7,398 tokens that end in a call of 230                                           | 582 to 585                   | 629 to 630                   |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash through the server, the same number read: seconds to the first token                      | 13.8 to 13.9                 | 12.7 to 12.8                 |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, reading 2,112 tokens                                                              | 2,060 to 2,080               | 2,250 to 2,300               |
+|                                                                                                                                                                                                                                               | Gemma 4 held to 8 GB, reading 2,212 tokens                                                              | 2,050 to 2,130               | 2,340                        |
+| A prompt batch's attention a block of rows at a time, the call's tokens together                                                                                                                                                              | Qwen3.6, reading 30,126 tokens                                                                          | 2,214 to 2,218               | 3,835 to 3,860               |
+|                                                                                                                                                                                                                                               | Gemma 4, reading 31,211 tokens                                                                          | 2,389 to 2,408               | 3,846 to 3,852               |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, reading 30,126 tokens                                                             | 1,975 to 1,987               | 3,156 to 3,190               |
+|                                                                                                                                                                                                                                               | Qwen3.6, reading 10,039 tokens                                                                          | 3,798 to 3,811               | 4,841 to 4,862               |
+| The attention's rows as floats in a block's worth of scratch                                                                                                                                                                                  | Gemma 4 held to 8 GB: experts in VRAM at a start                                                        | 182                          | 271                          |
+| The products of a prompt batch's attention on the tensor cores, halves in and floats summed                                                                                                                                                   | Qwen3.6, reading 30,126 tokens                                                                          | 3,835 to 3,860               | 5,114 to 5,173               |
+|                                                                                                                                                                                                                                               | Gemma 4, reading 31,211 tokens                                                                          | 3,846 to 3,852               | 5,529 to 5,710               |
+|                                                                                                                                                                                                                                               | Qwen3.6 held to 8 GB, reading 30,126 tokens                                                             | 3,156 to 3,190               | 3,918 to 3,999               |
+|                                                                                                                                                                                                                                               | Qwen3.6, reading 10,039 tokens                                                                          | 4,841                        | 5,529                        |
+|                                                                                                                                                                                                                                               | Gemma 4 held to 8 GB: experts in VRAM at a start                                                        | 271                          | 289                          |
+| GLM's recurrent step for a prompt batch in three launches, a column of the state in registers                                                                                                                                                 | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 644                          | 708                          |
+| GLM's indexer scores of a prompt batch as a cuBLAS product                                                                                                                                                                                    | GLM 5.3 Flash, reading 28,354 tokens                                                                    | 580                          | 725                          |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 712                          | 761                          |
+| GLM's sparse selection of a prompt batch on the card                                                                                                                                                                                          | GLM 5.3 Flash, reading 28,354 tokens                                                                    | 736                          | 813                          |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash, reading 7,788 tokens                                                                     | 755                          | 806                          |
+| The three together                                                                                                                                                                                                                            | GLM 5.3 Flash through the server, 28,354 tokens: seconds to the first token                             | 53.5 to 53.6                 | 36.2 to 36.3                 |
+|                                                                                                                                                                                                                                               | GLM 5.3 Flash through the server, 7,398 tokens read: seconds to the first token                         | 12.7 to 12.8                 | 9.7 to 9.9                   |
+| A guess's token and its probability found on the card                                                                                                                                                                                         | Qwen3.6 with every expert in VRAM, after its three prompts                                              | 312, 249, 177                | 323, 268, 179                |
+|                                                                                                                                                                                                                                               | Ornith with every expert in VRAM, after its three prompts                                               | 230, 192, 158                | 264, 223, 158                |
+|                                                                                                                                                                                                                                               | Gemma 4 with every expert in VRAM, after its three prompts                                              | 273, 225, 160                | 276, 233, 166                |
+|                                                                                                                                                                                                                                               | Ornith, a 256-token answer about code                                                                   | 238                          | 291                          |
+|                                                                                                                                                                                                                                               | Ornith held to 8 GB, the same answer                                                                    | 152                          | 166                          |
+|                                                                                                                                                                                                                                               | Qwen3.6 UD-Q2_K_XL, an answer whose first 16 rounds take 3 ms longer each                               | 243 to 310                   | 332 to 342                   |
+| The staging buffer no larger than a layer's experts                                                                                                                                                                                           | Gemma 4 on the laptop's 8 GB card: experts in VRAM at a start                                           | 0                            | 625                          |
+| A worker of the CPU's pool leaves a finished batch alone and sleeps on the batch count                                                                                                                                                        | Gemma 4 on the laptop, one token at a time, its experts on the CPU: 20 threads on 12 cores              | 0.33                         | 16.6                         |
+|                                                                                                                                                                                                                                               | the same, 12 threads                                                                                    | 16.3                         | 23.3                         |
+| A window with experts on the CPU in two halves or whole, by what each has taken                                                                                                                                                               | Gemma 4 on the laptop, writing two 400-token answers                                                    | 48 to 50                     | 62 to 69                     |
+|                                                                                                                                                                                                                                               | Qwen3.6 there                                                                                           | 54 to 57                     | 70 to 76                     |
+|                                                                                                                                                                                                                                               | Ornith there                                                                                            | 61 to 65                     | 66 to 75                     |
+| The reserve a sixteenth of the card, 512 to 1,024 MiB                                                                                                                                                                                         | Gemma 4 on the laptop: experts in VRAM at a start                                                       | 435                          | 635                          |
+|                                                                                                                                                                                                                                               | Qwen3.6 there                                                                                           | 1,574                        | 1,958                        |
+| A prompt in one read                                                                                                                                                                                                                          | Qwen3.6 on the laptop, reading 30,836 tokens                                                            | 1,130 to 1,209               | 1,365 to 1,465               |
+|                                                                                                                                                                                                                                               | Gemma 4 there, reading 31,000 tokens                                                                    | 1,420 to 1,564               | 1,772 to 1,829               |
+|                                                                                                                                                                                                                                               | Ornith there, reading 30,836 tokens                                                                     | 1,107 to 1,196               | 1,361 to 1,362               |
+|                                                                                                                                                                                                                                               | Qwen3.6 there: seconds from a stop to the engine's answer                                               | up to 7                      | 0.13                         |
+| An answer's attention scores read a key side by side                                                                                                                                                                                          | Gemma 4 on the laptop, writing 300 tokens after a 31,000-token prompt                                   | 32                           | 56                           |
+|                                                                                                                                                                                                                                               | Qwen3.6 there, after 30,836 tokens                                                                      | 35 to 36                     | 51 to 52                     |
+|                                                                                                                                                                                                                                               | Ornith there                                                                                            | 37                           | 50 to 52                     |
+| A window's tokens read the keys and values once between them                                                                                                                                                                                  | Gemma 4 there                                                                                           | 56                           | 62 to 72                     |
+|                                                                                                                                                                                                                                               | Qwen3.6 there                                                                                           | 50 to 52                     | 56                           |
+|                                                                                                                                                                                                                                               | Ornith there                                                                                            | 49 to 51                     | 55 to 58                     |
+| A time of the window way that is behind counts for half                                                                                                                                                                                       | Gemma 4 there, the runs that kept to halves                                                             | 62                           | 68                           |
+| The expert profile saved over the old one, and after answers                                                                                                                                                                                  | Gemma 4 there, the run after one that left a profile                                                    | 68                           | 79                           |
+| A repeat fills a window of eight where a guess costs no VRAM                                                                                                                                                                                  | Gemma 4 there, giving a file back with a name changed                                                   | 88                           | 100 to 107                   |
+|                                                                                                                                                                                                                                               | Gemma 4 there, quoting a function and explaining it                                                     | 74 to 78                     | 83 to 88                     |
+| A long window leaves the recurrent state after three of its tokens                                                                                                                                                                            | Qwen3.6 there, giving the file back                                                                     | 90 to 92                     | 112 to 113                   |
+|                                                                                                                                                                                                                                               | Qwen3.6 there, quoting the function                                                                     | 77                           | 83 to 85                     |
+|                                                                                                                                                                                                                                               | Ornith there, giving the file back                                                                      | 99 to 102                    | 120 to 121                   |
+|                                                                                                                                                                                                                                               | Ornith there, quoting the function                                                                      | 82 to 83                     | 86 to 90                     |
+| A window past four tokens only from a repeat of eight                                                                                                                                                                                         | Gemma 4 there, a story of 400 tokens                                                                    | 72 to 79                     | 76 to 86                     |
+| The engine out of Windows' power throttling                                                                                                                                                                                                   | Qwen3.6 there, the answer after a 31,000-token prompt, through the server                               | 39                           | 57 to 62                     |
+|                                                                                                                                                                                                                                               | the same after 7,709 tokens, the engine started from a shell                                            | 48 to 50 in four runs of six | 66 to 72                     |
+| A checkpoint where the prompt's last turn begins, the place sent by the server                                                                                                                                                                | Qwen3.6 on the laptop under Claude Code, one task: tokens read by a request after the first, on average | 1,442 over six               | 399 over nine                |
+|                                                                                                                                                                                                                                               | the same: seconds reading such a request, on average                                                    | 1.9                          | 1.5                          |
+| The reserve a thirty-second of the card, 256 to 768 MiB, half of it kept from the second request on (a sixteenth, 512 to 1,024, kept whole, when the PC's free RAM is within 4 GiB of the model's files), and VRAM that comes free taken back | Qwen3.6 UD-Q3_K_M on the laptop: experts in VRAM at a start                                             | 2,449                        | 2,642                        |
+|                                                                                                                                                                                                                                               | the same, writing after a 31,337-token prompt                                                           | 77.7                         | 80.6                         |
+|                                                                                                                                                                                                                                               | Qwen3.6 UD-Q3_K_M on an RTX 3080 under Linux: experts in VRAM once 2 GiB another program held came free | 2,880                        | 4,368                        |
+|                                                                                                                                                                                                                                               | the same, writing                                                                                       | 159                          | 169 to 177                   |
 
 All but Gemma 4's draft model and GLM's recurrent step, indexer and selection are in the shared runtime or its
 kernels, so every architecture with that kind of layer has them. Gemma 4's row for the routing has the two
@@ -1525,15 +1518,13 @@ After that every layer waited for its copy, and each call made the same copies a
 go through a layer one after the other before any goes on to the next (`Engine::read()`), and the second finds
 the layer's experts in the staging buffer. Only the rows of the residual have to be kept for each call between
 two layers, 64 MiB a call for GLM. A read ended at a conversation's next checkpoint then, 2,048 tokens on, so
-it was two calls of the default size; with calls of 512 tokens it was four, and GLM read at 371 tokens/s where
-235.
+it was two calls of the default size; with calls of 512 tokens it was four, and GLM read at 371 tokens/s where 235.
 Its six layers of Q4_K and Q3_K experts need the buffer twice a call, and went on copying both times for every
 call. Reading with calls of 2,048 tokens (`--prompt-batch`) was 710 tokens/s before this change, for 185 experts
 fewer in the cache; it is the same copy for twice the tokens.
 
 A read stopped at a checkpoint because a checkpoint is the state between two calls, and a read's calls are not
-one after the other. Reads of 8,192 tokens, tried with every call's residual in VRAM, were 630 tokens/s where
-533. So a read now goes past the checkpoints inside it and takes them a layer at a time: when a layer has run
+one after the other. Reads of 8,192 tokens, tried with every call's residual in VRAM, were 630 tokens/s where 533. So a read now goes past the checkpoints inside it and takes them a layer at a time: when a layer has run
 the call that ends at one, the layer's state is what a call-by-call reading would find there, and it is copied
 before the next call changes it (`save_layer()`). The residual of more than two calls waits in pinned host
 memory, 512 MiB for GLM, and goes through the two halves of the card's buffer in turn, copied out and in on a
@@ -1565,8 +1556,7 @@ now takes the round first, without a copy, if its experts are exactly one of its
 ahead are the same for every call. The second round is what a call routes to of the rest, so the next call has
 it only if it routes to the same experts; when it does not, it copies both, the experts that go ahead last, and
 the call after finds them. Of the 42 calls after a layer's first, 18 found the experts that go ahead, 15 the
-other round and 9 neither, which is 63 copies, and GLM reads 7,788 tokens at 639 to 643 tokens/s where 599 to
-602. With calls of 512 tokens the other round is there for 6 of the 42 calls that look for it, and GLM reads at
+other round and 9 neither, which is 63 copies, and GLM reads 7,788 tokens at 639 to 643 tokens/s where 599 to 602. With calls of 512 tokens the other round is there for 6 of the 42 calls that look for it, and GLM reads at
 447 to 449 where 409 to 411. Those 7,788 tokens are one document of 1,947 four times over. The benchmark's
 longest prompt, 7,398 tokens read through the server, went from 511 to 522 tokens/s to 533 to 535.
 
@@ -1606,8 +1596,7 @@ where 207, and wrote a short chat at 125 tokens/s where 137. It has 271 now and 
 
 After that the two products were still 2.6 of the 7.9 s Qwen3.6 took to read 30,000 tokens: cuBLAS did them in
 single precision, at 30 and 41 TFLOPS on this card. They now take halves and sum floats, which the card does on
-its tensor cores, at 155 and 135 TFLOPS for the shape of a 1,024-token call. Floats rounded to TF32 gave 79 and
-77. The keys and values are halves in the cache, so the products read the cache's rows where they lie, and the
+its tensor cores, at 155 and 135 TFLOPS for the shape of a 1,024-token call. Floats rounded to TF32 gave 79 and 77. The keys and values are halves in the cache, so the products read the cache's rows where they lie, and the
 copy of a block's rows as floats is gone with its scratch. The queries and the softmax's weights are rounded to
 halves, as llama.cpp's attention has them, and the scores stay floats. Two things had to be found on the way.
 cuBLAS is half as fast when a block's rows are not a multiple of 8, 62 TFLOPS on 691 rows and 138 on 688, so a
@@ -1758,12 +1747,12 @@ are the same tokens. What these kernels wait for is the card's memory, and how m
 matter of how many reads are on their way at a time, which is why a value's sum is in 32 shares now, a warp
 each, where it was in 8. A call at 31,000 rows, for one to four tokens, in ms:
 
-| | 1 | 2 | 3 | 4 |
-| --- | ---: | ---: | ---: | ---: |
+|                         |    1 |    2 |    3 |    4 |
+| ----------------------- | ---: | ---: | ---: | ---: |
 | Gemma 4's shape, before | 1.12 | 1.96 | 3.18 | 4.45 |
-| now | 1.12 | 1.16 | 1.25 | 1.40 |
+| now                     | 1.12 | 1.16 | 1.25 | 1.40 |
 | Qwen3.6's shape, before | 0.51 | 0.99 | 1.43 | 1.87 |
-| now | 0.45 | 0.53 | 0.91 | 1.05 |
+| now                     | 0.45 | 0.53 | 0.91 | 1.05 |
 
 At 8,000 rows a call of four takes 0.35 ms where 0.65 for Gemma 4 and 0.26 where 0.51 for Qwen3.6, and in a
 window layer of Gemma 4's, which attends 1,024 rows, 0.054 where 0.103.
@@ -1822,8 +1811,7 @@ At first any repeat could fill a window of eight. A repeat of three or four toke
 followed it the first time is seldom what follows now for seven tokens, so the later guesses of such a window
 were computed for nothing: Gemma 4 wrote a story at 68 to 71 tokens/s where 76 to 79 with a window of four. A
 window is now longer than the draft block's four only when the repeat's match is eight tokens or more. Gemma 4
-then wrote the story at 76 to 86 where 72 to 79 in the same hour, and gives the file back at 103 tokens/s where
-101.
+then wrote the story at 76 to 86 where 72 to 79 in the same hour, and gives the file back at 103 tokens/s where 101.
 
 The laptop's processor has cores of two kinds, and Windows may hold the threads of a process it takes for
 background work to the slower kind. The experts that are not in VRAM are computed on those threads. Since the
@@ -1853,28 +1841,28 @@ and the 40 most likely tokens of each step compared with that answer's: the mean
 the most likely token is the same. A second run with nothing left out gives the noise, since two runs with
 experts on the CPU do not write the same tokens.
 
-| Model | `--tail-skip` | Tokens/s, median | Against 0, median of 12 answers | KL | Same most likely token |
-| --- | --- | --- | --- | --- | --- |
-| Qwen3.6 UD-Q3_K_M | 0, a second run | 91.2 | | 0.0013 | 99.3% |
-| | 7 | 93.1 | x1.041, 10 faster | 0.0038 | 98.5% |
-| | 6 | 95.6 | x1.089, 12 faster | 0.0059 | 97.8% |
-| | 5 | 97.8 | x1.116, 12 faster | 0.0096 | 97.4% |
-| Ornith APEX-I-COMPACT | 0, a second run | 82.1 | | 0.0034 | 98.7% |
-| | 7 | 82.9 | x1.033, 11 faster | 0.0182 | 96.4% |
-| | 6 | 87.8 | x1.063, 11 faster | 0.0256 | 95.2% |
-| | 5 | 88.1 | x1.093, 11 faster | 0.0339 | 94.7% |
-| Gemma 4 UD-Q3_K_M | 0, a second run | 80.6 | | 0.0033 | 99.0% |
-| | 7 | 87.5 | x1.022, 8 faster | 0.0083 | 98.1% |
-| | 6 | 88.5 | x1.058, 9 faster | 0.0159 | 97.2% |
-| | 5 | 88.4 | x1.063, 9 faster | 0.0296 | 96.6% |
-| Tiel Coder UD-Q3_K_XL | 0, a second run | 72.3 | | 0.0110 | 97.6% |
-| | 7 | 74.0 | x1.020, 7 faster | 0.0224 | 96.2% |
-| | 6 | 79.2 | x1.030, 8 faster | 0.0342 | 94.7% |
-| | 5 | 79.6 | x1.038, 8 faster | 0.0492 | 94.0% |
-| GLM 5.3 Flash 3.0BIT, RTX 5090 | 0, a second run | 55.1 | | 0.0058 | 98.4% |
-| | 7 | 58.2 | x1.076, 9 faster | 0.0120 | 97.0% |
-| | 6 | 62.3 | x1.149, 12 faster | 0.0196 | 96.6% |
-| | 5 | 67.4 | x1.226, 12 faster | 0.0275 | 95.8% |
+| Model                          | `--tail-skip`   | Tokens/s, median | Against 0, median of 12 answers | KL     | Same most likely token |
+| ------------------------------ | --------------- | ---------------- | ------------------------------- | ------ | ---------------------- |
+| Qwen3.6 UD-Q3_K_M              | 0, a second run | 91.2             |                                 | 0.0013 | 99.3%                  |
+|                                | 7               | 93.1             | x1.041, 10 faster               | 0.0038 | 98.5%                  |
+|                                | 6               | 95.6             | x1.089, 12 faster               | 0.0059 | 97.8%                  |
+|                                | 5               | 97.8             | x1.116, 12 faster               | 0.0096 | 97.4%                  |
+| Ornith APEX-I-COMPACT          | 0, a second run | 82.1             |                                 | 0.0034 | 98.7%                  |
+|                                | 7               | 82.9             | x1.033, 11 faster               | 0.0182 | 96.4%                  |
+|                                | 6               | 87.8             | x1.063, 11 faster               | 0.0256 | 95.2%                  |
+|                                | 5               | 88.1             | x1.093, 11 faster               | 0.0339 | 94.7%                  |
+| Gemma 4 UD-Q3_K_M              | 0, a second run | 80.6             |                                 | 0.0033 | 99.0%                  |
+|                                | 7               | 87.5             | x1.022, 8 faster                | 0.0083 | 98.1%                  |
+|                                | 6               | 88.5             | x1.058, 9 faster                | 0.0159 | 97.2%                  |
+|                                | 5               | 88.4             | x1.063, 9 faster                | 0.0296 | 96.6%                  |
+| Tiel Coder UD-Q3_K_XL          | 0, a second run | 72.3             |                                 | 0.0110 | 97.6%                  |
+|                                | 7               | 74.0             | x1.020, 7 faster                | 0.0224 | 96.2%                  |
+|                                | 6               | 79.2             | x1.030, 8 faster                | 0.0342 | 94.7%                  |
+|                                | 5               | 79.6             | x1.038, 8 faster                | 0.0492 | 94.0%                  |
+| GLM 5.3 Flash 3.0BIT, RTX 5090 | 0, a second run | 55.1             |                                 | 0.0058 | 98.4%                  |
+|                                | 7               | 58.2             | x1.076, 9 faster                | 0.0120 | 97.0%                  |
+|                                | 6               | 62.3             | x1.149, 12 faster               | 0.0196 | 96.6%                  |
+|                                | 5               | 67.4             | x1.226, 12 faster               | 0.0275 | 95.8%                  |
 
 The Strata project measured its default at a KL of 0.003 to 0.006 with the same most likely token 97.7% to
 98.2% of the time, for answers 13% to 16% faster. Qwen3.6 at 6 moves its answers about as much, and setup
@@ -1895,15 +1883,15 @@ place, and leaves out one it weighs low. On GLM 5.3 Flash 3.0BIT (RTX 5090, i7-1
 the setup's reserve, no expert swaps, no guesses, one token a call), six chat prompts of 200 tokens, each run
 following the tokens of a run with nothing left out and comparing its 20 most likely tokens:
 
-| Setting | KL mean | KL p99 | Same most likely token | Experts left out | Tokens/s |
-| --- | --- | --- | --- | --- | --- |
-| nothing left out, a second run | 0.0085 | 0.098 | 97.8% | 0 | 12.5 |
-| `--tail-skip 7` | 0.0180 | 0.203 | 96.8% | 37,800 | 12.7 |
-| `--skip-weight 0.06` | 0.0174 | 0.246 | 95.7% | 39,324 | 14.2 |
-| `--tail-skip 6` | 0.0310 | 0.343 | 94.5% | 75,512 | 15.6 |
-| `--skip-weight 0.08` | 0.0330 | 0.387 | 94.7% | 91,627 | 17.1 |
-| `--tail-skip 5` | 0.0529 | 0.608 | 93.7% | 112,376 | 17.8 |
-| `--skip-weight 0.095` | 0.0430 | 0.473 | 93.8% | 131,871 | 19.9 |
+| Setting                        | KL mean | KL p99 | Same most likely token | Experts left out | Tokens/s |
+| ------------------------------ | ------- | ------ | ---------------------- | ---------------- | -------- |
+| nothing left out, a second run | 0.0085  | 0.098  | 97.8%                  | 0                | 12.5     |
+| `--tail-skip 7`                | 0.0180  | 0.203  | 96.8%                  | 37,800           | 12.7     |
+| `--skip-weight 0.06`           | 0.0174  | 0.246  | 95.7%                  | 39,324           | 14.2     |
+| `--tail-skip 6`                | 0.0310  | 0.343  | 94.5%                  | 75,512           | 15.6     |
+| `--skip-weight 0.08`           | 0.0330  | 0.387  | 94.7%                  | 91,627           | 17.1     |
+| `--tail-skip 5`                | 0.0529  | 0.608  | 93.7%                  | 112,376          | 17.8     |
+| `--skip-weight 0.095`          | 0.0430  | 0.473  | 93.8%                  | 131,871          | 19.9     |
 
 At about the same mean KL the weight is 10% to 12% faster; at 0.095 it moves the answers less than `--tail-skip 5`
 on every figure and leaves out 17% more experts. At 0.06 the most likely token agrees less often than at
@@ -1942,35 +1930,35 @@ same expert profile. On the laptop, as setup runs the models but with 1 GiB of V
 of Gemma 4's 3,840 experts in VRAM and 2,062 to 2,532 of the others' 10,496. The time to read each request, in
 ms, `--cpu-share 0` and then the default:
 
-| Request | Qwen3.6 UD-Q3_K_M | Ornith APEX-I-COMPACT | Gemma 4 UD-Q3_K_M | Tiel Coder UD-Q3_K_XL |
-| --- | --- | --- | --- | --- |
-| turn, 150 | 808-809, 426-428 | 988-996, 431-468 | 686-689, 398-407 | 1,013-1,014, 515 |
-| turn, 300 | 1,566-1,571, 825-827 | 1,948-1,960, 810-843 | 1,336-1,337, 781-791 | 1,975-1,978, 1,005-1,018 |
-| turn, 500 | 1,253-1,257, 851-867 | 1,438-1,441, 861-868 | 959-962, 698 | 1,460-1,474, 998-1,011 |
-| turn, 800 | 1,425, 1,056-1,073 | 1,598-1,600, 1,072-1,105 | 1,070-1,078, 878-885 | 1,605-1,624, 1,208-1,259 |
-| turn, 300 | 1,010-1,023, 608-609 | 1,236-1,239, 592-600 | 822, 535 | 1,270-1,272, 739-745 |
-| turn, 150 | 796-797, 420-424 | 1,034-1,039, 408-418 | 714-715, 393-405 | 1,052-1,064, 512-514 |
-| new, 150 | 792, 428-435 | 878-886, 402-405 | 670-672, 381-385 | 888, 473-480 |
-| new, 300 | 866, 516-522 | 1,025-1,030, 495-502 | 800-811, 505-516 | 1,020-1,028, 590-592 |
-| new, 500 | 1,099-1,102, 696-700 | 1,225-1,229, 644-664 | 868-902, 669-695 | 1,239-1,248, 787-800 |
-| new, 800 | 1,236-1,249, 898-908 | 1,386, 878-900 | 951, 818-819 | 1,381-1,387, 1,005-1,015 |
+| Request   | Qwen3.6 UD-Q3_K_M    | Ornith APEX-I-COMPACT    | Gemma 4 UD-Q3_K_M    | Tiel Coder UD-Q3_K_XL    |
+| --------- | -------------------- | ------------------------ | -------------------- | ------------------------ |
+| turn, 150 | 808-809, 426-428     | 988-996, 431-468         | 686-689, 398-407     | 1,013-1,014, 515         |
+| turn, 300 | 1,566-1,571, 825-827 | 1,948-1,960, 810-843     | 1,336-1,337, 781-791 | 1,975-1,978, 1,005-1,018 |
+| turn, 500 | 1,253-1,257, 851-867 | 1,438-1,441, 861-868     | 959-962, 698         | 1,460-1,474, 998-1,011   |
+| turn, 800 | 1,425, 1,056-1,073   | 1,598-1,600, 1,072-1,105 | 1,070-1,078, 878-885 | 1,605-1,624, 1,208-1,259 |
+| turn, 300 | 1,010-1,023, 608-609 | 1,236-1,239, 592-600     | 822, 535             | 1,270-1,272, 739-745     |
+| turn, 150 | 796-797, 420-424     | 1,034-1,039, 408-418     | 714-715, 393-405     | 1,052-1,064, 512-514     |
+| new, 150  | 792, 428-435         | 878-886, 402-405         | 670-672, 381-385     | 888, 473-480             |
+| new, 300  | 866, 516-522         | 1,025-1,030, 495-502     | 800-811, 505-516     | 1,020-1,028, 590-592     |
+| new, 500  | 1,099-1,102, 696-700 | 1,225-1,229, 644-664     | 868-902, 669-695     | 1,239-1,248, 787-800     |
+| new, 800  | 1,236-1,249, 898-908 | 1,386, 878-900           | 951, 818-819         | 1,381-1,387, 1,005-1,015 |
 
 On the RTX 5090, Qwen3.6 with 22,000 MiB held back (4,738 of 10,496 experts in VRAM) and GLM 5.3 Flash 3.0BIT as
 setup runs it; on two RTX 3080 of 10 GB with 80 GB of RAM, GLM REAP50-Q3_K_M split across both (601 of 6,192 in
 VRAM) and Gemma 4 on one (2,181 of 3,840):
 
-| Request | Qwen3.6, RTX 5090 | GLM 3.0BIT, RTX 5090 | GLM REAP50, two RTX 3080 | Gemma 4, one RTX 3080 |
-| --- | --- | --- | --- | --- |
-| turn, 150 | 291-293, 214-215 | 1,677-1,686, 1,092-1,095 | 5,148-5,176, 2,470-2,508 | 496-497, 388-402 |
-| turn, 300 | 560-575, 367-376 | 3,188-3,198, 1,981-2,018 | 10,164-10,176, 4,785-4,795 | 938-939, 720-742 |
-| turn, 500 | 381-382, 328-342 | 2,123-2,136, 1,739-1,766 | 6,408-6,412, 4,492-4,505 | 621-622, 538-556 |
-| turn, 800 | 420-422, 398-410 | 2,420-2,423, 2,272-2,291 | 6,896-6,900, 5,372-5,429 | 701-704, 647-655 |
-| turn, 300 | 333-335, 254-255 | 1,948-1,953, 1,352-1,370 | 6,032-6,034, 3,600-3,673 | 525-532, 419-429 |
-| turn, 150 | 287-290, 183-189 | 1,637-1,646, 928-941 | 5,414-5,461, 2,426-2,441 | 452-453, 334-341 |
-| new, 150 | 300, 192-195 | 1,535-1,538, 843-854 | 5,132-5,156, 2,222-2,253 | 460-463, 342-350 |
-| new, 300 | 317-318, 210-223 | 1,900-1,912, 1,273-1,283 | 5,700-5,701, 3,189-3,267 | 502-506, 364-370 |
-| new, 500 | 374-375, 279-292 | 2,105-2,118, 1,715-1,735 | 6,062-6,063, 4,327-4,368 | 546-547, 456-458 |
-| new, 800 | 403-406, 346-350 | 2,298-2,301, 2,130-2,159 | 6,550-6,560, 5,328-5,329 | 614-617, 554-556 |
+| Request   | Qwen3.6, RTX 5090 | GLM 3.0BIT, RTX 5090     | GLM REAP50, two RTX 3080   | Gemma 4, one RTX 3080 |
+| --------- | ----------------- | ------------------------ | -------------------------- | --------------------- |
+| turn, 150 | 291-293, 214-215  | 1,677-1,686, 1,092-1,095 | 5,148-5,176, 2,470-2,508   | 496-497, 388-402      |
+| turn, 300 | 560-575, 367-376  | 3,188-3,198, 1,981-2,018 | 10,164-10,176, 4,785-4,795 | 938-939, 720-742      |
+| turn, 500 | 381-382, 328-342  | 2,123-2,136, 1,739-1,766 | 6,408-6,412, 4,492-4,505   | 621-622, 538-556      |
+| turn, 800 | 420-422, 398-410  | 2,420-2,423, 2,272-2,291 | 6,896-6,900, 5,372-5,429   | 701-704, 647-655      |
+| turn, 300 | 333-335, 254-255  | 1,948-1,953, 1,352-1,370 | 6,032-6,034, 3,600-3,673   | 525-532, 419-429      |
+| turn, 150 | 287-290, 183-189  | 1,637-1,646, 928-941     | 5,414-5,461, 2,426-2,441   | 452-453, 334-341      |
+| new, 150  | 300, 192-195      | 1,535-1,538, 843-854     | 5,132-5,156, 2,222-2,253   | 460-463, 342-350      |
+| new, 300  | 317-318, 210-223  | 1,900-1,912, 1,273-1,283 | 5,700-5,701, 3,189-3,267   | 502-506, 364-370      |
+| new, 500  | 374-375, 279-292  | 2,105-2,118, 1,715-1,735 | 6,062-6,063, 4,327-4,368   | 546-547, 456-458      |
+| new, 800  | 403-406, 346-350  | 2,298-2,301, 2,130-2,159 | 6,550-6,560, 5,328-5,329   | 614-617, 554-556      |
 
 The smaller the call and the fewer experts in VRAM, the more it gains: 1.2 to 2.5 times as fast on the laptop,
 up to 2.3 times with GLM on the two 3080s. Qwen3.6 split across the two 3080s has every expert in VRAM, and its
@@ -1989,13 +1977,13 @@ to 1,103, each read in calls that the share applies to. The greedy answer of up 
 most likely token was the same. The four smaller models ran with 24,000 MiB held back, so that most of their
 experts were outside VRAM, and GLM 5.3 Flash 3.0BIT as setup runs it.
 
-| Model | `--cpu-share 0` again | Default |
-| --- | --- | --- |
-| Qwen3.6 UD-Q3_K_M | 0.0012, 99.2% | 0.0018, 98.8% |
-| Ornith APEX-I-COMPACT | 0.0082, 97.8% | 0.0138, 96.7% |
-| Gemma 4 UD-Q3_K_M | 0.0071, 98.4% | 0.0049, 98.4% |
-| Tiel Coder UD-Q3_K_XL | 0.0137, 96.8% | 0.0170, 95.9% |
-| GLM 5.3 Flash 3.0BIT | 0.0037, 98.6% | 0.0058, 98.5% |
+| Model                 | `--cpu-share 0` again | Default       |
+| --------------------- | --------------------- | ------------- |
+| Qwen3.6 UD-Q3_K_M     | 0.0012, 99.2%         | 0.0018, 98.8% |
+| Ornith APEX-I-COMPACT | 0.0082, 97.8%         | 0.0138, 96.7% |
+| Gemma 4 UD-Q3_K_M     | 0.0071, 98.4%         | 0.0049, 98.4% |
+| Tiel Coder UD-Q3_K_XL | 0.0137, 96.8%         | 0.0170, 95.9% |
+| GLM 5.3 Flash 3.0BIT  | 0.0037, 98.6%         | 0.0058, 98.5% |
 
 Two runs without the share already differ, since the experts in VRAM change while an answer is written. The share
 moves the answers 0.7 to 1.7 times as far as that.
@@ -2004,45 +1992,6 @@ In a Claude Code session, turns of about 188 tokens had looked slower with `--st
 the laptop, with Qwen3.6 UD-Q3_K_M as setup runs it, six turns of 188 tokens behind 16,000 took 418 to 489 ms each
 with either value, two rounds of each in turn. The new prompts of 300, 500 and 800 tokens after them took 499 to
 844 ms with 1,024 and 1,276 to 1,432 with 256, where their calls copy ahead and the CPU takes no share.
-
-### CPU left to other programs
-
-The engine took a thread for every usable CPU. A thread without a task spins a millisecond before it sleeps,
-and the tasks of a token come closer together than that, so while an answer was written the CPU was all but full.
-The engine now takes 70% of the CPUs, rounded, unless `--threads` names a count. A container with a CPU quota
-(`/sys/fs/cgroup/cpu.max`, as a rented cloud machine has) keeps every CPU: it has no desktop to leave CPU to, and
-that is where GLM 5.3 Flash and DeepSeek V4 Flash run, whose CPU experts are most of a token (on the RTX 5090
-machine on 2026-10-12, GLM's took 15 ms a token with 18 threads where 12.8 with 24). A server with no quota is
-taken for a PC: give it `--threads` with its CPU count for those two models. On a hybrid CPU setup writes a count
-of its own, as before.
-
-It was measured with a test script kept outside the repository: Qwen3.6 UD-Q3_K_M, the engine of
-0.1.45-poly.7 alone, the README's short chat, a prompt of about 24,000 tokens and the short chat again, 256 tokens
-each, three rounds and the medians of the last two. Under Linux on 16 cores and 32 threads of a node of the RTX
-PRO 6000's Xeon (`taskset`), the card held to 8 GB, with others' work on 10 to 15% of each core; tokens/s
-written, and the share of the 32 CPUs busy while it wrote:
-
-| Threads | Short chat | After the prompt | Short chat again | CPU busy | Alongside a load on 8 CPUs |
-| ---: | ---: | ---: | ---: | ---: | --- |
-| 32, as before | 177.9 | 178.3 | 211.5 | 90 to 94% | 146.0, 136.6, 155.3; the load at 60 to 63 of its 95 alone |
-| 22, the new default | 185.0 | 177.1 | 209.6 | 66 to 67% | 173.8, 165.0, 191.2; the load at 62 to 65 |
-| 16 | 186.5 | 170.2 | 210.5 | 49 to 50% | 173.9, 152.8, 184.9; the load at 65 to 68 |
-
-The columns beside the load are one session's, the others another's. A thread that has to share its CPU with
-another program is the slowest of a layer's, and the layer waits for it, which is why fewer threads write faster
-beside a load. A thread of the test that slept 5 ms woke 3.1 to 3.5 ms late at the 99th percentile with 32
-threads, and 0.1 ms late with 22 or 16. On the laptop (RTX 4070 Laptop, i7-14700HX, Windows), where setup writes
-13 threads, the CPU was 41 to 45% busy while it wrote; 10 threads made it 33 to 37% at the same speed within the
-runs' noise, and 8 threads 28 to 31% at 0% to 4% slower.
-
-Three other ways were measured and are not taken. Keeping more VRAM free costs experts in VRAM: 1,024 MiB
-(the default leaves 256) wrote 6 to 7% slower under Linux, and as fast on the laptop, whose cache gave up 387
-of its 2,712 experts; 2,048 MiB wrote 11 to 17% slower under Linux and 3 to 6% slower on the laptop. A lower
-priority (`nice 10`, Windows' below normal) wrote as fast alone, and a load beside it ran about as fast as beside
-the normal priority (64 to 66 against 61 to 65 under Linux), most likely because what the two share is a core's
-two threads and the memory, which a priority does not divide. A
-CPU set of 22 CPUs (20 on the laptop) wrote 4% to 9% slower than the same count of threads free to move. The
-Windows runs with every CPU taken by a load did not run: the laptop's RAM was in use.
 
 ### Less of the PC's RAM and VRAM
 
@@ -2068,11 +2017,11 @@ experts the card has were read through the mapping on their way to VRAM, and the
   1,408 at 3,000, 1,587 where 1,623 at 5,000). The experts the cache gave up come back through the follower while
   the answer is written, not before it (57 ms of Gemma 4's 3,000-token read).
 
-| Qwen3.6 UD-Q3_K_M, 32K prompt | 0.1.45-poly.6 | now | now, `--ram-experts-mib 6144` |
-| --- | --- | --- | --- |
-| Working set, peak | 17.9 GiB | 13.9 | 7.3 |
-| Working set between requests | 17.9 GiB | 13.1 | 7.1 |
-| Experts in VRAM | 2,444 | 2,712 | 2,712 |
+| Qwen3.6 UD-Q3_K_M, 32K prompt | 0.1.45-poly.6 | now   | now, `--ram-experts-mib 6144` |
+| ----------------------------- | ------------- | ----- | ----------------------------- |
+| Working set, peak             | 17.9 GiB      | 13.9  | 7.3                           |
+| Working set between requests  | 17.9 GiB      | 13.1  | 7.1                           |
+| Experts in VRAM               | 2,444         | 2,712 | 2,712                         |
 
 The last column is from a later run with the same prompt. Writing, three rounds each, tokens/s, 0.1.45-poly.6 and
 now: Qwen3.6 83.1 and 84.8 after the short prompt, 80.0 and 80.0 after the 32K one; Gemma 4 UD-Q3_K_M 72.0 and
@@ -2116,15 +2065,15 @@ The laptop, the release's engine with and without `--ram-experts-mib 6144`, the 
 medians of the last three. Other programs held part of the card's VRAM in this run, so both kept 2,357 experts in
 VRAM after the first chat (2,445 in an earlier one):
 
-| Qwen3.6 UD-Q3_K_M | default, every expert in RAM | `--ram-experts-mib 6144` |
-| --- | ---: | ---: |
-| Working set after the load | 11.7 GiB | 6.5 |
-| at most: short chat / after the 32K prompt | 14.3 / 14.0 | 6.7 / 7.3 |
-| between requests | 12.8 | 7.1 |
-| Writing, tokens/s: the first short chat | 71.6 | 69.4 |
-| after the 32K prompt | 65.4 | 63.7 |
-| the short chat after it | 84.2 | 72.9 |
-| 1,024 tokens of a short chat, one run | 90.6 | 78.3 |
+| Qwen3.6 UD-Q3_K_M                          | default, every expert in RAM | `--ram-experts-mib 6144` |
+| ------------------------------------------ | ---------------------------: | -----------------------: |
+| Working set after the load                 |                     11.7 GiB |                      6.5 |
+| at most: short chat / after the 32K prompt |                  14.3 / 14.0 |                6.7 / 7.3 |
+| between requests                           |                         12.8 |                      7.1 |
+| Writing, tokens/s: the first short chat    |                         71.6 |                     69.4 |
+| after the 32K prompt                       |                         65.4 |                     63.7 |
+| the short chat after it                    |                         84.2 |                     72.9 |
+| 1,024 tokens of a short chat, one run      |                         90.6 |                     78.3 |
 
 Two earlier runs with the same code wrote 5.8% and 7.7% slower after the 32K prompt and 9.6% and 8.4% slower in
 the chat after it. On Linux (the lab's RTX PRO 6000 held to about 8 GB) it held 7.0 to 7.7 GiB where 12.3 to 14.3,
@@ -2132,75 +2081,6 @@ and wrote 6.7% slower after the 32K prompt and 11.9% in the chat after it (182.9
 and 232.18); one run each, 1,024 tokens of a short chat at 196.5 where 227.7 and 512 after the 32K prompt at 180.4
 where 200.6. With the experts held still and no guesses (`--expert-swaps 0 --cpu-share 0 --tail-skip 0 --window 1`)
 the 256 tokens of each of the three answers were the same as with every expert in RAM, on Windows and on Linux.
-
-`--lock-experts`, off by default, goes the other way: the experts outside VRAM are locked in RAM, so the system
-cannot hand their memory to another program. Without it they are pages of the file, which Windows counts in the
-engine's working set and Linux in its page cache, and either takes them back when memory runs short; a token that
-needs one then reads it from the disk again. A user's 16.7 GB file had 3.4 GB of it left in memory under Linux
-([issue 79](https://github.com/VecSzn/PolyStrata/issues/79)). The engine locks them once the load has read them
-in (mlock under Linux, VirtualLock under Windows), and between requests unlocks the ones the cache has taken and
-locks the ones it has given up. Linux locks no more than `ulimit -l` allows; past it the engine says how much it
-locked and the rest stay in the file cache. It does not go with `--ram-experts-mib`.
-
-On the laptop with Qwen3.6 UD-Q3_K_M it locked 10.1 GiB. With Windows emptying the engine's working set from
-outside, as it does when memory runs short, 0.07 GiB of the 14.05 stayed without the lock and 10.13 GiB with it.
-After a 32K prompt the cache gave up 345 experts, and 10.63 GiB stayed. With the cache the same size in both runs
-(`--vram-reserve-mib 2000`), the three answers above were the same with it and without it.
-
-Under Linux, on the lab's RTX PRO 6000 held to about 8.9 GB, it locked 8.8 GiB, which /proc showed as VmLck.
-With `ulimit -l` at 1 GiB it locked 1.0 GiB and said that mlock refused the rest at that limit. A short chat, a
-32K prompt and the short chat again left 8.86, 9.24 and 9.24 GiB locked: the attention caches grew with the long
-prompt, the cache gave up experts for them, and those were locked as well. The answers were the same with and
-without it.
-
-#### When the experts do not fit in RAM
-
-Without `--ram-experts-mib` the engine looks at the RAM that is free once the expert cache is filled. When the
-experts outside VRAM and 4 GiB more do not fit in it, it takes a budget of what is free less 4 GiB, as if
-`--ram-experts-mib` had named it, and says so:
-
-    strata-poly: 11.7 GiB of RAM free for 9.3 GiB of experts outside VRAM: they do not fit, so the ones used most stay in RAM (--ram-experts-mib -1 maps them all)
-
-Otherwise every expert stays mapped, as before, and `-1` keeps them mapped whatever the RAM. Free is what the system
-reports (MemAvailable under Linux, the available physical memory under Windows), and under Linux no more than the
-room under the cgroup memory limits on the way to the root, a group's file pages counted as free: a container sees
-the host's RAM in /proc/meminfo. With `--lock-experts` the engine takes no budget by itself.
-
-Through the mapping, experts that do not fit come back a page fault at a time, each fault a few pages read and
-waited for. Measured on the lab's machine with Qwen3.6 UD-Q3_K_M (a 15.9 GiB file, 9.3 GiB of experts outside the
-card): the card held to about 8 GB, 16 cores and 32 threads of the Xeon's second node, the engine in a systemd scope
-with MemoryMax of 12 or 10 GB and no swap, and the model file dropped from the page cache before every start
-(POSIX_FADV_DONTNEED: a page that another cgroup read in is not charged to the scope, and runs before that found the
-file in memory). Three rounds, the medians of the last two, tokens/s:
-
-| RAM | | First short chat | After 24,000 tokens | Short chat again |
-| --- | --- | ---: | ---: | ---: |
-| 12 GB | every expert mapped | 51.1 | 78.4 | 94.0 |
-| | 6,144 MiB | 56.1 | 86.1 | 115.8 |
-| | 7,168 MiB | 60.0 | 81.0 | 115.8 |
-| | by itself: 7,902 MiB | 59.5 | 84.6 | 138.8 |
-| 10 GB | every expert mapped | 39.1 | 48.2 | 69.2 |
-| | 4,096 MiB | 51.1 | 59.1 | 80.1 |
-| | by itself: 5,855 MiB | 51.1 | 64.1 | 91.7 |
-| no limit | every expert mapped | 63.1 | 168.5 | 202.8 |
-
-In another session, two runs under 12 GB with the build as committed, every expert mapped wrote 50.8, 75.3 and 97.9
-tokens/s and the budget it took 57.0, 77.0 and 130.7: after the long prompt the two are closer there, and that cell
-moves most from session to session. The engine found 11.7 GiB free under the 12 GB limit and 9.7 GiB under 10 GB.
-With the experts held still, the three
-answers under 12 GB were the same token for token with the budget it took and with every expert mapped. The first
-chat is slow in every row: it comes right after the load, with none of the file in memory yet.
-
-Two more were tried and left out. Reading the experts outside the budget past the page cache (O_DIRECT), which the
-lab's NVMe gives 3.41 GB/s with eight threads reading 256 KiB where plain pread gives 2.06 from a cold cache, wrote
-slower with the same budget: 6,144 MiB wrote 58, 79 and 99 tokens/s where it wrote 63, 90 and 114 through the cache,
-since the cache holds what the budget leaves free. A budget that makes up for it has to be just right: 8,192 MiB wrote
-57, 82 and 125, and 9,216 MiB 54, 64 and 116, when the engine's own memory and the mapped part of the budget no longer
-fitted under 12 GB. And reading the file ahead at the load, as Windows does, did not make the first answer after a
-cold start faster under Linux: with madvise(MADV_WILLNEED) over the spans it came at 63.5 tokens/s and with a thread
-of 16 MiB preads at 61.8, where 63.1 without either, with no limit.
-
-Windows decides the same way and was not measured; the budget's reads there are the ReadFile ones measured above.
 
 ### Qwen3.6 on two engines
 
@@ -2218,14 +2098,14 @@ block and repeats. "3 GiB of experts" gives both the same expert budget (strata-
 `--vram-reserve-mib 25000`, 1,684 experts). It is not an 8 GB card: strata-q36 keeps more beside the experts
 (its attention caches in fp32), so on a real 8 GB card it would hold fewer.
 
-| Tokens/s | strata-q36 | strata-poly |
-| --- | ---: | ---: |
-| Writing, every expert on the card | 378.9, 379.5 | 402.1, 400.3 |
-| Writing, 3 GiB of experts | 195.5, 200.9 | 179.6, 183.2 |
-| Reading 4,035 tokens, every expert on the card | 8,958, 8,957 | 5,666, 5,497 |
-| Reading 4,035 tokens, 3 GiB of experts | 5,347, 5,351 | 3,299, 3,277 |
+| Tokens/s                                        |   strata-q36 |  strata-poly |
+| ----------------------------------------------- | -----------: | -----------: |
+| Writing, every expert on the card               | 378.9, 379.5 | 402.1, 400.3 |
+| Writing, 3 GiB of experts                       | 195.5, 200.9 | 179.6, 183.2 |
+| Reading 4,035 tokens, every expert on the card  | 8,958, 8,957 | 5,666, 5,497 |
+| Reading 4,035 tokens, 3 GiB of experts          | 5,347, 5,351 | 3,299, 3,277 |
 | Reading 31,167 tokens, every expert on the card | 6,621, 6,602 | 6,339, 6,402 |
-| Reading 31,167 tokens, 3 GiB of experts | 5,236, 5,232 | 5,650, 5,561 |
+| Reading 31,167 tokens, 3 GiB of experts         | 5,236, 5,232 | 5,650, 5,561 |
 
 Writing is a 256-token answer to a 45-token code prompt (strata-poly's answers ended at token 243); the prompts are
 that one repeated. strata-q36 reads a short prompt 1.6 times as fast; at 31K the two are close, and with the
@@ -2244,12 +2124,20 @@ Setup knows the files in the table above. Another file of one of these architect
 
    It writes `packs/<name>/tokenizer/` with the vocabulary, the merges and the model's chat template. Byte-level
    BPE (`gpt2`: Qwen, GLM) and Gemma 4's `gemma4` are read.
+
 3. Write `strata-<name>.json` beside `setup.py`:
 
    ```json
-   {"exe": "engine/strata-poly", "args": ["--model", "/path/model.gguf", "--max-context", "32768"],
-    "cwd": ".", "tokenizer": "packs/<name>/tokenizer", "model_name": "<name>", "port": 8080}
+   {
+     "exe": "engine/strata-poly",
+     "args": ["--model", "/path/model.gguf", "--max-context", "32768"],
+     "cwd": ".",
+     "tokenizer": "packs/<name>/tokenizer",
+     "model_name": "<name>",
+     "port": 8080
+   }
    ```
+
 4. `python polystrata.py --list-models` should list it as available, and `python polystrata.py --model <name>`
    should answer.
 5. Check it against llama.cpp before trusting it: the same prompt's token ids into both, greedy, and compare the
@@ -2305,7 +2193,10 @@ Setup knows the files in the table above. Another file of one of these architect
   with them. The files had been fetched before with setup's download and checked against the pinned SHA-256.
 - A picture of Gemma 4's goes into the model in one prompt batch, 1,024 rows unless `--prompt-batch` says more;
   one with more rows is refused. Setup holds pictures to 1,024 rows (`--vision-tokens` changes it).
-- Video and audio are not read.
+- Video is read when the model's vision section says `"video": true`: the encoder runs ffmpeg and ffprobe for the
+  frames, and one record holds the whole group with its frame blocks, so a row gets the frame it belongs to on the
+  rotary embedding's time axis (`qwen3vlmoe`'s `turn_of`).  A model that does not ask for it keeps dropping video
+  parts as it always did.  Audio is not read: the encoder has no audio tower unless the model's file has one.
 - With everything in VRAM, llama.cpp reads prompts faster on the same card, 6,000 to 9,000 tokens/s against
   4,100 to 5,800. It writes 165 to 180 tokens/s; this engine writes 150 to 205 a token at a
   time and more with guesses ([Benchmark](#benchmark)). The router's scores still go to the host and back in

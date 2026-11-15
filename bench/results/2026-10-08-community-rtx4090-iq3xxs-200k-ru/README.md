@@ -12,7 +12,7 @@ Short answer: **0.1.40.3 is not measurable here either.** Prompt throughput move
 - Storage: models, packs and the expert profile are on a 1.9 TB NVMe drive (ADATA LEGEND 960, ext4, mounted at `/`). No network storage is in the measured path.
 - Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic; NVIDIA driver 610.57.04; nvcc release 13.4, V13.4.92.
 - Strata commit `d5ea7133741e67743c0e886bb426c0ce8d69cf6c` (tag `v0.1.40.3`), branch `main`; engine 0.1.40.3 **compiled from source on this machine** (`engine/BUILD.json` records `"source": "local"`, `archs: [89]`, nvcc from `/usr/local/cuda`). The release publishes Windows archives only, so a source build is the only path on Linux; the version it is compared against was built the same way.
-- Background workloads: a dsh/Authentik/Caddy web stack and stock Ubuntu services; the GPU was dedicated to Strata but the operating system was not isolated. This server also serves an interactive agent session; no request from it was issued while the measured runs were running (see *Correctness and limitations*).
+- Background workloads: a dsh/Authentik/Caddy web stack and stock Ubuntu services; the GPU was dedicated to Strata but the operating system was not isolated. This server also serves an interactive agent session; no request from it was issued while the measured runs were running (see _Correctness and limitations_).
 - PCIe link speed and width: not measured - `nvidia-smi -q -d BUS` answers "Failed to parse --display/-d flags" on this driver, and `lspci` link status was not collected.
 
 ## Model and configuration
@@ -22,7 +22,7 @@ Short answer: **0.1.40.3 is not measurable here either.** Prompt throughput move
 - Expert profile: a profile learned online on this model, reused between restarts (`--expert-profile-save … --expert-profile-save-every 10`). It is a persistent artifact of this machine, and the same file was in use for the 0.1.40 / 0.1.40.1 / 0.1.40.2 reports.
 - Experimental speed projection is enabled: `--control-vector-scaled …/Qwen3.8-Flash-Next-experimental-speed-projection.gguf:1.0 --control-vector-layer-range 4 44 --cvec-mode project --cvec-dir per-layer`. It was enabled in every earlier report from this PC.
 - `--vram-reserve-mib 989`, `--pcie-frac 0.00`, `--pool-workers 10`, `--spec 4` with an MTP draft pack.
-- Draft vocabulary subset: `draft_vocab=cyrillic` (the English/code subset plus the whole Cyrillic script, ~106k rows). This matters for the decode column - see *What the Russian variant adds*.
+- Draft vocabulary subset: `draft_vocab=cyrillic` (the English/code subset plus the whole Cyrillic script, ~106k rows). This matters for the decode column - see _What the Russian variant adds_.
 - The engine's auto prompt chunk is `prompt chunk auto: 8192 tokens, a 96-slot ring` in the server log - unchanged from 0.1.38 through 0.1.40.3, so these numbers are comparable with the earlier reports from this PC.
 - The launch command is byte-identical to the one in the 0.1.40.2 report; the server config files were unchanged by the update.
 
@@ -43,12 +43,12 @@ Full server config: [config.json](config.json) (was at /home/dgbox/Strata/strata
 
 ## Results
 
-| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range | Decode tok/s median and range | TTFT s median and range |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| 4096-prompt | 4028 | 0 | 142/142/256 | 3 | 2199.3 (range 2181.5-2204.6, n=3) | 102.0 (range 96.8-108.5, n=3) | 1.86 s (range 1.85-1.87, n=3) |
-| 32768-prompt | 31828 | 0 | 123/237/256 | 3 | 3375.1 (range 3363.4-3382.8, n=3) | 98.5 (range 95.4-100.9, n=3) | 9.56 s (range 9.54-9.59, n=3) |
-| 131072-prompt | 127228 | 0 | 118/118/118 | 3 | 3336.2 (range 3334.7-3340.9, n=3) | 118.9 (range 102.2-122.2, n=3) | 38.59 s (range 38.54-38.62, n=3) |
-| gen-only | 228 | 0 | 721/421/906 | 3 | 320.4 (range 298.2-324.8, n=3) | 97.0 (range 95.7-99.6, n=3) | 0.73 s (range 0.71-0.78, n=3) |
+| Configuration | Actual prompt tokens | Reused tokens | Generated tokens | Runs | Prompt tok/s median and range     | Decode tok/s median and range  | TTFT s median and range          |
+| ------------- | -------------------: | ------------: | ---------------: | ---: | --------------------------------- | ------------------------------ | -------------------------------- |
+| 4096-prompt   |                 4028 |             0 |      142/142/256 |    3 | 2199.3 (range 2181.5-2204.6, n=3) | 102.0 (range 96.8-108.5, n=3)  | 1.86 s (range 1.85-1.87, n=3)    |
+| 32768-prompt  |                31828 |             0 |      123/237/256 |    3 | 3375.1 (range 3363.4-3382.8, n=3) | 98.5 (range 95.4-100.9, n=3)   | 9.56 s (range 9.54-9.59, n=3)    |
+| 131072-prompt |               127228 |             0 |      118/118/118 |    3 | 3336.2 (range 3334.7-3340.9, n=3) | 118.9 (range 102.2-122.2, n=3) | 38.59 s (range 38.54-38.62, n=3) |
+| gen-only      |                  228 |             0 |      721/421/906 |    3 | 320.4 (range 298.2-324.8, n=3)    | 97.0 (range 95.7-99.6, n=3)    | 0.73 s (range 0.71-0.78, n=3)    |
 
 - Total latency (client, wall): 4096-prompt - 3.26 s (range 3.16-4.49, n=3); 32768-prompt - 11.93 s (range 10.77-12.23, n=3); 131072-prompt - 39.58 s (range 39.57-39.68, n=3); gen-only - 8.24 s (range 5.11-9.81, n=3).
 - Draft acceptance (accepted/total, all runs of a case): 4096-prompt 197/372; 32768-prompt 269/451; 131072-prompt 177/220; gen-only 753/1593.
@@ -67,11 +67,11 @@ Three reference runs are included so the comparison is self-contained:
 - [runs-0.1.40.1-control.json](runs-0.1.40.1-control.json) - a full repeat of the sweep on **the identical engine binary** (0.1.40.1 changed only the Python server; `engine/strata` was not rebuilt). This is the noise band of the method on this machine.
 
 | Configuration | Prompt tok/s 0.1.40.2 -> 0.1.40.3 | Decode tok/s 0.1.40.2 -> 0.1.40.3 | TTFT s 0.1.40.2 -> 0.1.40.3 | Noise band (same binary): prompt / decode | Answer tokens 0.1.40.2 -> 0.1.40.3 |
-| --- | --- | --- | --- | --- | --- |
-| 4096-prompt | 2204.7 -> 2199.3 (-0.2%) | 108.1 -> 102.0 (-5.6%) | 1.86 -> 1.86 | +0.8% / +8.6% | 144/142/142 -> 142/142/256 |
-| 32768-prompt | 3356.1 -> 3375.1 (+0.6%) | 93.7 -> 98.5 (+5.1%) | 9.61 -> 9.56 | -0.7% / -0.1% | 102/256/123 -> 123/237/256 |
-| 131072-prompt | 3317.3 -> 3336.2 (+0.6%) | 89.9 -> 118.9 (+32.3%) | 38.82 -> 38.59 | -0.5% / +5.7% | 254/123/123 -> 118/118/118 |
-| gen-only | 309.2 -> 320.4 (+3.6%) | 94.0 -> 97.0 (+3.2%) | 0.75 -> 0.73 | -3.8% / +8.3% | 640/720/286 -> 721/421/906 |
+| ------------- | --------------------------------- | --------------------------------- | --------------------------- | ----------------------------------------- | ---------------------------------- |
+| 4096-prompt   | 2204.7 -> 2199.3 (-0.2%)          | 108.1 -> 102.0 (-5.6%)            | 1.86 -> 1.86                | +0.8% / +8.6%                             | 144/142/142 -> 142/142/256         |
+| 32768-prompt  | 3356.1 -> 3375.1 (+0.6%)          | 93.7 -> 98.5 (+5.1%)              | 9.61 -> 9.56                | -0.7% / -0.1%                             | 102/256/123 -> 123/237/256         |
+| 131072-prompt | 3317.3 -> 3336.2 (+0.6%)          | 89.9 -> 118.9 (+32.3%)            | 38.82 -> 38.59              | -0.5% / +5.7%                             | 254/123/123 -> 118/118/118         |
+| gen-only      | 309.2 -> 320.4 (+3.6%)            | 94.0 -> 97.0 (+3.2%)              | 0.75 -> 0.73                | -3.8% / +8.3%                             | 640/720/286 -> 721/421/906         |
 
 - **Prompt throughput: no measurable change.** -0.2…+3.6% against a same-binary band of -3.8…+0.8%. The ranges are tight in both versions (3334.7-3340.9 and 3259-3344 tok/s at 131072-prompt), which is what makes this a negative result rather than an inconclusive one.
 - **Decode: no claim.** Three of four cases sit inside the noise band. The 131072-prompt +32.3% is not a version effect: the answers ended at 254/123/123 tokens in 0.1.40.2 and at 118/118/118 here, and draft acceptance moved from 209/360 (58%) to 177/220 (80%) - a different early-stop pattern, not a faster engine. On this synthetic text the decode column follows draft acceptance, so it is only comparable when the answer lengths match, and here they do not.

@@ -99,11 +99,11 @@ Each cell is the median **[minimum–maximum]** of three runs. Every request
 generated 256 tokens and stopped at the output limit; no failed or cancelled
 speed requests.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 331.9 [330.1–332.3] | 36.0 [35.9–37.4] | 12.4 [12.4–12.5] | 19.4 [19.3–19.5] |
-| 32,768 | 0 | 327.2 [327.2–327.3] | 34.0 [33.9–34.1] | 100.2 [100.2–100.2] | 107.7 [107.7–107.7] |
-| 128,000 | 0 | 305.2 [304.7–305.2] | 33.5 [32.4–34.0] | 419.6 [419.4–419.7] | 427.2 [426.8–430.0] |
+| Prompt tokens | Reused |        Prompt tok/s |     Decode tok/s |        TTFT seconds |       Total seconds |
+| ------------: | -----: | ------------------: | ---------------: | ------------------: | ------------------: |
+|         4,096 |      0 | 331.9 [330.1–332.3] | 36.0 [35.9–37.4] |    12.4 [12.4–12.5] |    19.4 [19.3–19.5] |
+|        32,768 |      0 | 327.2 [327.2–327.3] | 34.0 [33.9–34.1] | 100.2 [100.2–100.2] | 107.7 [107.7–107.7] |
+|       128,000 |      0 | 305.2 [304.7–305.2] | 33.5 [32.4–34.0] | 419.6 [419.4–419.7] | 427.2 [426.8–430.0] |
 
 Raw per-run records: [results.json](results.json). Calculated aggregates:
 [summary.json](summary.json). Per-request engine values are also preserved in

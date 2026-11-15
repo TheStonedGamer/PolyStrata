@@ -1,7 +1,8 @@
 """Setup's recommendations from the community bench data (0.1.40): text only, never a changed default.
 
-    python -m unittest tools.test_setup_bench_tips
+python -m unittest tools.test_setup_bench_tips
 """
+
 from __future__ import annotations
 
 import sys
@@ -18,7 +19,9 @@ from test_setup_hybrid import fake_sys  # noqa: E402
 BASE = ["--expert-cache", "auto", "--prefill", "auto", "--max-context", "65536"]
 
 
-def tips(args=BASE, env=None, ram=32.0, model=20.0, vram=12.0, vision="none", win=False):
+def tips(
+    args=BASE, env=None, ram=32.0, model=20.0, vram=12.0, vision="none", win=False
+):
     return setup.bench_tips(list(args), env, ram, model, vram, vision, win)
 
 
@@ -28,29 +31,64 @@ class BenchTips(unittest.TestCase):
 
     def test_explicit_cache_warns_on_windows_only(self):
         a = ["--expert-cache", "2400", "--prefill", "auto"]
-        self.assertTrue(any("--expert-cache 2400" in t and "7x" in t for t in tips(a, win=True)))
+        self.assertTrue(
+            any("--expert-cache 2400" in t and "7x" in t for t in tips(a, win=True))
+        )
         self.assertEqual(tips(a, win=False), [])
-        self.assertEqual(tips(BASE, win=True), [])                      # auto: nothing to warn about
+        self.assertEqual(tips(BASE, win=True), [])  # auto: nothing to warn about
 
     def test_prefill_auto_32768_follows_the_ram(self):
-        self.assertTrue(any("auto:32768" in t and t.startswith("tip") for t in tips(ram=128)))
+        self.assertTrue(
+            any("auto:32768" in t and t.startswith("tip") for t in tips(ram=128))
+        )
         self.assertEqual([t for t in tips(ram=64) if "auto:32768" in t], [])
         big = ["--prefill", "auto:32768"]
-        self.assertTrue(any(t.startswith("warning") and "auto:32768" in t for t in tips(big, ram=32)))
+        self.assertTrue(
+            any(
+                t.startswith("warning") and "auto:32768" in t for t in tips(big, ram=32)
+            )
+        )
         self.assertEqual([t for t in tips(big, ram=96) if "auto:32768" in t], [])
 
     def test_resident_headroom_on_small_ram(self):
         res = [*BASE, "--resident-experts"]
-        self.assertTrue(any("STRATA_RESIDENT_HEADROOM_GIB" in t for t in tips(res, ram=32)))
-        self.assertTrue(any("STRATA_RESIDENT_HEADROOM_GIB" in t for t in tips([*BASE, "--resident-budget-gib", "40"], ram=48)))
+        self.assertTrue(
+            any("STRATA_RESIDENT_HEADROOM_GIB" in t for t in tips(res, ram=32))
+        )
+        self.assertTrue(
+            any(
+                "STRATA_RESIDENT_HEADROOM_GIB" in t
+                for t in tips([*BASE, "--resident-budget-gib", "40"], ram=48)
+            )
+        )
         self.assertEqual([t for t in tips(res, ram=64) if "HEADROOM" in t], [])
-        self.assertEqual([t for t in tips(res, {"STRATA_RESIDENT_HEADROOM_GIB": "8"}, ram=32) if "HEADROOM" in t], [])
-        self.assertEqual([t for t in tips(BASE, ram=32) if "HEADROOM" in t], [])   # not a resident config
+        self.assertEqual(
+            [
+                t
+                for t in tips(res, {"STRATA_RESIDENT_HEADROOM_GIB": "8"}, ram=32)
+                if "HEADROOM" in t
+            ],
+            [],
+        )
+        self.assertEqual(
+            [t for t in tips(BASE, ram=32) if "HEADROOM" in t], []
+        )  # not a resident config
 
     def test_conversation_cache_for_agents(self):
-        self.assertTrue(any("--conversation-cache-mib 8192" in t for t in tips(ram=64, model=40)))
-        self.assertEqual([t for t in tips(ram=64, model=41) if "conversation" in t], [])      # < 24 GB left
-        self.assertEqual([t for t in tips([*BASE, "--conversation-cache-mib", "4096"], ram=128) if "conversation" in t], [])
+        self.assertTrue(
+            any("--conversation-cache-mib 8192" in t for t in tips(ram=64, model=40))
+        )
+        self.assertEqual(
+            [t for t in tips(ram=64, model=41) if "conversation" in t], []
+        )  # < 24 GB left
+        self.assertEqual(
+            [
+                t
+                for t in tips([*BASE, "--conversation-cache-mib", "4096"], ram=128)
+                if "conversation" in t
+            ],
+            [],
+        )
 
     def test_vision_cpu_on_small_cards(self):
         self.assertTrue(any("--vision cpu" in t for t in tips(vision="gpu", vram=12)))

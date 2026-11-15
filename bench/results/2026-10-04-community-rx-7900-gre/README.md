@@ -96,11 +96,11 @@ Notes on the choices:
 
 What the engine reported at startup:
 
-| Quant | GGUF total size | Native weights | Expert cache slots | VRAM for experts | Host arena (2 MiB pages asked) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Coder IQ1_M | 54.40 GiB | 2,018.88 MiB | 3,783 | 7.21 GiB | 11,992 (23.4 GiB) |
-| Flash-Next IQ2_XS | 63.35 GiB | 1,474.85 MiB | 5,959 | 7.99 GiB | 16,907 (33.0 GiB) |
-| Flash-Next IQ3_XXS | 70.63 GiB | 1,781.11 MiB | 4,608-4,621 | 7.48-7.50 GiB | 20,464 (40.0 GiB) |
+| Quant              | GGUF total size | Native weights | Expert cache slots | VRAM for experts | Host arena (2 MiB pages asked) |
+| ------------------ | --------------: | -------------: | -----------------: | ---------------: | -----------------------------: |
+| Coder IQ1_M        |       54.40 GiB |   2,018.88 MiB |              3,783 |         7.21 GiB |              11,992 (23.4 GiB) |
+| Flash-Next IQ2_XS  |       63.35 GiB |   1,474.85 MiB |              5,959 |         7.99 GiB |              16,907 (33.0 GiB) |
+| Flash-Next IQ3_XXS |       70.63 GiB |   1,781.11 MiB |        4,608-4,621 |    7.48-7.50 GiB |              20,464 (40.0 GiB) |
 
 ## Method
 
@@ -143,49 +143,49 @@ six requests (three runs, two prompts of that size per run). Prefill is freshly
 read prompt tokens per second from the engine timing line, decode is generated
 tokens per second from the same line.
 
-| Quant | Prompt tokens | Reused | Prompt tok/s | Decode tok/s | Total seconds |
-| --- | ---: | ---: | --- | --- | --- |
-| Coder IQ1_M | 4,210 | 0 | 1,224.1 [1,210.4-1,273.1] | 48.5 [46.3-52.4] | 6.1 [5.8-6.3] |
-| Coder IQ1_M | 8,830 | 0 | 1,213.2 [1,181.5-1,229.1] | 54.7 [51.9-55.2] | 9.6 [9.6-9.8] |
-| Flash-Next IQ2_XS | 4,210 | 0 | 1,145.5 [1,119.0-1,171.9] | 64.5 [55.0-71.2] | 5.7 [5.4-6.1] |
-| Flash-Next IQ2_XS | 8,830 | 0 | 1,154.7 [1,152.6-1,159.4] | 65.3 [63.6-68.2] | 9.6 [9.5-9.7] |
-| Flash-Next IQ3_XXS | 4,210 | 0 | 1,147.5 [1,118.9-1,174.7] | 54.2 [46.9-60.8] | 6.1 [5.7-6.5] |
-| Flash-Next IQ3_XXS | 8,830 | 0 | 1,140.1 [1,138.4-1,143.9] | 59.1 [56.8-61.9] | 9.9 [9.8-10.0] |
+| Quant              | Prompt tokens | Reused | Prompt tok/s              | Decode tok/s     | Total seconds  |
+| ------------------ | ------------: | -----: | ------------------------- | ---------------- | -------------- |
+| Coder IQ1_M        |         4,210 |      0 | 1,224.1 [1,210.4-1,273.1] | 48.5 [46.3-52.4] | 6.1 [5.8-6.3]  |
+| Coder IQ1_M        |         8,830 |      0 | 1,213.2 [1,181.5-1,229.1] | 54.7 [51.9-55.2] | 9.6 [9.6-9.8]  |
+| Flash-Next IQ2_XS  |         4,210 |      0 | 1,145.5 [1,119.0-1,171.9] | 64.5 [55.0-71.2] | 5.7 [5.4-6.1]  |
+| Flash-Next IQ2_XS  |         8,830 |      0 | 1,154.7 [1,152.6-1,159.4] | 65.3 [63.6-68.2] | 9.6 [9.5-9.7]  |
+| Flash-Next IQ3_XXS |         4,210 |      0 | 1,147.5 [1,118.9-1,174.7] | 54.2 [46.9-60.8] | 6.1 [5.7-6.5]  |
+| Flash-Next IQ3_XXS |         8,830 |      0 | 1,140.1 [1,138.4-1,143.9] | 59.1 [56.8-61.9] | 9.9 [9.8-10.0] |
 
 Follow-up requests, which reuse the previous prompt prefix. The number of reused
 tokens is not identical in every run, because the length of the assistant's reply
 decides it; these rows are a separate condition from the table above.
 
-| Quant | Prompt tokens | Reused tokens | Freshly read | Decode tok/s | Total seconds |
-| --- | ---: | ---: | ---: | --- | --- |
-| Coder IQ1_M | 4,451 | 4,337 | 114 | 47.8 [45.3-50.5] | 3.4 [3.3-3.5] |
-| Coder IQ1_M | 9,071 | 8,957 | 114 | 47.8 [43.4-49.9] | 3.5 [3.3-3.7] |
-| Flash-Next IQ2_XS | 4,451 | 4,203-4,338 | 113-248 | 66.3 [56.1-72.8] | 2.7 [2.5-2.9] |
-| Flash-Next IQ2_XS | 9,071 | 8,957-8,958 | 113-114 | 73.0 [62.2-75.4] | 2.4 [2.3-2.7] |
-| Flash-Next IQ3_XXS | 4,451 | 4,203-4,338 | 113-248 | 51.9 [47.9-53.3] | 3.5 [3.4-3.6] |
-| Flash-Next IQ3_XXS | 9,071 | 8,823 | 248 | 53.0 [51.3-59.3] | 3.5 [3.2-3.5] |
+| Quant              | Prompt tokens | Reused tokens | Freshly read | Decode tok/s     | Total seconds |
+| ------------------ | ------------: | ------------: | -----------: | ---------------- | ------------- |
+| Coder IQ1_M        |         4,451 |         4,337 |          114 | 47.8 [45.3-50.5] | 3.4 [3.3-3.5] |
+| Coder IQ1_M        |         9,071 |         8,957 |          114 | 47.8 [43.4-49.9] | 3.5 [3.3-3.7] |
+| Flash-Next IQ2_XS  |         4,451 |   4,203-4,338 |      113-248 | 66.3 [56.1-72.8] | 2.7 [2.5-2.9] |
+| Flash-Next IQ2_XS  |         9,071 |   8,957-8,958 |      113-114 | 73.0 [62.2-75.4] | 2.4 [2.3-2.7] |
+| Flash-Next IQ3_XXS |         4,451 |   4,203-4,338 |      113-248 | 51.9 [47.9-53.3] | 3.5 [3.4-3.6] |
+| Flash-Next IQ3_XXS |         9,071 |         8,823 |          248 | 53.0 [51.3-59.3] | 3.5 [3.2-3.5] |
 
-Follow-up *prompt* throughput is not comparable across arms, because the amount of
+Follow-up _prompt_ throughput is not comparable across arms, because the amount of
 reused text differs per run; it is left out of the conclusions.
 
 Speculative decoding and cache behaviour, summed over each arm's whole session
 (speed runs and needle pass), from `data/<quant>.engine.log`:
 
-| Quant | Drafts accepted | Acceptance | Decode expert-cache hit rate |
-| --- | ---: | ---: | ---: |
-| Coder IQ1_M | 1,862 / 2,729 | 68.2% | 84.0% |
-| Flash-Next IQ2_XS | 2,059 / 2,918 | 70.6% | 88.9% |
-| Flash-Next IQ3_XXS | 2,057 / 3,027 | 68.0% | 83.4% |
+| Quant              | Drafts accepted | Acceptance | Decode expert-cache hit rate |
+| ------------------ | --------------: | ---------: | ---------------------------: |
+| Coder IQ1_M        |   1,862 / 2,729 |      68.2% |                        84.0% |
+| Flash-Next IQ2_XS  |   2,059 / 2,918 |      70.6% |                        88.9% |
+| Flash-Next IQ3_XXS |   2,057 / 3,027 |      68.0% |                        83.4% |
 
 Memory, sampled once per second during each run and the needle pass. VRAM is the
 peak of the amdgpu counters; host RAM used is `MemTotal - MemAvailable`, so it
 includes the desktop, this agent session and everything else on the machine.
 
-| Quant | Peak VRAM | Peak host RAM used | Samples per run |
-| --- | ---: | ---: | ---: |
-| Coder IQ1_M | 14.58-14.61 GiB | 31.9-32.4 GiB | 42-46 s of 1 s samples |
-| Flash-Next IQ2_XS | 14.57-14.58 GiB | 41.1 GiB | 42 s |
-| Flash-Next IQ3_XXS | 14.60-14.62 GiB | 48.0-48.2 GiB | 47 s |
+| Quant              |       Peak VRAM | Peak host RAM used |        Samples per run |
+| ------------------ | --------------: | -----------------: | ---------------------: |
+| Coder IQ1_M        | 14.58-14.61 GiB |      31.9-32.4 GiB | 42-46 s of 1 s samples |
+| Flash-Next IQ2_XS  | 14.57-14.58 GiB |           41.1 GiB |                   42 s |
+| Flash-Next IQ3_XXS | 14.60-14.62 GiB |      48.0-48.2 GiB |                   47 s |
 
 No out-of-memory error and no failed request occurred in any arm.
 
@@ -194,10 +194,10 @@ No out-of-memory error and no failed request occurred in any arm.
 `tools/needle_bench.py --lengths 32k --depths 10,50,90` found the needle in all
 three depths for all three arms:
 
-| Quant | Found | Prompt tokens | Seconds per case |
-| --- | ---: | ---: | --- |
-| Coder IQ1_M | 3 of 3 | 31,969-31,970 | 24.2 [12.5-25.2] |
-| Flash-Next IQ2_XS | 3 of 3 | 31,969-31,970 | 25.9 [13.3-26.3] |
+| Quant              |  Found | Prompt tokens | Seconds per case |
+| ------------------ | -----: | ------------: | ---------------- |
+| Coder IQ1_M        | 3 of 3 | 31,969-31,970 | 24.2 [12.5-25.2] |
+| Flash-Next IQ2_XS  | 3 of 3 | 31,969-31,970 | 25.9 [13.3-26.3] |
 | Flash-Next IQ3_XXS | 3 of 3 | 31,969-31,970 | 25.3 [13.0-25.8] |
 
 This measures recall on those three inputs only, not overall model quality.

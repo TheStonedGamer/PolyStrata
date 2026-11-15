@@ -6,8 +6,8 @@ Measured on **2026-10-22 and 2026-10-24** on the RTX 3060 desktop. This is a his
 
 Both engines report the numeric version `0.1.45`. The release suffix, full source commit and binary hash distinguish the tested builds.
 
-| Release | Source commit | Windows engine |
-| --- | --- | --- |
+| Release                                                                            | Source commit                                                                                                                    | Windows engine                    |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | [v0.1.45-poly.2](https://github.com/VecSzn/PolyStrata/releases/tag/v0.1.45-poly.2) | [`974552f562aecb3e86cdd2679e76e4515b52b9d2`](https://github.com/VecSzn/PolyStrata/tree/974552f562aecb3e86cdd2679e76e4515b52b9d2) | Official CUDA 13.0 release binary |
 | [v0.1.45-poly.3](https://github.com/VecSzn/PolyStrata/releases/tag/v0.1.45-poly.3) | [`f096adb0c2739b6348a5c69f94dfb09737c4b044`](https://github.com/VecSzn/PolyStrata/tree/f096adb0c2739b6348a5c69f94dfb09737c4b044) | Official CUDA 13.0 release binary |
 
@@ -42,17 +42,17 @@ For the separately measured MMA pair, `STRATA_GDN_MMA` was unset in the off run 
 
 All throughput columns are tokens/s. TTFT is seconds. Qwen = Qwen3.6-35B-A3B UD-Q3_K_M; Gemma = Gemma 4 26B-A4B UD-Q4_K_M; Tiel = Tiel Coder 35B-A3B UD-Q3_K_XL; LFM = LFM2.5-24B-A2B UD-Q4_K_XL; Flint = Flint 40B-A2.5B UD-Q3_K_XL. See the model manifest for full names.
 
-| Model | Tested release | Variant | Chat | Chat TTFT | Prefill ~4K | Prefill ~16K | Agent | Failed requests |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tiel ([raw](runs/tiel-ud-q3_k_xl__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 78.8 | 0.961 | 1243.0 | 1425.9 | 73.3 | 0 |
-| LFM ([raw](runs/lfm25-ud-q4_k_xl__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 97.8 | 0.219 | 2173.3 | 3140.8 | 83.5 | 2 |
-| Flint ([raw](runs/flint-ud-q3_k_xl__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 65.5 | 0.292 | 1515.2 | 1935.9 | 61.1 | 0 |
-| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 91.8 | 0.440 | 1258.7 | 1417.9 | 79.1 | 0 |
-| Gemma ([raw](runs/gemma4-ud-q4_k_m__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 78.0 | 0.475 | 1269.2 | 1654.2 | 65.4 | 0 |
-| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.2__default/results.json)) | v0.1.45-poly.2 | default | 85.8 | 0.418 | 1201.6 | 1321.3 | 75.6 | 0 |
-| Gemma ([raw](runs/gemma4-ud-q4_k_m__v0.1.45-poly.2__default/results.json)) | v0.1.45-poly.2 | default | 75.0 | 0.449 | 1213.4 | 1596.6 | 65.2 | 0 |
-| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.3__mma_on/results.json)) | v0.1.45-poly.3 | mma_on | 89.7 | 0.403 | 1446.9 | 1675.4 | 79.5 | 0 |
-| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.3__mma_off/results.json)) | v0.1.45-poly.3 | mma_off | 88.8 | 0.413 | 1286.5 | 1442.7 | 79.5 | 0 |
+| Model                                                                      | Tested release | Variant | Chat | Chat TTFT | Prefill ~4K | Prefill ~16K | Agent | Failed requests |
+| -------------------------------------------------------------------------- | -------------- | ------- | ---: | --------: | ----------: | -----------: | ----: | --------------: |
+| Tiel ([raw](runs/tiel-ud-q3_k_xl__v0.1.45-poly.3__default/results.json))   | v0.1.45-poly.3 | default | 78.8 |     0.961 |      1243.0 |       1425.9 |  73.3 |               0 |
+| LFM ([raw](runs/lfm25-ud-q4_k_xl__v0.1.45-poly.3__default/results.json))   | v0.1.45-poly.3 | default | 97.8 |     0.219 |      2173.3 |       3140.8 |  83.5 |               2 |
+| Flint ([raw](runs/flint-ud-q3_k_xl__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 65.5 |     0.292 |      1515.2 |       1935.9 |  61.1 |               0 |
+| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.3__default/results.json))  | v0.1.45-poly.3 | default | 91.8 |     0.440 |      1258.7 |       1417.9 |  79.1 |               0 |
+| Gemma ([raw](runs/gemma4-ud-q4_k_m__v0.1.45-poly.3__default/results.json)) | v0.1.45-poly.3 | default | 78.0 |     0.475 |      1269.2 |       1654.2 |  65.4 |               0 |
+| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.2__default/results.json))  | v0.1.45-poly.2 | default | 85.8 |     0.418 |      1201.6 |       1321.3 |  75.6 |               0 |
+| Gemma ([raw](runs/gemma4-ud-q4_k_m__v0.1.45-poly.2__default/results.json)) | v0.1.45-poly.2 | default | 75.0 |     0.449 |      1213.4 |       1596.6 |  65.2 |               0 |
+| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.3__mma_on/results.json))   | v0.1.45-poly.3 | mma_on  | 89.7 |     0.403 |      1446.9 |       1675.4 |  79.5 |               0 |
+| Qwen ([raw](runs/qwen36-ud-q3_k_m__v0.1.45-poly.3__mma_off/results.json))  | v0.1.45-poly.3 | mma_off | 88.8 |     0.413 |      1286.5 |       1442.7 |  79.5 |               0 |
 
 The same-day default Qwen pair measured 85.8 → 91.8 chat tokens/s (+7.0%) from poly.2 to poly.3; Gemma measured 75.0 → 78.0 (+4.0%). These are observed medians without significance estimates. The separate Qwen MMA pair measured +12.5% / +16.1% prefill at ~4K / ~16K; chat changed +1.0%, agent median was unchanged. Quality parity was not tested in this report.
 
@@ -62,10 +62,10 @@ The same-day default Qwen pair measured 85.8 → 91.8 chat tokens/s (+7.0%) from
 
 These October 24 runs use **v0.1.45-poly.3**, driver 591.59, Qwen UD-Q3_K_M and the official `--long` option. That option adds a roughly 32K prompt; it does not fill the configured window.
 
-| Allocated context | Largest actual input | Chat tok/s | Prefill ~32K tok/s | Agent tok/s | Raw |
-| ---: | ---: | ---: | ---: | ---: | --- |
-| 65,536 | 32,049 | 90.9 | 1305.9 | 78.4 | [results](runs/qwen36-official-ctx65536/results.json) |
-| 131,072 | 32,049 | 89.8 | 1305.9 | 74.2 | [results](runs/qwen36-official-ctx131072/results.json) |
+| Allocated context | Largest actual input | Chat tok/s | Prefill ~32K tok/s | Agent tok/s | Raw                                                    |
+| ----------------: | -------------------: | ---------: | -----------------: | ----------: | ------------------------------------------------------ |
+|            65,536 |               32,049 |       90.9 |             1305.9 |        78.4 | [results](runs/qwen36-official-ctx65536/results.json)  |
+|           131,072 |               32,049 |       89.8 |             1305.9 |        74.2 | [results](runs/qwen36-official-ctx131072/results.json) |
 
 **Neither row is evidence of processing a full 64K or 128K input.** Separate custom quality/retrieval tests are outside this official-speed submission. Context allocation plus output headroom differs from actual prompt length.
 
@@ -73,10 +73,10 @@ These October 24 runs use **v0.1.45-poly.3**, driver 591.59, Qwen UD-Q3_K_M and 
 
 Both rows use **v0.1.45-poly.2**, context 32,768, driver **610.88**. These are earlier measurements, not the October 24 same-day baselines. Date, driver and cache state confound cross-date comparisons; the reason for the driver change was not investigated.
 
-| Model | Chat tok/s | Chat TTFT s | Prefill ~4K tok/s | Prefill ~16K tok/s | Agent tok/s | Raw |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Qwen | 84.9 | 0.470 | 1222.8 | 1357.9 | 73.4 | [results](runs/qwen36-ud-q3_k_m__20261022__historical/results.json) |
-| Gemma | 69.8 | 0.509 | 1238.5 | 1633.3 | 60.9 | [results](runs/gemma4-ud-q4_k_m__20261022__historical/results.json) |
+| Model | Chat tok/s | Chat TTFT s | Prefill ~4K tok/s | Prefill ~16K tok/s | Agent tok/s | Raw                                                                 |
+| ----- | ---------: | ----------: | ----------------: | -----------------: | ----------: | ------------------------------------------------------------------- |
+| Qwen  |       84.9 |       0.470 |            1222.8 |             1357.9 |        73.4 | [results](runs/qwen36-ud-q3_k_m__20261022__historical/results.json) |
+| Gemma |       69.8 |       0.509 |            1238.5 |             1633.3 |        60.9 | [results](runs/gemma4-ud-q4_k_m__20261022__historical/results.json) |
 
 ## Files and verification
 

@@ -1018,10 +1018,7 @@
   ],
   "coding_pilot": {
     "scope": "Two official Exercism/Aider Polyglot tasks embedded in a192K source archive; not an official leaderboard run",
-    "seeds": [
-      7830,
-      7831
-    ],
+    "seeds": [7830, 7831],
     "reasoning_effort": "xhigh",
     "reasoning_budget_tokens": 8192,
     "answer_reserve_tokens": 2048,

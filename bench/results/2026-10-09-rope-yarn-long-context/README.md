@@ -141,11 +141,11 @@ profiles, and credentials are not included.
 
 ## Measured results on untouched main
 
-| Configuration | Actual input | Correct pairs | Fresh prefill | Prefill tok/s | Decode tok/s | Generated |
-|---|---:|---:|---:|---:|---:|---:|
-| Ordinary RoPE | 524,288 | 3/3 | 95.7 s | 5,479.2 | 103.6 | 22 |
-| Ordinary RoPE | 1,048,576 | 0/3 | 235.5 s | 4,452.1 | 82.4 | 22 |
-| YaRN 4x from token zero | 1,048,576 | 3/3 | 232.8 s | 4,504.8 | 82.7 | 22 |
+| Configuration           | Actual input | Correct pairs | Fresh prefill | Prefill tok/s | Decode tok/s | Generated |
+| ----------------------- | -----------: | ------------: | ------------: | ------------: | -----------: | --------: |
+| Ordinary RoPE           |      524,288 |           3/3 |        95.7 s |       5,479.2 |        103.6 |        22 |
+| Ordinary RoPE           |    1,048,576 |           0/3 |       235.5 s |       4,452.1 |         82.4 |        22 |
+| YaRN 4x from token zero |    1,048,576 |           3/3 |       232.8 s |       4,504.8 |         82.7 |        22 |
 
 All runs: RTX PRO 6000 Blackwell 96 GB, Ryzen 9 7950X, 124 GiB usable RAM,
 Ubuntu 24.04.5, NVIDIA driver 595.91.07, CUDA 13.2.86, GPU power limit 400 W.

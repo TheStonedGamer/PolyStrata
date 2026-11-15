@@ -103,11 +103,11 @@ throughput is freshly read tokens divided by `prompt_ms`; decode throughput is
 Each cell is the median **[minimum–maximum]** of three runs. Every request generated
 256 tokens and stopped at the output limit, with no failed or cancelled requests.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 1,345.0 [1,280.0–1,367.7] | 51.2 [42.7–53.9] | 3.084 [3.032–3.235] | 8.004 [7.802–9.205] |
-| 32,768 | 0 | 2,505.5 [2,496.1–2,511.8] | 49.9 [49.0–53.1] | 13.150 [13.135–13.201] | 18.305 [17.919–18.345] |
-| 128,000 | 0 | 2,385.8 [2,376.5–2,412.7] | 48.1 [47.6–48.8] | 53.818 [53.217–54.043] | 59.164 [58.432–59.333] |
+| Prompt tokens | Reused |              Prompt tok/s |     Decode tok/s |           TTFT seconds |          Total seconds |
+| ------------: | -----: | ------------------------: | ---------------: | ---------------------: | ---------------------: |
+|         4,096 |      0 | 1,345.0 [1,280.0–1,367.7] | 51.2 [42.7–53.9] |    3.084 [3.032–3.235] |    8.004 [7.802–9.205] |
+|        32,768 |      0 | 2,505.5 [2,496.1–2,511.8] | 49.9 [49.0–53.1] | 13.150 [13.135–13.201] | 18.305 [17.919–18.345] |
+|       128,000 |      0 | 2,385.8 [2,376.5–2,412.7] | 48.1 [47.6–48.8] | 53.818 [53.217–54.043] | 59.164 [58.432–59.333] |
 
 Raw per-run records: [results.json](results.json); aggregates:
 [summary.json](summary.json). Decode expert-cache hit rates were 68.2–80.3%, and
@@ -158,12 +158,12 @@ monitor ran alongside it. No other request preceded the warm-up. All twelve spee
 requests read their entire prompt (**zero reused tokens**), generated 256 tokens
 and stopped at the output limit.
 
-| Prompt tokens | Reused | Prompt tok/s | Decode tok/s | TTFT seconds | Total seconds |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4,096 | 0 | 1,343.0 [1,266.5–1,397.2] | 43.4 [37.4–44.1] | 3.097 [2.973–3.278] | 9.056 [8.961–9.783] |
-| 32,768 | 0 | 2,457.5 [2,434.0–2,469.2] | 43.3 [43.0–43.3] | 13.412 [13.349–13.539] | 19.295 [19.228–19.457] |
-| 128,000 | 0 | 2,291.6 [2,290.5–2,327.3] | 39.7 [39.5–42.6] | 56.027 [55.166–56.054] | 62.031 [61.612–62.448] |
-| 250,000 | 0 | 2,116.4 [2,115.7–2,132.3] | 40.3 [40.2–41.0] | 118.457 [117.552–118.483] | 124.661 [123.891–124.798] |
+| Prompt tokens | Reused |              Prompt tok/s |     Decode tok/s |              TTFT seconds |             Total seconds |
+| ------------: | -----: | ------------------------: | ---------------: | ------------------------: | ------------------------: |
+|         4,096 |      0 | 1,343.0 [1,266.5–1,397.2] | 43.4 [37.4–44.1] |       3.097 [2.973–3.278] |       9.056 [8.961–9.783] |
+|        32,768 |      0 | 2,457.5 [2,434.0–2,469.2] | 43.3 [43.0–43.3] |    13.412 [13.349–13.539] |    19.295 [19.228–19.457] |
+|       128,000 |      0 | 2,291.6 [2,290.5–2,327.3] | 39.7 [39.5–42.6] |    56.027 [55.166–56.054] |    62.031 [61.612–62.448] |
+|       250,000 |      0 | 2,116.4 [2,115.7–2,132.3] | 40.3 [40.2–41.0] | 118.457 [117.552–118.483] | 124.661 [123.891–124.798] |
 
 Raw records: [context-262144/results.json](context-262144/results.json); aggregates:
 [context-262144/summary.json](context-262144/summary.json). Decode expert-cache hit
