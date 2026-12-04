@@ -13,6 +13,7 @@ a second machine, a Windows laptop whose card has 8 GB.
 | Model                             | Architecture | Engine        | File it was checked with                                                                 | Guesses ahead                                                                  |
 | --------------------------------- | ------------ | ------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Qwen3.8-Flash-Next and fine-tunes | `qwen4exp`   | `strata`      | the packs setup builds                                                                   | separate MTP model                                                             |
+| Qwen4-35B-A3B                     | `qwen4exp`   | `strata` (`-DSTRATA_GEOMETRY=q4_lite`) | Unsloth UD-Q4_K_M trunk view, UD-IQ4_XS shard 2 for the PLE | separate MTP sidecar (`tools/mtp_qwen4_rt.py`) |
 | GLM 5.3 Flash                     | `glm5-next`  | `strata-poly` | GSQ-RCO 3.0bit, REAP50-Q3_K_M, UD-IQ2_XXS                                                | draft block                                                                    |
 | Qwen3.6-35B-A3B                   | `qwen35moe`  | `strata-poly` | Unsloth UD-Q3_K_M, UD-Q2_K_XL and UD-Q4_K_M, 12.6 to 22.7 GB                             | draft block in the file                                                        |
 | Ornith 1.5 35B-A3B                | `qwen35moe`  | `strata-poly` | APEX-MTP-I-Compact, I-Mini and I-Quality, 14.4 to 23.7 GB                                | draft block in the file                                                        |
@@ -25,7 +26,9 @@ a second machine, a Windows laptop whose card has 8 GB.
 | Kolibri 1                         | `kolibri1`   | `strata-poly` | Hob-forge Q4_K_M, Q2_K and Q3_K_M, 28.6 to 47.5 GB                                       | repeats only: there is no draft model                                          |
 | Clover-35B-A3B-Preview            | `clover_moe` | `strata-poly` | maternion Q3_K_M and Q4_K_M, IsValorum APEX-I-NanoPlus, 12.6 to 21.2 GB                  | repeats only: its own block guesses are off ([below](#clover-35b-a3b-preview)) |
 
-`strata` is the first engine and runs Qwen3.8 only; nothing in it changed. `strata-poly` is the engine that reads a
+`strata` is the first engine and runs Qwen3.8; nothing in it changed for that model, and the one other model it has
+is a second build of it for another compiled shape: Qwen4-35B-A3B, `src/` compiled with
+`-DSTRATA_GEOMETRY=q4_lite`, whose recipe and measurements are in [QWEN4_35B.md](QWEN4_35B.md). `strata-poly` is the engine that reads a
 GGUF in place, and it now has eight architectures. It was called `strata-glm`, after its first model; an install
 from then keeps its engine and moves to the new name the next time setup updates it.
 

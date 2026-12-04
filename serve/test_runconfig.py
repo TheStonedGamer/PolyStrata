@@ -266,7 +266,10 @@ class Http(unittest.TestCase):
         )
         for el in ("cfg-card", "cfg-form", "cfg-save", "cfg-msg"):
             self.assertIn(f'id="{el}"', html)
-        self.assertIn('fetch("config", {method: "POST", headers: headers(true)', js)
+        # whitespace-insensitive: the app is formatted, so the call spans lines; what must be there is the POST
+        # to `config` with the JSON headers
+        flat = " ".join(js.split())
+        self.assertIn('fetch("config", { method: "POST", headers: headers(true)', flat)
 
 
 if __name__ == "__main__":

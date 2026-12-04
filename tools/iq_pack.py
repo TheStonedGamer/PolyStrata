@@ -348,6 +348,12 @@ def convert(name: str, type_name: str, raw: np.ndarray, compat_bf16: bool):
 def index_standalone(src, out, model: Model, compat_bf16: bool = False) -> int:
     """Every non-expert tensor of the model: the floats the engine reads from the pack into dense.bin in the form it
     reads them (FORM; converted when stored otherwise, see above), quantized ones served natively from the GGUF."""
+    if any(n.endswith(".attn_qkv_gate.weight") for n in model.where):
+        print(
+            "this GGUF uses llama.cpp's merged tensors (attn_qkv_gate / ssm_beta_alpha / hc_*_down_inject); "
+            "write the trunk view with tools/qwen4_split_gguf.py and pack that file"
+        )
+        return 1
     todo, problems = [], []
     for name, (g, t, mm, p) in model.where.items():
         if is_expert(t.name) or t.name in NOT_IN_PACK:
@@ -604,7 +610,14 @@ def expert_layout(model: Model, src: pathlib.Path):
     shards do not start their data section at the same byte, so one role's data_start must not be used for
     another's (per-role data_start as in #255, gopinath87607)."""
     T = {n: w[1] for n, w in model.where.items()}
+    meta = model.files[0].metadata
     exps = [n for n in T if n.startswith("blk.") and n.endswith("_exps.weight")]
+    # An in-file MTP block is not a routing layer of the trunk: the engine's table has exactly n_layers entries
+    # (Qwen4-35B-A3B: block_count 41, nextn_predict_layers 1 -> 40).  Its experts come from the drafter, if any.
+    n_mtp = int(meta.get("qwen4exp.nextn_predict_layers", 0) or 0)
+    if n_mtp > 0:
+        trunk = int(meta["qwen4exp.block_count"]) - n_mtp
+        exps = [n for n in exps if int(n.split(".")[1]) < trunk]
     if not exps:
         return "the model has no expert tensors (blk.N.ffn_{gate,up,down}_exps.weight)"
     n_layers = 1 + max(int(n.split(".")[1]) for n in exps)
@@ -616,6 +629,31 @@ def expert_layout(model: Model, src: pathlib.Path):
         for l in range(n_layers)
     ):
         return "the routers disagree on the expert count; a per-layer pruned model cannot be packed"
+    # The native expert kernels take a fixed set of types on each side (src/kernels/cuda/iq_kernels.cu:
+    # STRATA_GU_FMTS and STRATA_D_FMTS).  Refused here with the pair, rather than a native_experts.txt the engine
+    # rejects at load: Unsloth's dynamic 4-bit sizes mix Q4_K (gate/up) with Q6_K (down), which runs, and IQ4_XS
+    # with Q4_K down, which does not (Q4_K is not one of the down types).
+    gu_ok = {
+        "Q4_0", "Q4_1", "Q5_0", "Q8_0", "Q4_K", "Q5_K", "Q6_K", "IQ2_XXS", "IQ2_XS", "IQ3_XXS",
+        "IQ3_S", "IQ2_S", "IQ4_XS", "IQ1_S", "IQ4_NL", "NVFP4",
+    }
+    dn_ok = {
+        "Q4_0", "Q4_1", "Q5_0", "Q5_1", "Q8_0", "Q5_K", "Q6_K", "IQ4_NL", "IQ4_XS", "NVFP4",
+    }
+    for l in range(n_layers):
+        gu = T["blk.%d.ffn_gate_exps.weight" % l].type_name
+        up = T["blk.%d.ffn_up_exps.weight" % l].type_name
+        dn = T["blk.%d.ffn_down_exps.weight" % l].type_name
+        # gate and up are multiplied together, so they must be one type: that is the more specific fault, and it is
+        # said first (the pair gate/up may be one this engine cannot take, which reads as a supported-type problem)
+        if gu != up:
+            return "layer %d: gate and up differ in type" % l
+        if gu not in gu_ok or dn not in dn_ok:
+            return (
+                "layer %d's experts are %s/%s, which this engine's native expert kernels do not take"
+                " (gate/up: %s; down: %s); use a size of one of those pairs, for example UD-Q4_K_M"
+                % (l, gu, dn, "/".join(sorted(gu_ok)), "/".join(sorted(dn_ok)))
+            )
     layout, lines, offset, n_split = [], [], 0, 0
     for l in range(n_layers):
         names = ["blk.%d.ffn_%s_exps.weight" % (l, r) for r in ROLES]

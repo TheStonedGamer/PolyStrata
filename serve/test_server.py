@@ -9518,7 +9518,7 @@ class PrepareCancelled(unittest.TestCase):
         cancel, seen = threading.Event(), []
         v = Vision.__new__(Vision)
 
-        def encode(src, keep=()):
+        def encode(src, keep=(), kind="image"):
             seen.append(src)
             cancel.set()  # the client leaves during the first encode
             return Path("x"), 3

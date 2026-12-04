@@ -20,8 +20,9 @@ namespace strata::kernels {
 namespace {
 
 constexpr int HD = 256;          // head_dim
-constexpr int G = 12;            // query heads per KV head (24 / 2)
+constexpr int G = strata::core::kCompiledGeometry.n_head / strata::core::kCompiledGeometry.n_head_kv;   // query heads per KV head (12 for Flash-Next, 8 for Qwen4-35B-A3B)
 static_assert(HD == strata::core::kCompiledGeometry.head_dim && G == strata::core::kCompiledGeometry.n_head / strata::core::kCompiledGeometry.n_head_kv, "qsa_decode_attn is compiled for core/geometry.hpp");
+static_assert(G % 4 == 0 && G <= 16, "qsa_decode_attn: query heads per KV head must be 4, 8, 12 or 16 (float4 probability rows, the 16-lane score reduce)");
 constexpr int CHUNK = 64;        // cells per block
 constexpr int THREADS = 256;
 constexpr int WARPS = THREADS / 32;
@@ -351,7 +352,7 @@ __global__ void __launch_bounds__(THREADS) attn_chunk_q8_v3_kernel(const float* 
     part_m += (size_t) blockIdx.z * (size_t) scratch_stride;
     part_l += (size_t) blockIdx.z * (size_t) scratch_stride;
     __shared__ __align__(16) float sq[G][HD];
-    __shared__ __align__(16) float spt[CHUNK][G];   // cell-major: one cell's 12 heads are 3 float4
+    __shared__ __align__(16) float spt[CHUNK][G];   // cell-major: one cell's G heads are G/4 float4
     __shared__ long long srow[CHUNK];
     const int n_ids = __ldg(step + kStepWidth);
     const int chunk = blockIdx.x, kvh = blockIdx.y;
@@ -424,12 +425,15 @@ __global__ void __launch_bounds__(THREADS) attn_chunk_q8_v3_kernel(const float* 
         if (srow[c] < 0) continue;   // masked above, weight 0
         const float sc = __half2float(__ushort_as_half(p.v_scale[srow[c] * (HD / KV_Q8_GROUP) + t / KV_Q8_GROUP]));
         const float v = (float) p.v_q[srow[c] * HD + t] * sc;
-        const float4 p0 = *reinterpret_cast<const float4*>(&spt[c][0]);
-        const float4 p1 = *reinterpret_cast<const float4*>(&spt[c][4]);
-        const float4 p2 = *reinterpret_cast<const float4*>(&spt[c][8]);
-        const float pr[G] = {p0.x, p0.y, p0.z, p0.w, p1.x, p1.y, p1.z, p1.w, p2.x, p2.y, p2.z, p2.w};
+        // One float4 per four query heads: the same one fmaf per head, in the same order, for any G (12 or 8).
 #pragma unroll
-        for (int h = 0; h < G; ++h) acc[h] = fmaf(pr[h], v, acc[h]);
+        for (int h4 = 0; h4 < G / 4; ++h4) {
+            const float4 p = *reinterpret_cast<const float4*>(&spt[c][4 * h4]);
+            acc[4 * h4 + 0] = fmaf(p.x, v, acc[4 * h4 + 0]);
+            acc[4 * h4 + 1] = fmaf(p.y, v, acc[4 * h4 + 1]);
+            acc[4 * h4 + 2] = fmaf(p.z, v, acc[4 * h4 + 2]);
+            acc[4 * h4 + 3] = fmaf(p.w, v, acc[4 * h4 + 3]);
+        }
     }
 #pragma unroll
     for (int h = 0; h < G; ++h) part_acc[((size_t) slot * G + h) * HD + t] = acc[h];
@@ -1038,13 +1042,27 @@ void launch_merge_batch(const int32_t* steps, int64_t cap, const QsaShapes& s, c
 
 }  // namespace
 
+// The batch entry's refusal, with the term that refused: a shape this build is not compiled for (head_dim, the query
+// heads per KV head) and a buffer a caller left out read the same in a log otherwise.
+[[noreturn]] void refuse(const char* who, int64_t head_dim, int64_t n_head, int64_t n_head_kv, int64_t cap,
+                         const float* scratch, const int32_t* ids, const int32_t* steps, bool page_table,
+                         int64_t n_q) {
+    std::fprintf(stderr,
+                 "%s: unsupported geometry or missing buffers (head_dim %lld, compiled %d; n_head %lld, n_head_kv "
+                 "%lld, compiled %d heads per KV head; cap %lld; scratch %d, ids %d, steps %d, page_table %d; n_q "
+                 "%lld)\n",
+                 who, (long long) head_dim, HD, (long long) n_head, (long long) n_head_kv, G, (long long) cap,
+                 scratch != nullptr, ids != nullptr, steps != nullptr, page_table, (long long) n_q);
+    std::exit(1);
+}
+
 void qsa_decode_attn_batch(const float* q, const QsaAttnPools& pools, const int32_t* ids, const int32_t* steps,
                            int64_t cap, const QsaShapes& s, float* scratch, float* attn, int64_t n_q, void* stream) {
     if (n_q <= 0) return;
     if (s.head_dim != HD || s.n_head != (int64_t) G * s.n_head_kv || cap <= 0 || !scratch || !ids || !steps ||
         !pools.page_table || n_q > 65535) {
-        std::fprintf(stderr, "qsa_decode_attn_batch: unsupported geometry or missing buffers\n");
-        std::exit(1);
+        refuse("qsa_decode_attn_batch", s.head_dim, s.n_head, s.n_head_kv, cap, scratch, ids, steps,
+               pools.page_table != nullptr, n_q);
     }
     cudaStream_t st = (cudaStream_t) stream;
     launch_chunks_batch(q, pools, ids, steps, cap, s, scratch, n_q, st, -1);

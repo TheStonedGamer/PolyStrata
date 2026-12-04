@@ -74,11 +74,17 @@ def normalize(v, t: Path):
     if isinstance(v, list):
         return [normalize(x, t) for x in v]
     if isinstance(v, str):
+        s = v.replace(str(t), "<T>").replace("\\", "/")
+        # #973: only the whole name, not "strata-x.log" on Linux.  The baseline was recorded on Windows: the image
+        # encoder keeps the name it has there, the engine becomes <EXE>.
+        s = re.sub(
+            rf"(?<![w.-]){re.escape(setup.VEXE)}(?:\.exe)?(?![w.-])",
+            "strata-vision.exe",
+            s,
+        )
         return re.sub(
-            rf"(?<![w.-]){re.escape(setup.EXE)}(?![w.-])",
-            "<EXE>",
-            v.replace(str(t), "<T>").replace("\\", "/"),
-        )  # #973: only the whole name, not "strata-x.log" on Linux
+            rf"(?<![w.-]){re.escape(setup.EXE)}(?:\.exe)?(?![w.-])", "<EXE>", s
+        )
     return v
 
 

@@ -3260,9 +3260,23 @@ class Vision:
         if source.startswith(("http://", "https://")):
             return Vision.download(source)
         # Handle file:// URLs: both file:// (two slashes) and file:/// (three slashes)
-        # file:///C:/... -> C:/... ; file://C:/... -> C:/...
+        # file:///C:/... -> C:/... ; file://C:/... -> C:/... ; file:////host/share -> //host/share
         if source.startswith("file://"):
-            path = source[8:] if source.startswith("file:///") else source[7:]
+            rest = source[7:]   # after the scheme: the authority (if any), then the path
+            authority = re.match(r"[^/\\]*", rest).group(0)
+            if rest.startswith("//"):
+                path = rest     # file:////host/share: an empty authority, then a UNC path (refused below)
+            elif authority and not re.fullmatch(r"[A-Za-z]:|localhost", authority, re.IGNORECASE):
+                # file://host/share names another computer, and the same NTLM sign-in follows: refused here
+                # rather than after the path is cut, where `host/share` reads as a relative local path.
+                raise ValueError(
+                    "an image file must be on this computer: network paths (\\\\host\\share, //host/share, "
+                    "file://host/...) are not read"
+                )
+            else:
+                # file:///C:/x and file://C:/x are a Windows drive; file:///tmp/x is an absolute POSIX path (the
+                # old unconditional source[8:] dropped the leading slash and read `tmp/x` relative to the cwd).
+                path = rest[1:] if re.match(r"/[A-Za-z]:", rest) else rest
         else:
             path = source
         # Extract host from path for network path detection (e.g., file://host/share -> host)

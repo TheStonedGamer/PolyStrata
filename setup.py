@@ -76,6 +76,7 @@ HF_REVISIONS = {
     "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF": "b22d729eae29b5796f76fb70f91aef549b9fc52c",  # 2026-09-24
     "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF": "5348543e0147355ac9cbcb031184a3546350988e",  # 2026-09-29
     "unsloth/Qwen3.8-Flash-Next-GGUF": "38bb39ee97821de2c9009abb7e93950eec396e66",  # 2026-09-30
+    "unsloth/Qwen4-35B-A3B-GGUF": "85a51187d937d87d799be9a10fa30732ee31432c",  # 2026-12-04
     "neuralll/GLM-5.3-Flash-GSQ-RCO-3.0bit-Q4Kattn-GGUF": "7feedfeb5ee924bfbe0064c63b124728b443ddc0",  # 2026-09-26
     "patrickbdevaney/GLM-5.3-Flash-REAP50-GGUF": "46cb1bb887721d919e978d2f3eb18da245fecd77",  # 2026-10-05
     "unsloth/GLM-5.3-Flash-GGUF": "621d456e93e926e4b52f85cff5f634358c1828f9",  # 2026-10-05
@@ -1560,6 +1561,30 @@ QWEN36_FILES = {
         "71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160",
     ),
 }
+# PolyStrata: Qwen4-35B-A3B is the first qwen4exp model, and the first family whose engine is compiled for its shape
+# (-DSTRATA_GEOMETRY=q4_lite, docs/QWEN4_35B.md): its own engine folder, and two steps before it runs (the 40-block
+# trunk view, then the pack).  Shard 2 holds the PLE/engram table and is the same bytes in every Unsloth size, so its
+# size and SHA-256 are the same for each of them.  The MTP sidecar is the model file's own draft block
+# (tools/mtp_qwen4_rt.py converts it to the drafter's layout).
+Q4_FILE = "Qwen4-35B-A3B-{q}-0000{n}-of-00002.gguf"
+QWEN4_FILES = {
+    Q4_FILE.format(q="UD-Q4_K_M", n=1): (
+        23664328800,
+        "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+    ),
+    Q4_FILE.format(q="UD-Q4_K_M", n=2): (
+        11520258240,
+        "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+    ),
+    "mmproj-F16.gguf": (
+        899283200,
+        "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6",
+    ),
+    "mtp-Qwen4-35B-A3B-Q8_0.gguf": (
+        2006805984,
+        "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89",
+    ),
+}
 # PolyStrata: FAMILIES has "qwen36" too (the strata-poly engine, smaller sizes for 8 GB cards), so this one is
 # "qwen36-strata", with a tag of its own: choices_from_config() tells the two families' configs apart by the tag.
 OWN_PATH_FAMILIES = {
@@ -1601,7 +1626,42 @@ OWN_PATH_FAMILIES = {
         # the 30 GDN layers (state_gb)
         "vision": True,
         "state_gb": 0.07,
-    }
+    },
+    # Qwen4-35B-A3B: 35B mixture of experts (256 experts, top-8) on the qwen4exp architecture, in the engine's own
+    # q4_lite shape.  Its experts are native (read from the GGUF as they are) and its long-context table stays in
+    # shard 2, so install_qwen4 makes a 40-block trunk view and a pack before setup writes the config.
+    "qwen4": {
+        "title": "Qwen4-35B-A3B",
+        "by": "Qwen; GGUFs with the MTP layer by Unsloth",
+        "arch": "qwen4exp",
+        "geometry": "q4_lite",
+        "about": "on the Strata project's own engine (4-bit, 40 GB of RAM or more): 35B mixture of experts with "
+        "3B active, 1M trained context, pictures and a draft layer",
+        "hf": hf("unsloth/Qwen4-35B-A3B-GGUF"),
+        "file": Q4_FILE.format(q="{q}", n=1),
+        "tag": "qwen4-",
+        "mmproj_hf": hf("unsloth/Qwen4-35B-A3B-GGUF"),
+        "mmproj": "mmproj-F16.gguf",
+        "mtp_hf": hf("unsloth/Qwen4-35B-A3B-GGUF") + "MTP/",
+        "mtp_file": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+        "name": "qwen4-35b-a3b",
+        "license": "Apache 2.0: https://huggingface.co/Qwen/Qwen4-35B-A3B",
+        "models": {
+            "UD-Q4_K_M": {
+                "about": "4-bit (Unsloth Dynamic), the smallest size whose experts this engine has kernels for",
+                "ram_gb": 40,
+            },
+        },
+        "sha256": QWEN4_FILES,
+        # the engine's KV cache per context token: 10 attention layers (full attention every 4th) + the draft block,
+        # 2 KV heads x 256, K and V in fp16
+        "kv_bytes_per_token": 11 * 2 * 256 * 2 * 2,
+        "mtp": 2,  # drafts per step kept as the family's setting; the run uses --spec 4
+        # pictures: Unsloth's mmproj (qwen3vl_merger, the same projector family as Flash-Next's) through
+        # strata-vision; a parallel slot's session: its KV cache and the recurrent state of the 30 GDN layers
+        "vision": True,
+        "state_gb": 0.07,
+    },
 }
 PREVIEW_FAMILIES = (
     OWN_PATH_FAMILIES  # the earlier name (tools and tests that import it)
@@ -2643,8 +2703,12 @@ def cuda_choice(archs, cuda=None, poly=False):
     return 13, None
 
 
-def engine_dir(toolkit=13) -> Path:
-    """The folder of the engine a model runs: engine/ (CUDA 13, or HIP), engine-cuda12/ (the experimental one)."""
+def engine_dir(toolkit=13, geometry=None) -> Path:
+    """The folder of the engine a model runs: engine/ (CUDA 13, or HIP), engine-cuda12/ (the experimental one).  A
+    model that compiles its own shape (Qwen4-35B-A3B: -DSTRATA_GEOMETRY=q4_lite) gets engine-q4_lite/, so the default
+    flash_next engine keeps running everything else."""
+    if geometry:
+        return ROOT / f"{ENGINE12_DIR if int(toolkit) == 12 else 'engine'}-{geometry}"
     return ROOT / (ENGINE12_DIR if int(toolkit) == 12 else "engine")
 
 
@@ -7020,11 +7084,12 @@ def prebuilt_vision(meta: dict, gpu: dict, vision: str) -> str:
     return vision
 
 
-def build_engine(gpu, vision, yes, llama, toolkit=None) -> Path:
+def build_engine(gpu, vision, yes, llama, toolkit=None, geometry=None) -> Path:
     """Compile the engine (and, for images, the encoder) for this GPU; the results go to engine/.  A compiled
     engine whose source files changed since (a `git pull`) is compiled again: only the changed files, a few minutes.
     toolkit 12 (default: 12 for a card older than CUDA 13 supports): the experimental CUDA 12 engine, in
-    engine-cuda12/ with its own build folders."""
+    engine-cuda12/ with its own build folders.  geometry: a model that ships its own compiled shape
+    (-DSTRATA_GEOMETRY, Qwen4-35B-A3B's q4_lite), built in build-<geometry>/ and installed to engine-<geometry>/."""
     if toolkit is None:
         toolkit = (
             12
@@ -7032,10 +7097,11 @@ def build_engine(gpu, vision, yes, llama, toolkit=None) -> Path:
             else 13
         )
     t12 = int(toolkit) == 12
-    eng = engine_dir(toolkit)
+    eng = engine_dir(toolkit, geometry)
     eng.mkdir(exist_ok=True)
     stamp = eng / "BUILD.json"
     meta = json.loads(stamp.read_text(encoding="utf-8")) if stamp.exists() else {}
+    geo = f"-{geometry}" if geometry else ""
     want_vision = vision != "none"
     local = meta.get("source") == "local"
     src, vsrc = source_hash(ENGINE_SOURCES), source_hash(VISION_SOURCES)
@@ -7051,6 +7117,7 @@ def build_engine(gpu, vision, yes, llama, toolkit=None) -> Path:
         local
         and (eng / EXE).exists()
         and meta.get("src") == src
+        and (meta.get("geometry") or None) == geometry
         and not new_arch
         and (meta.get("isa_floor") or "") == floor
         and not stale_binary(eng / EXE)
@@ -7066,9 +7133,9 @@ def build_engine(gpu, vision, yes, llama, toolkit=None) -> Path:
     nvcc, vcvars = install_build_tools({**gpu, "archs": archs, "toolkit": toolkit}, yes)
     cuda_archs = ";".join(str(x) for x in archs)
     bdir, vdir = (
-        (ROOT / "build-cuda12", ROOT / "build-vision-cuda12")
+        (ROOT / f"build-cuda12{geo}", ROOT / f"build-vision-cuda12{geo}")
         if t12
-        else (ROOT / "build", ROOT / "build-vision")
+        else (ROOT / f"build{geo}", ROOT / f"build-vision{geo}")
     )
     if not engine_ok:
         say(
@@ -7090,6 +7157,7 @@ def build_engine(gpu, vision, yes, llama, toolkit=None) -> Path:
                 "-DSTRATA_BUILD_TESTS=OFF",
                 "-DSTRATA_Q6K_EXPERTS=ON",
                 "-DSTRATA_MMQ_KQUANTS=ON",
+                *([f"-DSTRATA_GEOMETRY={geometry}"] if geometry else []),
                 f"-DCMAKE_CUDA_ARCHITECTURES={cuda_archs}",
                 f"-DCMAKE_CUDA_COMPILER={nvcc}",
                 *toolkit_root_defs(nvcc),
@@ -7157,6 +7225,7 @@ def build_engine(gpu, vision, yes, llama, toolkit=None) -> Path:
                 "version": source_version(),
                 "archs": archs,
                 "vision": vision,
+                **(({"geometry": geometry}) if geometry else {}),
                 **({"toolkit": 12} if t12 else {}),
                 "cuda_dirs": dirs,
                 "src": src,
@@ -10655,9 +10724,11 @@ def sycl_setup(argv) -> int:
     return subprocess.call([sys.executable, str(script), *rest])
 
 
-def engine_step(a, gpu, hip, amd, cuda_tk, vision):
+def engine_step(a, gpu, hip, amd, cuda_tk, vision, geometry=None):
     """Step 4: llama.cpp's sources and the engine (ready-made, or compiled here).  Returns (llama, engine folder, its
-    BUILD.json, its library folders, the GPU (AMD on Windows: as the engine sees it), the image-encoder choice)."""
+    BUILD.json, its library folders, the GPU (AMD on Windows: as the engine sees it), the image-encoder choice).
+    geometry: a model with its own compiled shape (Qwen4-35B-A3B's q4_lite): always compiled here, since the
+    ready-made engines carry Flash-Next's shape."""
     llama = get_llama_cpp()
     ok(f"llama.cpp {LLAMA_CPP_COMMIT[:7]} (gguf-py, ggml, mtmd)")
     if hip and WIN:  # AMD on Windows: the ready-made HIP engine (no compiler)
@@ -10674,7 +10745,7 @@ def engine_step(a, gpu, hip, amd, cuda_tk, vision):
     else:
         eng = (
             None
-            if a.build or hip
+            if a.build or hip or geometry
             else get_prebuilt(
                 a.prebuilt, gpu, vision, **({"toolkit": 12} if cuda_tk == 12 else {})
             )
@@ -10699,7 +10770,7 @@ def engine_step(a, gpu, hip, amd, cuda_tk, vision):
         eng = (
             build_engine_hip(gpu, llama, vision)
             if hip
-            else build_engine(gpu, vision, a.yes, llama, toolkit=cuda_tk)
+            else build_engine(gpu, vision, a.yes, llama, toolkit=cuda_tk, geometry=geometry)
         )
     meta = json.loads((eng / "BUILD.json").read_text(encoding="utf-8"))
     if hip and WIN:  # the ready-made engine's rocm/bin, first on the engine's PATH
@@ -11232,6 +11303,316 @@ def install_own_path(a, family, gpu, hip, amd, cuda_tk, multi, port, ram, adopte
     return start(cfg_path, port)
 
 
+def install_qwen4(a, family, gpu, hip, amd, cuda_tk, multi, port, ram, adopted):
+    """Steps 2-7 for Qwen4-35B-A3B (qwen4exp in the engine's q4_lite shape): the size, the context, an engine
+    compiled for that shape, the two GGUFs, the trunk view and the pack, the expert profile, the draft layer, the
+    tokenizer, the config and the start script.  Its experts are native: the engine reads them from the GGUF as they
+    are, so there is no RAM budget to choose and shard 2 (the long-context table) is read as it stands."""
+    _sg = getattr(a, "_custom_gguf_shards", None)
+    fam = OWN_PATH_FAMILIES[family]
+    say()
+    say(f"  {fam['title']} - {fam['by']}: {fam['about']}")
+    ok(f"model: {fam['title']}")
+    if fam.get("license"):
+        say(f"  Its license: {fam['license']}")
+    if hip:
+        fail(
+            f"{fam['title']} runs on NVIDIA cards so far: its shape (q4_lite) is compiled for CUDA here, and an "
+            "AMD engine has neither been built nor measured for it",
+            "docs/AMD_HIP.md says what an AMD build has to check; nothing is configured",
+        )
+    if multi:
+        warn(
+            f"{fam['title']} runs on one GPU so far: using GPU {gpu.get('index', 0)} ({gpu_name(gpu)}) only"
+        )
+    names = list(fam["models"])
+    if a.model and a.model not in names:
+        fail(
+            f"{fam['title']} has no {a.model} model file",
+            "choose one of: " + ", ".join(names),
+        )
+    model = a.model or names[0]
+    need = fam["models"][model]["ram_gb"]
+    size1 = fam["sha256"][fam["file"].format(q=model)][0]
+    say(
+        f"  {names.index(model) + 1}) {model:10s} {fam['models'][model]['about']}; download {size1 / 1e9:.1f} GB"
+        + ("" if ram >= need else f"   <- needs {need} GB RAM, you have {ram:.0f}")
+    )
+    if ram < need:
+        confirm_risk(
+            f"{model} needs about {need} GB of RAM; this PC has {ram:.0f} GB: the OS may page and it may not start",
+            bool(a.model),
+            a.yes,
+            f"{model} needs about {need} GB of RAM",
+            f"choose a smaller size, or --model {model} --yes to install it anyway",
+            "  Install it anyway?",
+        )
+        warn(f"installing {model} with {ram:.0f} GB of RAM, as you chose")
+    ok(f"size: {model}")
+    tag = fam["tag"] + custom_gguf_tag(_sg, model)
+    rec_ctx = own_path_context(fam, gpu.get("vram_gb", 0.0))
+    if a.context:
+        ctx = a.context
+    else:
+        ctxs = list(CONTEXTS)  # 8K to 512K; its trained 1M takes --context 1048576 by hand
+        say()
+        say(
+            "  Context length = how much text the model can see at once. Its cache takes "
+            f"{fam['kv_bytes_per_token'] * 32768 / 2**30:.1f} GB of VRAM per 32K tokens, room the experts would use:"
+        )
+        for i, c in enumerate(ctxs, 1):
+            say(
+                f"  {i}) {c // 1024}K tokens"
+                + ("   (recommended for your GPU)" if c == rec_ctx else "")
+            )
+        ctx = ctxs[
+            int(
+                ask(
+                    "Context?",
+                    [str(i) for i in range(1, len(ctxs) + 1)],
+                    str(ctxs.index(rec_ctx) + 1),
+                    a.yes,
+                )
+            )
+            - 1
+        ]
+    if ctx > 1048576:
+        warn(
+            f"{ctx // 1024}K is past {fam['title']}'s trained 1,048,576 positions: kept as you chose, but answers "
+            "past 1M are untested"
+        )
+    ok(f"context: {ctx} tokens")
+    vision = own_path_vision(a, fam, gpu, hip)
+    ok(
+        "images: "
+        + {"none": "off", "gpu": "on", "cpu": "on (encoder on the CPU)"}[vision]
+    )
+    folder = Path(a.gguf_dir) if a.gguf_dir else Path(a.models_dir) / tag
+    shard1 = _sg[0] if _sg else folder / fam["file"].format(q=model)
+    shard2 = (
+        _sg[1] if _sg and len(_sg) > 1 else folder / Q4_FILE.format(q=model, n=2)
+    )
+    mtp_gguf = folder / fam["mtp_file"]
+    mmproj = folder / fam["mmproj"]
+    step(3, "Python packages")
+    pip_install(
+        requirement_lines() if REQUIREMENTS.exists() else PY_PACKAGES,
+        "numpy, jinja2, regex, pyyaml, tqdm, requests, cmake, ninja, pillow, psutil",
+    )
+    step(4, f"the PolyStrata engine, built for {fam['title']}'s {fam['geometry']} shape")
+    llama, eng, meta, lib_dirs, gpu, vision = engine_step(
+        a, gpu, hip, amd, cuda_tk, vision, geometry=fam["geometry"]
+    )
+    if vision != "none" and not (eng / VEXE).exists():
+        warn(
+            "this engine has no image encoder: images off (run setup again with --build to compile it)"
+        )
+        vision = "none"
+    if fam["arch"] not in engine_families(eng):
+        fail(
+            f"this engine ({meta.get('version')}) does not run {fam['title']} yet",
+            "update PolyStrata, or compile the engine with --build, and run setup again",
+        )
+    ok(f"engine: {eng / EXE}")
+    step(5, f"downloading {fam['title']} {model}")
+    need_files = [
+        (shard1, fam["hf"] + shard1.name, "model, part 1 of 2"),
+        (shard2, fam["hf"] + shard2.name, "model, part 2 of 2 (the long-context table)"),
+        (mtp_gguf, fam["mtp_hf"] + fam["mtp_file"], "draft layer"),
+    ]
+    if vision != "none":
+        need_files.append((mmproj, fam["mmproj_hf"] + fam["mmproj"], "vision encoder"))
+    if not a.gguf_dir and not _sg:
+        left = sum(
+            fam["sha256"][p.name][0] / 1e9
+            for p, _, _ in need_files
+            if not (p.exists() and done(p))
+        )
+        if left and free_gb(folder) < left + 1:
+            fail(
+                f"not enough free disk space in {folder}: need ~{left + 1:.0f} GB",
+                "use --models-dir on a bigger drive",
+            )
+    for path, url, what in need_files:
+        if _sg and path in _sg:
+            ok(f"{path.name} present")
+            continue
+        if path.exists() and done(path):
+            ok(f"{path.name} already downloaded")
+            verify_sha256(path, *fam["sha256"][path.name], own=bool(a.gguf_dir))
+            continue
+        if a.gguf_dir:
+            fail(
+                f"{path} is missing",
+                f"put {path.name} in {folder}, or drop --gguf-dir to download it",
+            )
+        download(url, path, what)
+        verify_sha256(path, *fam["sha256"][path.name], own=bool(a.gguf_dir))
+        ok(f"{path.name}: {path}")
+    step(6, f"preparing {fam['title']} for PolyStrata")
+    data, _ = data_folder(a.data_dir)
+    home = data / "packs" / tag.lower()
+    home.mkdir(parents=True, exist_ok=True)
+    trunk = folder / f"{tag.lower()}-trunk40.gguf"
+    if not (trunk.exists() and done(trunk)):
+        run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "qwen4_split_gguf.py"),
+                "--gguf",
+                str(shard1),
+                "--out",
+                str(trunk),
+            ]
+        )
+    ok(
+        f"trunk view: {trunk.name} (40 blocks; the file's 41st block is its draft layer)"
+    )
+    pack = home / "trunk40"
+    if not (pack / "native_experts.txt").exists():
+        run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "iq_pack.py"),
+                "--gguf",
+                str(trunk),
+                "--out",
+                str(pack),
+                "--compat-bf16",
+            ],
+            env=dict(os.environ, STRATA_GGUF_PY=str(llama / "gguf-py")),
+        )
+    ok(f"pack: {pack}")
+    profile = home / "expert-profile.bin"
+    if not profile.exists():
+        run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "make_profile.py"),
+                "--no-base",
+                "--n-expert",
+                "256",
+                "--n-layer",
+                "40",
+                "--out",
+                str(profile),
+            ]
+        )
+    ok(f"expert profile: {profile.name} (40 x 256 pairs)")
+    mtrt = data / "mtp" / tag.lower()
+    if not (mtrt / "dense.bin").exists():
+        run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "mtp_qwen4_rt.py"),
+                "--gguf",
+                str(mtp_gguf),
+                "--out",
+                str(mtrt),
+            ]
+        )
+    ok(f"draft layer: {mtrt} (--spec 4)")
+    step(7, "writing the start script")
+    args = [
+        "--pack",
+        str(pack),
+        "--native",
+        str(trunk),
+        "--native-dense-gguf",
+        str(trunk),
+        "--ple-gguf",
+        str(shard2),
+        "--expert-profile",
+        str(profile),
+        "--expert-cache",
+        "auto",
+        "--prefill",
+        "auto",
+        "--max-context",
+        str(ctx),
+        "--mtp",
+        str(mtrt),
+        "--spec",
+        "4",
+    ]
+    if (
+        a.vram_reserve_mib is not None
+    ):  # VRAM left free for other programs: the expert cache takes that much less
+        vram = gpu.get("vram_gb", 0.0)
+        if vram > 0:
+            args += [
+                "--expert-vram",
+                f"{max(vram - 2.5 - a.vram_reserve_mib / 1024, 0):.1f}",
+            ]
+        ok(
+            f"VRAM kept free for other programs: about {a.vram_reserve_mib} MiB (the experts' share is set lower)"
+        )
+    cfg = {
+        "exe": str(eng / EXE),
+        "args": args,
+        "cwd": str(ROOT),
+        "tokenizer": str(pack / "tokenizer"),
+        "model_name": f"{fam['name']}-{model.lower()}",
+        "arch": fam["arch"],
+        "log": str(ROOT / f"strata-{tag.lower()}.log"),
+        "lib_dirs": lib_dirs,
+        "port": port,
+    }
+    if cuda_tk == 12:
+        cfg["cuda"] = 12
+    if gpu.get("count", 1) > 1 or a.gpu is not None:
+        cfg["gpu"] = gpu["index"]
+        cfg["gpus_asked"] = True
+    if a.host:
+        cfg["host"] = a.host
+    if a.api_key:
+        cfg["api_key"] = a.api_key
+    if a.browser is not None:
+        cfg["open_browser"] = a.browser
+    cfg["args"] = recommend_pool_workers(cfg["args"])
+    cfg_path = ROOT / f"strata-{tag.lower()}.json"
+    if vision != "none":
+        old_cfg = cfg_path if cfg_path.is_file() else adopted
+        vt = vision_tokens(getattr(a, "vision_tokens", None), vision, old_cfg)
+        cfg["args"].append("--vision")
+        cfg["vision"] = {
+            "exe": str(eng / VEXE),
+            "mmproj": str(mmproj),
+            "model": str(trunk),
+            "gpu": vision == "gpu",
+            "max_tokens": vt,
+        }  # the text model, opened vocab-only
+        if vision == "cpu":
+            cfg["vision"]["threads"] = max(1, (os.cpu_count() or 8) // 2)
+    elif getattr(a, "vision_tokens", None) is not None:
+        warn("--vision-tokens: images are off, so it is not used")
+    write_setup_config(
+        cfg_path,
+        cfg,
+        adopted if adopted is not None and adopted.name == cfg_path.name else None,
+    )
+    script = write_run_script(
+        tag, cfg_path, port, cfg.get("open_browser") is not False
+    )
+    ok(f"start script: {script.name}")
+    say()
+    say("All set.")
+    say(
+        f"  API (OpenAI):     http://127.0.0.1:{port}/v1   (any API key; model name: anything)"
+    )
+    say(f"  API (Anthropic):  http://127.0.0.1:{port}/v1/messages")
+    say(
+        f"  Next time:        just run {'START-HERE.bat' if WIN else './setup.sh'} (or {script.name}) - it starts right away"
+    )
+    if vision != "none":
+        say(
+            "  Images:           send them in the chat page, in chat.py (/image <path>) or over the API"
+        )
+    if a.no_start:
+        return 0
+    return start(cfg_path, port)
+
+
 def preview_family(a) -> int:
     """--family qwen36-strata: a family setup knows but the engine does not run yet (PREVIEW_FAMILIES).  Downloads the chosen
     size (pinned revision, size and SHA-256 checked) and, with --vision, the image encoder - and says plainly that
@@ -11504,20 +11885,10 @@ def main() -> int:
     )
     # image generation (Qwen-Image): in preview, not offered in setup or --help; the options still work (docs/IMAGES.md)
     ap.add_argument("--images", choices=["qwen-image", "no"], help=argparse.SUPPRESS)
-    ap.add_argument(
-        "--image-quant", choices=["Q4_K_M", "Q6_K", "Q8_0"], help=argparse.SUPPRESS
-    )
-    ap.add_argument(
-        "--image-backend",
-        choices=["cuda", "hip", "vulkan", "cpu"],
-        help=argparse.SUPPRESS,
-    )
+    ap.add_argument("--image-quant", choices=["Q4_K_M", "Q6_K", "Q8_0"], help=argparse.SUPPRESS)
+    ap.add_argument("--image-backend", choices=["cuda", "hip", "vulkan", "cpu"], help=argparse.SUPPRESS)
     ap.add_argument("--image-native", choices=["on", "off"], help=argparse.SUPPRESS)
-    ap.add_argument(
-        "--image-gpu-policy",
-        choices=["auto", "keep", "shrink", "unload"],
-        help=argparse.SUPPRESS,
-    )
+    ap.add_argument("--image-gpu-policy", choices=["auto", "keep", "shrink", "unload"], help=argparse.SUPPRESS)
     ap.add_argument(
         "--experimental-speed-projection",
         metavar="on|off|GGUF",
@@ -11704,8 +12075,7 @@ def main() -> int:
         "experts fit on the GPU); auto: when the RAM has room for it",
     )
     ap.add_argument(
-        "--backend",
-        choices=["cuda", "hip", "sycl"],
+        "--backend", choices=["cuda", "hip", "sycl"],
         help="cuda = NVIDIA (default), hip = AMD RX 7900 / 7800 / 7700 XT, RX 9060 XT / 9070 / AI PRO R9700 on "
         "Linux or Windows (chosen by itself when the PC has no NVIDIA card PolyStrata can use), "
         "sycl = Intel Arc, EXPERIMENTAL: Linux, built from source (docs/INTEL_ARC.md)",
@@ -12114,9 +12484,7 @@ def main() -> int:
             f"GPU: {gpu['name']}, {amd_mem_text(gpu) if gpu.get('uma') else format(gpu['vram_gb'], '.1f') + ' GB VRAM'}, "
             f"{gpu['arch']} (AMD: docs/{'STRIX_HALO' if is_strix_halo(gpu) else 'AMD_HIP'}.md)"
         )
-        if WIN and str(gpu.get("arch") or "").startswith(
-            "gfx12"
-        ):  # only a pointer; no default changes
+        if WIN and str(gpu.get("arch") or "").startswith("gfx12"):  # only a pointer; no default changes
             say(
                 "  If Windows resets the AMD driver (VIDEO_ENGINE_TIMEOUT_DETECTED, flicker, the engine dies mid-answer): "
                 'docs/TROUBLESHOOTING.md, "Windows AMD: the driver resets"'
@@ -12363,6 +12731,10 @@ def main() -> int:
             )
             - 1
         ]
+    if family == "qwen4":  # Qwen4-35B-A3B: a compiled shape, two shards, a trunk view and a pack
+        return install_qwen4(
+            a, family, gpu, hip, amd, cuda_tk, multi, port, ram, adopted
+        )
     if family in OWN_PATH_FAMILIES:  # Qwen3.6: its own engine path, its own steps 2-7
         return install_own_path(
             a, family, gpu, hip, amd, cuda_tk, multi, port, ram, adopted

@@ -126,8 +126,12 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 constexpr float EPS = 1e-6f;
-constexpr int64_t N = 2560, HC = 4, D = N * HC, LR = 320, K = 10, NE = 512;
-constexpr int64_t C = 10240, ZV = 6144, HV = 48;
+// The compiled shape (Flash-Next: 2560/10/512; Qwen4-35B-A3B's q4_lite: 2048/8/256), not a second copy of it.
+constexpr int64_t N = core::kCompiledGeometry.n_embd, HC = core::kCompiledGeometry.hc, D = N * HC,
+                  LR = core::kCompiledGeometry.hc_lr, K = core::kCompiledGeometry.n_expert_used,
+                  NE = core::kCompiledGeometry.n_expert;
+constexpr int64_t C = core::kCompiledGeometry.ssm_conv_channels, ZV = core::kCompiledGeometry.ssm_value_dim,
+                  HV = core::kCompiledGeometry.ssm_v_heads;
 // plan v0.3 P6: staging holds the largest blob of the pack (a native pack's blobs differ per layer)
 inline int64_t MAXBLOB() { return (int64_t) strata::kernels::cpu::expert_layout().max_blob; }
 constexpr int STAGE = 8;           // host->device expert staging ring (chunks below stream_all_min())
@@ -3313,7 +3317,7 @@ bool Prefill::run_impl(const int64_t* tokens, int64_t n, int64_t pos0, std::stri
                                 if (f == nullptr) return mp;
                                 int32_t h[3];
                                 while (std::fread(h, 4, 3, f) == 3) {
-                                    Ovr o; o.ids.resize((size_t) h[2] * 10); o.w.resize((size_t) h[2] * 10);
+                                    Ovr o; o.ids.resize((size_t) h[2] * K); o.w.resize((size_t) h[2] * K);
                                     if (std::fread(o.ids.data(), 4, o.ids.size(), f) != o.ids.size()) break;
                                     if (std::fread(o.w.data(), 4, o.w.size(), f) != o.w.size()) break;
                                     mp[{h[0], h[1]}] = std::move(o);

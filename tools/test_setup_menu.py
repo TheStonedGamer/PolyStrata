@@ -41,6 +41,7 @@ class FamilyOrder(unittest.TestCase):
                 "tiel",
                 "minicpmv",
                 "qwen36-strata",
+                "qwen4",
             ],
         )
 

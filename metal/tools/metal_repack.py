@@ -25,9 +25,7 @@ import sys
 from pathlib import Path
 
 ALIGN = 16384
-SYNC_EVERY = (
-    1 << 30
-)  # the output is flushed to the disk every GiB: at most this much (plus a chunk) is ever dirty
+SYNC_EVERY = 1 << 30  # the output is flushed to the disk every GiB: at most this much (plus a chunk) is ever dirty
 CHUNK = 64 << 20
 LOCK_SUFFIX = ".repack.lock"  # <out>.repack.lock holds the repack's pid while it runs (setup_mac.py and the engine look)
 # GGML type -> (bytes per block, values per block)

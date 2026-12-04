@@ -646,6 +646,12 @@ bool Verifier::init(const WeightTable& wt, const ModelGeometry& g, SessionState&
     strata::kernels::fused_gr_persist_init();   // opt-in STRATA_HC_PERSIST=1 (HIP)
     wt_ = &wt;
     g_ = &g;
+    if (std::getenv("STRATA_DEBUG_GEOM") != nullptr)   // support: the shape this verifier was given
+        std::fprintf(stderr,
+                     "strata verify: geometry n_embd %lld, layers %lld, n_head %lld, n_head_kv %lld, head_dim %lld, "
+                     "experts %lld top %lld\n",
+                     (long long) g.n_embd, (long long) g.n_layers, (long long) g.n_head, (long long) g.n_head_kv,
+                     (long long) g.head_dim, (long long) g.n_expert, (long long) g.n_expert_used);
     ss_ = &ss;
     hits_ = hits;
     head_ = head;
@@ -673,8 +679,8 @@ bool Verifier::init(const WeightTable& wt, const ModelGeometry& g, SessionState&
         err = "verify: " + why + " (the verify window reproduces the default native decode path)";
         return false;
     }
-    if (!strata::kernels::fused_gr_supported(g.n_embd, g.hc, g.hc_lr) || ss.k != 10 || g.ssm_state_size != 128 ||
-        g.ssm_d_conv != 4) {
+    if (!strata::kernels::fused_gr_supported(g.n_embd, g.hc, g.hc_lr) || ss.k != g.n_expert_used ||
+        g.ssm_state_size != 128 || g.ssm_d_conv != 4) {
         err = "verify: geometry differs from the artifact's";
         return false;
     }

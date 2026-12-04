@@ -3229,7 +3229,9 @@ int main(int argc, char** argv) {
     // every quantized tensor in its GGUF form, so it needs --native (the dense projections, head and embedding
     // come from the model file) and runs its experts in verify windows only (--spec).
     {
-        const strata::core::ModelGeometry g0;
+        // The shape this engine's kernels are compiled for, not ModelGeometry's member defaults (Flash-Next's):
+        // a q4_lite build's trunk is 40 layers of 256 experts, and the pack's table has exactly that many.
+        const strata::core::ModelGeometry& g0 = strata::core::kCompiledGeometry;
         if (!strata::kernels::cpu::expert_layout_load(o.pack, g0.n_layers, g0.n_expert, err)) {
             std::fprintf(stderr, "strata generate: %s\n", err.c_str());
             return 1;
@@ -3385,7 +3387,7 @@ int main(int argc, char** argv) {
                      : std::getenv("STRATA_NO_IQ256") == nullptr ? "AVX-2" : "ggml-cpu vec_dot (STRATA_NO_IQ256 set)");
     // the compiled shape; a native model's file replaces it below with its own metadata (read_geometry), which a
     // pruned variant (GSQ-RCO Coder, fewer than 512 experts) differs from
-    strata::core::ModelGeometry g;
+    strata::core::ModelGeometry g = strata::core::kCompiledGeometry;
     int64_t K = g.n_expert_used;
     // THE ROPE CONFIG RESOLVES HERE, BEFORE ANY WEIGHT MOVES - the CLI and the model file have both spoken,
     // and `session_init` below builds the rope table from it and captures the kernels reading its constants
@@ -3908,6 +3910,33 @@ int main(int argc, char** argv) {
         }
         ss.ple.w.conv1d_f16 = (const uint16_t*) wc->data;
         ss.ple.consts = strata::kernels::ple_artifact_consts();
+        // Qwen4-35B-A3B has its own sixteen PLE heads (each with its own vocabulary); it carries them in the
+        // metadata, while Flash-Next's are the artifact's constants.  Read the file's when it has them.
+        if (!o.native_shards.empty()) {
+            try {
+                strata::GgufFile mc(o.native_shards.front());
+                const auto& md = mc.metadata();
+                auto arr = [&](const char* k, uint64_t* out, size_t n) {
+                    const auto it = md.find(k);
+                    if (it == md.end() || it->second.type != strata::MetaType::ARRAY ||
+                        it->second.items.size() < n)
+                        return false;
+                    for (size_t i = 0; i < n; ++i) out[i] = it->second.items[i].u;
+                    return true;
+                };
+                const bool has = arr("qwen4exp.ple.layer_multipliers", ss.ple.consts.mult,
+                                     (size_t) strata::kernels::NGRAM_SIZE) &
+                                 arr("qwen4exp.ple.head_vocab_sizes", ss.ple.consts.vocab,
+                                     (size_t) strata::kernels::PLE_N_HEADS) &
+                                 arr("qwen4exp.ple.head_offsets", ss.ple.consts.offset,
+                                     (size_t) strata::kernels::PLE_N_HEADS);
+                if (has)
+                    std::fprintf(stderr, "strata generate: PLE hash constants from %s's metadata\n",
+                                 o.native_shards.front().c_str());
+            } catch (const std::exception&) {
+                // no metadata to read: the artifact's constants stand
+            }
+        }
         if (o.ple_delay_us > 0) ple_table.set_injected_delay_us(o.ple_delay_us);
         ss.ple.table = &ple_table;
         ss.ple.token = &ss.ple_token;
@@ -5186,8 +5215,11 @@ int main(int argc, char** argv) {
     // In particular WDDM can refuse the draft weights after mapping tens of GiB of host pages.
     strata::core::MtpDrafter mtp;
     // the draft layer's geometry (the canonical model's MTP head), `static` because MtpDrafter keeps a reference; the batch
-    // slots' draft-KV copies use this one too
-    static const strata::core::ModelGeometry draft_geometry{};
+    // slots' draft-KV copies use this one too.  `kCompiledGeometry` rather than a default `ModelGeometry{}`: both are the
+    // canonical model's shape on a default build, but a build for another canonical geometry (q4_lite's 16 heads against
+    // the default's 24 heads) must give the drafter the attention width its QSA kernels are compiled with - a default
+    // `ModelGeometry{}` carried Flash-Next's numbers into the drafter, whose `qsa_decode_attn_batch` then refused them.
+    static const strata::core::ModelGeometry draft_geometry = strata::core::kCompiledGeometry;
     std::vector<std::unique_ptr<strata::core::MtpDrafter>> slot_mtp;
     if (!o.mtp.empty()) {
         if (o.spec < 2) {
@@ -15164,6 +15196,19 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "strata generate: %d of %lld logits are not finite at position %lld\n", bad,
                          (long long) n_vocab, (long long) pos);
             return 1;
+        }
+        if (read_logits && o.check_logits) {
+            // the range as well as finiteness: 248,320 finite values that are all the same are not a distribution,
+            // and `greedy` then answers with id 0 at every position - the shape a broken head or a zeroed
+            // residual takes.  Asked for explicitly, so it costs a few microseconds only when someone asked.
+            float lo = logits[0], hi = logits[0];
+            int64_t arg = 0;
+            for (int64_t v = 1; v < n_vocab; ++v) {
+                lo = std::min(lo, logits[(size_t) v]);
+                if (logits[(size_t) v] > hi) { hi = logits[(size_t) v]; arg = v; }
+            }
+            std::fprintf(stderr, "strata generate: logits at position %lld: min %.6g, max %.6g, argmax %lld of %lld\n",
+                         (long long) pos, (double) lo, (double) hi, (long long) arg, (long long) n_vocab);
         }
         // the header with the first row (see `hdr`): a run that dumps nothing leaves an empty file
         if (emit_logits && !hdr_written && std::fwrite(hdr, sizeof hdr, 1, dump) != 1) {

@@ -595,7 +595,9 @@ def split_model(
         ("blk.1.ffn_gate_exps.weight", expert(seed + 20, gu), gate1),
         ("blk.1.ffn_up_exps.weight", expert(seed + 21, gu), Q.Q8_0),
     ]
-    l1_d = [("blk.1.ffn_down_exps.weight", expert(seed + 22, dn), Q.F32)]
+    # Q8_0, not F32: the packer refuses an expert pair the native kernels have no format for (F32 is one), and the
+    # layout these tests are about is the same either way
+    l1_d = [("blk.1.ffn_down_exps.weight", expert(seed + 22, dn), Q.Q8_0)]
     shards = [
         [],
         router + l0 + (l1_d if split_layer else []),
